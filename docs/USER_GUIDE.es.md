@@ -6,7 +6,6 @@
 
 Esta guía describe las funciones disponibles en Caesuravo 0.93 y explica los procedimientos más habituales de lectura, biblioteca, copias de seguridad, sincronización y soporte. Caesuravo es un lector Android de EPUB y PDF centrado en el almacenamiento local. También registra libros físicos, prestados, audiolibros y otros libros sin archivo digital.
 
-> **Versión 0.93:** Descarga ambos APK firmados desde la [página de la versión](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) para la [aplicación complementaria Wear OS](WEAR_OS.md). Consulta las [notas de la versión](releases/v0.93.md) para ver los cambios desde v0.92.
 
 > Las capturas de esta guía se tomaron en un dispositivo de desarrollo con libros de dominio público de Project Gutenberg. La distribución de la pantalla puede variar según su tamaño, la versión de Android, el tema, el idioma y los ajustes E-Ink.
 
@@ -26,7 +25,6 @@ Esta guía describe las funciones disponibles en Caesuravo 0.93 y explica los pr
 - [Lectura en voz alta](#read-aloud)
 - [Búsqueda](#search)
 - [Estadísticas y objetivos](#statistics-and-goals)
-- [Aplicación complementaria Wear OS](#wear-os-companion)
 - [Widgets y accesos directos](#widgets-and-app-shortcuts)
 - [Copias de seguridad y restauración](#backup-and-restore)
 - [Sincronización con GitHub](#github-sync)
@@ -417,11 +415,7 @@ Las estadísticas se basan en la actividad registrada por Caesuravo. Las sesione
   <sub>Actividad de lectura, objetivos, totales de biblioteca y uso de almacenamiento.</sub>
 </p>
 
-<a id="wear-os-companion"></a>
 
-## Aplicación complementaria Wear OS
-
-La aplicación complementaria registra la lectura de libros físicos en Wear OS 3+, con Google Play Services y un teléfono Android vinculado. Configúrala con compilaciones actuales compatibles del teléfono y del reloj siguiendo la [guía de Wear OS](WEAR_OS.md#install-and-build).
 
 1. Añade un libro físico en el teléfono y márcalo como lectura actual.
 2. Abre Caesuravo en el reloj y elige **Sincronizar con el teléfono** (Sync with phone) para guardar tus libros en caché.

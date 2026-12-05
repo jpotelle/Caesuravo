@@ -1914,9 +1914,7 @@
     <string name="statistics_record_missing_date">Не записано</string>
     <string name="statistics_record_seconds">Записанное время чтения: %1$d с</string>
     <string name="statistics_record_time">Записанное время чтения: %1$s</string>
-    <string name="today_watch_connected">Часы подключены</string>
-    <string name="today_watch_disconnected">Часы отключены</string>
-    <string name="about_link_source">Исходный код</string>
+            <string name="about_link_source">Исходный код</string>
     <string name="about_link_guide">Руководство</string>
     <string name="about_link_releases">Выпуски</string>
     <string name="share_card_image_options_book_title_hint">Только для этого изображения. Введите название любым письмом; оставьте пустым, чтобы использовать оригинал.</string>
@@ -2056,8 +2054,7 @@
     <string name="privacy_leaves_catalogs">Project Gutenberg и онлайн-каталоги</string>
     <string name="privacy_leaves_catalogs_detail">Просмотр каталогов и загрузки из Gutenberg и добавленных вами серверов каталогов. Локальные серверы могут использовать обычный HTTP.</string>
     <string name="privacy_leaves_apps">Другие приложения и ваши часы</string>
-    <string name="privacy_leaves_apps_detail">Текст, который вы переводите или которым делитесь, уходит в выбранное приложение. Чтение бумажных книг передаётся на подключённые часы Wear OS. Из Home Library данные только читаются.</string>
-    <string name="privacy_never_section">Никогда не собирается</string>
+        <string name="privacy_never_section">Никогда не собирается</string>
     <string name="privacy_never_detail">Нет аккаунта Caesuravo, рекламы, аналитики или отслеживания. Отчёты о сбоях хранятся на этом телефоне и покидают его, только если вы ими поделитесь.</string>
     <string name="settings_open_data_usage_title">Использование данных</string>
     <string name="settings_open_data_usage_subtitle">Wi-Fi и мобильный трафик Caesuravo и каждой синхронизации.</string>

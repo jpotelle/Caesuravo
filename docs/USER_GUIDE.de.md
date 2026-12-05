@@ -6,7 +6,6 @@
 
 Dieses Handbuch beschreibt die Funktionen von Caesuravo 0.93 und erklärt die häufigsten Abläufe für Lesen, Bibliothek, Sicherung, Synchronisierung und Support. Caesuravo ist ein Android-Reader für EPUB- und PDF-Bücher mit bevorzugter lokaler Speicherung. Die App erfasst außerdem gedruckte und ausgeliehene Bücher, Hörbücher und weitere Bücher ohne digitale Datei.
 
-> **Version 0.93:** Lade beide signierten APKs von der [Versionsseite](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) für die [Wear-OS-Begleit-App](WEAR_OS.md) herunter. Die [Versionshinweise](releases/v0.93.md) beschreiben Änderungen seit v0.92.
 
 > Die Bildschirmfotos in diesem Handbuch wurden auf einem Entwicklungsgerät mit gemeinfreien Büchern von Project Gutenberg aufgenommen. Das Layout kann je nach Bildschirmgröße, Android-Version, Thema, Sprache und E-Ink-Einstellungen abweichen.
 
@@ -26,7 +25,6 @@ Dieses Handbuch beschreibt die Funktionen von Caesuravo 0.93 und erklärt die h�
 - [Vorlesen](#read-aloud)
 - [Suche](#search)
 - [Statistiken und Ziele](#statistics-and-goals)
-- [Wear-OS-Begleit-App](#wear-os-companion)
 - [Widgets und App-Verknüpfungen](#widgets-and-app-shortcuts)
 - [Sicherung und Wiederherstellung](#backup-and-restore)
 - [GitHub-Synchronisierung](#github-sync)
@@ -417,11 +415,7 @@ Statistiken basieren auf von Caesuravo erfasster Aktivität. Von einem anderen G
   <sub>Leseaktivität, Ziele, Bibliothekssummen und Speicherverbrauch.</sub>
 </p>
 
-<a id="wear-os-companion"></a>
 
-## Wear-OS-Begleit-App
-
-Die Begleit-App erfasst das Lesen gedruckter Bücher auf Wear OS 3+ mit Google Play-Diensten und einem gekoppelten Android-Smartphone. Richte sie mit passenden aktuellen Smartphone- und Uhr-Builds gemäß der [Wear-OS-Anleitung](WEAR_OS.md#install-and-build) ein.
 
 1. Füge auf dem Smartphone ein gedrucktes Buch hinzu und markiere es als aktuelle Lektüre.
 2. Öffne Caesuravo auf der Uhr und wähle **Mit Smartphone synchronisieren** (Sync with phone), um deine Bücher zwischenzuspeichern.

@@ -6,7 +6,6 @@
 
 Este guia descreve os recursos disponíveis no Caesuravo 0.93 e explica os procedimentos mais comuns de leitura, biblioteca, backup, sincronização e suporte. O Caesuravo é um leitor Android de EPUB e PDF com prioridade ao armazenamento local. Ele também registra livros físicos, emprestados, audiolivros e outros livros sem exigir um arquivo digital.
 
-> **Versão 0.93:** Baixe os dois APKs assinados na [página da versão](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) para o [aplicativo complementar Wear OS](WEAR_OS.md). Veja as [notas da versão](releases/v0.93.md) para as mudanças desde a v0.92.
 
 > As capturas deste guia foram feitas em um dispositivo de desenvolvimento com livros em domínio público do Project Gutenberg. O layout pode variar conforme o tamanho da tela, a versão do Android, o tema, o idioma e as configurações E-Ink.
 
@@ -26,7 +25,6 @@ Este guia descreve os recursos disponíveis no Caesuravo 0.93 e explica os proce
 - [Leitura em voz alta](#read-aloud)
 - [Busca](#search)
 - [Estatísticas e metas](#statistics-and-goals)
-- [Aplicativo complementar Wear OS](#wear-os-companion)
 - [Widgets e atalhos do aplicativo](#widgets-and-app-shortcuts)
 - [Backup e restauração](#backup-and-restore)
 - [Sincronização com o GitHub](#github-sync)
@@ -417,11 +415,7 @@ As estatísticas se baseiam na atividade registrada pelo Caesuravo. Sessões de 
   <sub>Atividade de leitura, metas, totais da biblioteca e uso de armazenamento.</sub>
 </p>
 
-<a id="wear-os-companion"></a>
 
-## Aplicativo complementar Wear OS
-
-O aplicativo complementar registra a leitura de livros físicos no Wear OS 3+, com Google Play Services e um celular Android pareado. Configure-o com compilações atuais compatíveis do celular e do relógio seguindo o [guia do Wear OS](WEAR_OS.md#install-and-build).
 
 1. Adicione um livro físico no celular e marque-o como leitura atual.
 2. Abra o Caesuravo no relógio e escolha **Sincronizar com o celular** (Sync with phone) para armazenar seus livros em cache.

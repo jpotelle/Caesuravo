@@ -1870,9 +1870,7 @@
     <string name="statistics_record_missing_date">രേഖപ്പെടുത്തിയിട്ടില്ല</string>
     <string name="statistics_record_seconds">രേഖപ്പെടുത്തിയ വായനാസമയം: %1$d സെക്കൻഡ്</string>
     <string name="statistics_record_time">രേഖപ്പെടുത്തിയ വായനാസമയം: %1$s</string>
-    <string name="today_watch_connected">വാച്ച് ബന്ധിപ്പിച്ചു</string>
-    <string name="today_watch_disconnected">വാച്ച് വിച്ഛേദിച്ചു</string>
-    <string name="about_link_source">സോഴ്സ് കോഡ്</string>
+            <string name="about_link_source">സോഴ്സ് കോഡ്</string>
     <string name="about_link_guide">സഹായി</string>
     <string name="about_link_releases">പതിപ്പുകൾ</string>
     <string name="share_card_image_options_book_title_hint">ഈ ചിത്രത്തിന് മാത്രം. ഏത് ലിപിയിലും ശീർഷകം നൽകാം; യഥാർത്ഥ ശീർഷകം ഉപയോഗിക്കാൻ ശൂന്യമായി വിടുക.</string>
@@ -2008,8 +2006,7 @@
     <string name="privacy_leaves_catalogs">Project Gutenberg-ഉം ഓൺലൈൻ കാറ്റലോഗുകളും</string>
     <string name="privacy_leaves_catalogs_detail">Gutenberg-ൽ നിന്നും നിങ്ങൾ ചേർക്കുന്ന കാറ്റലോഗ് സെർവറുകളിൽ നിന്നുമുള്ള ബ്രൗസിങ്ങും ഡൗൺലോഡുകളും. ലോക്കൽ സെർവറുകൾ എൻക്രിപ്റ്റ് ചെയ്യാത്ത HTTP ഉപയോഗിച്ചേക്കാം.</string>
     <string name="privacy_leaves_apps">മറ്റ് ആപ്പുകളും നിങ്ങളുടെ വാച്ചും</string>
-    <string name="privacy_leaves_apps_detail">നിങ്ങൾ വിവർത്തനം ചെയ്യുന്നതോ പങ്കിടുന്നതോ ആയ എഴുത്ത് നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ആപ്പിലേക്ക് പോകുന്നു. അച്ചടിച്ച പുസ്തക വായന ജോടിയാക്കിയ Wear OS വാച്ചിലേക്ക് പോകുന്നു. Home Library-യിൽ നിന്ന് വായിക്കുക മാത്രമേ ചെയ്യൂ.</string>
-    <string name="privacy_never_section">ഒരിക്കലും ശേഖരിക്കില്ല</string>
+        <string name="privacy_never_section">ഒരിക്കലും ശേഖരിക്കില്ല</string>
     <string name="privacy_never_detail">Caesuravo അക്കൗണ്ടില്ല, പരസ്യങ്ങളില്ല, അനലിറ്റിക്സോ ട്രാക്കിങ്ങോ ഇല്ല. ക്രാഷ് റിപ്പോർട്ടുകൾ ഈ ഫോണിൽ സൂക്ഷിക്കുന്നു; നിങ്ങൾ പങ്കിട്ടാൽ മാത്രമേ പുറത്തുപോകൂ.</string>
     <string name="settings_open_data_usage_title">ഡാറ്റ ഉപയോഗം</string>
     <string name="settings_open_data_usage_subtitle">Caesuravo-യും ഓരോ സമന്വയവും ഉപയോഗിച്ച Wi-Fi, മൊബൈൽ ഡാറ്റ.</string>

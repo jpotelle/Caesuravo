@@ -50,14 +50,14 @@ Caesuravo does this without requiring a Caesuravo account or putting ads in the 
 
 Version 0.95 adds a **Reading Desk** for your current books, goals, activity and next reads, plus **offline text recognition for scanned PDFs** with search, selection, highlighting, read-aloud and a reflowable text view. It also repairs bionic reading, improves dialogue pronunciation, remembers the reader controls tab, and brings consistent header controls to Library and Notes. See the [changes since v0.93](docs/releases/v0.95.md).
 
-Release **v0.95** includes signed phone and Wear OS APKs. Choose the phone APK for your CPU type, or `Vayana-v0.95.apk` for the universal build, and install `Vayana-WearOS-v0.95.apk` on the watch; see [Wear OS setup](docs/WEAR_OS.md#install-and-build). The watch app tracks physical reading sessions; it does not render EPUB or PDF books.
+
 
 ## Highlights
 
 - **[A real E‑Ink mode](docs/USER_GUIDE.md#e-ink-and-accessibility):** no animation, hardware page keys, paged app screens, timed clean refreshes and a monochrome or colour palette made for E‑Ink panels.
 - **[Reading that becomes learning](docs/USER_GUIDE.md#dictionary-translation-and-vocabulary):** double-tap a word for offline definitions from dictionaries chosen by the book's language, with its meaning in your language too; keep the words you meant to look up, review them with spaced repetition and export them to Anki.
 - **[Sync on your own terms](docs/USER_GUIDE.md#github-sync):** no Caesuravo account. Positions, sessions, notes, books and covers sync through a GitHub repository you own, with books and covers encrypted by your passphrase.
-- **[One library for every book](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books):** EPUB and PDF alongside physical, borrowed and audiobooks, with page tracking, return reminders and a [Wear OS companion](docs/WEAR_OS.md) that times paper reading from your wrist.
+
 - **[Statistics that tell you something](docs/USER_GUIDE.md#statistics-and-goals):** how this week, month or year compares with the last, when you read, which books took your time, how much you listened, and on which device.
 - **[Read aloud that follows the text](docs/USER_GUIDE.md#read-aloud):** sentence-by-sentence speech with the spoken words marked, natural pauses, per-book pronunciations, and listening that keeps counting with the screen off.
 - **[Free books built in](docs/USER_GUIDE.md#adding-books):** download from Project Gutenberg or your OPDS catalogs (Calibre, Calibre-Web, Standard Ebooks), and enrich books with Goodreads details and quotes.
@@ -156,7 +156,7 @@ Follow the [step-by-step GitHub sync setup guide](docs/GITHUB_SYNC_SETUP.md) to 
 | [**Read aloud**](docs/USER_GUIDE.md#read-aloud) | Sentence-following Android TTS with chapter advance, selection start, natural pauses, per-book pronunciations, sleep timer, voice/speed/pitch controls, audio focus, headset/Bluetooth and notification controls; listening counts as reading time, even with the screen off |
 | [**Search**](docs/USER_GUIDE.md#search) | Full-text search across book text, metadata, highlights, notes and chapter names; exact phrases in quotes, results scoped by book or shelf, prefix matching and recent searches |
 | [**Statistics**](docs/USER_GUIDE.md#statistics-and-goals) | Week, month, year and all-time views compared with the previous period, bar or line charts, when you read (time of day, weekday, session length), most-read books, reading time per synced device, listened-versus-read time, streaks, daily/yearly goals, finished books, date-based activity, book-level reading history and storage used on the device |
-| [**Wear OS companion**](docs/USER_GUIDE.md#wear-os-companion) | Offline timers and page tracking for physical books on the watch, shared phone/watch timer controls, reading goals, a tile and a watch-face complication |
+
 | [**Widgets and shortcuts**](docs/USER_GUIDE.md#widgets-and-app-shortcuts) | Continue Reading with read-aloud play/pause, a responsive seven-day reading-time chart and shortcuts into key library destinations |
 | [**Backup**](docs/USER_GUIDE.md#backup-and-restore) | Manual portable ZIP backup/restore and automatic backups to a selected folder with daily, weekly or 30-day schedules and retention controls |
 | [**Diagnostics**](docs/USER_GUIDE.md#diagnostics-and-support) | Local crash and sync history, environment details, sensitive-data sanitization, copy/share actions and a one-tap developer support path |
@@ -221,7 +221,7 @@ The debug APK is written under `app/build/outputs/apk/debug/`.
 
 To build the companion too, run `./gradlew :app:assembleDebug :wear:assembleDebug`
 (or `.\gradlew.bat :app:assembleDebug :wear:assembleDebug` on Windows).
-Install `wear/build/outputs/apk/debug/wear-debug.apk` on the watch. Both apps must
+
 use the same signing certificate; see [installation and verification](docs/WEAR_OS.md#install-and-build).
 
 ### Release signing
@@ -251,8 +251,8 @@ Chromebooks) and `app-universal-release.apk` (all of them, larger).
 
 ```text
 app/                    Phone application shell and navigation
-wear/                   Wear OS physical-reading companion
-core/wear/              Shared timer, session and Data Layer protocol
+
+
 core/                   Database, settings, files, backup, sync, diagnostics, Home Library integration and design system
 feature/                Library, reader, discovery, notes, reminders, search, statistics, settings and onboarding
 reader/engine-api/      Reader engine contract
@@ -272,7 +272,7 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 - [User guide and detailed feature help](docs/USER_GUIDE.md)
 - [Documentation index](docs/README.md)
 - [Feature behavior and invariants](docs/FEATURES.md)
-- [Wear OS companion setup and use](docs/WEAR_OS.md)
+
 - [Changes since v0.93](docs/releases/v0.95.md)
 - [GitHub sync setup](docs/GITHUB_SYNC_SETUP.md)
 - [Architecture and implementation decisions](docs/DECISIONS.md)

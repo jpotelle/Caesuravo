@@ -25,4 +25,8 @@ class ReadingIntervalsTest {
     @Test fun invalidAndUnorderedWireIntervalsAreRejected() {
         listOf("0:2","2:1","1:4,3:5","1:2,1:2","garbage").forEach { assertFails { ReadingIntervals.decode(it) } }
     }
+    @Test fun clipsSessionDurationToDayAndActiveIntervals() {
+        assertEquals(20L, ReadingIntervals.clippedSeconds(0, 100000, 40, "10000:30000,70000:90000", 20000, 80000))
+        assertEquals(30L, ReadingIntervals.clippedSeconds(0, 100000, 50, null, 20000, 80000))
+    }
 }

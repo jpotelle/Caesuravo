@@ -1892,9 +1892,7 @@
     <string name="statistics_record_missing_date">Non enregistré</string>
     <string name="statistics_record_seconds">Temps de lecture enregistré : %1$d secondes</string>
     <string name="statistics_record_time">Temps de lecture enregistré : %1$s</string>
-    <string name="today_watch_connected">Montre connectée</string>
-    <string name="today_watch_disconnected">Montre déconnectée</string>
-    <string name="about_link_source">Code source</string>
+            <string name="about_link_source">Code source</string>
     <string name="about_link_guide">Guide</string>
     <string name="about_link_releases">Versions</string>
     <string name="share_card_image_options_book_title_hint">Pour cette image uniquement. Saisissez le titre dans n\'importe quelle écriture ; laissez vide pour utiliser l\'original.</string>
@@ -2032,8 +2030,7 @@
     <string name="privacy_leaves_catalogs">Project Gutenberg et catalogues en ligne</string>
     <string name="privacy_leaves_catalogs_detail">Navigation et téléchargements depuis Gutenberg et les serveurs de catalogue que vous ajoutez. Les serveurs locaux peuvent utiliser du HTTP non chiffré.</string>
     <string name="privacy_leaves_apps">Autres applications et votre montre</string>
-    <string name="privacy_leaves_apps_detail">Le texte que vous traduisez ou partagez va à l\'application choisie. La lecture de livres papier va à votre montre Wear OS associée. Home Library est uniquement lue.</string>
-    <string name="privacy_never_section">Jamais collecté</string>
+        <string name="privacy_never_section">Jamais collecté</string>
     <string name="privacy_never_detail">Pas de compte Caesuravo, pas de publicité, pas d\'analyse ni de suivi. Les rapports de plantage restent sur ce téléphone et ne le quittent que si vous les partagez.</string>
     <string name="settings_open_data_usage_title">Consommation de données</string>
     <string name="settings_open_data_usage_subtitle">Wi-Fi et données mobiles utilisés par Caesuravo et par chaque synchronisation.</string>

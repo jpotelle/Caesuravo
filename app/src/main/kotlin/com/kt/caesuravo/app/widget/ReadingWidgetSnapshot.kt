@@ -7,7 +7,7 @@ import com.kt.caesuravo.core.database.model.usesAutomaticCompletionThreshold
 import com.kt.caesuravo.core.database.model.isActiveForReading
 import com.kt.caesuravo.core.database.model.isFinished
 import com.kt.caesuravo.core.database.model.shownReadingPercent
-import com.kt.caesuravo.core.wear.WearDailyProgress
+import com.kt.caesuravo.core.common.ReadingIntervals
 import com.kt.caesuravo.feature.statistics.startOfWeek
 import java.time.DayOfWeek
 import java.time.Instant
@@ -46,7 +46,7 @@ internal fun readingWidgetTime(
         val first = boundaries.binarySearch(session.startedAt).let { if (it < 0) -it - 2 else it }
         for (index in first.coerceAtLeast(0) until seconds.size) {
             if (boundaries[index] >= session.endedAt) break
-            seconds[index] += WearDailyProgress.clippedSeconds(
+            seconds[index] += ReadingIntervals.clippedSeconds(
                 session.startedAt, session.endedAt, session.durationSeconds, session.activeIntervals,
                 boundaries[index], boundaries[index + 1],
             ).coerceAtLeast(0)

@@ -45,14 +45,14 @@ Caesuravo verlangt dafür weder ein Caesuravo-Konto noch zeigt es Werbung beim L
 
 Version 0.93 bringt eine neu gestaltete **Statistik** (Woche, Monat, Jahr und Gesamt im Vergleich mit dem vorigen Zeitraum, Balken- oder Liniendiagramm, wann du liest, meistgelesene Bücher, Lesezeit pro synchronisiertem Gerät sowie gehörte und gelesene Zeit), **mehrere Offline-Wörterbücher**, die nach der Sprache des Buches gewählt werden (Open English WordNet, GCIDE, Olam Englisch→Malayalam, über 300 zweisprachige FreeDict-Wörterbücher oder eigene StarDict-Dateien), und einen Bereich **Lernen**, der nur bewusst nachgeschlagene echte Wörter behält und ihre Bedeutungen zeigt. Siehe die [Änderungen seit v0.92](docs/releases/v0.93.md).
 
-Version **v0.93** enthält signierte APKs für Smartphone und Wear OS. Installiere `Vayana-v0.93.apk` auf dem Smartphone und `Vayana-WearOS-v0.93.apk` auf der Uhr; siehe [Wear-OS-Einrichtung](docs/WEAR_OS.md#install-and-build). Die Uhr erfasst Lesesitzungen für gedruckte Bücher; sie zeigt keine EPUB- oder PDF-Bücher an.
+
 
 ## Highlights
 
 - **[Ein echter E‑Ink-Modus](docs/USER_GUIDE.de.md#e-ink-and-accessibility):** keine Animation, Hardware-Blättertasten, seitenweise App-Bildschirme, getaktete Komplettaktualisierungen und eine Monochrom- oder Farbpalette für E‑Ink-Displays.
 - **[Lesen, das zum Lernen wird](docs/USER_GUIDE.de.md#dictionary-translation-and-vocabulary):** Tippe zweimal auf ein Wort für Offline-Definitionen aus Wörterbüchern, die nach der Sprache des Buches gewählt werden, auch mit der Bedeutung in deiner Sprache; behalte die Wörter, die du wirklich nachschlagen wolltest, wiederhole sie in Abständen und exportiere sie nach Anki.
 - **[Synchronisierung nach deinen Regeln](docs/USER_GUIDE.de.md#github-sync):** kein Caesuravo-Konto. Positionen, Sitzungen, Notizen, Bücher und Cover laufen über ein GitHub-Repository, das dir gehört; Bücher und Cover sind mit deiner Passphrase verschlüsselt.
-- **[Eine Bibliothek für jedes Buch](docs/USER_GUIDE.de.md#offline-physical-borrowed-and-other-books):** EPUB und PDF neben gedruckten, geliehenen und Hörbüchern, mit Seitenverfolgung, Rückgabe-Erinnerungen und einer [Wear-OS-Begleit-App](docs/WEAR_OS.md), die das Lesen auf Papier am Handgelenk misst.
+
 - **[Statistik, die etwas aussagt](docs/USER_GUIDE.de.md#statistics-and-goals):** wie diese Woche, dieser Monat oder dieses Jahr im Vergleich zum vorigen abschneidet, wann du liest, welche Bücher deine Zeit bekamen, wie viel du gehört hast und auf welchem Gerät.
 - **[Vorlesen, das dem Text folgt](docs/USER_GUIDE.de.md#read-aloud):** Satz für Satz mit markierten Wörtern, natürlichen Pausen, Aussprache pro Buch und Zuhören, das auch bei ausgeschaltetem Bildschirm weiterzählt.
 - **[Kostenlose Bücher eingebaut](docs/USER_GUIDE.de.md#adding-books):** lade aus Project Gutenberg oder deinen OPDS-Katalogen (Calibre, Calibre-Web, Standard Ebooks) und ergänze Bücher mit Goodreads-Details und -Zitaten.
@@ -163,7 +163,7 @@ Folge der [Schritt-für-Schritt-Anleitung zur GitHub-Synchronisierung](docs/GITH
 | [**Vorlesen**](docs/USER_GUIDE.de.md#read-aloud) | Satzbegleitende Android-TTS mit Kapitelwechsel, Start an der Auswahl, natürlichen Pausen, Aussprache pro Buch, Abschalttimer, Stimme/Geschwindigkeit/Tonhöhe, Audiofokus, Kopfhörer/Bluetooth und Benachrichtigungssteuerung; Zuhören zählt als Lesezeit, auch bei ausgeschaltetem Bildschirm |
 | [**Suche**](docs/USER_GUIDE.de.md#search) | Volltextsuche in Buchtext, Metadaten, Markierungen, Notizen und Kapitelnamen; exakte Wendungen in Anführungszeichen, Ergebnisse nach Buch oder Regal eingrenzbar, Präfixsuche und letzte Suchen |
 | [**Statistiken**](docs/USER_GUIDE.de.md#statistics-and-goals) | Woche, Monat, Jahr und Gesamt im Vergleich mit dem vorigen Zeitraum, Balken- oder Liniendiagramme, wann du liest (Tageszeit, Wochentag, Sitzungslänge), meistgelesene Bücher, Lesezeit pro synchronisiertem Gerät, gehörte und gelesene Zeit, Leseserien, tägliche/jährliche Ziele, gelesene Bücher, Aktivität nach Datum, Verlauf pro Buch und Speicherverbrauch auf dem Gerät |
-| [**Wear-OS-Begleit-App**](docs/USER_GUIDE.de.md#wear-os-companion) | Offline-Timer und Seitenverfolgung für gedruckte Bücher auf der Uhr, gemeinsame Timersteuerung auf Smartphone und Uhr, Leseziele, eine Kachel und eine Zifferblatt-Komplikation |
+
 | [**Widgets und Verknüpfungen**](docs/USER_GUIDE.de.md#widgets-and-app-shortcuts) | Weiterlesen mit Vorlesen/Wiedergabepause, anpassbares Sieben-Tage-Lesezeitdiagramm und Verknüpfungen zu wichtigen Bibliotheksbereichen |
 | [**Sicherung**](docs/USER_GUIDE.de.md#backup-and-restore) | Manuelle Sicherung/Wiederherstellung als übertragbares ZIP und automatische Sicherungen in einem gewählten Ordner, täglich, wöchentlich oder alle 30 Tage, mit Aufbewahrungseinstellungen |
 | [**Diagnose**](docs/USER_GUIDE.de.md#diagnostics-and-support) | Lokaler Absturz- und Synchronisierungsverlauf, Umgebungsdetails, Bereinigung sensibler Daten, Kopieren/Teilen und Entwickler-Support mit einem Tippen |
@@ -236,7 +236,7 @@ Die Debug-APK liegt unter `app/build/outputs/apk/debug/`.
 
 Um auch die Begleit-App zu erstellen, führe `./gradlew :app:assembleDebug :wear:assembleDebug` aus
 (oder `.\gradlew.bat :app:assembleDebug :wear:assembleDebug` unter Windows).
-Installiere `wear/build/outputs/apk/debug/wear-debug.apk` auf der Uhr. Beide Apps müssen
+
 dasselbe Signaturzertifikat nutzen; siehe [Installation und Prüfung](docs/WEAR_OS.md#install-and-build).
 
 <a id="release-signing"></a>
@@ -266,8 +266,8 @@ Ohne externen Pfad sucht der Build im Repository-Stamm nach einer von Git ignori
 
 ```text
 app/                    Smartphone-Anwendungsrahmen und Navigation
-wear/                   Wear-OS-Begleit-App für gedruckte Bücher
-core/wear/              Gemeinsamer Zeitmesser, Sitzungen und Data-Layer-Protokoll
+
+
 core/                   Datenbank, Einstellungen, Dateien, Sicherung, Synchronisierung, Diagnose, Home-Library-Integration und Designsystem
 feature/                Bibliothek, Reader, Entdeckung, Notizen, Erinnerungen, Suche, Statistiken, Einstellungen und Ersteinrichtung
 reader/engine-api/      Schnittstellenvertrag des Lesemotors
@@ -289,7 +289,7 @@ Die App verwendet Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, Wo
 - [Benutzerhandbuch und ausführliche Funktionshilfe](docs/USER_GUIDE.de.md)
 - [Dokumentationsübersicht](docs/README.md)
 - [Funktionsverhalten und Invarianten](docs/FEATURES.md)
-- [Einrichtung und Nutzung der Wear-OS-Begleit-App](docs/WEAR_OS.md)
+
 - [Änderungen seit v0.92](docs/releases/v0.93.md)
 - [GitHub-Synchronisierung einrichten](docs/GITHUB_SYNC_SETUP.md)
 - [Architektur- und Implementierungsentscheidungen](docs/DECISIONS.md)

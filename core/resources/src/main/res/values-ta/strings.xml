@@ -1870,9 +1870,7 @@
     <string name="statistics_record_missing_date">பதிவாகவில்லை</string>
     <string name="statistics_record_seconds">பதிவான வாசிப்பு நேரம்: %1$d வினாடிகள்</string>
     <string name="statistics_record_time">பதிவான வாசிப்பு நேரம்: %1$s</string>
-    <string name="today_watch_connected">கடிகாரம் இணைக்கப்பட்டது</string>
-    <string name="today_watch_disconnected">கடிகாரம் துண்டிக்கப்பட்டது</string>
-    <string name="about_link_source">மூலக் குறியீடு</string>
+            <string name="about_link_source">மூலக் குறியீடு</string>
     <string name="about_link_guide">வழிகாட்டி</string>
     <string name="about_link_releases">பதிப்புகள்</string>
     <string name="share_card_image_options_book_title_hint">இந்தப் படத்துக்கு மட்டும். எந்த எழுத்துமுறையிலும் தலைப்பை உள்ளிடலாம்; மூலத் தலைப்பைப் பயன்படுத்தக் காலியாக விடுங்கள்.</string>
@@ -2008,8 +2006,7 @@
     <string name="privacy_leaves_catalogs">Project Gutenberg மற்றும் ஆன்லைன் அட்டவணைகள்</string>
     <string name="privacy_leaves_catalogs_detail">Gutenberg மற்றும் நீங்கள் சேர்க்கும் அட்டவணைச் சேவையகங்களிலிருந்து உலாவலும் பதிவிறக்கங்களும். உள்ளூர் சேவையகங்கள் மறையாக்கமற்ற HTTP-ஐப் பயன்படுத்தலாம்.</string>
     <string name="privacy_leaves_apps">பிற ஆப்களும் உங்கள் கடிகாரமும்</string>
-    <string name="privacy_leaves_apps_detail">நீங்கள் மொழிபெயர்க்கும் அல்லது பகிரும் உரை நீங்கள் தேர்ந்தெடுக்கும் ஆப்புக்குச் செல்லும். அச்சு நூல் வாசிப்பு இணைக்கப்பட்ட Wear OS கடிகாரத்துக்குச் செல்லும். Home Library-இலிருந்து படிக்க மட்டுமே செய்யப்படும்.</string>
-    <string name="privacy_never_section">ஒருபோதும் சேகரிக்கப்படாதவை</string>
+        <string name="privacy_never_section">ஒருபோதும் சேகரிக்கப்படாதவை</string>
     <string name="privacy_never_detail">Caesuravo கணக்கு இல்லை, விளம்பரங்கள் இல்லை, பகுப்பாய்வோ கண்காணிப்போ இல்லை. செயலிழப்பு அறிக்கைகள் இந்தத் தொலைபேசியில் வைக்கப்படும்; நீங்கள் பகிர்ந்தால் மட்டுமே வெளியேறும்.</string>
     <string name="settings_open_data_usage_title">தரவுப் பயன்பாடு</string>
     <string name="settings_open_data_usage_subtitle">Caesuravo-வும் ஒவ்வொரு ஒத்திசைவும் பயன்படுத்திய Wi-Fi, மொபைல் தரவு.</string>

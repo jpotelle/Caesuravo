@@ -6,7 +6,6 @@
 
 Ce guide décrit les fonctionnalités disponibles dans Caesuravo 0.93 et explique les procédures les plus courantes de lecture, de bibliothèque, de sauvegarde, de synchronisation et d’assistance. Caesuravo est un lecteur Android EPUB et PDF qui privilégie le stockage local. Il suit également les livres papier, empruntés, audio et autres livres sans nécessiter de fichier numérique.
 
-> **Version 0.93 :** Téléchargez les deux APK signés sur la [page de la version](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) pour le [compagnon Wear OS](WEAR_OS.md). Consultez les [notes de version](releases/v0.93.md) pour les changements depuis la v0.92.
 
 > Les captures de ce guide proviennent d’un appareil de développement utilisant des livres du domaine public de Project Gutenberg. La disposition des écrans peut varier selon leur taille, la version Android, le thème, la langue et les paramètres E-Ink.
 
@@ -26,7 +25,6 @@ Ce guide décrit les fonctionnalités disponibles dans Caesuravo 0.93 et expliqu
 - [Lecture à voix haute](#read-aloud)
 - [Recherche](#search)
 - [Statistiques et objectifs](#statistics-and-goals)
-- [Compagnon Wear OS](#wear-os-companion)
 - [Widgets et raccourcis de l’application](#widgets-and-app-shortcuts)
 - [Sauvegarde et restauration](#backup-and-restore)
 - [Synchronisation GitHub](#github-sync)
@@ -417,11 +415,7 @@ Les statistiques reposent sur l’activité enregistrée par Caesuravo. Les séa
   <sub>Activité de lecture, objectifs, totaux de la bibliothèque et utilisation du stockage.</sub>
 </p>
 
-<a id="wear-os-companion"></a>
 
-## Compagnon Wear OS
-
-Le compagnon suit la lecture de livres papier sur Wear OS 3+, avec les services Google Play et un téléphone Android associé. Configurez-le avec des compilations actuelles compatibles pour téléphone et montre en suivant le [guide Wear OS](WEAR_OS.md#install-and-build).
 
 1. Ajoutez un livre papier sur le téléphone et marquez-le comme lecture en cours.
 2. Ouvrez Caesuravo sur la montre et choisissez **Synchroniser avec le téléphone** (Sync with phone) pour mettre vos livres en cache.

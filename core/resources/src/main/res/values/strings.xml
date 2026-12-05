@@ -6,9 +6,7 @@
     <string name="statistics_record_missing_date">Not recorded</string>
     <string name="statistics_record_seconds">Recorded reading time: %1$d seconds</string>
     <string name="statistics_record_time">Recorded reading time: %1$s</string>
-    <string name="today_watch_connected">Watch connected</string>
-    <string name="today_watch_disconnected">Watch disconnected</string>
-    <string name="app_name">Caesuravo</string>
+            <string name="app_name">Caesuravo</string>
     <string name="app_tagline">read, undisturbed.</string>
     <string name="about_version">v%1$s  ·  Build %2$s</string>
     <string name="about_credit">From the Labs of RJ | Vibe Coded</string>
@@ -1112,7 +1110,7 @@
     <string name="privacy_leaves_catalogs">Project Gutenberg and online catalogs</string>
     <string name="privacy_leaves_catalogs_detail">Catalog browsing and downloads from Gutenberg and the catalog servers you add. Local servers may use plain HTTP.</string>
     <string name="privacy_leaves_apps">Other apps and your watch</string>
-    <string name="privacy_leaves_apps_detail">Text you translate or share goes to the app you pick. Physical-book reading goes to your paired Wear OS watch. Home Library is only read from.</string>
+    <string name="privacy_leaves_apps_detail">Text you translate or share goes to the app you pick. Home Library is only read from.</string>
     <string name="privacy_never_section">Never collected</string>
     <string name="privacy_never_detail">No Caesuravo account, no ads, no analytics or tracking. Crash reports are kept on this phone and only leave it if you share them.</string>
     <string name="settings_open_data_usage_title">Data usage</string>

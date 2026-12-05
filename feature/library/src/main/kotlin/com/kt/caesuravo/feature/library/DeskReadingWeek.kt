@@ -1,7 +1,7 @@
 package com.kt.caesuravo.feature.library
 
 import com.kt.caesuravo.core.database.model.ReadingSession
-import com.kt.caesuravo.core.wear.WearDailyProgress
+import com.kt.caesuravo.core.common.ReadingIntervals
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -16,6 +16,6 @@ internal fun deskReadingWeek(sessions: List<ReadingSession>, today: LocalDate, z
         val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
         val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
         DeskReadingDay(date, sessions.sumOf {
-            WearDailyProgress.clippedSeconds(it.startedAt, it.endedAt, it.durationSeconds, it.activeIntervals, start, end)
+            ReadingIntervals.clippedSeconds(it.startedAt, it.endedAt, it.durationSeconds, it.activeIntervals, start, end)
         })
     }

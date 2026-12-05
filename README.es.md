@@ -45,14 +45,14 @@ Caesuravo lo hace sin exigir una cuenta de Caesuravo ni mostrar anuncios mientra
 
 La versión 0.93 incluye una pantalla de **Estadísticas** rediseñada (semana, mes, año y todo, comparados con el periodo anterior, gráfico de barras o de líneas, cuándo lees, libros más leídos, tiempo de lectura por dispositivo sincronizado y tiempo escuchado frente a leído), **varios diccionarios sin conexión** elegidos según el idioma del libro (Open English WordNet, GCIDE, Olam inglés→malayalam, más de 300 diccionarios bilingües de FreeDict o tus propios archivos StarDict) y una pantalla **Aprender** que solo guarda las consultas intencionadas de palabras reales y muestra sus significados. Consulta los [cambios desde v0.92](docs/releases/v0.93.md).
 
-La versión **v0.93** incluye APK firmados para teléfono y Wear OS. Instala `Vayana-v0.93.apk` en el teléfono y `Vayana-WearOS-v0.93.apk` en el reloj; consulta la [configuración de Wear OS](docs/WEAR_OS.md#install-and-build). El reloj registra sesiones de lectura de libros físicos; no muestra libros EPUB ni PDF.
+
 
 ## Lo más destacado
 
 - **[Un verdadero modo E‑Ink](docs/USER_GUIDE.es.md#e-ink-and-accessibility):** sin animaciones, con teclas físicas de página, pantallas de la aplicación por páginas, refrescos completos periódicos y una paleta monocromática o en color pensada para pantallas E‑Ink.
 - **[Una lectura que se convierte en aprendizaje](docs/USER_GUIDE.es.md#dictionary-translation-and-vocabulary):** toca dos veces una palabra para ver definiciones sin conexión de diccionarios elegidos según el idioma del libro, también con su significado en tu idioma; conserva las palabras que de verdad querías consultar, repásalas con repetición espaciada y expórtalas a Anki.
 - **[Sincronización a tu manera](docs/USER_GUIDE.es.md#github-sync):** sin cuenta de Caesuravo. Posiciones, sesiones, notas, libros y portadas se sincronizan mediante un repositorio de GitHub que es tuyo, con libros y portadas cifrados con tu frase de contraseña.
-- **[Una biblioteca para cada libro](docs/USER_GUIDE.es.md#offline-physical-borrowed-and-other-books):** EPUB y PDF junto a libros físicos, prestados y audiolibros, con seguimiento de páginas, recordatorios de devolución y una [aplicación complementaria para Wear OS](docs/WEAR_OS.md) que mide la lectura en papel desde la muñeca.
+
 - **[Estadísticas que dicen algo](docs/USER_GUIDE.es.md#statistics-and-goals):** cómo se compara esta semana, este mes o este año con el anterior, cuándo lees, a qué libros dedicaste tu tiempo, cuánto escuchaste y en qué dispositivo.
 - **[Lectura en voz alta que sigue el texto](docs/USER_GUIDE.es.md#read-aloud):** frase por frase con las palabras marcadas, pausas naturales, pronunciaciones por libro y una escucha que sigue contando con la pantalla apagada.
 - **[Libros gratuitos integrados](docs/USER_GUIDE.es.md#adding-books):** descarga desde Project Gutenberg o tus catálogos OPDS (Calibre, Calibre-Web, Standard Ebooks) y completa los libros con datos y citas de Goodreads.
@@ -163,7 +163,7 @@ Sigue la [guía paso a paso de sincronización con GitHub](docs/GITHUB_SYNC_SETU
 | [**Lectura en voz alta**](docs/USER_GUIDE.es.md#read-aloud) | TTS de Android que sigue las frases, avanza de capítulo, comienza desde la selección y ofrece pausas naturales, pronunciaciones por libro, temporizador, controles de voz/velocidad/tono, foco de audio, auriculares/Bluetooth y notificaciones; escuchar cuenta como tiempo de lectura, incluso con la pantalla apagada |
 | [**Búsqueda**](docs/USER_GUIDE.es.md#search) | Búsqueda de texto completo en el texto de los libros, metadatos, resaltados, notas y capítulos; frases exactas entre comillas, resultados por libro o estantería, coincidencia por prefijo y búsquedas recientes |
 | [**Estadísticas**](docs/USER_GUIDE.es.md#statistics-and-goals) | Vistas de semana, mes, año y todo comparadas con el periodo anterior, gráficos de barras o de líneas, cuándo lees (hora del día, día de la semana, duración de sesión), libros más leídos, tiempo de lectura por dispositivo sincronizado, tiempo escuchado frente a leído, rachas, objetivos diarios/anuales, libros terminados, actividad por fecha, historial por libro y almacenamiento usado en el dispositivo |
-| [**Complemento para Wear OS**](docs/USER_GUIDE.es.md#wear-os-companion) | Temporizadores sin conexión y seguimiento de páginas de libros físicos en el reloj, controles de temporizador compartidos entre teléfono y reloj, objetivos de lectura, una tarjeta y una complicación para la esfera |
+
 | [**Widgets y accesos directos**](docs/USER_GUIDE.es.md#widgets-and-app-shortcuts) | Continuar leyendo con reproducción/pausa de lectura en voz alta, gráfico adaptable de siete días de tiempo de lectura y accesos directos a destinos principales de la biblioteca |
 | [**Copias de seguridad**](docs/USER_GUIDE.es.md#backup-and-restore) | Copias/restauración manuales mediante ZIP portable y copias automáticas en una carpeta elegida, con frecuencia diaria, semanal o cada 30 días y controles de conservación |
 | [**Diagnóstico**](docs/USER_GUIDE.es.md#diagnostics-and-support) | Historial local de cierres inesperados y sincronización, detalles del entorno, ocultación de datos sensibles, copiar/compartir y acceso al soporte del desarrollador con un toque |
@@ -236,7 +236,7 @@ El APK de depuración se genera en `app/build/outputs/apk/debug/`.
 
 Para compilar también la aplicación del reloj, ejecuta `./gradlew :app:assembleDebug :wear:assembleDebug`
 (o `.\gradlew.bat :app:assembleDebug :wear:assembleDebug` en Windows).
-Instala `wear/build/outputs/apk/debug/wear-debug.apk` en el reloj. Ambas aplicaciones deben
+
 usar el mismo certificado de firma; consulta [instalación y verificación](docs/WEAR_OS.md#install-and-build).
 
 <a id="release-signing"></a>
@@ -266,8 +266,8 @@ Si no se indica una ruta externa, la compilación busca un archivo `keystore.pro
 
 ```text
 app/                    Estructura de la aplicación del teléfono y navegación
-wear/                   Aplicación complementaria Wear OS para lectura física
-core/wear/              Temporizador, sesiones y protocolo Data Layer compartidos
+
+
 core/                   Base de datos, ajustes, archivos, copias, sincronización, diagnóstico, integración Home Library y sistema de diseño
 feature/                Biblioteca, lector, descubrimiento, notas, recordatorios, búsqueda, estadísticas, ajustes y configuración inicial
 reader/engine-api/      Contrato del motor de lectura
@@ -289,7 +289,7 @@ La aplicación usa Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, W
 - [Guía de usuario y ayuda detallada de funciones](docs/USER_GUIDE.es.md)
 - [Índice de documentación](docs/README.md)
 - [Comportamiento de las funciones y reglas invariantes](docs/FEATURES.md)
-- [Configuración y uso de la aplicación Wear OS](docs/WEAR_OS.md)
+
 - [Cambios desde v0.92](docs/releases/v0.93.md)
 - [Configuración de sincronización con GitHub](docs/GITHUB_SYNC_SETUP.md)
 - [Decisiones de arquitectura e implementación](docs/DECISIONS.md)

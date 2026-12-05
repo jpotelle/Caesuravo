@@ -4,6 +4,13 @@ data class ReadingInterval(val start: Long, val end: Long)
 
 /** Epoch-millisecond intervals; empty is known zero time, null means legacy/unknown pause placement. */
 object ReadingIntervals {
+    fun clippedSeconds(started: Long, ended: Long, seconds: Long, intervals: String?, start: Long, end: Long): Long {
+        if (intervals != null) return decode(intervals).sumOf {
+            (minOf(it.end, end) - maxOf(it.start, start)).coerceAtLeast(0)
+        } / 1000
+        val overlap = (minOf(ended, end) - maxOf(started, start)).coerceAtLeast(0)
+        return if (ended <= started) 0 else (seconds * overlap.toDouble() / (ended - started)).toLong()
+    }
     fun decode(text: String): List<ReadingInterval> {
         require(text.length <= 60_000)
         if (text.isEmpty()) return emptyList()

@@ -138,7 +138,6 @@ tasks.configureEach {
 }
 
 dependencies {
-    implementation(project(":core:wear"))
     // The debug-only adb trigger for text recognition (OcrSpikeReceiver); the feature itself comes in with the reader.
     debugImplementation(project(":format:ocr"))
     testImplementation(kotlin("test"))
@@ -177,4 +176,5 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     // Installs app/src/main/baseline-prof.txt on first launch, including for APKs sideloaded from GitHub releases.
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.androidx.work.runtime.ktx)
 }

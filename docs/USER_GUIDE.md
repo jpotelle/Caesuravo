@@ -4,7 +4,6 @@
 
 This guide describes the features available in Caesuravo 0.93 and explains the most common reading, library, backup, sync, and support workflows. Caesuravo is a local-first Android reader for EPUB and PDF books. It also tracks physical, borrowed, audiobook, and other offline books without requiring a digital file.
 
-> **Release 0.93:** Download both signed APKs from the [release page](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) for the [Wear OS companion](WEAR_OS.md). See the [release notes](releases/v0.93.md) for changes since v0.92.
 
 > Screenshots in this guide were captured from a development device using public-domain Project Gutenberg books. Screen layout can vary with display size, Android version, theme, language, and E-Ink settings.
 
@@ -22,7 +21,6 @@ This guide describes the features available in Caesuravo 0.93 and explains the m
 - [Read aloud](#read-aloud)
 - [Search](#search)
 - [Statistics and goals](#statistics-and-goals)
-- [Wear OS companion](#wear-os-companion)
 - [Widgets and app shortcuts](#widgets-and-app-shortcuts)
 - [Backup and restore](#backup-and-restore)
 - [GitHub sync](#github-sync)
@@ -381,9 +379,7 @@ Statistics are based on activity recorded by Caesuravo. Sessions synced from ano
   <sub>Reading activity, goals, library totals, and storage use.</sub>
 </p>
 
-## Wear OS companion
 
-The companion tracks physical-book reading on Wear OS 3+ with Google Play services and a paired Android phone. Set it up with matching current phone and watch builds using the [Wear OS guide](WEAR_OS.md#install-and-build).
 
 1. Add a physical book on the phone and mark it as currently reading.
 2. Open Caesuravo on the watch and choose **Sync with phone** to cache your books.
@@ -393,7 +389,6 @@ The companion tracks physical-book reading on Wear OS 3+ with Google Play servic
 
 A timer running on the phone can also appear on the watch, where you can pause, resume, stop and update its page. Remote actions wait for the owning device to acknowledge them; an offline timer display is not confirmation that a command was applied. The phone also supports controls for a watch-owned timer.
 
-Use **Reading goals** for a daily target or session reminder, and **Vibration** for haptics. The companion includes an ambient display, a reading tile and a watch-face complication. For page conflicts, overlap review, reboot recovery and connection indicators, see the [complete companion guide](WEAR_OS.md).
 
 The watch does not open ebook files. Its companion connection uses Google's Data Layer, independently of optional GitHub sync.
 

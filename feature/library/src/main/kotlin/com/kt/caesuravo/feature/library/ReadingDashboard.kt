@@ -18,7 +18,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Spellcheck
-import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -48,8 +47,6 @@ import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.filesystem.ResolvedBooks
 import com.kt.caesuravo.core.resources.R
-import com.kt.caesuravo.core.wear.WearSyncRules
-import com.kt.caesuravo.core.wear.companionConnection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -184,8 +181,6 @@ internal fun TodayCard(showContinue: Boolean = true, onGoal: (() -> Unit)? = nul
     val loadedState by viewModel.today.collectAsStateWithLifecycle()
     val state = if (showContinue) loadedState else loadedState.copy(current = null)
     val context = LocalContext.current.applicationContext
-    val watchConnection = remember(context) { companionConnection(context, WearSyncRules.WATCH) }
-    val watchConnected by watchConnection.collectAsStateWithLifecycle(initialValue = false)
     var optionsExpanded by remember { mutableStateOf(false) }
     val controlSize = if (LocalDisplayProfile.current == DisplayProfile.E_INK) Sizes.touchTargetEink else Sizes.touchTarget
     val hasGoal = state.goal > 0
@@ -206,7 +201,7 @@ internal fun TodayCard(showContinue: Boolean = true, onGoal: (() -> Unit)? = nul
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 DeskHeroSummary(state.minutes, state.goal, onGoal, Modifier.weight(1f),
-                    verticalGap = heroPreferences.verticalGapDp.dp, watchConnected = watchConnected)
+                    verticalGap = heroPreferences.verticalGapDp.dp)
                 Spacer(Modifier.width(Spacing.sm))
                 Box {
                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest,

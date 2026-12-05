@@ -1892,9 +1892,7 @@
     <string name="statistics_record_missing_date">Não registrado</string>
     <string name="statistics_record_seconds">Tempo de leitura registrado: %1$d segundos</string>
     <string name="statistics_record_time">Tempo de leitura registrado: %1$s</string>
-    <string name="today_watch_connected">Relógio conectado</string>
-    <string name="today_watch_disconnected">Relógio desconectado</string>
-    <string name="about_link_source">Código-fonte</string>
+            <string name="about_link_source">Código-fonte</string>
     <string name="about_link_guide">Guia</string>
     <string name="about_link_releases">Versões</string>
     <string name="share_card_image_options_book_title_hint">Só para esta imagem. Digite o título em qualquer escrita; deixe em branco para usar o original.</string>
@@ -2032,8 +2030,7 @@
     <string name="privacy_leaves_catalogs">Project Gutenberg e catálogos online</string>
     <string name="privacy_leaves_catalogs_detail">Navegação e downloads do Gutenberg e dos servidores de catálogo que você adicionar. Servidores locais podem usar HTTP sem criptografia.</string>
     <string name="privacy_leaves_apps">Outros apps e seu relógio</string>
-    <string name="privacy_leaves_apps_detail">O texto que você traduz ou compartilha vai para o app que escolher. A leitura de livros físicos vai para seu relógio Wear OS pareado. Da Home Library os dados são apenas lidos.</string>
-    <string name="privacy_never_section">Nunca coletado</string>
+        <string name="privacy_never_section">Nunca coletado</string>
     <string name="privacy_never_detail">Sem conta Caesuravo, sem anúncios, sem análises ou rastreamento. Os relatórios de falhas ficam neste celular e só saem dele se você os compartilhar.</string>
     <string name="settings_open_data_usage_title">Uso de dados</string>
     <string name="settings_open_data_usage_subtitle">Wi-Fi e dados móveis usados pelo Caesuravo e por cada sincronização.</string>
