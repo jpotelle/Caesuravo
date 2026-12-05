@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.core.database"
+    namespace = "com.kt.caesuravo.core.database"
 }
 
 room {

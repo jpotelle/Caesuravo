@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.reader"
+    namespace = "com.kt.caesuravo.feature.reader"
 }
 
 dependencies {

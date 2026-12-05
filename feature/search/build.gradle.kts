@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.search"
+    namespace = "com.kt.caesuravo.feature.search"
 }
 
 dependencies {

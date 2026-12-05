@@ -23,7 +23,7 @@ val releaseKeystoreProperties = Properties().apply {
 val releaseSigningConfigured = releaseKeystorePropertiesFile.exists()
 
 android {
-    namespace = "com.vayana.app"
+    namespace = "com.kt.caesuravo.app"
 
     // Lists the translated languages (values-*) for Android 13+ per-app language settings.
     androidResources {

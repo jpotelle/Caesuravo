@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.statistics"
+    namespace = "com.kt.caesuravo.feature.statistics"
 }
 
 dependencies {

@@ -8,7 +8,7 @@ val signingFile = providers.gradleProperty("VAYANA_KEYSTORE_PROPERTIES")
 val signing = Properties().apply { if (signingFile.exists()) signingFile.inputStream().use(::load) }
 
 android {
-    namespace = "com.vayana.wear"
+    namespace = "com.kt.caesuravo.wear"
     defaultConfig {
         // Data Layer requires the phone package identity and signing key.
         applicationId = "com.kt.caesuravo"

@@ -10,7 +10,7 @@
 
     <application>
         <service
-            android:name="com.vayana.feature.library.PhysicalReadingTimerService"
+            android:name="com.kt.caesuravo.feature.library.PhysicalReadingTimerService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
@@ -18,7 +18,7 @@
                 android:value="User-started physical-book reading stopwatch with lock-screen controls" />
         </service>
         <receiver
-            android:name="com.vayana.feature.library.PhysicalReadingTimerBootReceiver"
+            android:name="com.kt.caesuravo.feature.library.PhysicalReadingTimerBootReceiver"
             android:enabled="true"
             android:exported="false">
             <intent-filter>

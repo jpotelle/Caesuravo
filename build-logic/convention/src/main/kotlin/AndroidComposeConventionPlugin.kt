@@ -1,5 +1,5 @@
 import com.android.build.api.dsl.CommonExtension
-import com.vayana.buildlogic.convention.libs
+import com.kt.caesuravo.buildlogic.convention.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies

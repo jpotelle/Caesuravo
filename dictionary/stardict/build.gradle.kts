@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.dictionary.stardict"
+    namespace = "com.kt.caesuravo.dictionary.stardict"
 }
 
 dependencies {

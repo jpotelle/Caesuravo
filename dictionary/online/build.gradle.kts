@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.dictionary.online"
+    namespace = "com.kt.caesuravo.dictionary.online"
 }
 
 dependencies {

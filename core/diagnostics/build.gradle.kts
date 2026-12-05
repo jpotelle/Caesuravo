@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.core.diagnostics"
+    namespace = "com.kt.caesuravo.core.diagnostics"
 }
 
 dependencies {

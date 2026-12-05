@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.onboarding"
+    namespace = "com.kt.caesuravo.feature.onboarding"
 }
 
 dependencies {

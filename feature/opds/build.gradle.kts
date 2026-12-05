@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.opds"
+    namespace = "com.kt.caesuravo.feature.opds"
 }
 
 dependencies {

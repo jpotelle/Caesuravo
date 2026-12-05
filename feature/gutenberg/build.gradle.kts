@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.gutenberg"
+    namespace = "com.kt.caesuravo.feature.gutenberg"
 }
 
 dependencies {

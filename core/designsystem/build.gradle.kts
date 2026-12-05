@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.core.designsystem"
+    namespace = "com.kt.caesuravo.core.designsystem"
 
     androidResources.enable = true
 }

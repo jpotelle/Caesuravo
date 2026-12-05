@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.format.pdf"
+    namespace = "com.kt.caesuravo.format.pdf"
 }
 
 dependencies {

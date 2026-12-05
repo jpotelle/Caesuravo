@@ -1,6 +1,6 @@
 plugins { id("vayana.android.library") }
 
-android { namespace = "com.vayana.core.wear" }
+android { namespace = "com.kt.caesuravo.core.wear" }
 
 dependencies {
     api(project(":core:common"))

@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.help"
+    namespace = "com.kt.caesuravo.feature.help"
 }

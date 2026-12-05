@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.core.homelibrary"
+    namespace = "com.kt.caesuravo.core.homelibrary"
 }
 
 dependencies {

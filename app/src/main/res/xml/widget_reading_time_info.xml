@@ -16,5 +16,5 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="3600000"
     android:widgetCategory="home_screen"
-    android:configure="com.vayana.app.widget.WidgetConfigureActivity"
+    android:configure="com.kt.caesuravo.app.widget.WidgetConfigureActivity"
     android:widgetFeatures="reconfigurable|configuration_optional" />

@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.baselineprofile"
+    namespace = "com.kt.caesuravo.baselineprofile"
     compileSdk = 37
 
     defaultConfig {

@@ -32,7 +32,7 @@ Tesseract 5.5, pages rendered at 300 dpi, one core of a desktop PC:
 - APK: +7.6 MB of native libraries per ABI (`libtesseract` 4.2, `libleptonica` 2.9, `libjpeg`, `libpngx`), +19 MB
   for the universal APK with three ABIs. All four are 16 KB page-aligned (`zipalign -c -P 16` passes; LOAD segments
   aligned to 0x4000).
-- Trigger (debug builds): `adb shell am broadcast -n com.vayana.app/.debug.OcrSpikeReceiver --es pdf <path>
+- Trigger (debug builds): `adb shell am broadcast -n com.kt.caesuravo.app/.debug.OcrSpikeReceiver --es pdf <path>
   --es pages 10,12 [--es lang mal] [--ei threads 2]`, models in `files/ocr-models/tessdata/`; logs under `OcrSpike`.
 
 ## Design

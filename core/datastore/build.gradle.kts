@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.core.datastore"
+    namespace = "com.kt.caesuravo.core.datastore"
 }
 
 dependencies {

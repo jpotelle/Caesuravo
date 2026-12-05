@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.reminders"
+    namespace = "com.kt.caesuravo.feature.reminders"
 }
 
 dependencies {

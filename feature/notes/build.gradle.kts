@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.feature.notes"
+    namespace = "com.kt.caesuravo.feature.notes"
 }
 
 dependencies {

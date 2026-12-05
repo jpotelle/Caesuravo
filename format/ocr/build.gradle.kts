@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.format.ocr"
+    namespace = "com.kt.caesuravo.format.ocr"
 }
 
 dependencies {

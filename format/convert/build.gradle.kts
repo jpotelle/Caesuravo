@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.format.convert"
+    namespace = "com.kt.caesuravo.format.convert"
 }

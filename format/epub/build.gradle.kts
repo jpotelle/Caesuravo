@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vayana.format.epub"
+    namespace = "com.kt.caesuravo.format.epub"
     defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 }
 
