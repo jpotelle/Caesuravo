@@ -6,6 +6,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.vayana.app.AppRuntimeIdentifiers
 import com.vayana.app.MainActivity
 import com.vayana.app.R
 import com.vayana.core.common.ApplicationScope
@@ -92,9 +93,9 @@ class AppShortcuts @Inject constructor(
     private fun intent(action: String) = Intent(context, MainActivity::class.java).setAction(action)
 
     companion object {
-        const val ActionFreeBooks = "com.vayana.app.FREE_BOOKS"
-        const val ActionSearch = "com.vayana.app.SEARCH"
-        const val ActionStatistics = "com.vayana.app.STATISTICS"
+        val ActionFreeBooks = AppRuntimeIdentifiers.freeBooksAction
+        val ActionSearch = AppRuntimeIdentifiers.searchAction
+        val ActionStatistics = AppRuntimeIdentifiers.statisticsAction
         private const val IdContinue = "continue_reading"
         private const val IdFreeBooks = "free_books"
         private const val IdSearch = "search"

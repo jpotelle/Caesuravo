@@ -4,9 +4,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <permission
-        android:name="com.vayana.app.permission.SEND_READING_WIDGET_UPDATE"
+        android:name="${applicationId}.permission.SEND_READING_WIDGET_UPDATE"
         android:protectionLevel="signature" />
-    <uses-permission android:name="com.vayana.app.permission.SEND_READING_WIDGET_UPDATE" />
+    <uses-permission android:name="${applicationId}.permission.SEND_READING_WIDGET_UPDATE" />
 
     <!-- Online catalogs on the home network (Calibre, a NAS): Android 17 blocks local addresses without it. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
@@ -34,7 +34,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Vayana">
 
-        <!-- Styles every Vayana widget; launched by the home screen when adding or editing one. -->
+        <!-- Styles every Caesuravo widget; launched by the home screen when adding or editing one. -->
         <service android:name=".wear.PhoneWearListenerService" android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
@@ -120,7 +120,7 @@
 
         <provider
             android:name=".widget.ReadingWidgetProvider"
-            android:authorities="com.vayana.app.readingwidget"
+            android:authorities="${applicationId}.readingwidget"
             android:exported="true"
             android:grantUriPermissions="false" />
 

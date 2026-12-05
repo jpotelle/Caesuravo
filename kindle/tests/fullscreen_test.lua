@@ -20,16 +20,16 @@ package.loaded["ui/uimanager"]={close=function(_,w)closed[#closed+1]=w end,setDi
 package.loaded["ui/widget/verticalgroup"]=widget("vgroup")
 package.loaded["ui/widget/verticalspan"]=widget("vspan")
 local F=LoadFullScreen()
-assert(F.contentWidth()==1072-16 and F.availableHeight("Vayana","0 books")==1448-100-16)
+assert(F.contentWidth()==1072-16 and F.availableHeight("Caesuravo","0 books")==1448-100-16)
 assert(F.measure({{},{},{}})==120)
 local events={}
-local page=F:new{title="Vayana",subtitle="3 books",buttons={{{text="A"}}},
+local page=F:new{title="Caesuravo",subtitle="3 books",buttons={{{text="A"}}},
  close_callback=function()events.closed=true end,next_page=function()events.next=true end,previous_page=function()events.previous=true end}
 assert(page.covers_fullscreen and page.dimen.w==1072 and page.dimen.h==1448 and page.ges_events.Swipe)
 local frame=page[1]
 assert(frame.kind=="frame" and frame.width==1072 and frame.height==1448 and frame.bordersize==0)
 local group=frame[1]
-assert(group[1].kind=="titlebar" and group[1].title=="Vayana" and group[1].subtitle=="3 books" and group[1].with_bottom_line)
+assert(group[1].kind=="titlebar" and group[1].title=="Caesuravo" and group[1].subtitle=="3 books" and group[1].with_bottom_line)
 assert(group[3]==page.buttontable and page.buttontable.width==1072-16 and page.buttontable.show_parent==page)
 assert(page:onSwipe(nil,{direction="west"}) and events.next)
 assert(page:onSwipe(nil,{direction="east"}) and events.previous)

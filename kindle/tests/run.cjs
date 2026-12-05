@@ -73,5 +73,5 @@ const icon = fs.readFileSync(path.join(plugin, 'vayana-icon.svg'), 'utf8');
 if (!/^<\?xml[^>]*>\s*(<!--[\s\S]*?-->\s*)?<svg [^>]*viewBox="14 14 80 80"/.test(icon) || !icon.trim().endsWith('</svg>')) {
   throw new Error('vayana-icon.svg is missing or malformed');
 }
-console.log('PASS: Vayana icon SVG ships with the plugin');
+console.log('PASS: Caesuravo icon SVG ships with the plugin');
 console.log('PASS: all companion modules parse as Lua 5.1');

@@ -1,5 +1,5 @@
 return {
-    fullname = "Vayana",
+    fullname = "Caesuravo",
     version = "0.4.3-preview",
-    description = "Open books from your encrypted Vayana GitHub library.",
+    description = "Open books from your encrypted Caesuravo GitHub library.",
 }

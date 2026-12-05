@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">vayana</string>
+    <string name="app_name">Caesuravo</string>
     <string name="app_tagline">ശല്യമില്ലാതെ വായിക്കാം.</string>
     <string name="about_version">v%1$s  ·  ബിൽഡ് %2$s</string>
     <string name="about_credit">RJ-യുടെ ലാബിൽ നിന്ന് | Vibe Coded</string>
     <string name="about_made_in">🇮🇳-ൽ നിർമ്മിച്ചത്</string>
     <string name="about_github">സ്രോതസ്സ് കോഡ് കാണുക</string>
-    <string name="about_website">Vayana പതിപ്പുകൾ</string>
+    <string name="about_website">Caesuravo പതിപ്പുകൾ</string>
     <string name="about_support_dev">നിർമ്മാതാവിനെ പിന്തുണയ്ക്കുക</string>
-    <string name="about_share">Vayana പങ്കിടുക</string>
-    <string name="about_share_text">പുസ്തകങ്ങൾ, കുറിപ്പുകൾ, അടയാളപ്പെടുത്തലുകൾ, പദസമ്പത്ത്, വായനാപുരോഗതി എന്നിവയ്ക്കായുള്ള ശാന്തമായ ഒരു Android വായനാ ആപ്പാണ് Vayana — ഒന്നു പരീക്ഷിച്ചുനോക്കൂ!</string>
+    <string name="about_share">Caesuravo പങ്കിടുക</string>
+    <string name="about_share_text">പുസ്തകങ്ങൾ, കുറിപ്പുകൾ, അടയാളപ്പെടുത്തലുകൾ, പദസമ്പത്ത്, വായനാപുരോഗതി എന്നിവയ്ക്കായുള്ള ശാന്തമായ ഒരു Android വായനാ ആപ്പാണ് Caesuravo — ഒന്നു പരീക്ഷിച്ചുനോക്കൂ!</string>
     <string name="about_other_apps">നിർമ്മാതാവിന്റെ മറ്റ് ആപ്പുകൾ</string>
     <string name="about_app_ultra">Ultra</string>
     <string name="about_app_ultra_tagline">ബുദ്ധിപൂർവമായ ഓർമ്മപ്പെടുത്തലുകൾ</string>
@@ -28,7 +28,7 @@
     <string name="share_app_theme_dark">ഇരുണ്ടത്</string>
     <string name="share_app_link_note">ഈ ലിങ്ക് അവസാനം തനിയെ ചേർക്കും:</string>
     <string name="share_app_button">%1$s പങ്കിടുക</string>
-    <string name="share_app_preview_content_description">Vayana പ്രചാരണചിത്രത്തിന്റെ മുൻകാഴ്ച</string>
+    <string name="share_app_preview_content_description">Caesuravo പ്രചാരണചിത്രത്തിന്റെ മുൻകാഴ്ച</string>
 
     <string name="nav_library">പുസ്തകങ്ങൾ</string>
     <string name="nav_notes">കുറിപ്പുകൾ</string>
@@ -58,7 +58,7 @@
     <string name="search_recent_clear">മായ്ക്കുക</string>
 
     <string name="onboarding_welcome_title">ശല്യമില്ലാതെ വായിക്കാം</string>
-    <string name="onboarding_welcome_body">നിങ്ങളുടെ പുസ്തകങ്ങൾ, കുറിപ്പുകൾ, അടയാളങ്ങൾ, പദസമ്പത്ത്, വായനാപുരോഗതി എന്നിവയെല്ലാം Vayana ഈ ഉപകരണത്തിൽ ഒരുമിച്ച് സൂക്ഷിക്കുന്നു.</string>
+    <string name="onboarding_welcome_body">നിങ്ങളുടെ പുസ്തകങ്ങൾ, കുറിപ്പുകൾ, അടയാളങ്ങൾ, പദസമ്പത്ത്, വായനാപുരോഗതി എന്നിവയെല്ലാം Caesuravo ഈ ഉപകരണത്തിൽ ഒരുമിച്ച് സൂക്ഷിക്കുന്നു.</string>
     <string name="onboarding_appearance_title">നിങ്ങളുടെ സ്ക്രീൻ തിരഞ്ഞെടുക്കുക</string>
     <string name="onboarding_appearance_body">ഫോണുകൾക്കും ടാബ്‌ലെറ്റുകൾക്കും സാധാരണ രീതി ഉപയോഗിക്കുക; ഉയർന്ന തെളിമയും ശാന്തമായ ചലനവുമുള്ള സ്ക്രീനുകൾക്ക് ഇ-ഇങ്ക് രീതിയും.</string>
     <string name="onboarding_import_title">നിങ്ങളുടെ പുസ്തകങ്ങൾ കൊണ്ടുവരൂ</string>
@@ -78,14 +78,14 @@
     <string name="onboarding_sync_imported">സമന്വയം സജ്ജമായി. പൂർത്തിയാക്കിയ ശേഷം പുസ്തകങ്ങൾ എത്തിക്കാൻ പുസ്തകശാലയിൽ സമന്വയിപ്പിക്കുക തൊടുക.</string>
     <string name="sync_setup_error_wrong_passphrase">ആ രഹസ്യവാക്യം ഈ ഫയൽ തുറക്കുന്നില്ല. ഇത് എക്സ്പോർട്ട് ചെയ്ത ഉപകരണത്തിന്റെ രഹസ്യവാക്യം ഉപയോഗിക്കുക.</string>
     <string name="onboarding_done_title">എല്ലാം തയ്യാർ</string>
-    <string name="onboarding_done_body">പുസ്തകശാല തുറന്ന് ഒരു പുസ്തകം ചേർക്കൂ; എവിടെ വരെ വായിച്ചു, എന്ത് അടയാളപ്പെടുത്തി, ഏതൊക്കെ വാക്കുകൾ തിരഞ്ഞു എന്നെല്ലാം Vayana ഓർത്തുവയ്ക്കും.</string>
+    <string name="onboarding_done_body">പുസ്തകശാല തുറന്ന് ഒരു പുസ്തകം ചേർക്കൂ; എവിടെ വരെ വായിച്ചു, എന്ത് അടയാളപ്പെടുത്തി, ഏതൊക്കെ വാക്കുകൾ തിരഞ്ഞു എന്നെല്ലാം Caesuravo ഓർത്തുവയ്ക്കും.</string>
     <string name="onboarding_display_standard">സാധാരണ</string>
     <string name="onboarding_display_eink">ഇ-ഇങ്ക്</string>
     <string name="onboarding_skip">ഒഴിവാക്കുക</string>
     <string name="onboarding_next">അടുത്തത്</string>
     <string name="onboarding_finish">വായന തുടങ്ങുക</string>
 
-    <string name="library_title">vayana</string>
+    <string name="library_title">Caesuravo</string>
     <string name="input_clear_content_description">എഴുത്ത് മായ്ക്കുക</string>
     <string name="library_search_content_description">പുസ്തകങ്ങളും കുറിപ്പുകളും തിരയുക</string>
     <string name="library_search_placeholder">തലക്കെട്ട്, രചയിതാവ്, വിവരണം തിരയുക</string>
@@ -191,7 +191,7 @@
     <string name="library_stats_share_read">വായിച്ചവ</string>
     <string name="library_stats_share_percent_read">എന്റെ പുസ്തകശാലയുടെ %1$d%% വായിച്ചു</string>
     <string name="library_stats_share_read_legend">വായിച്ച പുസ്തകങ്ങൾ</string>
-    <string name="library_stats_share_footer">Vayana ഉപയോഗിച്ച് നിർമ്മിച്ചത്</string>
+    <string name="library_stats_share_footer">Caesuravo ഉപയോഗിച്ച് നിർമ്മിച്ചത്</string>
     <string name="library_sync_all">പൂർണ്ണ സമന്വയം</string>
     <string name="library_sync_reading_progress_only">വായനാപുരോഗതി മാത്രം</string>
     <string name="library_sync_progress_button">സമന്വയിപ്പിക്കുക</string>
@@ -225,8 +225,8 @@
     <string name="diagnostics_copy_report">റിപ്പോർട്ട് പകർത്തുക</string>
     <string name="diagnostics_privacy_note">ഈ ഉപകരണത്തിൽ മാത്രം സൂക്ഷിക്കുന്നു. പങ്കിടുമ്പോൾ ആപ്പും സ്വീകർത്താവും നിങ്ങൾ തന്നെ തിരഞ്ഞെടുക്കുന്നു.</string>
     <string name="diagnostics_report_copied">പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് പകർത്തി</string>
-    <string name="diagnostics_share_subject">Vayana പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട്</string>
-    <string name="diagnostics_share_message">Vayana-യുടെ ഒരു പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് ഇതോടൊപ്പം ചേർക്കുന്നു. ആപ്പിന്റെയും ഉപകരണത്തിന്റെയും വിവരങ്ങളും സ്വകാര്യവിവരങ്ങൾ മറച്ച സാങ്കേതിക വിശദാംശങ്ങളും ഇതിലുണ്ട്.</string>
+    <string name="diagnostics_share_subject">Caesuravo പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട്</string>
+    <string name="diagnostics_share_message">Caesuravo-യുടെ ഒരു പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് ഇതോടൊപ്പം ചേർക്കുന്നു. ആപ്പിന്റെയും ഉപകരണത്തിന്റെയും വിവരങ്ങളും സ്വകാര്യവിവരങ്ങൾ മറച്ച സാങ്കേതിക വിശദാംശങ്ങളും ഇതിലുണ്ട്.</string>
     <string name="diagnostics_share_failed">പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് പങ്കിടാനായില്ല.</string>
     <string name="diagnostics_recent_title">സമീപകാല പ്രവർത്തനം</string>
     <string name="diagnostics_recent_subtitle">പുതിയ സംഭവങ്ങൾ ആദ്യം</string>
@@ -246,7 +246,7 @@
     <string name="diagnostics_clear_confirm">മായ്ക്കുക</string>
     <string name="diagnostics_clear_cancel">റദ്ദാക്കുക</string>
     <string name="library_sync_initial_confirm_title">ആദ്യ GitHub സമന്വയം തുടങ്ങണോ?</string>
-    <string name="library_sync_initial_confirm_body">ക്ലൗഡിലുള്ള പുരോഗതി Vayana-ക്ക് വായിക്കാനായില്ല. ഈ കലവറയുമായി ആദ്യമായാണ് സമന്വയിപ്പിക്കുന്നതെങ്കിൽ, ഈ ഉപകരണത്തിലെ പുസ്തകശാലയും പുസ്തക ഫയലുകളും കയറ്റാൻ തുടരുക. തുടർന്നാൽ വായിക്കാനാകാത്ത ക്ലൗഡ് പുരോഗതിക്കു പകരം ഈ ഉപകരണത്തിലെ ഇപ്പോഴത്തെ നില വന്നേക്കാം.</string>
+    <string name="library_sync_initial_confirm_body">ക്ലൗഡിലുള്ള പുരോഗതി Caesuravo-ക്ക് വായിക്കാനായില്ല. ഈ കലവറയുമായി ആദ്യമായാണ് സമന്വയിപ്പിക്കുന്നതെങ്കിൽ, ഈ ഉപകരണത്തിലെ പുസ്തകശാലയും പുസ്തക ഫയലുകളും കയറ്റാൻ തുടരുക. തുടർന്നാൽ വായിക്കാനാകാത്ത ക്ലൗഡ് പുരോഗതിക്കു പകരം ഈ ഉപകരണത്തിലെ ഇപ്പോഴത്തെ നില വന്നേക്കാം.</string>
     <string name="library_sync_initial_confirm_detail">GitHub പറഞ്ഞത്: %1$s</string>
     <string name="library_sync_initial_confirm_yes">ശരി, കയറ്റുക</string>
     <string name="library_sync_initial_confirm_no">റദ്ദാക്കുക</string>
@@ -392,7 +392,7 @@
     <string name="library_import_quotes_detected">%1$d ഉദ്ധരണികൾ കണ്ടെത്തി</string>
     <string name="library_import_quotes_confirm">%1$d ഉദ്ധരണികൾ ചേർക്കുക</string>
     <string name="library_goodreads_preview_title">Goodreads മാറ്റങ്ങൾ പരിശോധിക്കുക</string>
-    <string name="library_goodreads_preview_body">Vayana ഈ പുസ്തകം പുതുക്കുന്നതിനു മുമ്പ് എന്തൊക്കെ മാറുമെന്ന് നോക്കുക.</string>
+    <string name="library_goodreads_preview_body">Caesuravo ഈ പുസ്തകം പുതുക്കുന്നതിനു മുമ്പ് എന്തൊക്കെ മാറുമെന്ന് നോക്കുക.</string>
     <string name="library_goodreads_preview_series">പരമ്പര</string>
     <string name="library_goodreads_preview_description">വിവരണം</string>
     <string name="library_goodreads_preview_tags">മുദ്രകൾ</string>
@@ -495,7 +495,7 @@
     <string name="library_recently_deleted_title">അടുത്തിടെ ഇല്ലാതാക്കിയവ</string>
     <string name="offline_books_title">ആപ്പിനു പുറത്തുള്ള പുസ്തകങ്ങൾ</string>
     <string name="offline_books_empty_title">ആപ്പിനു പുറത്തുള്ള പുസ്തകങ്ങളൊന്നുമില്ല</string>
-    <string name="offline_books_empty_body">Vayana-ക്കു പുറത്ത് വായിക്കുന്ന അച്ചടിപുസ്തകങ്ങളും കേൾവിപ്പുസ്തകങ്ങളും ഇ-പുസ്തകങ്ങളും ചേർക്കുക. അവ വാർഷിക ലക്ഷ്യത്തിൽ കണക്കാക്കും, മറ്റേതു പുസ്തകവും പോലെ പങ്കിടാം.</string>
+    <string name="offline_books_empty_body">Caesuravo-ക്കു പുറത്ത് വായിക്കുന്ന അച്ചടിപുസ്തകങ്ങളും കേൾവിപ്പുസ്തകങ്ങളും ഇ-പുസ്തകങ്ങളും ചേർക്കുക. അവ വാർഷിക ലക്ഷ്യത്തിൽ കണക്കാക്കും, മറ്റേതു പുസ്തകവും പോലെ പങ്കിടാം.</string>
     <string name="offline_books_add">പുസ്തകം ചേർക്കുക</string>
     <string name="offline_book_type_physical">അച്ചടിച്ചത്</string>
     <string name="offline_book_type_audiobook">കേൾവിപ്പുസ്തകം</string>
@@ -629,7 +629,7 @@
     <string name="notes_source_mine">എന്റേത്</string>
     <string name="notes_source_community">സമൂഹം</string>
     <string name="notes_share_content_description">പങ്കിടുക</string>
-    <string name="share_card_watermark">vayana</string>
+    <string name="share_card_watermark">Caesuravo</string>
     <string name="share_card_share_text">എഴുത്ത് പങ്കിടുക</string>
     <string name="share_card_share_image">ചിത്രം പങ്കിടുക</string>
     <string name="share_quote_title">ഉദ്ധരണി പങ്കിടുക</string>
@@ -919,7 +919,7 @@
 
     <string name="help_title">സഹായവും വിവരങ്ങളും</string>
     <string name="help_back_content_description">തിരികെ</string>
-    <string name="help_heading">vayana പരമാവധി പ്രയോജനപ്പെടുത്താം</string>
+    <string name="help_heading">Caesuravo പരമാവധി പ്രയോജനപ്പെടുത്താം</string>
     <string name="help_section_library_title">പുസ്തകശാല</string>
     <string name="help_section_reader_title">വായനാസ്ക്രീൻ</string>
     <string name="help_section_notes_title">കുറിപ്പുകൾ</string>
@@ -955,8 +955,8 @@
     <string name="settings_kindle_device_name_subtitle">ഉപകരണങ്ങൾ തിരിച്ചറിയാൻ സമന്വയ ചരിത്രത്തിലും പൊരുത്തക്കേടുകളിലും കാണിക്കും.</string>
     <string name="settings_backup_create">കരുതൽപ്പകർപ്പ് ഉണ്ടാക്കുക</string>
     <string name="settings_backup_restore">വീണ്ടെടുക്കുക</string>
-    <string name="settings_backup_creating">കരുതൽപ്പകർപ്പ് ഉണ്ടാക്കുന്നു… Vayana തുറന്നുവയ്ക്കുക.</string>
-    <string name="settings_restore_working">വിവരങ്ങൾ വീണ്ടെടുക്കുന്നു… Vayana തുറന്നുവയ്ക്കുക.</string>
+    <string name="settings_backup_creating">കരുതൽപ്പകർപ്പ് ഉണ്ടാക്കുന്നു… Caesuravo തുറന്നുവയ്ക്കുക.</string>
+    <string name="settings_restore_working">വിവരങ്ങൾ വീണ്ടെടുക്കുന്നു… Caesuravo തുറന്നുവയ്ക്കുക.</string>
     <string name="settings_restore_working_title">കരുതൽപ്പകർപ്പ് വീണ്ടെടുക്കുന്നു</string>
     <string name="settings_backup_complete">കരുതൽപ്പകർപ്പ് സൂക്ഷിച്ചു.</string>
     <string name="settings_auto_backup_title">യാന്ത്രിക കരുതൽപ്പകർപ്പുകൾ</string>
@@ -987,7 +987,7 @@
     <string name="settings_restore_read_error_title">കരുതൽപ്പകർപ്പ് വായിക്കാനായില്ല</string>
     <string name="settings_restore_incompatible">ആപ്പിന്റെ ഈ പതിപ്പിൽ ഈ കരുതൽപ്പകർപ്പ് വീണ്ടെടുക്കാനാവില്ല.</string>
     <string name="settings_restore_summary_created">ഉണ്ടാക്കിയത് %1$s</string>
-    <string name="settings_restore_summary_app_version">Vayana %1$s ഉപയോഗിച്ച് ഉണ്ടാക്കിയത്</string>
+    <string name="settings_restore_summary_app_version">Caesuravo %1$s ഉപയോഗിച്ച് ഉണ്ടാക്കിയത്</string>
     <string name="settings_restore_summary_books">%1$d പുസ്തകങ്ങൾ</string>
     <string name="settings_restore_summary_notes">%1$d അടയാളങ്ങളും കുറിപ്പുകളും</string>
     <string name="settings_restore_summary_size">ആകെ %1$s</string>
@@ -1024,7 +1024,7 @@
     <string name="settings_github_owner_title">GitHub ഉടമ</string>
     <string name="settings_github_owner_subtitle">സമന്വയ കലവറയുടെ ഉടമയായ ഉപയോക്താവ് അല്ലെങ്കിൽ സ്ഥാപനം.</string>
     <string name="settings_github_repository_title">GitHub കലവറ</string>
-    <string name="settings_github_repository_subtitle">Vayana സ്ഥിതിപ്പകർപ്പുകളും രഹസ്യകോഡിലാക്കിയ പുസ്തകഫയലുകളും സൂക്ഷിക്കുന്ന കലവറ.</string>
+    <string name="settings_github_repository_subtitle">Caesuravo സ്ഥിതിപ്പകർപ്പുകളും രഹസ്യകോഡിലാക്കിയ പുസ്തകഫയലുകളും സൂക്ഷിക്കുന്ന കലവറ.</string>
     <string name="settings_github_branch_title">GitHub ശാഖ</string>
     <string name="settings_github_branch_subtitle">സമന്വയ മാറ്റങ്ങൾ രേഖപ്പെടുത്തുന്ന ശാഖ.</string>
     <string name="settings_github_token_title">GitHub ടോക്കൺ</string>
@@ -1493,7 +1493,7 @@
     <string name="sync_detail_progress_synced">വായനാപുരോഗതി സമന്വയിപ്പിച്ചു</string>
     <string name="sync_detail_adding_cloud_books">ക്ലൗഡ് പുസ്തകങ്ങൾ ചേർക്കുന്നു</string>
     <string name="sync_detail_saving_latest_snapshot">പുതിയ സ്ഥിതിപ്പകർപ്പ് സൂക്ഷിക്കുന്നു</string>
-    <string name="library_sync_newer_build">%1$s-ലെ പുതിയ Vayana-യിൽ നിന്നാണ് അവസാനം സമന്വയിപ്പിച്ചത് (v%2$s, ബിൽഡ് %3$s). എല്ലാം സമന്വയത്തിലാക്കാൻ ഈ ആപ്പ് അപ്ഡേറ്റ് ചെയ്യുക.</string>
+    <string name="library_sync_newer_build">%1$s-ലെ പുതിയ Caesuravo-യിൽ നിന്നാണ് അവസാനം സമന്വയിപ്പിച്ചത് (v%2$s, ബിൽഡ് %3$s). എല്ലാം സമന്വയത്തിലാക്കാൻ ഈ ആപ്പ് അപ്ഡേറ്റ് ചെയ്യുക.</string>
     <string name="sync_detail_finished">സമന്വയം പൂർത്തിയായി</string>
     <string name="sync_detail_snapshot_save_failed">സ്ഥിതിപ്പകർപ്പ് സൂക്ഷിക്കാനായില്ല</string>
     <string name="sync_error_concurrent_save">ഈ സമന്വയം കയറ്റുന്നതിനിടെ മറ്റൊരു ഉപകരണം മാറ്റങ്ങൾ സൂക്ഷിച്ചു. നിങ്ങൾ കയറ്റിയവ സുരക്ഷിതമാണ് — പൂർത്തിയാക്കാൻ വീണ്ടും സമന്വയിപ്പിക്കുക.</string>
@@ -1555,7 +1555,7 @@
     <string name="dictionary_state_not_installed">ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല</string>
     <string name="dictionary_action_download">%1$s ഡൗൺലോഡ് ചെയ്യുക</string>
     <string name="dictionary_action_move_up">%1$s ആദ്യം നോക്കുക</string>
-    <string name="dictionary_error_not_dictionary">Vayana-യ്ക്ക് വായിക്കാവുന്ന നിഘണ്ടു അല്ല ഈ ഫയൽ</string>
+    <string name="dictionary_error_not_dictionary">Caesuravo-യ്ക്ക് വായിക്കാവുന്ന നിഘണ്ടു അല്ല ഈ ഫയൽ</string>
     <string name="dictionary_error_checksum">ഡൗൺലോഡ് കേടായി. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="reader_dictionary_also_in">%1$s-ൽ</string>
     <string name="dictionary_olam_name">ഓളം (ഇംഗ്ലീഷ് → മലയാളം)</string>
@@ -1603,10 +1603,10 @@
     <string name="settings_error_restore_failed">വീണ്ടെടുക്കൽ പരാജയപ്പെട്ടു</string>
     <string name="settings_error_could_not_open_selected_location">തിരഞ്ഞെടുത്ത സ്ഥലം തുറക്കാനായില്ല</string>
     <string name="settings_error_could_not_open_selected_file">തിരഞ്ഞെടുത്ത ഫയൽ തുറക്കാനായില്ല</string>
-    <string name="settings_error_not_a_vayana_backup">ഇതൊരു Vayana കരുതൽപ്പകർപ്പാണെന്ന് തോന്നുന്നില്ല</string>
+    <string name="settings_error_not_a_vayana_backup">ഇതൊരു Caesuravo കരുതൽപ്പകർപ്പാണെന്ന് തോന്നുന്നില്ല</string>
     <string name="settings_error_backup_has_no_database">ഈ കരുതൽപ്പകർപ്പിൽ വിവരശേഖരമില്ല — വീണ്ടെടുക്കാനൊന്നുമില്ല</string>
-    <string name="settings_error_backup_format_too_new">ഈ കരുതൽപ്പകർപ്പ് Vayana-യുടെ പുതിയൊരു പതിപ്പിൽ ഉണ്ടാക്കിയതാണ്. ആദ്യം ആപ്പ് പുതുക്കുക.</string>
-    <string name="settings_error_backup_data_too_new">ഈ കരുതൽപ്പകർപ്പിലെ വിവരങ്ങൾ Vayana-യുടെ ഈ പതിപ്പ് പിന്തുണയ്ക്കുന്നതിലും പുതിയതാണ്. ആദ്യം ആപ്പ് പുതുക്കുക.</string>
+    <string name="settings_error_backup_format_too_new">ഈ കരുതൽപ്പകർപ്പ് Caesuravo-യുടെ പുതിയൊരു പതിപ്പിൽ ഉണ്ടാക്കിയതാണ്. ആദ്യം ആപ്പ് പുതുക്കുക.</string>
+    <string name="settings_error_backup_data_too_new">ഈ കരുതൽപ്പകർപ്പിലെ വിവരങ്ങൾ Caesuravo-യുടെ ഈ പതിപ്പ് പിന്തുണയ്ക്കുന്നതിലും പുതിയതാണ്. ആദ്യം ആപ്പ് പുതുക്കുക.</string>
     <string name="settings_error_backup_has_no_database_unchanged">ഈ കരുതൽപ്പകർപ്പിൽ വിവരശേഖരമില്ല — ഒന്നും മാറ്റിയിട്ടില്ല</string>
     <string name="settings_error_backup_database_version_does_not_match">കരുതൽപ്പകർപ്പിലെ വിവരശേഖര പതിപ്പ് വിവരപ്പട്ടികയുമായി ഒക്കുന്നില്ല</string>
     <string name="settings_error_backup_database_contains_broken_references">കരുതൽപ്പകർപ്പിലെ വിവരശേഖരത്തിൽ മുറിഞ്ഞ സൂചനകളുണ്ട്</string>
@@ -1625,7 +1625,7 @@
     <string name="settings_error_could_not_import_font">ഈ അക്ഷരരൂപം ചേർക്കാനായില്ല</string>
     <string name="settings_error_github_sync_settings_export_too_large">പുറത്തെടുക്കുന്ന GitHub സമന്വയ ക്രമീകരണങ്ങൾ വളരെ വലുതാണ്</string>
     <string name="settings_error_github_sync_settings_import_too_large">ചേർക്കുന്ന GitHub സമന്വയ ക്രമീകരണങ്ങൾ വളരെ വലുതാണ്</string>
-    <string name="settings_error_not_vayana_github_sync_settings_file">ഇതൊരു Vayana GitHub സമന്വയ ക്രമീകരണ ഫയൽ അല്ല</string>
+    <string name="settings_error_not_vayana_github_sync_settings_file">ഇതൊരു Caesuravo GitHub സമന്വയ ക്രമീകരണ ഫയൽ അല്ല</string>
     <string name="settings_error_unsupported_github_sync_settings_version">പിന്തുണയില്ലാത്ത GitHub സമന്വയ ക്രമീകരണ പതിപ്പ്</string>
     <string name="settings_error_github_sync_settings_value_too_large">GitHub സമന്വയ ക്രമീകരണത്തിലെ ഒരു മൂല്യം വളരെ വലുതാണ്</string>
     <string name="settings_error_github_sync_settings_file_too_large">GitHub സമന്വയ ക്രമീകരണ ഫയൽ വളരെ വലുതാണ്</string>
@@ -1656,7 +1656,7 @@
 
     <!-- App language -->
     <string name="settings_app_language_title">ഭാഷ</string>
-    <string name="settings_app_language_subtitle">Vayana-യുടെ മെനുകളുടെയും സന്ദേശങ്ങളുടെയും ഭാഷ. പുസ്തകങ്ങൾ അവയുടെ സ്വന്തം ഭാഷയിൽ തുടരും.</string>
+    <string name="settings_app_language_subtitle">Caesuravo-യുടെ മെനുകളുടെയും സന്ദേശങ്ങളുടെയും ഭാഷ. പുസ്തകങ്ങൾ അവയുടെ സ്വന്തം ഭാഷയിൽ തുടരും.</string>
     <string name="settings_app_language_system">ഫോണിലെ ഭാഷ</string>
     <string name="settings_reading_reminder_title">വായനാ ഓർമ്മപ്പെടുത്തൽ</string>
     <string name="settings_reading_reminder_subtitle">ദിവസേനയുള്ള വായനാലക്ഷ്യം ഇനിയും എത്താത്ത ദിവസങ്ങളിൽ ഒരു ഓർമ്മപ്പെടുത്തൽ.</string>
@@ -1686,7 +1686,7 @@
         <item quantity="other">ദിവസം %1$d പേജ് വായിച്ചാൽ സമയത്തിന് തീരും.</item>
     </plurals>
     <string name="widget_description">ഇപ്പോൾ വായിക്കുന്ന പുസ്തകവും പുരോഗതിയും, ഒരു തൊടലിൽ വായനയിലേക്ക്.</string>
-    <string name="widget_empty">Vayana-യിൽ ഒരു പുസ്തകം തുറന്നാൽ അത് ഇവിടെ കാണാം.</string>
+    <string name="widget_empty">Caesuravo-യിൽ ഒരു പുസ്തകം തുറന്നാൽ അത് ഇവിടെ കാണാം.</string>
     <string name="shortcut_continue_long">“%1$s” തുടരുക</string>
     <string name="shortcut_free_books_long">Project Gutenberg-ൽ നിന്നുള്ള സൗജന്യ പുസ്തകങ്ങൾ</string>
     <string name="shortcut_search">തിരയുക</string>
@@ -1698,7 +1698,7 @@
     <string name="reader_translate_unavailable">വിവർത്തന ആപ്പ് കണ്ടെത്തിയില്ല. വിവർത്തനത്തിന് Google Translate ഇൻസ്റ്റാൾ ചെയ്യുക.</string>
     <string name="define_action_label">അർത്ഥം</string>
     <string name="define_nothing">അർത്ഥം അറിയാൻ ഒരു വാക്കോ ചെറിയ വാചകമോ തിരഞ്ഞെടുക്കുക.</string>
-    <string name="define_pack_missing">Vayana-യുടെ ഓഫ്‌ലൈൻ നിഘണ്ടു ഇനിയും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല: ഒരു പുസ്തകത്തിൽ ഏതെങ്കിലും വാക്ക് നോക്കി അത് ചേർക്കുക. ഓൺലൈനിൽ നോക്കുക:</string>
+    <string name="define_pack_missing">Caesuravo-യുടെ ഓഫ്‌ലൈൻ നിഘണ്ടു ഇനിയും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല: ഒരു പുസ്തകത്തിൽ ഏതെങ്കിലും വാക്ക് നോക്കി അത് ചേർക്കുക. ഓൺലൈനിൽ നോക്കുക:</string>
     <string name="define_close">അടയ്ക്കുക</string>
     <string name="widget_preview_title">നിങ്ങൾ വായിക്കുന്ന പുസ്തകം</string>
     <string name="widget_preview_author">എഴുത്തുകാരൻ</string>
@@ -1707,7 +1707,7 @@
     <string name="widget_pause_read_aloud">ഉറക്കെ വായന നിർത്തിവയ്ക്കുക</string>
     <string name="widget_configure_title">വിജറ്റ് ശൈലി</string>
     <string name="widget_configure_done">പൂർത്തിയായി</string>
-    <string name="widget_configure_applies_to_all">ഹോം സ്ക്രീനിലെ എല്ലാ Vayana വിജറ്റുകൾക്കും ബാധകം.</string>
+    <string name="widget_configure_applies_to_all">ഹോം സ്ക്രീനിലെ എല്ലാ Caesuravo വിജറ്റുകൾക്കും ബാധകം.</string>
     <string name="widget_section_layout">ലേഔട്ട്</string>
     <string name="widget_section_all">എല്ലാ വിജറ്റുകളും</string>
     <string name="widget_corners">മൂലകൾ</string>
@@ -1782,7 +1782,7 @@
     <string name="opds_language">ഭാഷ: %1$s</string>
     <string name="opds_loading">ശേഖരം എടുക്കുന്നു…</string>
     <string name="opds_loading_more">കൂടുതൽ പുസ്തകങ്ങൾ എടുക്കുന്നു…</string>
-    <string name="opds_local_network_denied">നിങ്ങളുടെ ഹോം നെറ്റ്‌വർക്കിലെ ഉപകരണങ്ങളിൽ എത്താൻ Vayanaയ്ക്ക് അനുമതി വേണം. ആപ്പിന്റെ അനുമതികളിൽ “സമീപത്തുള്ള ഉപകരണങ്ങൾ” അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="opds_local_network_denied">നിങ്ങളുടെ ഹോം നെറ്റ്‌വർക്കിലെ ഉപകരണങ്ങളിൽ എത്താൻ Caesuravoയ്ക്ക് അനുമതി വേണം. ആപ്പിന്റെ അനുമതികളിൽ “സമീപത്തുള്ള ഉപകരണങ്ങൾ” അനുവദിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="opds_name_label">പേര്</string>
     <string name="opds_password_keep">സേവ് ചെയ്ത പാസ്‌വേഡ് നിലനിർത്താൻ ഒഴിച്ചിടുക.</string>
     <string name="opds_password_label">പാസ്‌വേഡ്</string>
@@ -1814,8 +1814,8 @@
     <string name="share_card_image_options_quote_text">ഉദ്ധരണി വാചകം</string>
     <string name="statistics_year_review_open">നിങ്ങളുടെ വർഷം കാണുക</string>
     <string name="statistics_year_review_share_title">പുസ്തകങ്ങളിലെ നിങ്ങളുടെ വർഷം</string>
-    <string name="statistics_year_review_label">Vayana · %1$d</string>
-    <string name="statistics_year_review_footer">പുസ്തകങ്ങളിലെ എന്റെ വർഷം · Vayana</string>
+    <string name="statistics_year_review_label">Caesuravo · %1$d</string>
+    <string name="statistics_year_review_footer">പുസ്തകങ്ങളിലെ എന്റെ വർഷം · Caesuravo</string>
     <string name="statistics_year_review_slide_overview">അവലോകനം</string>
     <string name="statistics_year_review_slide_habits">ശീലങ്ങൾ</string>
     <string name="statistics_year_review_slide_top_book">മികച്ച പുസ്തകം</string>
@@ -1841,7 +1841,7 @@
     <string name="statistics_year_review_words">സേവ് ചെയ്ത വാക്കുകൾ: %1$d</string>
     <string name="statistics_year_review_duration_hours">%1$d മണി %2$d മിനിറ്റ്</string>
     <string name="statistics_year_review_duration_minutes">%1$d മിനിറ്റ്</string>
-    <string name="statistics_year_review_share_text">പുസ്തകങ്ങളിൽ എന്റെ %1$d: %2$d പൂർത്തിയാക്കി, %3$s വായന, ഏറ്റവും നീണ്ട തുടർച്ച %4$d ദിവസം. #Vayana</string>
+    <string name="statistics_year_review_share_text">പുസ്തകങ്ങളിൽ എന്റെ %1$d: %2$d പൂർത്തിയാക്കി, %3$s വായന, ഏറ്റവും നീണ്ട തുടർച്ച %4$d ദിവസം. #Caesuravo</string>
     <string name="settings_reader_personal_pace_title">വ്യക്തിഗത വായനാ വേഗം</string>
     <string name="settings_reader_personal_pace_subtitle">ബാക്കി സമയം നിങ്ങൾ യഥാർത്ഥത്തിൽ എത്ര വേഗത്തിൽ വായിക്കുന്നു എന്നതിനനുസരിച്ച് മാറും. ഈ ഉപകരണത്തിൽ, നിങ്ങളുടെ സ്വന്തം താൾ മറിക്കലുകളിൽ നിന്ന് പഠിക്കുന്നു.</string>
     <string name="settings_home_library_sync_title">Home Library-യുമായി സമന്വയിപ്പിക്കുക</string>
@@ -1852,7 +1852,7 @@
     <string name="home_library_status_not_connected">Home Library ബന്ധിപ്പിച്ചിട്ടില്ല</string>
     <string name="home_library_status_not_connected_detail">ഇവിടെ പുസ്തകങ്ങൾ കാണാൻ ഈ ഫോണിൽ Home Library ഇൻസ്റ്റാൾ ചെയ്യുക.</string>
     <string name="home_library_status_sharing_off">Home Library-യിൽ പങ്കിടൽ ഓഫാണ്</string>
-    <string name="home_library_status_unsupported">Home Library പുതിയൊരു കാറ്റലോഗ് ഫോർമാറ്റ് ഉപയോഗിക്കുന്നു. സമന്വയം തുടരാൻ Vayana അപ്ഡേറ്റ് ചെയ്യുക.</string>
+    <string name="home_library_status_unsupported">Home Library പുതിയൊരു കാറ്റലോഗ് ഫോർമാറ്റ് ഉപയോഗിക്കുന്നു. സമന്വയം തുടരാൻ Caesuravo അപ്ഡേറ്റ് ചെയ്യുക.</string>
     <string name="home_library_status_failed">അവസാന സമന്വയം പൂർത്തിയായില്ല. ഇത് സ്വയം വീണ്ടും ശ്രമിക്കും.</string>
     <string name="home_library_status_disabled">സമന്വയം ഓഫാണ്</string>
     <string name="home_library_last_synced">അവസാനം സമന്വയിപ്പിച്ചത്: %1$s</string>
@@ -1878,7 +1878,7 @@
     <string name="share_card_image_options_book_title_hint">ഈ ചിത്രത്തിന് മാത്രം. ഏത് ലിപിയിലും ശീർഷകം നൽകാം; യഥാർത്ഥ ശീർഷകം ഉപയോഗിക്കാൻ ശൂന്യമായി വിടുക.</string>
     <string name="home_library_browse_search">ശീർഷകം, രചയിതാവ്, വിഭാഗം, തട്ടിലെ സ്ഥാനം എന്നിവ തിരയുക</string>
     <string name="home_library_browse_shelves">എന്റെ പുസ്തകത്തട്ടുകളിൽ നിന്ന് വായിക്കുക</string>
-    <string name="home_library_browse_shelves_hint">Vayana-യിൽ ഇതുവരെ തുടങ്ങാത്ത, സ്വന്തമായുള്ള Home Library പുസ്തകങ്ങൾ.</string>
+    <string name="home_library_browse_shelves_hint">Caesuravo-യിൽ ഇതുവരെ തുടങ്ങാത്ത, സ്വന്തമായുള്ള Home Library പുസ്തകങ്ങൾ.</string>
     <string name="home_library_browse_all_languages">എല്ലാ ഭാഷകളും</string>
     <string name="home_library_browse_all_genres">എല്ലാ വിഭാഗങ്ങളും</string>
     <string name="home_library_browse_empty">യോജിക്കുന്ന പുസ്തകങ്ങളില്ല. തിരയലോ ഫിൽട്ടറുകളോ മായ്ച്ചുനോക്കുക.</string>
@@ -1957,7 +1957,7 @@
     <string name="physical_timer_session_count">%1$d വായനാ സെഷനുകൾ രേഖപ്പെടുത്തി</string>
     <string name="physical_timer_recent_session">%1$s · %2$s · പേജ് %3$d–%4$d</string>
     <string name="help_documentation_title">സമ്പൂർണ്ണ ഉപയോക്തൃ സഹായി</string>
-    <string name="help_documentation_description">ചിത്രങ്ങളോടുകൂടിയ Vayana ഡോക്യുമെന്റേഷൻ GitHub-ൽ തുറക്കുക.</string>
+    <string name="help_documentation_description">ചിത്രങ്ങളോടുകൂടിയ Caesuravo ഡോക്യുമെന്റേഷൻ GitHub-ൽ തുറക്കുക.</string>
     <string name="help_section_expand_content_description">%1$s സംബന്ധിച്ച നിർദ്ദേശങ്ങൾ കാണിക്കുക</string>
     <string name="help_section_collapse_content_description">%1$s സംബന്ധിച്ച നിർദ്ദേശങ്ങൾ മറയ്ക്കുക</string>
     <string name="help_section_discover_title">പുസ്തകങ്ങൾ ചേർക്കലും കണ്ടെത്തലും</string>
@@ -1972,10 +1972,10 @@
     <string name="privacy_device_encryption">ഉപകരണ സംഭരണം</string>
     <string name="privacy_device_encrypted">Android എൻക്രിപ്റ്റ് ചെയ്തതും സ്ക്രീൻ ലോക്കിനാൽ സംരക്ഷിതവുമാണ്.</string>
     <string name="privacy_device_encrypted_without_lock">എൻക്രിപ്റ്റ് ചെയ്തതാണ്, പക്ഷേ സ്ക്രീൻ ലോക്കുമായി ബന്ധിപ്പിച്ചിട്ടില്ല: അൺലോക്ക് ചെയ്ത ഫോൺ കൈയിലുള്ള ആർക്കും വായിക്കാം.</string>
-    <string name="privacy_device_not_encrypted">എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല. ഫോൺ കൈയിലുള്ള ആർക്കും Vayana-യുടെ ഫയലുകൾ വായിക്കാം.</string>
+    <string name="privacy_device_not_encrypted">എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല. ഫോൺ കൈയിലുള്ള ആർക്കും Caesuravo-യുടെ ഫയലുകൾ വായിക്കാം.</string>
     <string name="privacy_device_unknown">Android എൻക്രിപ്ഷൻ നില അറിയിച്ചില്ല.</string>
     <string name="privacy_screen_lock">സ്ക്രീൻ ലോക്ക്</string>
-    <string name="privacy_screen_lock_on">ഓണാണ്. ഫോൺ അൺലോക്ക് ചെയ്താൽ മാത്രമേ Vayana-യുടെ ഡാറ്റ വായിക്കാനാകൂ.</string>
+    <string name="privacy_screen_lock_on">ഓണാണ്. ഫോൺ അൺലോക്ക് ചെയ്താൽ മാത്രമേ Caesuravo-യുടെ ഡാറ്റ വായിക്കാനാകൂ.</string>
     <string name="privacy_screen_lock_off">ഓഫാണ്. ഫോൺ നഷ്ടപ്പെട്ടാൽ പുസ്തകശാല സംരക്ഷിക്കാൻ PIN, പാറ്റേൺ അല്ലെങ്കിൽ പാസ്‌വേഡ് സജ്ജമാക്കുക.</string>
     <string name="privacy_book_files">പുസ്തക ഫയലുകളും പുറംചട്ടകളും</string>
     <string name="privacy_book_files_private">മറ്റ് ആപ്പുകൾക്ക് ഇവ വായിക്കാനാവില്ല (Android 11-ഉം പുതിയതും).</string>
@@ -1989,13 +1989,13 @@
     <string name="privacy_repository_unknown">ഇപ്പോൾ പരിശോധിക്കാനായില്ല (ഓഫ്‌ലൈനാണ് അല്ലെങ്കിൽ GitHub പ്രതികരിച്ചില്ല).</string>
     <string name="privacy_stored_section">ഈ ഫോണിൽ സൂക്ഷിച്ചവ</string>
     <string name="privacy_stored_library">പുസ്തകശാല, കുറിപ്പുകൾ, അടയാളങ്ങൾ, വായനാ പുരോഗതി, സെഷനുകൾ, വാക്കുകൾ</string>
-    <string name="privacy_stored_library_detail">Vayana-യുടെ സ്വകാര്യ ഡാറ്റാബേസ്. Vayana-യ്ക്ക് മാത്രമേ തുറക്കാനാകൂ; Android-ന്റെ ആപ്പ് സാൻഡ്ബോക്സും ഉപകരണ എൻക്രിപ്ഷനും സംരക്ഷിക്കുന്നു, പ്രത്യേകം എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല.</string>
+    <string name="privacy_stored_library_detail">Caesuravo-യുടെ സ്വകാര്യ ഡാറ്റാബേസ്. Caesuravo-യ്ക്ക് മാത്രമേ തുറക്കാനാകൂ; Android-ന്റെ ആപ്പ് സാൻഡ്ബോക്സും ഉപകരണ എൻക്രിപ്ഷനും സംരക്ഷിക്കുന്നു, പ്രത്യേകം എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല.</string>
     <string name="privacy_stored_books">പുസ്തക ഫയലുകൾ, പുറംചട്ടകൾ, ഇറക്കുമതി ചെയ്ത ഫോണ്ടുകൾ</string>
-    <string name="privacy_stored_books_detail">Android/data-യിലെ Vayana ഫോൾഡർ. USB വഴി കമ്പ്യൂട്ടറിൽ നിന്നും എത്താം.</string>
+    <string name="privacy_stored_books_detail">Android/data-യിലെ Caesuravo ഫോൾഡർ. USB വഴി കമ്പ്യൂട്ടറിൽ നിന്നും എത്താം.</string>
     <string name="privacy_stored_secrets">GitHub ടോക്കണും സമന്വയ രഹസ്യവാക്യവും</string>
-    <string name="privacy_stored_secrets_detail">Vayana-യുടെ സ്വകാര്യ ക്രമീകരണങ്ങൾ; സ്ക്രീനിൽ മറച്ചിരിക്കുന്നു, ബാക്കപ്പുകളിലോ എക്സ്പോർട്ടുകളിലോ സമന്വയത്തിലോ ഒരിക്കലും ഉൾപ്പെടുത്തില്ല. പ്രത്യേകം എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല.</string>
+    <string name="privacy_stored_secrets_detail">Caesuravo-യുടെ സ്വകാര്യ ക്രമീകരണങ്ങൾ; സ്ക്രീനിൽ മറച്ചിരിക്കുന്നു, ബാക്കപ്പുകളിലോ എക്സ്പോർട്ടുകളിലോ സമന്വയത്തിലോ ഒരിക്കലും ഉൾപ്പെടുത്തില്ല. പ്രത്യേകം എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല.</string>
     <string name="privacy_stored_logs">പ്രശ്നനിർണ്ണയ, ഡാറ്റ ഉപയോഗ രേഖകൾ</string>
-    <string name="privacy_stored_logs_detail">Vayana-യുടെ സ്വകാര്യ സംഭരണം. പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് പങ്കിടാത്തിടത്തോളം ഇവ ഈ ഫോണിൽ തന്നെ നിൽക്കും.</string>
+    <string name="privacy_stored_logs_detail">Caesuravo-യുടെ സ്വകാര്യ സംഭരണം. പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് പങ്കിടാത്തിടത്തോളം ഇവ ഈ ഫോണിൽ തന്നെ നിൽക്കും.</string>
     <string name="privacy_stored_backups">ബാക്കപ്പുകളും നോട്ടുബുക്ക് എക്സ്പോർട്ടുകളും</string>
     <string name="privacy_stored_backups_detail">നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഫോൾഡർ, എൻക്രിപ്റ്റ് ചെയ്യാത്ത സാധാരണ ഫയലുകളായി. ആ ഫോൾഡറിൽ പ്രവേശനമുള്ള എന്തിനും അവ വായിക്കാം.</string>
     <string name="privacy_leaves_section">ഈ ഫോണിൽ നിന്ന് എന്ത്, ആരിലേക്ക് പോകുന്നു</string>
@@ -2010,12 +2010,12 @@
     <string name="privacy_leaves_apps">മറ്റ് ആപ്പുകളും നിങ്ങളുടെ വാച്ചും</string>
     <string name="privacy_leaves_apps_detail">നിങ്ങൾ വിവർത്തനം ചെയ്യുന്നതോ പങ്കിടുന്നതോ ആയ എഴുത്ത് നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ആപ്പിലേക്ക് പോകുന്നു. അച്ചടിച്ച പുസ്തക വായന ജോടിയാക്കിയ Wear OS വാച്ചിലേക്ക് പോകുന്നു. Home Library-യിൽ നിന്ന് വായിക്കുക മാത്രമേ ചെയ്യൂ.</string>
     <string name="privacy_never_section">ഒരിക്കലും ശേഖരിക്കില്ല</string>
-    <string name="privacy_never_detail">Vayana അക്കൗണ്ടില്ല, പരസ്യങ്ങളില്ല, അനലിറ്റിക്സോ ട്രാക്കിങ്ങോ ഇല്ല. ക്രാഷ് റിപ്പോർട്ടുകൾ ഈ ഫോണിൽ സൂക്ഷിക്കുന്നു; നിങ്ങൾ പങ്കിട്ടാൽ മാത്രമേ പുറത്തുപോകൂ.</string>
+    <string name="privacy_never_detail">Caesuravo അക്കൗണ്ടില്ല, പരസ്യങ്ങളില്ല, അനലിറ്റിക്സോ ട്രാക്കിങ്ങോ ഇല്ല. ക്രാഷ് റിപ്പോർട്ടുകൾ ഈ ഫോണിൽ സൂക്ഷിക്കുന്നു; നിങ്ങൾ പങ്കിട്ടാൽ മാത്രമേ പുറത്തുപോകൂ.</string>
     <string name="settings_open_data_usage_title">ഡാറ്റ ഉപയോഗം</string>
-    <string name="settings_open_data_usage_subtitle">Vayana-യും ഓരോ സമന്വയവും ഉപയോഗിച്ച Wi-Fi, മൊബൈൽ ഡാറ്റ.</string>
+    <string name="settings_open_data_usage_subtitle">Caesuravo-യും ഓരോ സമന്വയവും ഉപയോഗിച്ച Wi-Fi, മൊബൈൽ ഡാറ്റ.</string>
     <string name="data_usage_title">ഡാറ്റ ഉപയോഗം</string>
     <string name="data_usage_app_section">ആപ്പ് ഡാറ്റ</string>
-    <string name="data_usage_app_note">Android കണക്കാക്കുന്നതുപോലെ Vayana അയയ്ക്കുന്നതും സ്വീകരിക്കുന്നതുമായ എല്ലാം. ഇന്നത്തെ കണക്ക് രണ്ട് മണിക്കൂർ വരെ പിന്നിലായേക്കാം.</string>
+    <string name="data_usage_app_note">Android കണക്കാക്കുന്നതുപോലെ Caesuravo അയയ്ക്കുന്നതും സ്വീകരിക്കുന്നതുമായ എല്ലാം. ഇന്നത്തെ കണക്ക് രണ്ട് മണിക്കൂർ വരെ പിന്നിലായേക്കാം.</string>
     <string name="data_usage_period_today">ഇന്ന്</string>
     <string name="data_usage_period_week">കഴിഞ്ഞ 7 ദിവസം</string>
     <string name="data_usage_period_month">കഴിഞ്ഞ 30 ദിവസം</string>
@@ -2028,7 +2028,7 @@
     <string name="data_usage_history_section">ആപ്പ് ഡാറ്റ ചരിത്രം</string>
     <string name="data_usage_history_chart">കഴിഞ്ഞ 30 ദിവസം</string>
     <string name="data_usage_history_chart_description">കഴിഞ്ഞ 30 ദിവസത്തെ ദിവസേനയുള്ള ആപ്പ് ഡാറ്റ: ആകെ %1$s, മൊബൈലിൽ %2$s.</string>
-    <string name="data_usage_history_note">ദിവസം ഒരിക്കൽ ഈ ഉപകരണത്തിൽ മാത്രം സംരക്ഷിക്കുന്നു, ഒരിക്കലും സമന്വയിപ്പിക്കില്ല; Android സ്വന്തം ചരിത്രം കളഞ്ഞശേഷവും മാസങ്ങളുടെ കണക്ക് ലഭ്യമാകാൻ. Vayana ആദ്യം സംരക്ഷിക്കുന്നതിന് മുമ്പുള്ള ദിവസങ്ങൾ Android അപ്പോഴും സൂക്ഷിച്ചിരുന്നതിൽ നിന്ന് തുടങ്ങുന്നു.</string>
+    <string name="data_usage_history_note">ദിവസം ഒരിക്കൽ ഈ ഉപകരണത്തിൽ മാത്രം സംരക്ഷിക്കുന്നു, ഒരിക്കലും സമന്വയിപ്പിക്കില്ല; Android സ്വന്തം ചരിത്രം കളഞ്ഞശേഷവും മാസങ്ങളുടെ കണക്ക് ലഭ്യമാകാൻ. Caesuravo ആദ്യം സംരക്ഷിക്കുന്നതിന് മുമ്പുള്ള ദിവസങ്ങൾ Android അപ്പോഴും സൂക്ഷിച്ചിരുന്നതിൽ നിന്ന് തുടങ്ങുന്നു.</string>
     <plurals name="data_usage_sync_today">
         <item quantity="one">ഇന്ന്: %1$d സമന്വയം · %2$s Wi-Fi · %3$s മൊബൈൽ</item>
         <item quantity="other">ഇന്ന്: %1$d സമന്വയങ്ങൾ · %2$s Wi-Fi · %3$s മൊബൈൽ</item>
@@ -2037,7 +2037,7 @@
     <string name="data_usage_sync_chart_title">സമന്വയ ഡാറ്റ, കഴിഞ്ഞ 14 ദിവസം</string>
     <string name="data_usage_sync_chart_description">കഴിഞ്ഞ 14 ദിവസത്തെ ദിവസേനയുള്ള സമന്വയ ഡാറ്റ: ആകെ %1$s, മൊബൈലിൽ %2$s.</string>
     <string name="data_usage_sync_recent">സമീപകാല സമന്വയങ്ങൾ</string>
-    <string name="data_usage_sync_empty">ഇതുവരെ സമന്വയങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല. ഈ പതിപ്പ് മുതൽ Vayana ഓരോ സമന്വയവും കണക്കാക്കുന്നു.</string>
+    <string name="data_usage_sync_empty">ഇതുവരെ സമന്വയങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല. ഈ പതിപ്പ് മുതൽ Caesuravo ഓരോ സമന്വയവും കണക്കാക്കുന്നു.</string>
     <string name="data_usage_kind_full">പൂർണ്ണ സമന്വയം</string>
     <string name="data_usage_kind_background">പശ്ചാത്തല സമന്വയം</string>
     <string name="data_usage_kind_launch_check">തുറക്കുമ്പോഴുള്ള പരിശോധന</string>
@@ -2053,7 +2053,7 @@
     <string name="settings_eink_palette_color">നിറം</string>
     <string name="settings_reader_text_align_center">മധ്യത്തിൽ</string>
     <string name="settings_reader_text_align_right">വലത്</string>
-    <string name="help_section_discover_description">നിങ്ങളുടെ സ്വന്തം ഫയലുകൾ ചേർക്കുക, അല്ലെങ്കിൽ Vayana-യിൽ നിന്ന് തന്നെ സൗജന്യ പുസ്തകങ്ങൾ കണ്ടെത്തുക.</string>
+    <string name="help_section_discover_description">നിങ്ങളുടെ സ്വന്തം ഫയലുകൾ ചേർക്കുക, അല്ലെങ്കിൽ Caesuravo-യിൽ നിന്ന് തന്നെ സൗജന്യ പുസ്തകങ്ങൾ കണ്ടെത്തുക.</string>
     <string-array name="help_section_discover_tips">
         <item>ഫയൽ പിക്കർ, നിരീക്ഷിക്കുന്ന ഫോൾഡർ, അല്ലെങ്കിൽ Android-ന്റെ “ഇതുപയോഗിച്ച് തുറക്കുക” വഴി EPUB, PDF ഫയലുകൾ ഇറക്കുമതി ചെയ്യുക.</item>
         <item>Project Gutenberg-ൽ നിന്ന് പകർപ്പവകാശമുക്തമായ പുസ്തകങ്ങൾ ബ്രൗസ് ചെയ്ത് ഡൗൺലോഡ് ചെയ്യുക.</item>
@@ -2076,12 +2076,12 @@
     </string-array>
     <string name="help_section_widgets_description">ഹോം സ്ക്രീനിൽ നിന്ന് തന്നെ വായന തുടരുകയും പുരോഗതി കാണുകയും ചെയ്യുക.</string>
     <string-array name="help_section_widgets_tips">
-        <item>Android ലോഞ്ചറിന്റെ വിജറ്റ് പട്ടികയിൽ നിന്ന് Vayana വിജറ്റുകൾ ചേർക്കുക.</item>
+        <item>Android ലോഞ്ചറിന്റെ വിജറ്റ് പട്ടികയിൽ നിന്ന് Caesuravo വിജറ്റുകൾ ചേർക്കുക.</item>
         <item>ഇപ്പോഴത്തെ പുസ്തകം ഒറ്റ സ്പർശത്തിൽ വീണ്ടും തുറക്കാൻ വായന തുടരുക ഉപയോഗിക്കുക.</item>
         <item>പ്രവർത്തനം കണ്മുന്നിൽ നിർത്താൻ വായനാ പുരോഗതി, ലക്ഷ്യ വിജറ്റുകൾ ഉപയോഗിക്കുക.</item>
         <item>ലോഞ്ചർ പിന്തുണയ്ക്കുന്നെങ്കിൽ ആപ്പ് കുറുക്കുവഴികൾ സാധാരണ ഇടങ്ങളിലേക്ക് വേഗം എത്തിക്കും.</item>
     </string-array>
-    <string name="help_section_accessibility_description">കൂടുതൽ വ്യക്തമായ വായനയ്ക്കും ശാന്തമായ ചലനങ്ങൾക്കും ഇ-ഇങ്ക് സ്ക്രീനുകൾക്കുമായി Vayana ക്രമീകരിക്കുക.</string>
+    <string name="help_section_accessibility_description">കൂടുതൽ വ്യക്തമായ വായനയ്ക്കും ശാന്തമായ ചലനങ്ങൾക്കും ഇ-ഇങ്ക് സ്ക്രീനുകൾക്കുമായി Caesuravo ക്രമീകരിക്കുക.</string>
     <string-array name="help_section_accessibility_tips">
         <item>ഉയർന്ന കോൺട്രാസ്റ്റിനും കുറഞ്ഞ ദൃശ്യ ഇഫക്റ്റുകൾക്കുമായി ഇ-ഇങ്ക് ഡിസ്‌പ്ലേ പ്രൊഫൈൽ തിരഞ്ഞെടുക്കുക.</item>
         <item>കടുപ്പമുള്ള എഴുത്ത്, മാർജിനുകൾ, വിന്യാസം, വാക്കുമുറിക്കൽ, രണ്ട് കോളം ലാൻഡ്‌സ്കേപ്പ് ലേഔട്ട് എന്നിവ ക്രമീകരിക്കുക.</item>
@@ -2151,7 +2151,7 @@
     <string name="notebook_choose_folder">എക്സ്പോർട്ട് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
     <string name="notebook_disable">സ്വയം എക്സ്പോർട്ട് ഓഫാക്കുക</string>
     <string name="notebook_export_now">ഇപ്പോൾ എക്സ്പോർട്ട് ചെയ്യുക</string>
-    <string name="notebook_export_hint">Vayana സൃഷ്ടിക്കുന്ന നോട്ടുബുക്കുകൾ ഒരു Vayana ഉപഫോൾഡറിൽ എഴുതുന്നു. കൈയെഴുത്ത് കുറിപ്പുകൾ പ്രത്യേക ഫയലുകളിൽ സൂക്ഷിക്കുക. ഭാഗ ലിങ്കുകൾ ഈ ആപ്പ് തുറക്കും.</string>
+    <string name="notebook_export_hint">Caesuravo സൃഷ്ടിക്കുന്ന നോട്ടുബുക്കുകൾ ഒരു Caesuravo ഉപഫോൾഡറിൽ എഴുതുന്നു. കൈയെഴുത്ത് കുറിപ്പുകൾ പ്രത്യേക ഫയലുകളിൽ സൂക്ഷിക്കുക. ഭാഗ ലിങ്കുകൾ ഈ ആപ്പ് തുറക്കും.</string>
     <string name="notebook_export_off">സ്വയം എക്സ്പോർട്ട് ഓഫാണ്</string>
     <string name="notebook_export_ready">സ്വയം എക്സ്പോർട്ട് ഓണാണ്</string>
     <string name="notebook_export_done">നോട്ടുബുക്കുകൾ എക്സ്പോർട്ട് ചെയ്തു</string>
@@ -2177,7 +2177,7 @@
     <string name="search_index_hint">ഡൗൺലോഡ് ചെയ്ത EPUB-കളുടെയും തിരിച്ചറിയൽ പൂർത്തിയായ PDF-കളുടെയും ഉള്ളടക്കം ഉപകരണത്തിൽ തന്നെ സൂചികയാക്കുന്നു.</string>
     <string name="feature_action_failed">ഈ മാറ്റം സംരക്ഷിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="privacy_stored_ocr">സ്കാൻ ചെയ്ത പുസ്തകങ്ങളിൽനിന്ന് തിരിച്ചറിഞ്ഞ ടെക്സ്റ്റ്</string>
-    <string name="privacy_stored_ocr_detail">%1$d പുസ്തകങ്ങൾ, %2$s, Vayana-യുടെ സ്വകാര്യ സംഭരണത്തിൽ. പുസ്തകം കളയുമ്പോൾ അതിന്റെ ടെക്സ്റ്റും പോകും; വായനാ ക്രമീകരണങ്ങളിൽനിന്നും നീക്കാം.</string>
+    <string name="privacy_stored_ocr_detail">%1$d പുസ്തകങ്ങൾ, %2$s, Caesuravo-യുടെ സ്വകാര്യ സംഭരണത്തിൽ. പുസ്തകം കളയുമ്പോൾ അതിന്റെ ടെക്സ്റ്റും പോകും; വായനാ ക്രമീകരണങ്ങളിൽനിന്നും നീക്കാം.</string>
     <string name="privacy_stored_ocr_none">ഇതുവരെ ഇല്ല.</string>
     <string name="privacy_stored_ocr_remove">എല്ലാം നീക്കുക</string>
     <string name="privacy_stored_ocr_keep">സൂക്ഷിക്കുക</string>

@@ -2,18 +2,18 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="core/resources/src/main/res/drawable-nodpi/vayana_share_dark_reader.webp">
     <source media="(prefers-color-scheme: light)" srcset="core/resources/src/main/res/drawable-nodpi/vayana_share_light.webp">
-    <img alt="Vayana — an Android e-reader. Read, undisturbed." src="core/resources/src/main/res/drawable-nodpi/vayana_share_light.webp" width="820">
+    <img alt="Caesuravo — an Android e-reader. Read, undisturbed." src="core/resources/src/main/res/drawable-nodpi/vayana_share_light.webp" width="820">
   </picture>
 
-  <h1>Vayana</h1>
+  <h1>Caesuravo</h1>
 
   <p><strong>Read, undisturbed.</strong></p>
   <p>A calm, local-first <a href="docs/USER_GUIDE.md#reading-epub-books">EPUB</a> and <a href="docs/USER_GUIDE.md#reading-pdf-books">PDF</a> reader for Android, built for regular screens and <a href="docs/USER_GUIDE.md#e-ink-and-accessibility">E‑Ink devices</a>.</p>
 
   <p>
-    <a href="https://github.com/rjwarrier/Vayana/releases/latest"><strong>Download the latest release</strong></a>
+    <a href="https://github.com/jpotelle/Caesuravo/releases/latest"><strong>Download the latest release</strong></a>
     ·
-    <a href="https://ranjithj.in/vayana/"><strong>Vayana website</strong></a>
+    <a href="https://ranjithj.in/vayana/"><strong>Original project website</strong></a>
     ·
     <a href="https://github.com/rjwarrier/Vayana/releases/tag/v0.95">Release notes</a>
     ·
@@ -40,11 +40,11 @@
 
 **User guides:** [English](docs/USER_GUIDE.md) · [Español](docs/USER_GUIDE.es.md) · [Português (Brasil)](docs/USER_GUIDE.pt.md) · [Français](docs/USER_GUIDE.fr.md) · [Deutsch](docs/USER_GUIDE.de.md)
 
-## Why Vayana?
+## Why Caesuravo?
 
-Most reading apps stop at displaying a book. Vayana treats reading as a connected practice: organize what you want to read, stay immersed in the text, keep meaningful passages, learn unfamiliar words, revisit what mattered, and carry your progress safely between devices.
+Most reading apps stop at displaying a book. Caesuravo treats reading as a connected practice: organize what you want to read, stay immersed in the text, keep meaningful passages, learn unfamiliar words, revisit what mattered, and carry your progress safely between devices.
 
-Vayana does this without requiring a Vayana account or putting ads in the reading experience. Your library is local by default. Optional online features—such as [Goodreads enrichment](docs/USER_GUIDE.md#book-details-and-reading-status) and [self-managed GitHub sync](docs/USER_GUIDE.md#github-sync)—remain under your control.
+Caesuravo does this without requiring a Caesuravo account or putting ads in the reading experience. Your library is local by default. Optional online features—such as [Goodreads enrichment](docs/USER_GUIDE.md#book-details-and-reading-status) and [self-managed GitHub sync](docs/USER_GUIDE.md#github-sync)—remain under your control.
 
 ## What's new in 0.95
 
@@ -56,7 +56,7 @@ Release **v0.95** includes signed phone and Wear OS APKs. Choose the phone APK f
 
 - **[A real E‑Ink mode](docs/USER_GUIDE.md#e-ink-and-accessibility):** no animation, hardware page keys, paged app screens, timed clean refreshes and a monochrome or colour palette made for E‑Ink panels.
 - **[Reading that becomes learning](docs/USER_GUIDE.md#dictionary-translation-and-vocabulary):** double-tap a word for offline definitions from dictionaries chosen by the book's language, with its meaning in your language too; keep the words you meant to look up, review them with spaced repetition and export them to Anki.
-- **[Sync on your own terms](docs/USER_GUIDE.md#github-sync):** no Vayana account. Positions, sessions, notes, books and covers sync through a GitHub repository you own, with books and covers encrypted by your passphrase.
+- **[Sync on your own terms](docs/USER_GUIDE.md#github-sync):** no Caesuravo account. Positions, sessions, notes, books and covers sync through a GitHub repository you own, with books and covers encrypted by your passphrase.
 - **[One library for every book](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books):** EPUB and PDF alongside physical, borrowed and audiobooks, with page tracking, return reminders and a [Wear OS companion](docs/WEAR_OS.md) that times paper reading from your wrist.
 - **[Statistics that tell you something](docs/USER_GUIDE.md#statistics-and-goals):** how this week, month or year compares with the last, when you read, which books took your time, how much you listened, and on which device.
 - **[Read aloud that follows the text](docs/USER_GUIDE.md#read-aloud):** sentence-by-sentence speech with the spoken words marked, natural pauses, per-book pronunciations, and listening that keeps counting with the screen off.
@@ -77,7 +77,7 @@ Release **v0.95** includes signed phone and Wear OS APKs. Choose the phone APK f
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshots/03-book-library.png" alt="Vayana book library with Currently Reading card and cover grid" width="100%"><br>
+      <img src="docs/assets/screenshots/03-book-library.png" alt="Caesuravo book library with Currently Reading card and cover grid" width="100%"><br>
       <sub><a href="docs/USER_GUIDE.md#managing-the-library"><strong>Library</strong></a> — continue reading, search and filter a cover-first collection.</sub>
     </td>
     <td width="50%" align="center">
@@ -105,7 +105,7 @@ E‑Ink is a first-class display profile rather than a colour filter:
 
 ### [Reading that becomes learning](docs/USER_GUIDE.md#dictionary-translation-and-vocabulary)
 
-- Double-tap a word for an offline definition. Vayana picks dictionaries by the book's language and can add the meaning in your language: install Open English WordNet, GCIDE (Webster's 1913), Olam English→Malayalam, any of FreeDict's 300+ bilingual dictionaries or your own StarDict file. Words still missing can be looked up on Wiktionary or Wikipedia with a tap.
+- Double-tap a word for an offline definition. Caesuravo picks dictionaries by the book's language and can add the meaning in your language: install Open English WordNet, GCIDE (Webster's 1913), Olam English→Malayalam, any of FreeDict's 300+ bilingual dictionaries or your own StarDict file. Words still missing can be looked up on Wiktionary or Wikipedia with a tap.
 - Only deliberate lookups of real dictionary words go to **Learn**; tap a word there to see its meaning, or remove it.
 - Save looked-up words directly to a spaced-review deck.
 - Discover unusual words from the current chapter with definitions.
@@ -164,15 +164,15 @@ Follow the [step-by-step GitHub sync setup guide](docs/GITHUB_SYNC_SETUP.md) to 
 | [**Languages**](docs/USER_GUIDE.md#settings-and-languages) | In-app language selection for English, Spanish, Portuguese, Russian, German, French, Italian, Malayalam and Tamil |
 | [**Appearance**](docs/USER_GUIDE.md#settings-and-languages) | Material 3, system/light/dark modes, true black, optional Material You colour, Standard/E‑Ink profiles, motion controls and adaptive phone/tablet navigation |
 
-Vayana can also [track physical and borrowed books](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) without a digital file, including progress, dates, ratings, notes and statistics.
+Caesuravo can also [track physical and borrowed books](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) without a digital file, including progress, dates, ratings, notes and statistics.
 
 ## Install
 
-Vayana supports **Android 8.0 (API 26) and newer**.
+Caesuravo supports **Android 8.0 (API 26) and newer**.
 
 For a first-run walkthrough, see the [Quick start guide](docs/USER_GUIDE.md#quick-start).
 
-1. Open the [latest GitHub release](https://github.com/rjwarrier/Vayana/releases/latest).
+1. Open the [latest GitHub release](https://github.com/jpotelle/Caesuravo/releases/latest).
 2. Download `Vayana-v0.93.apk`.
 3. Allow installation from your browser or file manager if Android asks, then open the APK.
 
@@ -206,8 +206,8 @@ Release certificate SHA-256
 Clone the repository and build a debug APK with the included Gradle wrapper:
 
 ```bash
-git clone https://github.com/rjwarrier/Vayana.git
-cd Vayana
+git clone https://github.com/jpotelle/Caesuravo.git
+cd Caesuravo
 ./gradlew :app:assembleDebug
 ```
 
@@ -268,7 +268,7 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 
 ## Documentation
 
-- [Vayana website](https://ranjithj.in/vayana/)
+- [Original project website](https://ranjithj.in/vayana/)
 - [User guide and detailed feature help](docs/USER_GUIDE.md)
 - [Documentation index](docs/README.md)
 - [Feature behavior and invariants](docs/FEATURES.md)
@@ -283,11 +283,11 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 
 ## Feedback
 
-Use [GitHub Issues](https://github.com/rjwarrier/Vayana/issues) for reproducible bugs and focused feature requests. When reporting reader or sync problems, include the Android version, device model, display profile, and the [diagnostic export](docs/USER_GUIDE.md#diagnostics-and-support) where available—never include a GitHub token or sync passphrase.
+Use [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues) for reproducible bugs and focused feature requests. When reporting reader or sync problems, include the Android version, device model, display profile, and the [diagnostic export](docs/USER_GUIDE.md#diagnostics-and-support) where available—never include a GitHub token or sync passphrase.
 
 ## Support
 
-If Vayana is useful to you, you can support development:
+If Caesuravo is useful to you, you can support development:
 
 <a href="https://www.buymeacoffee.com/ranjithj"><img alt="Buy me a coffee" src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=ranjithj&button_colour=FFDD00&font_colour=000000&font_family=Bree&outline_colour=000000&coffee_colour=ffffff" height="44"></a>
 
@@ -295,8 +295,8 @@ If Vayana is useful to you, you can support development:
 
 Copyright (C) 2026 Ranjith Jayadevan
 
-Vayana is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+Caesuravo is free software: you can redistribute it and/or modify it under the terms of the [GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-Vayana is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [LICENSE](LICENSE) file for details.
+Caesuravo is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [LICENSE](LICENSE) file for details.
 
-In short: you're free to use, study, modify and share Vayana. If you distribute a modified version, it must also be released under the GPL with its source code available.
+In short: you're free to use, study, modify and share Caesuravo. If you distribute a modified version, it must also be released under the GPL with its source code available.

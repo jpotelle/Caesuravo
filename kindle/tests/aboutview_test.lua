@@ -31,7 +31,7 @@ end
 local first_content
 for _,item in ipairs(group)do if item.kind~="vspan" then first_content=item;break end end
 assert(first_content.kind=="center" and first_content[1].kind=="image" and first_content[1].file=="plugin/vayana-icon.svg","Icon is not first")
-assert(texts[1]=="Vayana" and texts[2]=="for Kindle  ·  v1.0","Title and version do not follow the icon")
+assert(texts[1]=="Caesuravo" and texts[2]=="for Kindle  ·  v1.0","Title and version do not follow the icon")
 assert(rows==7 and lines==2,"Expected seven status rows between two rules")
 local joined=table.concat(texts,"|")
 assert(joined:find("STATUS",1,true) and joined:find("GPL",1,true) and joined:find("Made in India",1,true))

@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
+import com.vayana.app.AppRuntimeIdentifiers
 import com.vayana.app.MainActivity
 import com.vayana.app.R
 import com.vayana.core.common.ApplicationScope
@@ -261,8 +262,8 @@ class ContinueReadingWidgetUpdater @Inject constructor(
     private fun loadCover(relativePath: String): Bitmap? = loadCoverBitmap(storageRoots, relativePath, CoverHeightPx, CoverOversize)
 
     companion object {
-        const val ActionOpenBook = "com.vayana.app.OPEN_BOOK"
-        const val ExtraBookId = "com.vayana.app.extra.BOOK_ID"
+        val ActionOpenBook = AppRuntimeIdentifiers.openBookAction
+        val ExtraBookId = AppRuntimeIdentifiers.bookIdExtra
         private const val OpenRequestCode = 0
         private const val CoverHeightPx = 640
         private const val CoverOversize = 1.25f

@@ -101,7 +101,7 @@ function Client:document(path, commit)
     if path:sub(-4) == ".zip" then bytes = self.unzip(bytes, self.protocol.MAX_JSON) end
     if #bytes > self.protocol.MAX_JSON then error("Snapshot exceeds the size limit", 0) end
     local ok, value = pcall(json.decode, bytes)
-    if not ok or type(value) ~= "table" then error("Invalid Vayana snapshot JSON", 0) end
+    if not ok or type(value) ~= "table" then error("Invalid Caesuravo snapshot JSON", 0) end
     if self.cache then pcall(self.cache.write, key, bytes) end
     return value
 end
@@ -187,7 +187,7 @@ function Client:commitDocuments(state,documents,message)
     local entries={}
     -- Inline UTF-8 tree contents avoid one blob request per changed file.
     for _,document in ipairs(documents)do
-        assert(#document.content<=self.protocol.MAX_JSON,"Updated snapshot exceeds Vayana's size limit")
+        assert(#document.content<=self.protocol.MAX_JSON,"Updated snapshot exceeds Caesuravo's size limit")
         entries[#entries+1]={path=document.path,mode="100644",type="blob",content=document.content}
     end
     local parent=self:api("GET","git/commits/"..state.commit)
@@ -197,7 +197,7 @@ function Client:commitDocuments(state,documents,message)
 end
 
 function Client:publishTime(state,incoming,device_name,timer)
-    assert(state.manifest.sliceVersion==2 and type(state.manifest.slices)=="table","Update Android Vayana and run full sync first")
+    assert(state.manifest.sliceVersion==2 and type(state.manifest.slices)=="table","Update Android Caesuravo and run full sync first")
     local now=os.time()*1000
     local documents=self:timeDocuments(state,incoming,timer,now)
     if #documents==0 then return now end
@@ -211,7 +211,7 @@ end
 function Client:publishPosition(state, book, locator, fraction, baseline, device_name, incoming_sessions, timer)
     device_name = self.protocol.deviceName(device_name)
     if state.manifest.sliceVersion ~= 2 or type(state.manifest.slices) ~= "table" or not state.manifest.slices.books then
-        error("Run a full sync with current Android Vayana before sending a Kindle position", 0)
+        error("Run a full sync with current Android Caesuravo before sending a Kindle position", 0)
     end
     local stamp = self.protocol.progressStamp(book)
     if stamp > (baseline or 0) then error("REMOTE_POSITION_CHANGED", 0) end

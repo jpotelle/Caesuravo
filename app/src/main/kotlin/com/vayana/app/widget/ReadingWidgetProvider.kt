@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
+import com.vayana.app.AppRuntimeIdentifiers
 import com.vayana.app.VayanaApp
 import java.io.FileNotFoundException
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,7 @@ class ReadingWidgetProvider : ContentProvider() {
 
     private fun snapshot(uri: Uri, cancellationSignal: CancellationSignal?): Cursor {
         val app = authorizedApp()
-        require(uri.toString() == SnapshotUri) { "Unknown reading widget URI" }
+        require(uri == AppRuntimeIdentifiers.readingWidgetSnapshotUri) { "Unknown reading widget URI" }
         cancellationSignal?.throwIfCanceled()
         val result = app.readingWidgetSnapshot()
         cancellationSignal?.throwIfCanceled()
@@ -88,7 +89,7 @@ class ReadingWidgetProvider : ContentProvider() {
     private fun coverKey(uri: Uri): String {
         val key = uri.lastPathSegment.orEmpty()
         if (!key.matches(Regex("[a-f0-9]{64}")) ||
-            uri.toString() != "content://com.vayana.app.readingwidget/v1/cover/$key"
+            uri != AppRuntimeIdentifiers.readingWidgetCoverUri(key)
         ) throw FileNotFoundException("Unknown cover URI")
         return key
     }
@@ -114,7 +115,6 @@ class ReadingWidgetProvider : ContentProvider() {
 }
 
 internal const val BatteryWidgetPackage = "com.rj.batterywidget"
-private const val SnapshotUri = "content://com.vayana.app.readingwidget/v1/snapshot"
 // apksigner verify --print-certs on the BatteryWidget app APK.
 private val BatteryWidgetCertificate = "111105bec3ca2b9dea3e6fc5adf2cf4481f7e426e0dcdacf0ce333fe3b5cb9cf"
     .chunked(2).map { it.toInt(16).toByte() }.toByteArray()

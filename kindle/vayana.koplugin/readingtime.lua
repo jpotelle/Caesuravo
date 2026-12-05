@@ -49,7 +49,7 @@ function T.merge(previous,incoming,tombstones,books)
             sessions[#sessions+1]=s;index[s.syncId]=#sessions
         end
     end
-    assert(#sessions<=200000,"Reading history exceeds Vayana's session limit")
+    assert(#sessions<=200000,"Reading history exceeds Caesuravo's session limit")
     for _,s in ipairs(incoming)do
         assert(type(s.syncId)=="string" and #s.syncId<=120 and type(s.bookSyncId)=="string"
             and type(s.startedAt)=="number" and s.startedAt>0 and s.endedAt>=s.startedAt
@@ -61,7 +61,7 @@ function T.merge(previous,incoming,tombstones,books)
             local at=index[s.syncId];local old=at and sessions[at]
             if not old or (old.bookSyncId==s.bookSyncId and old.startedAt==s.startedAt
                 and s.durationSeconds>old.durationSeconds and s.endedAt>=old.endedAt) then
-                assert(old or #sessions<200000,"Reading history exceeds Vayana's session limit")
+                assert(old or #sessions<200000,"Reading history exceeds Caesuravo's session limit")
                 local copy={};for k,v in pairs(old or {})do copy[k]=v end
                 for k,v in pairs(s)do copy[k]=v end
                 if not at then at=#sessions+1;index[s.syncId]=at end

@@ -2,6 +2,7 @@ package com.vayana.app.widget
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.vayana.app.AppRuntimeIdentifiers
 import com.vayana.core.database.model.Book
 import com.vayana.core.filesystem.StorageRoots
 import java.io.ByteArrayOutputStream
@@ -18,7 +19,7 @@ internal data class ReadingWidgetCover(
     val sourceVersion: String,
     val bytes: ByteArray,
 ) {
-    val uri: String get() = "content://com.vayana.app.readingwidget/v1/cover/$key"
+    val uri: String get() = AppRuntimeIdentifiers.readingWidgetCoverUri(key).toString()
 }
 
 /** Retains only the current thumbnail. Source files and private paths never cross the provider boundary. */

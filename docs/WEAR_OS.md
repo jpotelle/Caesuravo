@@ -1,8 +1,8 @@
 # Wear OS companion
 
 The `:wear` app records physical-book reading sessions on Wear OS 3+ (API 30+).
-Install it alongside the updated Android phone app. Both packages must use
-`com.vayana.app` and the same signing certificate. Debug builds use the usual
+Install it alongside the updated Android phone app. Both application IDs must be
+`com.kt.caesuravo` and use the same signing certificate. Debug builds use the usual
 shared Android debug key. Release builds use the phone's
 `VAYANA_KEYSTORE_PROPERTIES` / root `keystore.properties` configuration.
 
@@ -10,8 +10,8 @@ shared Android debug key. Release builds use the phone's
 
 ## Use
 
-1. Open Vayana on the paired Android phone and add a physical book.
-2. Open Vayana on the watch and tap **Sync with phone**. The watch caches the 50 most recently
+1. Open Caesuravo on the paired Android phone and add a physical book.
+2. Open Caesuravo on the watch and tap **Sync with phone**. The watch caches the 50 most recently
    read, currently-reading physical books (started date, progress, reading time, or a reading occasion; finished and inactive books are excluded). Initial setup requires the phone.
 3. Choose a book, confirm the starting page, then start reading. Pause/resume and
    the **Page** control work without the phone or internet.
@@ -53,7 +53,7 @@ phone's existing physical-book history and statistics.
   delay delivery.
 - **Vibration** controls watch haptics. The page editor supports rotary input.
 - Ambient mode shows a compact clock and reading status, omitting timer seconds.
-- Add the Vayana reading tile or watch-face complication using the watch's normal
+- Add the Caesuravo reading tile or watch-face complication using the watch's normal
   tile/complication picker. A compatible watch face is required for complications.
 - Today's total combines phone progress with local watch sessions without counting
   acknowledged sessions twice.

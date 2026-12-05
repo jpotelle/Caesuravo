@@ -54,5 +54,5 @@ return function(directory, cache, crypto, zip, protocol, cfi)
     local https_source = assert(io.open("common/ssl/https.lua", "rb"))
     local https_text = https_source:read("*a"); https_source:close()
     check(https_text:find("checkhostname", 1, true) ~= nil, "KOReader's TLS hostname check is required")
-    return "Vayana companion checks passed: " .. passed .. "\n\nAndroid/JCE encryption, wrong-password rejection, streaming book verification, bounded ZIP decoding, CFI page mapping, and required KOReader APIs.\n\nNext: import the Android setup and refresh your library."
+    return "Caesuravo companion checks passed: " .. passed .. "\n\nAndroid/JCE encryption, wrong-password rejection, streaming book verification, bounded ZIP decoding, CFI page mapping, and required KOReader APIs.\n\nNext: import the Android setup and refresh your library."
 end

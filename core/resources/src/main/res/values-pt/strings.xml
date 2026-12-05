@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">vayana</string>
+    <string name="app_name">Caesuravo</string>
     <string name="app_tagline">ler, sem interrupções.</string>
     <string name="about_version">v%1$s  ·  Build %2$s</string>
     <string name="about_credit">Dos Labs de RJ | Vibe Coded</string>
     <string name="about_made_in">Feito na 🇮🇳</string>
     <string name="about_github">Ver código-fonte</string>
-    <string name="about_website">Versões do Vayana</string>
+    <string name="about_website">Versões do Caesuravo</string>
     <string name="about_support_dev">Apoie o desenvolvedor</string>
-    <string name="about_share">Compartilhar o Vayana</string>
-    <string name="about_share_text">O Vayana é um leitor tranquilo para Android: livros, notas, destaques, vocabulário e progresso de leitura. Experimente!</string>
+    <string name="about_share">Compartilhar o Caesuravo</string>
+    <string name="about_share_text">O Caesuravo é um leitor tranquilo para Android: livros, notas, destaques, vocabulário e progresso de leitura. Experimente!</string>
     <string name="about_other_apps">Outros apps do desenvolvedor</string>
     <string name="about_app_ultra">Ultra</string>
     <string name="about_app_ultra_tagline">Lembretes inteligentes</string>
@@ -28,7 +28,7 @@
     <string name="share_app_theme_dark">Escuro</string>
     <string name="share_app_link_note">Este link é adicionado ao final automaticamente:</string>
     <string name="share_app_button">Compartilhar %1$s</string>
-    <string name="share_app_preview_content_description">Prévia da imagem promocional do Vayana</string>
+    <string name="share_app_preview_content_description">Prévia da imagem promocional do Caesuravo</string>
 
     <string name="nav_library">Livros</string>
     <string name="nav_notes">Notas</string>
@@ -58,7 +58,7 @@
     <string name="search_recent_clear">Limpar</string>
 
     <string name="onboarding_welcome_title">Ler, sem interrupções</string>
-    <string name="onboarding_welcome_body">O Vayana mantém juntos neste dispositivo seus livros, notas, destaques, vocabulário e progresso de leitura.</string>
+    <string name="onboarding_welcome_body">O Caesuravo mantém juntos neste dispositivo seus livros, notas, destaques, vocabulário e progresso de leitura.</string>
     <string name="onboarding_appearance_title">Escolha sua tela</string>
     <string name="onboarding_appearance_body">Use o perfil padrão para celulares e tablets, ou e-ink para telas de alto contraste com animações mais calmas.</string>
     <string name="onboarding_import_title">Traga seus livros</string>
@@ -78,14 +78,14 @@
     <string name="onboarding_sync_imported">A sincronização está pronta. Ao terminar, toque em Sincronizar na biblioteca para trazer seus livros.</string>
     <string name="sync_setup_error_wrong_passphrase">Essa frase secreta não abre este arquivo. Use a do dispositivo que o exportou.</string>
     <string name="onboarding_done_title">Tudo pronto</string>
-    <string name="onboarding_done_body">Abra a Biblioteca, adicione um livro e o Vayana vai lembrar onde você parou, o que marcou e as palavras que pesquisou.</string>
+    <string name="onboarding_done_body">Abra a Biblioteca, adicione um livro e o Caesuravo vai lembrar onde você parou, o que marcou e as palavras que pesquisou.</string>
     <string name="onboarding_display_standard">Padrão</string>
     <string name="onboarding_display_eink">E-ink</string>
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_next">Próximo</string>
     <string name="onboarding_finish">Começar a ler</string>
 
-    <string name="library_title">vayana</string>
+    <string name="library_title">Caesuravo</string>
     <string name="input_clear_content_description">Limpar texto</string>
     <string name="library_search_content_description">Buscar livros e notas</string>
     <string name="library_search_placeholder">Buscar título, autor, descrição</string>
@@ -191,7 +191,7 @@
     <string name="library_stats_share_read">Lidos</string>
     <string name="library_stats_share_percent_read">%1$d%% da minha biblioteca lida</string>
     <string name="library_stats_share_read_legend">Livros lidos</string>
-    <string name="library_stats_share_footer">Feito com o Vayana</string>
+    <string name="library_stats_share_footer">Feito com o Caesuravo</string>
     <string name="library_sync_all">Sincronização completa</string>
     <string name="library_sync_reading_progress_only">Só o progresso de leitura</string>
     <string name="library_sync_progress_button">Sincronizar</string>
@@ -227,8 +227,8 @@
     <string name="diagnostics_copy_report">Copiar relatório</string>
     <string name="diagnostics_privacy_note">Salvo só neste dispositivo. Você escolhe o app e o destinatário ao compartilhar.</string>
     <string name="diagnostics_report_copied">Relatório de diagnóstico copiado</string>
-    <string name="diagnostics_share_subject">Relatório de diagnóstico do Vayana</string>
-    <string name="diagnostics_share_message">Segue em anexo um relatório de diagnóstico do Vayana. Ele contém informações do app e do dispositivo, além de detalhes técnicos com dados sensíveis ocultos.</string>
+    <string name="diagnostics_share_subject">Relatório de diagnóstico do Caesuravo</string>
+    <string name="diagnostics_share_message">Segue em anexo um relatório de diagnóstico do Caesuravo. Ele contém informações do app e do dispositivo, além de detalhes técnicos com dados sensíveis ocultos.</string>
     <string name="diagnostics_share_failed">Não foi possível compartilhar o relatório de diagnóstico.</string>
     <string name="diagnostics_recent_title">Atividade recente</string>
     <string name="diagnostics_recent_subtitle">Os eventos mais recentes aparecem primeiro</string>
@@ -248,7 +248,7 @@
     <string name="diagnostics_clear_confirm">Limpar</string>
     <string name="diagnostics_clear_cancel">Cancelar</string>
     <string name="library_sync_initial_confirm_title">Iniciar a primeira sincronização com o GitHub?</string>
-    <string name="library_sync_initial_confirm_body">O Vayana não conseguiu ler o progresso existente na nuvem. Se esta é sua primeira sincronização com este repositório, continue para enviar a biblioteca e os arquivos de livros deste dispositivo. Continuar pode substituir o progresso ilegível da nuvem pelo estado atual deste dispositivo.</string>
+    <string name="library_sync_initial_confirm_body">O Caesuravo não conseguiu ler o progresso existente na nuvem. Se esta é sua primeira sincronização com este repositório, continue para enviar a biblioteca e os arquivos de livros deste dispositivo. Continuar pode substituir o progresso ilegível da nuvem pelo estado atual deste dispositivo.</string>
     <string name="library_sync_initial_confirm_detail">O GitHub respondeu: %1$s</string>
     <string name="library_sync_initial_confirm_yes">Sim, enviar</string>
     <string name="library_sync_initial_confirm_no">Cancelar</string>
@@ -395,7 +395,7 @@
     <string name="library_import_quotes_detected">%1$d citações detectadas</string>
     <string name="library_import_quotes_confirm">Importar %1$d citações</string>
     <string name="library_goodreads_preview_title">Revisar alterações do Goodreads</string>
-    <string name="library_goodreads_preview_body">Veja o que vai mudar antes de o Vayana atualizar este livro.</string>
+    <string name="library_goodreads_preview_body">Veja o que vai mudar antes de o Caesuravo atualizar este livro.</string>
     <string name="library_goodreads_preview_series">Série</string>
     <string name="library_goodreads_preview_description">Descrição</string>
     <string name="library_goodreads_preview_tags">Tags</string>
@@ -501,7 +501,7 @@
     <string name="library_recently_deleted_title">Excluídos recentemente</string>
     <string name="offline_books_title">Livros fora do app</string>
     <string name="offline_books_empty_title">Ainda não há livros fora do app</string>
-    <string name="offline_books_empty_body">Adicione livros de papel, audiolivros e e-books que você lê fora do Vayana. Eles contam para sua meta anual e podem ser compartilhados como qualquer outro livro.</string>
+    <string name="offline_books_empty_body">Adicione livros de papel, audiolivros e e-books que você lê fora do Caesuravo. Eles contam para sua meta anual e podem ser compartilhados como qualquer outro livro.</string>
     <string name="offline_books_add">Adicionar livro</string>
     <string name="offline_book_type_physical">Físico</string>
     <string name="offline_book_type_audiobook">Audiolivro</string>
@@ -637,7 +637,7 @@
     <string name="notes_source_mine">Minhas</string>
     <string name="notes_source_community">Comunidade</string>
     <string name="notes_share_content_description">Compartilhar</string>
-    <string name="share_card_watermark">vayana</string>
+    <string name="share_card_watermark">Caesuravo</string>
     <string name="share_card_share_text">Compartilhar texto</string>
     <string name="share_card_share_image">Compartilhar imagem</string>
     <string name="share_quote_title">Compartilhar citação</string>
@@ -933,7 +933,7 @@
 
     <string name="help_title">Ajuda e sobre</string>
     <string name="help_back_content_description">Voltar</string>
-    <string name="help_heading">Aproveite o vayana ao máximo</string>
+    <string name="help_heading">Aproveite o Caesuravo ao máximo</string>
     <string name="help_section_library_title">Biblioteca</string>
     <string name="help_section_reader_title">Leitor</string>
     <string name="help_section_notes_title">Notas</string>
@@ -969,8 +969,8 @@
     <string name="settings_kindle_device_name_subtitle">Aparece no histórico de sincronização e nos conflitos para você distinguir seus dispositivos.</string>
     <string name="settings_backup_create">Criar backup</string>
     <string name="settings_backup_restore">Restaurar</string>
-    <string name="settings_backup_creating">Criando backup… Mantenha o Vayana aberto.</string>
-    <string name="settings_restore_working">Restaurando dados… Mantenha o Vayana aberto.</string>
+    <string name="settings_backup_creating">Criando backup… Mantenha o Caesuravo aberto.</string>
+    <string name="settings_restore_working">Restaurando dados… Mantenha o Caesuravo aberto.</string>
     <string name="settings_restore_working_title">Restaurando backup</string>
     <string name="settings_backup_complete">Backup salvo.</string>
     <string name="settings_auto_backup_title">Backups automáticos</string>
@@ -1001,7 +1001,7 @@
     <string name="settings_restore_read_error_title">Não foi possível ler o backup</string>
     <string name="settings_restore_incompatible">Este backup não pode ser restaurado nesta versão do app.</string>
     <string name="settings_restore_summary_created">Criado em %1$s</string>
-    <string name="settings_restore_summary_app_version">Feito com o Vayana %1$s</string>
+    <string name="settings_restore_summary_app_version">Feito com o Caesuravo %1$s</string>
     <string name="settings_restore_summary_books">%1$d livros</string>
     <string name="settings_restore_summary_notes">%1$d destaques e notas</string>
     <string name="settings_restore_summary_size">%1$s no total</string>
@@ -1038,7 +1038,7 @@
     <string name="settings_github_owner_title">Proprietário no GitHub</string>
     <string name="settings_github_owner_subtitle">Usuário ou organização dona do repositório de sincronização.</string>
     <string name="settings_github_repository_title">Repositório do GitHub</string>
-    <string name="settings_github_repository_subtitle">Repositório onde o Vayana guarda os snapshots e os arquivos de livros criptografados.</string>
+    <string name="settings_github_repository_subtitle">Repositório onde o Caesuravo guarda os snapshots e os arquivos de livros criptografados.</string>
     <string name="settings_github_branch_title">Branch do GitHub</string>
     <string name="settings_github_branch_subtitle">Branch usado para os commits de sincronização.</string>
     <string name="settings_github_token_title">Token do GitHub</string>
@@ -1507,7 +1507,7 @@
     <string name="sync_detail_progress_synced">Progresso de leitura sincronizado</string>
     <string name="sync_detail_adding_cloud_books">Adicionando livros da nuvem</string>
     <string name="sync_detail_saving_latest_snapshot">Salvando o snapshot mais recente</string>
-    <string name="library_sync_newer_build">Última sincronização a partir de uma versão mais nova do Vayana em %1$s (v%2$s, build %3$s). Atualize este app para manter tudo sincronizado.</string>
+    <string name="library_sync_newer_build">Última sincronização a partir de uma versão mais nova do Caesuravo em %1$s (v%2$s, build %3$s). Atualize este app para manter tudo sincronizado.</string>
     <string name="sync_detail_finished">Sincronização concluída</string>
     <string name="sync_detail_snapshot_save_failed">Falha ao salvar o snapshot</string>
     <string name="sync_error_concurrent_save">Outro dispositivo salvou alterações enquanto esta sincronização enviava dados. Seus envios estão seguros: sincronize de novo para terminar.</string>
@@ -1572,7 +1572,7 @@
     <string name="dictionary_state_not_installed">Não instalado</string>
     <string name="dictionary_action_download">Baixar %1$s</string>
     <string name="dictionary_action_move_up">Tentar %1$s primeiro</string>
-    <string name="dictionary_error_not_dictionary">Este arquivo não é um dicionário que o Vayana consiga ler</string>
+    <string name="dictionary_error_not_dictionary">Este arquivo não é um dicionário que o Caesuravo consiga ler</string>
     <string name="dictionary_error_checksum">O download veio danificado. Tente de novo.</string>
     <string name="reader_dictionary_also_in">Em %1$s</string>
     <string name="dictionary_olam_name">Olam (inglês → malaiala)</string>
@@ -1620,10 +1620,10 @@
     <string name="settings_error_restore_failed">Falha na restauração</string>
     <string name="settings_error_could_not_open_selected_location">Não foi possível abrir o local selecionado</string>
     <string name="settings_error_could_not_open_selected_file">Não foi possível abrir o arquivo selecionado</string>
-    <string name="settings_error_not_a_vayana_backup">Isto não parece um backup do Vayana</string>
+    <string name="settings_error_not_a_vayana_backup">Isto não parece um backup do Caesuravo</string>
     <string name="settings_error_backup_has_no_database">Este backup não contém banco de dados: não há nada para restaurar</string>
-    <string name="settings_error_backup_format_too_new">Este backup foi feito por uma versão mais recente do Vayana. Atualize o app primeiro.</string>
-    <string name="settings_error_backup_data_too_new">Os dados deste backup são mais recentes do que esta versão do Vayana aceita. Atualize o app primeiro.</string>
+    <string name="settings_error_backup_format_too_new">Este backup foi feito por uma versão mais recente do Caesuravo. Atualize o app primeiro.</string>
+    <string name="settings_error_backup_data_too_new">Os dados deste backup são mais recentes do que esta versão do Caesuravo aceita. Atualize o app primeiro.</string>
     <string name="settings_error_backup_has_no_database_unchanged">Este backup não contém banco de dados: nada foi alterado</string>
     <string name="settings_error_backup_database_version_does_not_match">A versão do banco de dados do backup não corresponde ao manifesto</string>
     <string name="settings_error_backup_database_contains_broken_references">O banco de dados do backup tem referências quebradas</string>
@@ -1642,7 +1642,7 @@
     <string name="settings_error_could_not_import_font">Não foi possível importar esta fonte</string>
     <string name="settings_error_github_sync_settings_export_too_large">A exportação das configurações de sincronização com o GitHub é grande demais</string>
     <string name="settings_error_github_sync_settings_import_too_large">A importação das configurações de sincronização com o GitHub é grande demais</string>
-    <string name="settings_error_not_vayana_github_sync_settings_file">Este não é um arquivo de configurações de sincronização com o GitHub do Vayana</string>
+    <string name="settings_error_not_vayana_github_sync_settings_file">Este não é um arquivo de configurações de sincronização com o GitHub do Caesuravo</string>
     <string name="settings_error_unsupported_github_sync_settings_version">Versão de configurações de sincronização com o GitHub não compatível</string>
     <string name="settings_error_github_sync_settings_value_too_large">Um valor das configurações de sincronização com o GitHub é grande demais</string>
     <string name="settings_error_github_sync_settings_file_too_large">O arquivo de configurações de sincronização com o GitHub é grande demais</string>
@@ -1673,7 +1673,7 @@
 
     <!-- App language -->
     <string name="settings_app_language_title">Idioma</string>
-    <string name="settings_app_language_subtitle">Idioma dos menus e mensagens do Vayana. Os livros mantêm o próprio idioma.</string>
+    <string name="settings_app_language_subtitle">Idioma dos menus e mensagens do Caesuravo. Os livros mantêm o próprio idioma.</string>
     <string name="settings_app_language_system">Idioma do celular</string>
     <string name="settings_reading_reminder_title">Lembrete de leitura</string>
     <string name="settings_reading_reminder_subtitle">Um aviso nos dias em que você ainda não atingiu sua meta diária de leitura.</string>
@@ -1707,7 +1707,7 @@
         <item quantity="other">Com %1$d páginas por dia você termina a tempo.</item>
     </plurals>
     <string name="widget_description">Seu livro atual e o progresso, a um toque de continuar lendo.</string>
-    <string name="widget_empty">Abra um livro no Vayana e ele aparece aqui.</string>
+    <string name="widget_empty">Abra um livro no Caesuravo e ele aparece aqui.</string>
     <string name="shortcut_continue_long">Continuar “%1$s”</string>
     <string name="shortcut_free_books_long">Livros grátis do Project Gutenberg</string>
     <string name="shortcut_search">Pesquisar</string>
@@ -1719,7 +1719,7 @@
     <string name="reader_translate_unavailable">Nenhum app de tradução encontrado. Instale o Google Tradutor para traduzir texto.</string>
     <string name="define_action_label">Definir</string>
     <string name="define_nothing">Selecione uma palavra ou frase curta para ver a definição.</string>
-    <string name="define_pack_missing">O dicionário offline do Vayana ainda não está instalado: consulte qualquer palavra em um livro para adicioná-lo. Pesquise on-line:</string>
+    <string name="define_pack_missing">O dicionário offline do Caesuravo ainda não está instalado: consulte qualquer palavra em um livro para adicioná-lo. Pesquise on-line:</string>
     <string name="define_close">Fechar</string>
     <string name="widget_preview_title">O livro que você está lendo</string>
     <string name="widget_preview_author">O autor</string>
@@ -1728,7 +1728,7 @@
     <string name="widget_pause_read_aloud">Pausar a leitura em voz alta</string>
     <string name="widget_configure_title">Estilo do widget</string>
     <string name="widget_configure_done">Concluído</string>
-    <string name="widget_configure_applies_to_all">Vale para todos os widgets do Vayana na sua tela inicial.</string>
+    <string name="widget_configure_applies_to_all">Vale para todos os widgets do Caesuravo na sua tela inicial.</string>
     <string name="widget_section_layout">Layout</string>
     <string name="widget_section_all">Todos os widgets</string>
     <string name="widget_corners">Cantos</string>
@@ -1804,7 +1804,7 @@
     <string name="opds_language">Idioma: %1$s</string>
     <string name="opds_loading">Obtendo o catálogo…</string>
     <string name="opds_loading_more">Obtendo mais livros…</string>
-    <string name="opds_local_network_denied">O Vayana precisa de permissão para acessar dispositivos da sua rede doméstica. Permita “Dispositivos por perto” nas permissões do app e tente novamente.</string>
+    <string name="opds_local_network_denied">O Caesuravo precisa de permissão para acessar dispositivos da sua rede doméstica. Permita “Dispositivos por perto” nas permissões do app e tente novamente.</string>
     <string name="opds_name_label">Nome</string>
     <string name="opds_password_keep">Deixe em branco para manter a senha salva.</string>
     <string name="opds_password_label">Senha</string>
@@ -1836,8 +1836,8 @@
     <string name="share_card_image_options_quote_text">Texto da citação</string>
     <string name="statistics_year_review_open">Ver seu ano</string>
     <string name="statistics_year_review_share_title">Seu ano em livros</string>
-    <string name="statistics_year_review_label">Vayana · %1$d</string>
-    <string name="statistics_year_review_footer">Meu ano em livros · Vayana</string>
+    <string name="statistics_year_review_label">Caesuravo · %1$d</string>
+    <string name="statistics_year_review_footer">Meu ano em livros · Caesuravo</string>
     <string name="statistics_year_review_slide_overview">Resumo</string>
     <string name="statistics_year_review_slide_habits">Hábitos</string>
     <string name="statistics_year_review_slide_top_book">Livro destaque</string>
@@ -1863,7 +1863,7 @@
     <string name="statistics_year_review_words">Palavras salvas: %1$d</string>
     <string name="statistics_year_review_duration_hours">%1$d h %2$d min</string>
     <string name="statistics_year_review_duration_minutes">%1$d min</string>
-    <string name="statistics_year_review_share_text">Meu %1$d em livros: %2$d concluídos, %3$s de leitura, maior sequência de %4$d dias. #Vayana</string>
+    <string name="statistics_year_review_share_text">Meu %1$d em livros: %2$d concluídos, %3$s de leitura, maior sequência de %4$d dias. #Caesuravo</string>
     <string name="settings_reader_personal_pace_title">Ritmo de leitura pessoal</string>
     <string name="settings_reader_personal_pace_subtitle">O tempo restante se ajusta à velocidade com que você realmente lê. Aprendido neste dispositivo, com as suas próprias viradas de página.</string>
     <string name="settings_home_library_sync_title">Sincronizar com a Home Library</string>
@@ -1874,7 +1874,7 @@
     <string name="home_library_status_not_connected">Home Library não conectada</string>
     <string name="home_library_status_not_connected_detail">Instale a Home Library neste celular para ver os livros dela aqui.</string>
     <string name="home_library_status_sharing_off">O compartilhamento está desativado na Home Library</string>
-    <string name="home_library_status_unsupported">A Home Library usa um formato de catálogo mais novo. Atualize o Vayana para continuar sincronizando.</string>
+    <string name="home_library_status_unsupported">A Home Library usa um formato de catálogo mais novo. Atualize o Caesuravo para continuar sincronizando.</string>
     <string name="home_library_status_failed">A última sincronização não terminou. Ela tentará de novo automaticamente.</string>
     <string name="home_library_status_disabled">A sincronização está desativada</string>
     <string name="home_library_last_synced">Última sincronização: %1$s</string>
@@ -1900,7 +1900,7 @@
     <string name="share_card_image_options_book_title_hint">Só para esta imagem. Digite o título em qualquer escrita; deixe em branco para usar o original.</string>
     <string name="home_library_browse_search">Buscar títulos, autores, gêneros ou locais na estante</string>
     <string name="home_library_browse_shelves">Ler das minhas estantes</string>
-    <string name="home_library_browse_shelves_hint">Livros próprios da Home Library ainda não iniciados no Vayana.</string>
+    <string name="home_library_browse_shelves_hint">Livros próprios da Home Library ainda não iniciados no Caesuravo.</string>
     <string name="home_library_browse_all_languages">Todos os idiomas</string>
     <string name="home_library_browse_all_genres">Todos os gêneros</string>
     <string name="home_library_browse_empty">Nenhum livro corresponde. Tente limpar a busca ou os filtros.</string>
@@ -1981,7 +1981,7 @@
     <string name="physical_timer_session_count">%1$d sessões de leitura registradas</string>
     <string name="physical_timer_recent_session">%1$s · %2$s · páginas %3$d–%4$d</string>
     <string name="help_documentation_title">Guia completo do usuário</string>
-    <string name="help_documentation_description">Abra a documentação ilustrada do Vayana no GitHub.</string>
+    <string name="help_documentation_description">Abra a documentação ilustrada do Caesuravo no GitHub.</string>
     <string name="help_section_expand_content_description">Mostrar dicas sobre %1$s</string>
     <string name="help_section_collapse_content_description">Ocultar dicas sobre %1$s</string>
     <string name="help_section_discover_title">Adicionar e descobrir livros</string>
@@ -1996,10 +1996,10 @@
     <string name="privacy_device_encryption">Armazenamento do dispositivo</string>
     <string name="privacy_device_encrypted">Criptografado pelo Android e protegido pelo seu bloqueio de tela.</string>
     <string name="privacy_device_encrypted_without_lock">Criptografado, mas sem bloqueio de tela: qualquer pessoa com o celular desbloqueado pode lê-lo.</string>
-    <string name="privacy_device_not_encrypted">Não criptografado. Qualquer pessoa com o celular poderia ler os arquivos do Vayana.</string>
+    <string name="privacy_device_not_encrypted">Não criptografado. Qualquer pessoa com o celular poderia ler os arquivos do Caesuravo.</string>
     <string name="privacy_device_unknown">O Android não informou o status da criptografia.</string>
     <string name="privacy_screen_lock">Bloqueio de tela</string>
-    <string name="privacy_screen_lock_on">Ativado. Os dados do Vayana só podem ser lidos com o celular desbloqueado.</string>
+    <string name="privacy_screen_lock_on">Ativado. Os dados do Caesuravo só podem ser lidos com o celular desbloqueado.</string>
     <string name="privacy_screen_lock_off">Desativado. Defina um PIN, padrão ou senha para proteger sua biblioteca se perder o celular.</string>
     <string name="privacy_book_files">Arquivos de livros e capas</string>
     <string name="privacy_book_files_private">Outros apps não podem lê-los (Android 11 e mais recentes).</string>
@@ -2013,13 +2013,13 @@
     <string name="privacy_repository_unknown">Não foi possível verificar agora (offline ou o GitHub não respondeu).</string>
     <string name="privacy_stored_section">Armazenado neste celular</string>
     <string name="privacy_stored_library">Biblioteca, notas, destaques, progresso de leitura, sessões e palavras</string>
-    <string name="privacy_stored_library_detail">O banco de dados privado do Vayana. Só o Vayana pode abri-lo; protegido pelo isolamento de apps do Android e pela criptografia do dispositivo, sem criptografia própria.</string>
+    <string name="privacy_stored_library_detail">O banco de dados privado do Caesuravo. Só o Caesuravo pode abri-lo; protegido pelo isolamento de apps do Android e pela criptografia do dispositivo, sem criptografia própria.</string>
     <string name="privacy_stored_books">Arquivos de livros, capas e fontes importadas</string>
-    <string name="privacy_stored_books_detail">A pasta do Vayana em Android/data. Também acessível de um computador via USB.</string>
+    <string name="privacy_stored_books_detail">A pasta do Caesuravo em Android/data. Também acessível de um computador via USB.</string>
     <string name="privacy_stored_secrets">Token do GitHub e frase-senha de sincronização</string>
-    <string name="privacy_stored_secrets_detail">Configurações privadas do Vayana, ocultas na tela e nunca incluídas em backups, exportações ou sincronização. Sem criptografia própria.</string>
+    <string name="privacy_stored_secrets_detail">Configurações privadas do Caesuravo, ocultas na tela e nunca incluídas em backups, exportações ou sincronização. Sem criptografia própria.</string>
     <string name="privacy_stored_logs">Diagnóstico e registros de uso de dados</string>
-    <string name="privacy_stored_logs_detail">Armazenamento privado do Vayana. Ficam neste celular, a menos que você compartilhe um relatório de diagnóstico.</string>
+    <string name="privacy_stored_logs_detail">Armazenamento privado do Caesuravo. Ficam neste celular, a menos que você compartilhe um relatório de diagnóstico.</string>
     <string name="privacy_stored_backups">Backups e exportações de cadernos</string>
     <string name="privacy_stored_backups_detail">A pasta que você escolher, como arquivos comuns sem criptografia. Qualquer coisa com acesso a essa pasta pode lê-los.</string>
     <string name="privacy_leaves_section">O que sai deste celular, e para quem</string>
@@ -2034,12 +2034,12 @@
     <string name="privacy_leaves_apps">Outros apps e seu relógio</string>
     <string name="privacy_leaves_apps_detail">O texto que você traduz ou compartilha vai para o app que escolher. A leitura de livros físicos vai para seu relógio Wear OS pareado. Da Home Library os dados são apenas lidos.</string>
     <string name="privacy_never_section">Nunca coletado</string>
-    <string name="privacy_never_detail">Sem conta Vayana, sem anúncios, sem análises ou rastreamento. Os relatórios de falhas ficam neste celular e só saem dele se você os compartilhar.</string>
+    <string name="privacy_never_detail">Sem conta Caesuravo, sem anúncios, sem análises ou rastreamento. Os relatórios de falhas ficam neste celular e só saem dele se você os compartilhar.</string>
     <string name="settings_open_data_usage_title">Uso de dados</string>
-    <string name="settings_open_data_usage_subtitle">Wi-Fi e dados móveis usados pelo Vayana e por cada sincronização.</string>
+    <string name="settings_open_data_usage_subtitle">Wi-Fi e dados móveis usados pelo Caesuravo e por cada sincronização.</string>
     <string name="data_usage_title">Uso de dados</string>
     <string name="data_usage_app_section">Dados do app</string>
-    <string name="data_usage_app_note">Tudo o que o Vayana envia e recebe, segundo a contagem do Android. O valor de hoje pode ter até duas horas de atraso.</string>
+    <string name="data_usage_app_note">Tudo o que o Caesuravo envia e recebe, segundo a contagem do Android. O valor de hoje pode ter até duas horas de atraso.</string>
     <string name="data_usage_period_today">Hoje</string>
     <string name="data_usage_period_week">Últimos 7 dias</string>
     <string name="data_usage_period_month">Últimos 30 dias</string>
@@ -2052,7 +2052,7 @@
     <string name="data_usage_history_section">Histórico de dados do app</string>
     <string name="data_usage_history_chart">Últimos 30 dias</string>
     <string name="data_usage_history_chart_description">Dados do app por dia nos últimos 30 dias: %1$s no total, %2$s em dados móveis.</string>
-    <string name="data_usage_history_note">Salvo uma vez por dia somente neste dispositivo, nunca sincronizado, para que os meses continuem disponíveis depois que o Android descarta o próprio histórico. Os dias anteriores ao primeiro salvamento do Vayana começam com o que o Android ainda guardava.</string>
+    <string name="data_usage_history_note">Salvo uma vez por dia somente neste dispositivo, nunca sincronizado, para que os meses continuem disponíveis depois que o Android descarta o próprio histórico. Os dias anteriores ao primeiro salvamento do Caesuravo começam com o que o Android ainda guardava.</string>
     <plurals name="data_usage_sync_today">
         <item quantity="one">Hoje: %1$d sincronização · %2$s Wi-Fi · %3$s móvel</item>
         <item quantity="many">Hoje: %1$d sincronizações · %2$s Wi-Fi · %3$s móvel</item>
@@ -2062,7 +2062,7 @@
     <string name="data_usage_sync_chart_title">Dados de sincronização, últimos 14 dias</string>
     <string name="data_usage_sync_chart_description">Dados de sincronização por dia nos últimos 14 dias: %1$s no total, %2$s em dados móveis.</string>
     <string name="data_usage_sync_recent">Sincronizações recentes</string>
-    <string name="data_usage_sync_empty">Nenhuma sincronização registrada ainda. O Vayana conta cada sincronização a partir desta versão.</string>
+    <string name="data_usage_sync_empty">Nenhuma sincronização registrada ainda. O Caesuravo conta cada sincronização a partir desta versão.</string>
     <string name="data_usage_kind_full">Sincronização completa</string>
     <string name="data_usage_kind_background">Sincronização em segundo plano</string>
     <string name="data_usage_kind_launch_check">Verificação ao abrir</string>
@@ -2078,7 +2078,7 @@
     <string name="settings_eink_palette_color">Cor</string>
     <string name="settings_reader_text_align_center">Centralizado</string>
     <string name="settings_reader_text_align_right">Direita</string>
-    <string name="help_section_discover_description">Traga seus próprios arquivos ou encontre livros gratuitos dentro do Vayana.</string>
+    <string name="help_section_discover_description">Traga seus próprios arquivos ou encontre livros gratuitos dentro do Caesuravo.</string>
     <string-array name="help_section_discover_tips">
         <item>Importe arquivos EPUB e PDF com o seletor de arquivos, uma pasta monitorada ou a ação “Abrir com” do Android.</item>
         <item>Navegue e baixe livros de domínio público do Project Gutenberg.</item>
@@ -2101,12 +2101,12 @@
     </string-array>
     <string name="help_section_widgets_description">Continue lendo e veja seu progresso direto da tela inicial.</string>
     <string-array name="help_section_widgets_tips">
-        <item>Adicione widgets do Vayana pelo seletor de widgets do seu launcher Android.</item>
+        <item>Adicione widgets do Caesuravo pelo seletor de widgets do seu launcher Android.</item>
         <item>Use Continuar lendo para reabrir o livro atual com um toque.</item>
         <item>Use os widgets de progresso e de metas para manter sua atividade à vista.</item>
         <item>Os atalhos do app dão acesso rápido a destinos comuns, quando o launcher oferece suporte.</item>
     </string-array>
-    <string name="help_section_accessibility_description">Ajuste o Vayana para uma leitura mais clara, movimentos mais suaves e telas E-ink.</string>
+    <string name="help_section_accessibility_description">Ajuste o Caesuravo para uma leitura mais clara, movimentos mais suaves e telas E-ink.</string>
     <string-array name="help_section_accessibility_tips">
         <item>Escolha o perfil de tela E-ink para alto contraste e menos efeitos visuais.</item>
         <item>Ajuste texto mais forte, margens, alinhamento, hifenização e layout horizontal em duas colunas.</item>
@@ -2178,7 +2178,7 @@
     <string name="notebook_choose_folder">Escolher pasta de exportação</string>
     <string name="notebook_disable">Desativar exportação automática</string>
     <string name="notebook_export_now">Exportar agora</string>
-    <string name="notebook_export_hint">O Vayana grava os cadernos gerados em uma subpasta Vayana. Mantenha as anotações manuscritas em arquivos separados. Os links de trechos abrem este app.</string>
+    <string name="notebook_export_hint">O Caesuravo grava os cadernos gerados em uma subpasta Caesuravo. Mantenha as anotações manuscritas em arquivos separados. Os links de trechos abrem este app.</string>
     <string name="notebook_export_off">A exportação automática está desativada</string>
     <string name="notebook_export_ready">A exportação automática está ativada</string>
     <string name="notebook_export_done">Cadernos exportados</string>
@@ -2204,7 +2204,7 @@
     <string name="search_index_hint">O conteúdo é indexado localmente a partir de EPUBs baixados e de PDFs cujo reconhecimento terminou.</string>
     <string name="feature_action_failed">Não foi possível salvar esta alteração. Tente novamente.</string>
     <string name="privacy_stored_ocr">Texto reconhecido de livros digitalizados</string>
-    <string name="privacy_stored_ocr_detail">Livros: %1$d · Espaço: %2$s, no armazenamento privado do Vayana. O texto de um livro sai junto com o livro; também pode ser removido nas configurações de leitura dele.</string>
+    <string name="privacy_stored_ocr_detail">Livros: %1$d · Espaço: %2$s, no armazenamento privado do Caesuravo. O texto de um livro sai junto com o livro; também pode ser removido nas configurações de leitura dele.</string>
     <string name="privacy_stored_ocr_none">Nenhum ainda.</string>
     <string name="privacy_stored_ocr_remove">Remover tudo</string>
     <string name="privacy_stored_ocr_keep">Manter</string>

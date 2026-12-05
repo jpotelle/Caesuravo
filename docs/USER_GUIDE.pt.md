@@ -1,10 +1,10 @@
 <a id="vayana-user-guide"></a>
 
-# Guia do usuário do Vayana
+# Guia do usuário do Caesuravo
 
 [English](USER_GUIDE.md) · [Español](USER_GUIDE.es.md) · **Português (Brasil)** · [Français](USER_GUIDE.fr.md) · [Deutsch](USER_GUIDE.de.md) · [README em português](../README.pt.md)
 
-Este guia descreve os recursos disponíveis no Vayana 0.93 e explica os procedimentos mais comuns de leitura, biblioteca, backup, sincronização e suporte. O Vayana é um leitor Android de EPUB e PDF com prioridade ao armazenamento local. Ele também registra livros físicos, emprestados, audiolivros e outros livros sem exigir um arquivo digital.
+Este guia descreve os recursos disponíveis no Caesuravo 0.93 e explica os procedimentos mais comuns de leitura, biblioteca, backup, sincronização e suporte. O Caesuravo é um leitor Android de EPUB e PDF com prioridade ao armazenamento local. Ele também registra livros físicos, emprestados, audiolivros e outros livros sem exigir um arquivo digital.
 
 > **Versão 0.93:** Baixe os dois APKs assinados na [página da versão](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) para o [aplicativo complementar Wear OS](WEAR_OS.md). Veja as [notas da versão](releases/v0.93.md) para as mudanças desde a v0.92.
 
@@ -41,19 +41,19 @@ Este guia descreve os recursos disponíveis no Vayana 0.93 e explica os procedim
 
 ## Início rápido
 
-1. Instale o APK da [versão mais recente no GitHub](https://github.com/rjwarrier/Vayana/releases/latest).
+1. Instale o APK da [versão mais recente no GitHub](https://github.com/jpotelle/Caesuravo/releases/latest).
 2. Conclua a configuração inicial e escolha o perfil de tela adequado ao dispositivo: **Padrão** ou **E-Ink**.
 3. Abra **Livros** e toque em **Adicionar livros**.
 4. Importe um EPUB/PDF, busque em uma pasta ou escolha **Livros gratuitos** para explorar o Project Gutenberg.
 5. Toque em uma capa para abrir **Detalhes do livro** e escolha **Continuar lendo**.
 6. Toque no centro de uma página EPUB para mostrar as ferramentas do leitor e os controles de aparência.
 
-O Vayana armazena a biblioteca localmente por padrão. Não é necessário ter uma conta. Backup, sincronização com o GitHub, Goodreads, Project Gutenberg, OPDS, downloads de dicionários, consultas Wikimedia e tradução são opcionais.
+O Caesuravo armazena a biblioteca localmente por padrão. Não é necessário ter uma conta. Backup, sincronização com o GitHub, Goodreads, Project Gutenberg, OPDS, downloads de dicionários, consultas Wikimedia e tradução são opcionais.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/user-guide/01-library.png" alt="Biblioteca do Vayana com Hoje, Continuar lendo, sugestões e uma grade de livros em domínio público" width="360"><br>
+      <img src="assets/user-guide/01-library.png" alt="Biblioteca do Caesuravo com Hoje, Continuar lendo, sugestões e uma grade de livros em domínio público" width="360"><br>
       <sub><strong>Biblioteca</strong>: status de leitura, Continuar lendo, sugestões, filtros e capas.</sub>
     </td>
     <td width="50%" align="center">
@@ -80,7 +80,7 @@ O botão **Adicionar livros** aparece ao lado da navegação principal. A barra 
 - **Mais ações da biblioteca** para visualizações como Próximas leituras, estantes, livros sem arquivo digital e Excluídos recentemente.
 - **Configurações** de aparência, comportamento do leitor, backup, sincronização, metas, Ajuda, Sobre e Diagnóstico.
 
-Em telas maiores, o Vayana usa layouts adaptáveis, navegação lateral e visualizações de lista/detalhes quando há espaço. É possível ativar um layout de leitor/notas em duas colunas para telas largas na horizontal.
+Em telas maiores, o Caesuravo usa layouts adaptáveis, navegação lateral e visualizações de lista/detalhes quando há espaço. É possível ativar um layout de leitor/notas em duas colunas para telas largas na horizontal.
 
 <a id="adding-books"></a>
 
@@ -94,10 +94,10 @@ Em **Livros → Adicionar livros**:
 
 - **Importar livros** abre o seletor de arquivos do Android para escolher um ou mais EPUBs/PDFs.
 - **Importar pasta** examina uma pasta selecionada e importa os livros compatíveis encontrados.
-- **Abrir com** do Android e **Compartilhar com o Vayana** permitem importar um arquivo compatível de outro aplicativo.
-- **Substituir origem**, em Detalhes do livro, substitui um arquivo ausente ou atualizado, preservando o registro da biblioteca e os dados de leitura do Vayana sempre que possível.
+- **Abrir com** do Android e **Compartilhar com o Caesuravo** permitem importar um arquivo compatível de outro aplicativo.
+- **Substituir origem**, em Detalhes do livro, substitui um arquivo ausente ou atualizado, preservando o registro da biblioteca e os dados de leitura do Caesuravo sempre que possível.
 
-O Vayana detecta possíveis importações duplicadas. Mantenha os arquivos originais disponíveis até a importação terminar. PDFs protegidos por senha são indicados como incompatíveis.
+O Caesuravo detecta possíveis importações duplicadas. Mantenha os arquivos originais disponíveis até a importação terminar. PDFs protegidos por senha são indicados como incompatíveis.
 
 <a id="download-free-books-from-project-gutenberg"></a>
 
@@ -109,7 +109,7 @@ Abra **Livros → Adicionar livros → Livros gratuitos**. Você pode:
 - Alternar entre as listas **Populares**, **Recentes** e **Aleatórios**.
 - Filtrar por idioma e temas como aventura, mistério, ficção científica, fantasia, poesia ou literatura infantil.
 - Abrir um título, comparar as edições disponíveis e escolher versões com ou sem imagens.
-- Ver quais livros já estão na biblioteca do Vayana.
+- Ver quais livros já estão na biblioteca do Caesuravo.
 - Continuar explorando um catálogo em cache quando o Project Gutenberg estiver temporariamente indisponível.
 
 Os títulos do Project Gutenberg podem estar livres de direitos autorais nos Estados Unidos, mas não necessariamente em outros países. Verifique as regras de direitos autorais onde você mora.
@@ -177,11 +177,11 @@ Quando ativados, os lembretes de empréstimo podem avisar três dias antes, um d
 
 ### Espelhamento do Home Library
 
-Se o aplicativo Home Library do desenvolvedor estiver instalado no mesmo dispositivo e o compartilhamento estiver ativado, o Vayana poderá espelhar esse catálogo em Livros sem arquivo digital:
+Se o aplicativo Home Library do desenvolvedor estiver instalado no mesmo dispositivo e o compartilhamento estiver ativado, o Caesuravo poderá espelhar esse catálogo em Livros sem arquivo digital:
 
 - Ative **Sincronizar com o Home Library** nas Configurações.
 - Os campos do catálogo espelhado são somente leitura; o Home Library continua responsável por esses dados.
-- O Vayana mantém seu próprio progresso, datas, estado de Próximas leituras, notas e estatísticas.
+- O Caesuravo mantém seu próprio progresso, datas, estado de Próximas leituras, notas e estatísticas.
 - A localização na estante e os metadados compartilhados aparecem na busca e em Detalhes do livro.
 - **Ver no Home Library** retorna ao registro de origem.
 
@@ -200,7 +200,7 @@ Detalhes do livro reúne metadados e atividade de leitura. Dependendo do livro, 
 - Ações de arquivo, substituição de origem, compartilhamento e edição de capa
 - Metadados, avaliação, gêneros, dados de séries e citações da comunidade do Goodreads, opcionalmente
 
-Alterações nos metadados e na capa afetam o registro local do Vayana, a menos que o livro seja um espelhamento somente leitura do Home Library.
+Alterações nos metadados e na capa afetam o registro local do Caesuravo, a menos que o livro seja um espelhamento somente leitura do Home Library.
 
 <p align="center">
   <img src="assets/user-guide/04-book-details.png" alt="Detalhes do livro O Cão dos Baskervilles" width="360"><br>
@@ -211,7 +211,7 @@ Alterações nos metadados e na capa afetam o registro local do Vayana, a menos 
 
 ## Ler livros EPUB
 
-O leitor EPUB do Vayana lembra a posição de cada livro e é compatível com texto reajustável, EPUBs de layout fixo e opções de apresentação por livro.
+O leitor EPUB do Caesuravo lembra a posição de cada livro e é compatível com texto reajustável, EPUBs de layout fixo e opções de apresentação por livro.
 
 <a id="reader-navigation"></a>
 
@@ -227,7 +227,7 @@ O leitor EPUB do Vayana lembra a posição de cada livro e é compatível com te
 - A seta de voltar no topo das ferramentas do leitor fecha o livro, o que ajuda em dispositivos E-Ink em que os gestos de voltar falham.
 - Na horizontal, telas largas podem usar duas colunas.
 
-Ao retornar depois de um tempo, o Vayana pode mostrar um breve resumo de **Bem-vindo de volta** com o último capítulo e o contexto recente de leitura.
+Ao retornar depois de um tempo, o Caesuravo pode mostrar um breve resumo de **Bem-vindo de volta** com o último capítulo e o contexto recente de leitura.
 
 <a id="typography-and-page-appearance"></a>
 
@@ -238,7 +238,7 @@ Abra **Estilo** nas ferramentas do leitor para ajustar os itens abaixo. A págin
 - Tema da página: Sistema, Claro, Papel, Sépia, Menta ou outros temas disponíveis
 - Família da fonte, fonte personalizada importada, tamanho e texto mais espesso
 - Altura de linha, alinhamento, hifenização e margens laterais
-- Estilos da editora e se o Vayana substitui a tipografia do livro
+- Estilos da editora e se o Caesuravo substitui a tipografia do livro
 - Conteúdo do cabeçalho/rodapé e estilo do progresso da página
 - Leitura biônica opcional
 - Predefinições de leitura salvas e estilos personalizados por livro
@@ -320,7 +320,7 @@ O destino global **Notas** agrupa as anotações por livro e mostra contagens e 
 
 ## Dicionário, tradução e vocabulário
 
-Toque duas vezes em uma palavra para consultá-la off-line. O Vayana tenta primeiro os dicionários do idioma do livro e, abaixo da definição principal, acrescenta o significado nos seus outros idiomas instalados, como o malaiala do Olam. As consultas também encontram possessivos, contrações, terminações verbais antigas (*canst*, *lendeth*) e palavras escritas com ou sem acentos.
+Toque duas vezes em uma palavra para consultá-la off-line. O Caesuravo tenta primeiro os dicionários do idioma do livro e, abaixo da definição principal, acrescenta o significado nos seus outros idiomas instalados, como o malaiala do Olam. As consultas também encontram possessivos, contrações, terminações verbais antigas (*canst*, *lendeth*) e palavras escritas com ou sem acentos.
 
 <a id="offline-dictionaries"></a>
 
@@ -397,7 +397,7 @@ O conteúdo EPUB disponível localmente é indexado para buscas rápidas. O text
 
 ## Estatísticas e metas
 
-Escolha **Semana**, **Mês**, **Ano** ou **Tudo** no topo de Estatísticas. O cartão principal mostra o tempo lido no período e a comparação com o mesmo ponto do período anterior, além de sessões, dias de leitura e livros concluídos. O gráfico pode mostrar barras ou uma linha; o pequeno chip no canto do cartão alterna entre eles, e o Vayana lembra a escolha. Toque em uma barra para ver o tempo dela. **Tudo** mostra os últimos 12 meses, incluindo meses sem leitura.
+Escolha **Semana**, **Mês**, **Ano** ou **Tudo** no topo de Estatísticas. O cartão principal mostra o tempo lido no período e a comparação com o mesmo ponto do período anterior, além de sessões, dias de leitura e livros concluídos. O gráfico pode mostrar barras ou uma linha; o pequeno chip no canto do cartão alterna entre eles, e o Caesuravo lembra a escolha. Toque em uma barra para ver o tempo dela. **Tudo** mostra os últimos 12 meses, incluindo meses sem leitura.
 
 Os cartões abaixo são agrupados:
 
@@ -410,7 +410,7 @@ Os cartões abaixo são agrupados:
 
 **Registros de leitura** lista livros com atividade de leitura salva, incluindo livros físicos ainda em andamento. Cada entrada mostra capa, título, autor, datas registradas de início e término e o tempo de leitura acumulado. Toque em uma entrada para abrir os detalhes do livro; use **Ver todos os registros de leitura** quando houver mais de três livros. Datas ausentes aparecem como **Não registrado**. O tempo registrado vem das sessões salvas; informar uma data de término não estima o tempo de leitura.
 
-As estatísticas se baseiam na atividade registrada pelo Vayana. Sessões de outro dispositivo podem contribuir após a sincronização. As metas diárias de minutos e anuais de livros ficam nas configurações de metas de leitura.
+As estatísticas se baseiam na atividade registrada pelo Caesuravo. Sessões de outro dispositivo podem contribuir após a sincronização. As metas diárias de minutos e anuais de livros ficam nas configurações de metas de leitura.
 
 <p align="center">
   <img src="assets/user-guide/05-statistics.png" alt="Tela de estatísticas com atividade de leitura, metas e armazenamento" width="360"><br>
@@ -424,7 +424,7 @@ As estatísticas se baseiam na atividade registrada pelo Vayana. Sessões de out
 O aplicativo complementar registra a leitura de livros físicos no Wear OS 3+, com Google Play Services e um celular Android pareado. Configure-o com compilações atuais compatíveis do celular e do relógio seguindo o [guia do Wear OS](WEAR_OS.md#install-and-build).
 
 1. Adicione um livro físico no celular e marque-o como leitura atual.
-2. Abra o Vayana no relógio e escolha **Sincronizar com o celular** (Sync with phone) para armazenar seus livros em cache.
+2. Abra o Caesuravo no relógio e escolha **Sincronizar com o celular** (Sync with phone) para armazenar seus livros em cache.
 3. Selecione um livro, confira a página inicial e toque em **Iniciar cronômetro** (Start timer). Cronômetros do relógio, pausas e edições de página funcionam off-line.
 4. Toque em **Parar** (Stop), informe a página final e toque em **Salvar** (Save). Cancelar deixa pausado um cronômetro iniciado no relógio.
 5. Reconecte para enviar as sessões salvas ao histórico e às estatísticas do celular. Sessões pendentes ficam no relógio até serem confirmadas.
@@ -439,14 +439,14 @@ O relógio não abre arquivos de livros digitais. Sua conexão com o celular usa
 
 ## Widgets e atalhos do aplicativo
 
-O Vayana oferece dois widgets configuráveis para a tela inicial:
+O Caesuravo oferece dois widgets configuráveis para a tela inicial:
 
 - **Continuar lendo** mostra o livro atual, a capa, o progresso e o retorno à leitura com um toque. Quando a leitura em voz alta está ativada, pode mostrar reprodução/pausa.
 - **Tempo de leitura** mostra os minutos de hoje e um gráfico adaptável de sete dias com uma média.
 
-A tela de configuração do widget permite visualizar as alterações e aplica opções compartilhadas de raio dos cantos e estilo de progresso aos widgets do Vayana. O layout se adapta ao tamanho escolhido no inicializador.
+A tela de configuração do widget permite visualizar as alterações e aplica opções compartilhadas de raio dos cantos e estilo de progresso aos widgets do Caesuravo. O layout se adapta ao tamanho escolhido no inicializador.
 
-Mantenha pressionado o ícone do Vayana no inicializador para acessar:
+Mantenha pressionado o ícone do Caesuravo no inicializador para acessar:
 
 - Livros gratuitos
 - Busca
@@ -460,7 +460,7 @@ Mantenha pressionado o ícone do Vayana no inicializador para acessar:
 
 ### Backup manual
 
-Abra **Configurações → Backup e restauração** para criar um ZIP portável contendo o banco de dados da biblioteca, configurações, arquivos de livros gerenciados pelo Vayana, capas e dados de leitura relacionados.
+Abra **Configurações → Backup e restauração** para criar um ZIP portável contendo o banco de dados da biblioteca, configurações, arquivos de livros gerenciados pelo Caesuravo, capas e dados de leitura relacionados.
 
 <a id="automatic-backup"></a>
 
@@ -472,7 +472,7 @@ Escolha uma pasta, uma frequência e quantas cópias manter. As frequências dis
 
 ### Restaurar com segurança
 
-O Vayana mostra um resumo antes da restauração, incluindo data de criação, versão do aplicativo, quantidade de livros, quantidade de anotações e tamanho. A restauração substitui a biblioteca e as configurações atuais do dispositivo e reinicia o aplicativo. Crie antes um novo backup se ainda puder precisar da biblioteca atual.
+O Caesuravo mostra um resumo antes da restauração, incluindo data de criação, versão do aplicativo, quantidade de livros, quantidade de anotações e tamanho. A restauração substitui a biblioteca e as configurações atuais do dispositivo e reinicia o aplicativo. Crie antes um novo backup se ainda puder precisar da biblioteca atual.
 
 O backup é separado da sincronização com o GitHub: um backup é um arquivo portável de um momento específico; a sincronização mescla os dados compatíveis entre dispositivos configurados.
 
@@ -491,11 +491,11 @@ A sincronização com o GitHub usa um repositório sob seu controle. Ela pode si
 
 Os arquivos de livros e capas são criptografados com AES-GCM usando a frase secreta de sincronização antes do envio. O token do GitHub fica armazenado no dispositivo. A sincronização leve de progresso pode ocorrer durante a leitura, enquanto a sincronização completa concilia o estado da biblioteca e seus arquivos. Só o que mudou é enviado: uma sincronização sem novidades leva cerca de um segundo, e **Configurações → Ajuda e sobre → Uso de dados** mostra o que cada sincronização enviou e recebeu.
 
-Todo dispositivo que compartilha um repositório precisa do Vayana 0.93 ou mais recente: versões anteriores não conseguem ler o formato de sincronização compacto.
+Todo dispositivo que compartilha um repositório precisa do Caesuravo 0.93 ou mais recente: versões anteriores não conseguem ler o formato de sincronização compacto.
 
 Regras importantes de configuração:
 
-- Use um repositório privado dedicado à sincronização do Vayana.
+- Use um repositório privado dedicado à sincronização do Caesuravo.
 - Conceda ao token apenas o acesso ao repositório de que ele precisa.
 - Use o mesmo repositório, branch e frase secreta em todos os dispositivos.
 - Dê a cada dispositivo um nome reconhecível para as mensagens de conflito e histórico e para o cartão **Dispositivos** em Estatísticas.
@@ -551,7 +551,7 @@ As configurações são agrupadas e podem ser pesquisadas:
 - **Backup e restauração:** backups manuais e programados
 - **Ajuda e sobre:** ajuda integrada, Diagnóstico, Privacidade e dados, Uso de dados, versão, código-fonte, link da versão, compartilhamento e links do desenvolvedor
 
-O idioma da interface do Vayana pode ser escolhido independentemente do idioma dos livros. A versão 0.93 inclui inglês, espanhol, português, russo, alemão, francês, italiano, malaiala e tâmil. Pesquise **Idioma** nas Configurações para mudar o idioma do aplicativo; os livros mantêm seus próprios metadados de idioma.
+O idioma da interface do Caesuravo pode ser escolhido independentemente do idioma dos livros. A versão 0.93 inclui inglês, espanhol, português, russo, alemão, francês, italiano, malaiala e tâmil. Pesquise **Idioma** nas Configurações para mudar o idioma do aplicativo; os livros mantêm seus próprios metadados de idioma.
 
 <p align="center">
   <img src="assets/user-guide/11-settings.png" alt="Categorias de Configurações com busca" width="360"><br>
@@ -590,21 +590,21 @@ Nunca publique um token GitHub ou a frase secreta de sincronização em uma issu
       <sub><strong>Diagnóstico</strong>: revise e compartilhe informações de falhas ou sincronização com dados sensíveis ocultados.</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/user-guide/09-about.png" alt="Tela Sobre do Vayana com versão, código-fonte, versões publicadas, suporte e outros aplicativos" width="360"><br>
+      <img src="assets/user-guide/09-about.png" alt="Tela Sobre do Caesuravo com versão, código-fonte, versões publicadas, suporte e outros aplicativos" width="360"><br>
       <sub><strong>Sobre</strong>: versão, código-fonte, versões publicadas, suporte, compartilhamento e links do desenvolvedor.</sub>
     </td>
   </tr>
 </table>
 
-Relate problemas reproduzíveis pelo [GitHub Issues](https://github.com/rjwarrier/Vayana/issues).
+Relate problemas reproduzíveis pelo [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues).
 
 <a id="privacy-and-online-services"></a>
 
 ## Privacidade e serviços on-line
 
-Leitura básica, busca local, notas, dicionários off-line instalados, estatísticas e backup local funcionam sem uma conta Vayana.
+Leitura básica, busca local, notas, dicionários off-line instalados, estatísticas e backup local funcionam sem uma conta Caesuravo.
 
-**Configurações → Ajuda e sobre → Privacidade e dados** mostra onde seus dados ficam no dispositivo, o que sai dele e para quem, além do estado atual da criptografia do dispositivo, do bloqueio de tela e da visibilidade do repositório de sincronização. **Uso de dados**, ao lado, mostra os dados Wi‑Fi e móveis do Vayana por dia e o que cada sincronização enviou e recebeu; esses registros ficam no dispositivo.
+**Configurações → Ajuda e sobre → Privacidade e dados** mostra onde seus dados ficam no dispositivo, o que sai dele e para quem, além do estado atual da criptografia do dispositivo, do bloqueio de tela e da visibilidade do repositório de sincronização. **Uso de dados**, ao lado, mostra os dados Wi‑Fi e móveis do Caesuravo por dia e o que cada sincronização enviou e recebeu; esses registros ficam no dispositivo.
 
 O acesso à rede ocorre quando você escolhe ou configura um recurso on-line:
 
@@ -632,7 +632,7 @@ Os registros de diagnóstico ficam no dispositivo até você copiá-los, compart
 - Confirme que seja um EPUB ou PDF válido e que outro leitor consiga abri-lo.
 - PDFs protegidos por senha não são compatíveis.
 - Se o Android informar um tipo de arquivo genérico, mantenha a extensão `.epub` ou `.pdf`.
-- Tente o seletor de arquivos do Vayana em vez de Compartilhar/Abrir com.
+- Tente o seletor de arquivos do Caesuravo em vez de Compartilhar/Abrir com.
 - Verifique o armazenamento disponível e conceda acesso ao arquivo ou à pasta selecionados.
 
 <a id="a-book-is-missing-after-moving-files"></a>
@@ -640,7 +640,7 @@ Os registros de diagnóstico ficam no dispositivo até você copiá-los, compart
 ### Um livro sumiu depois de mover os arquivos
 
 - Abra Detalhes do livro e use **Substituir origem** para reconectar o registro.
-- Se ele foi excluído permanentemente do Vayana, importe o arquivo novamente.
+- Se ele foi excluído permanentemente do Caesuravo, importe o arquivo novamente.
 - Verifique **Excluídos recentemente** se foi removido há pouco e restaure-o ali.
 
 <a id="project-gutenberg-or-opds-does-not-load"></a>
@@ -648,9 +648,9 @@ Os registros de diagnóstico ficam no dispositivo até você copiá-los, compart
 ### Project Gutenberg ou OPDS não carrega
 
 - Verifique a conexão com a Internet e tente novamente.
-- O Project Gutenberg pode responder lentamente; o Vayana pode mostrar o catálogo salvo enquanto estiver off-line.
+- O Project Gutenberg pode responder lentamente; o Caesuravo pode mostrar o catálogo salvo enquanto estiver off-line.
 - No OPDS, verifique a URL exata do catálogo e se o servidor está acessível.
-- Se a autenticação falhar, confirme as credenciais do servidor fora do Vayana.
+- Se a autenticação falhar, confirme as credenciais do servidor fora do Caesuravo.
 
 <a id="dictionary-or-translation-is-unavailable"></a>
 
@@ -685,8 +685,8 @@ Os registros de diagnóstico ficam no dispositivo até você copiá-los, compart
 
 ### As estatísticas parecem incompletas
 
-- Apenas sessões registradas pelo Vayana são contadas.
-- Confirme que o livro esteja sendo aberto pelo Vayana e que o relógio do dispositivo esteja correto.
+- Apenas sessões registradas pelo Caesuravo são contadas.
+- Confirme que o livro esteja sendo aberto pelo Caesuravo e que o relógio do dispositivo esteja correto.
 - Execute a sincronização se a atividade foi registrada em outro dispositivo configurado.
 - Se faltar um dispositivo no cartão **Dispositivos**, dê a cada um seu próprio nome em **Configurações → Sincronização** e sincronize de novo.
 
@@ -694,7 +694,7 @@ Os registros de diagnóstico ficam no dispositivo até você copiá-los, compart
 
 ### O aplicativo falhou
 
-1. Abra o Vayana novamente.
+1. Abra o Caesuravo novamente.
 2. Vá a **Configurações → Ajuda e sobre → Diagnóstico**.
 3. Expanda a falha mais recente e confirme se o horário corresponde.
 4. Use **Compartilhar com o desenvolvedor** ou **Copiar relatório**.

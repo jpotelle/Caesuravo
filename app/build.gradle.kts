@@ -28,15 +28,15 @@ android {
     // Lists the translated languages (values-*) for Android 13+ per-app language settings.
     androidResources {
         generateLocaleConfig = true
-        // Only the languages Vayana is translated into (keep in step with AppLanguage.Supported); the libraries'
+        // Only the languages Caesuravo is translated into (keep in step with AppLanguage.Supported); the libraries'
         // translations into dozens more would otherwise ship in resources.arsc for nothing.
         localeFilters += listOf("en", "es", "pt", "ru", "de", "fr", "it", "ml", "ta")
     }
 
     defaultConfig {
-        applicationId = "com.vayana.app"
-        versionCode = 7
-        versionName = "0.96"
+        applicationId = "com.kt.caesuravo"
+        versionCode = 1
+        versionName = "0.1.0"
     }
 
     // One APK per CPU type, so a phone downloads only its own native code (text recognition's engine is ~7.5 MB of

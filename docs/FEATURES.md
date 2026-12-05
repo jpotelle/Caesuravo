@@ -70,7 +70,7 @@ annotation records. These tools do not require another database schema change.
 ## Automatic Markdown notebooks
 
 Notes → overflow → Automatic notebook export selects a writable folder through Android's folder picker.
-Vayana writes generated files in its own `Vayana` subfolder and refreshes after library/annotation changes,
+Caesuravo keeps generated files in the legacy `Vayana` subfolder and refreshes after library/annotation changes,
 with a 15-minute background retry and Export now. File names use stable book identities, so renaming a book
 updates its existing notebook. Removing the final highlight refreshes the notebook to remove that passage.
 Notebooks for books removed from the library remain as archives. Disabling export keeps existing files.
@@ -228,7 +228,7 @@ queues the chosen one.
   guessed reading time. Starting/resuming the timer and changing the current page update last-read status. Home
   shows the three most recently read unfinished physical books in both list and grid views, including a library
   with no digital books. An active or pending timer is pinned first with its clock and status; tapping opens the
-  book, and **View all** opens books read outside Vayana. Searching/filtering unrelated states hides this shelf.
+  book, and **View all** opens books read outside Caesuravo. Searching/filtering unrelated states hides this shelf.
 - **Physical session insights:** The timer shows average logged session duration and a scrollable complete session
   history with local start times, active durations and page checkpoints. Pages/hour and remaining-time estimates
   use the five most recent valid forward-reading sessions, displaying the measured page and session counts;
@@ -263,21 +263,21 @@ queues the chosen one.
 `sourceHasCover`, `sourceMetadata`).
 
 Home Library (`com.mj.homelibrary`, same developer and signing key) publishes its catalog through a read-only
-ContentProvider (`content://com.mj.homelibrary.catalog`). When it is installed on the same phone, Vayana mirrors it into
-Offline books. Home Library owns the data; Vayana never writes to it.
+ContentProvider (`content://com.mj.homelibrary.catalog`). When it is installed on the same phone, Caesuravo mirrors it into
+Offline books. Home Library owns the data; Caesuravo never writes to it.
 
 - **Identity:** a mirrored row is matched on Home Library's `sync_uuid` only (unique index), never on title or ISBN. Its
   title, authors, series, tags, rating, page count and shelf location come from Home Library and are not editable in
-  Vayana (no edit, no delete; the book goes when Home Library removes it). Reading dates, pages read and Read Next stay
-  Vayana's own and are kept across updates. Everything else Home Library sends (publisher, ISBNs, room/bookcase/shelf,
+  Caesuravo (no edit, no delete; the book goes when Home Library removes it). Reading dates, pages read and Read Next stay
+  Caesuravo's own and are kept across updates. Everything else Home Library sends (publisher, ISBNs, room/bookcase/shelf,
   read status, ...) lives in `books.sourceMetadata` and shows on Book details with a "View in Home Library" action.
 - **Native titles:** Offline books and Book details prefer the original-script title when supplied, with the catalog
   title underneath. Text shares include both. Image shares default to the native title and offer Original script /
   Catalog title choices alongside the editable title field; these never change Home Library's catalog.
 - **Browse your shelves:** Offline books gains search across both titles, author, series, genre, ISBN and shelf
   location when Home Library books are present. Search normalizes Unicode to NFC. **Read from my shelves** shows owned
-  Home Library books not started in Vayana, with language and genre filters; shelf locations appear in list and grid
-  views. Historical Home Library read status does not override Vayana's reading dates or progress.
+  Home Library books not started in Caesuravo, with language and genre filters; shelf locations appear in list and grid
+  views. Historical Home Library read status does not override Caesuravo's reading dates or progress.
 - **Sync:** `/info` is read first (schema version, book count, max `updated_at`); if it matches the last sync nothing is
   queried. Otherwise `/books?updated_since=&limit=500` is paged into memory, applied in one Room transaction (creates,
   updates, tombstone deletes), and only then is the checkpoint (`lastSyncUpdatedAt`, kept in its own DataStore, never
@@ -355,7 +355,7 @@ again creates a new book with a new sync id. Older encrypted copies remain in th
 
 ---
 
-## Open with Vayana
+## Open with Caesuravo
 
 An EPUB opened or shared from another app (file manager, browser download, mail attachment, Calibre transfer) is
 imported into the library like any picked file.
@@ -492,7 +492,7 @@ imported into the library like any picked file.
 - **Speech engine.** The Read Aloud panel lists every text-to-speech engine installed on the phone
   (`TextToSpeech.getEngines`, visible thanks to the manifest's `TTS_SERVICE` query) and reads with the chosen one
   (`reader.read_aloud_engine`, blank = default). That is how a free neural engine such as SherpaTTS or HayaiTTS
-  (Piper, Kokoro) gives more natural voices without Vayana embedding a model. Voice names belong to their engine, so
+  (Piper, Kokoro) gives more natural voices without Caesuravo embedding a model. Voice names belong to their engine, so
   changing the engine resets the voice; an engine that is no longer installed falls back to the default one, and
   word-by-word highlighting is relearned (engines that send no word ranges highlight the whole sentence).
 - **Spoken-word mark.** `bridge.js markSpeech` draws the highlight straight onto the section's overlay from the Range it

@@ -25,7 +25,7 @@ class BaselineProfileGenerator {
     val rule = BaselineProfileRule()
 
     @Test
-    fun generate() = rule.collect(packageName = TargetPackage, includeInStartupProfile = true) {
+    fun generate() = rule.collect(packageName = targetPackage, includeInStartupProfile = true) {
         pressHome()
         startActivityAndWait()
         device.findObject(By.text("Skip"))?.let { skip ->
@@ -46,7 +46,7 @@ class BaselineProfileGenerator {
         val context = InstrumentationRegistry.getInstrumentation().context
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(Uri.parse("content://com.vayana.baselineprofile.books/profile-sample.epub"), "application/epub+zip")
-            .setClassName(TargetPackage, "$TargetPackage.MainActivity")
+            .setClassName(targetPackage, "com.vayana.app.MainActivity")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(intent)
         device.wait(Until.hasObject(By.text("Done")), ImportTimeoutMillis)
@@ -93,8 +93,10 @@ class BaselineProfileGenerator {
         Thread.sleep(TabSettleMillis)
     }
 
+    private val targetPackage: String
+        get() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
+
     private companion object {
-        const val TargetPackage = "com.vayana.app"
         const val SampleTitle = "Profile Sample"
         const val UiTimeoutMillis = 10_000L
         const val ImportTimeoutMillis = 30_000L

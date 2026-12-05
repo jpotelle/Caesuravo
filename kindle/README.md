@@ -1,6 +1,6 @@
-# Vayana companion for KOReader
+# Caesuravo companion for KOReader
 
-This preview adds a small Vayana library and sync panel to KOReader on Kindle. KOReader renders the books. The companion imports the Android app's encrypted sync-settings export, browses the existing GitHub repository, downloads and verifies EPUB/PDF files, and exchanges reading positions using the existing Vayana reading-progress slice.
+This preview adds a small Caesuravo library and sync panel to KOReader on Kindle. KOReader renders the books. The companion imports the Android app's encrypted sync-settings export, browses the existing GitHub repository, downloads and verifies EPUB/PDF files, and exchanges reading positions using the existing Caesuravo reading-progress slice.
 
 ## Current target
 
@@ -8,42 +8,42 @@ Kindle Paperwhite 3, firmware 5.16.2.1.1, with a confirmed jailbreak and KOReade
 
 ## Focused library interface (0.4.3 preview)
 
-Open **Tools → Vayana → Open Vayana library** for the book-card grid. The library fills the whole screen: a title bar shows the book count and a close button, and each page holds as many book rows as fit (measured once per layout and screen size). Swipe left or right to change page and swipe down to close; the Close button in the top row becomes **About**. The screen includes Continue Reading, All books / Reading / Downloaded views, title/author search, recent/title sorting, grid/list switching, and paged navigation. Tap a book for Download and read / Open book, or Remove download to free space (reading progress is kept). Downloads show their progress and can be cancelled. Cached downloads open offline.
+Open **Tools → Caesuravo → Open Caesuravo library** for the book-card grid. The library fills the whole screen: a title bar shows the book count and a close button, and each page holds as many book rows as fit (measured once per layout and screen size). Swipe left or right to change page and swipe down to close; the Close button in the top row becomes **About**. The screen includes Continue Reading, All books / Reading / Downloaded views, title/author search, recent/title sorting, grid/list switching, and paged navigation. Tap a book for Download and read / Open book, or Remove download to free space (reading progress is kept). Downloads show their progress and can be cancelled. Cached downloads open offline.
 
-While a Vayana book is open, its library panel also shows Resume cloud position and Send Kindle position. The existing position actions remain in the tools submenu. Connection setup and diagnostics sit behind Connection rather than filling the library screen. Goodreads, statistics dashboards, discovery and other Android integrations are outside this companion's scope. Book cards show title, author, format, progress, download status and cached cover thumbnails when Android has uploaded a cover asset. Both grid and list layouts retain the book title beside the image.
+While a Caesuravo book is open, its library panel also shows Resume cloud position and Send Kindle position. The existing position actions remain in the tools submenu. Connection setup and diagnostics sit behind Connection rather than filling the library screen. Goodreads, statistics dashboards, discovery and other Android integrations are outside this companion's scope. Book cards show title, author, format, progress, download status and cached cover thumbnails when Android has uploaded a cover asset. Both grid and list layouts retain the book title beside the image.
 
 Local reading progress updates Continue Reading. Automatic reading sync is enabled by default; manual Send Kindle position remains available and sends pending reading time too. The passed native crypto check from the 0.1 preview is preserved because the underlying crypto/sync implementation is unchanged. New library navigation is checked in host tests and still needs visual confirmation on the Kindle.
 
 ## Device name
 
-Set **Tools → Vayana → Device name**, or **Library → Connection → Device name**. The name is stored locally and used as `deviceLabel` in both the sync manifest and reading-progress document when sending a Kindle position. It defaults to **Kindle (KOReader)**. Importing Android sync setup never copies the phone's device identity. Give each device a distinct name. Blank, overlong and control-character names are rejected.
+Set **Tools → Caesuravo → Device name**, or **Library → Connection → Device name**. The name is stored locally and used as `deviceLabel` in both the sync manifest and reading-progress document when sending a Kindle position. It defaults to **Kindle (KOReader)**. Importing Android sync setup never copies the phone's device identity. Give each device a distinct name. Blank, overlong and control-character names are rejected.
 
 ## Install and connect
 
 1. Exit KOReader before entering USB storage mode.
 2. Copy `vayana.koplugin/` into the Kindle's `koreader/plugins/` directory.
 3. Copy an Android **Settings → Sync → Transfer sync setup → Export** file to the Kindle. An existing compatible export has already been verified and copied as `/mnt/us/vayana-sync-settings.vayana-ghsync` on the target device.
-4. Safely eject and launch KOReader. Open **Vayana** in its tools menu.
+4. Safely eject and launch KOReader. Open **Caesuravo** in its tools menu.
 5. Run **Check companion**. It runs independent Java/JCE crypto fixtures on the actual Kindle and writes `koreader/vayana-self-test.txt`. Sending positions and reading time, manual or automatic, stays paused until this check succeeds; Sync status says so, and anything queued meanwhile uploads once the check passes.
-6. Use **Import Android sync setup**, long-press the encrypted file, choose it, and enter the existing sync passphrase. Alternatively, **Refresh Vayana library** automatically offers to unlock the known export path.
+6. Use **Import Android sync setup**, long-press the encrypted file, choose it, and enter the existing sync passphrase. Alternatively, **Refresh Caesuravo library** automatically offers to unlock the known export path.
 7. Refresh the library and select a book to download/open it.
 
-After one successful import/unlock, Vayana saves the repository, token and passphrase locally in `koreader/settings/vayana-connection.json` and restores the connection when KOReader starts. The original export is no longer required for normal sync. Kindle USB storage has no OS credential vault: the saved JSON is readable by anyone with USB/filesystem access. **Lock connection for this session** cancels background work until you unlock or restart KOReader; **Forget saved connection** removes both the saved file and any temporary replacement and requires the password again. Credential filenames are ignored by Git. Do not share or commit the saved connection, sync exports or private library fixtures.
+After one successful import/unlock, Caesuravo saves the repository, token and passphrase locally in `koreader/settings/vayana-connection.json` and restores the connection when KOReader starts. The original export is no longer required for normal sync. Kindle USB storage has no OS credential vault: the saved JSON is readable by anyone with USB/filesystem access. **Lock connection for this session** cancels background work until you unlock or restart KOReader; **Forget saved connection** removes both the saved file and any temporary replacement and requires the password again. Credential filenames are ignored by Git. Do not share or commit the saved connection, sync exports or private library fixtures.
 
 ## Switch devices
 
-- In Android Vayana, sync before switching to Kindle.
-- In KOReader, open the book from the Vayana panel and choose **Resume Vayana reading position**. For a newly downloaded book, the companion offers to resume the saved position.
-- While online and unlocked, position and reading time upload automatically at most every 10 minutes (adjustable) and when you close the book. Before switching back, **Send Kindle reading position** sends pending time as well. Then sync in Android Vayana.
+- In Android Caesuravo, sync before switching to Kindle.
+- In KOReader, open the book from the Caesuravo panel and choose **Resume Caesuravo reading position**. For a newly downloaded book, the companion offers to resume the saved position.
+- While online and unlocked, position and reading time upload automatically at most every 10 minutes (adjustable) and when you close the book. Before switching back, **Send Kindle reading position** sends pending time as well. Then sync in Android Caesuravo.
 - A newer cloud position prompts before replacement. If another device commits during publication, the non-forced Git ref update fails; refresh and retry. No library-wide overwrite is performed.
 
 EPUB locations are standard source-document CFIs. The companion binary-searches KOReader page-start CFIs to find the page containing the incoming source location, rather than comparing renderer-dependent percentages. Resumption is at that KOReader page's start. PDF locations use Foliate's package-CFI page index and map to the printed PDF page. A source SHA-256 match is required before sending a position for a book.
 
 ## Automatic reading sync and Android statistics
 
-Automatic reading sync is enabled by default. Toggle it in Tools → Vayana or Connection. Page changes are coalesced; background uploads occur at most every 10 minutes by default and the reader remains usable. Change this with **Connection → Upload interval** (1, 5, 10 or 30 minutes). Each upload is a commit, so a longer interval saves battery and keeps the sync repository small. Closing a book schedules a final send. Wi-Fi is never enabled automatically. Offline checkpoints are saved locally and retried after reconnecting; the saved connection restores automatically after restarting KOReader. Sync status shows pending/conflicting positions and reading sessions. A newer cloud position requires manual review; reading time can still upload independently.
+Automatic reading sync is enabled by default. Toggle it in Tools → Caesuravo or Connection. Page changes are coalesced; background uploads occur at most every 10 minutes by default and the reader remains usable. Change this with **Connection → Upload interval** (1, 5, 10 or 30 minutes). Each upload is a commit, so a longer interval saves battery and keeps the sync repository small. Closing a book schedules a final send. Wi-Fi is never enabled automatically. Offline checkpoints are saved locally and retried after reconnecting; the saved connection restores automatically after restarting KOReader. Sync status shows pending/conflicting positions and reading sessions. A newer cloud position requires manual review; reading time can still upload independently.
 
-Active reading time is checkpointed every minute, on page turns, closing and sleep. After two minutes without reading activity, counting stops until another page turn. Sleep and the Vayana library pause the timer. This is an activity estimate; unrelated KOReader dialogs can count toward the idle allowance. Sessions use stable IDs, the configured device name and explicit active intervals, matching Android's existing reading-session format. Repeated checkpoints extend the same session without duplicating it. Deletions and statistics resets are respected. Android receives Kindle sessions and includes their time in its statistics after its next repository sync. No Android update is required for this session format.
+Active reading time is checkpointed every minute, on page turns, closing and sleep. After two minutes without reading activity, counting stops until another page turn. Sleep and the Caesuravo library pause the timer. This is an activity estimate; unrelated KOReader dialogs can count toward the idle allowance. Sessions use stable IDs, the configured device name and explicit active intervals, matching Android's existing reading-session format. Repeated checkpoints extend the same session without duplicating it. Deletions and statistics resets are respected. Android receives Kindle sessions and includes their time in its statistics after its next repository sync. No Android update is required for this session format.
 
 ## Preview limits and verification
 
@@ -52,7 +52,7 @@ Active reading time is checkpointed every minute, on page turns, closing and sle
 - Downloaded books remain available offline. Library refresh and position send/resume require Wi-Fi and a saved or unlocked connection.
 - Physical books and audiobooks without an uploaded readable file are not listed as downloadable books.
 - After **Sync library**, downloads of books deleted or replaced on another device are offered for deletion. Declining is remembered until that set changes.
-- Downloads authenticate AES-GCM, verify plaintext size/SHA-256, and rename a partial file only after success. Decryption works in 64 KiB chunks. Snapshot ZIP decoding enforces Vayana's 16 MiB expanded-size limit and the single `annotations.json` entry.
+- Downloads authenticate AES-GCM, verify plaintext size/SHA-256, and rename a partial file only after success. Decryption works in 64 KiB chunks. Snapshot ZIP decoding enforces Caesuravo's 16 MiB expanded-size limit and the single `annotations.json` entry.
 - HTTPS uses KOReader's CA bundle, peer verification and the approved nightly's hostname verification. Redirects do not forward the token to another host.
 
 ## Developer checks
@@ -85,7 +85,7 @@ Visible library books automatically fetch their uploaded Android cover assets wh
 
 Opening a verified cached book now checks its latest cloud position when online; a failed connection still permits offline reading. Continue Reading for the already-open document returns to it without restarting the rendering engine. Choosing Keep Kindle position accepts the cloud revision you just reviewed, so later page turns do not immediately re-open the same conflict. Resume updates the local library progress too. Position uploads are held during resume prompts.
 
-Foreground network waits are excluded from reading time. Cancellation/errors release the operation counter and restore reading, and background fork exceptions retain/retry queued state. Closing book details/connection panels and library send/refresh actions restores the current page's timer. Waking while the library or a resume prompt is visible does not start a reading timer. Regression coverage exercises these paths with the real plugin hooks; a live Android/Kindle round trip remains pending. Opening Vayana itself continues to show the cached library; Sync library refreshes the entire library explicitly.
+Foreground network waits are excluded from reading time. Cancellation/errors release the operation counter and restore reading, and background fork exceptions retain/retry queued state. Closing book details/connection panels and library send/refresh actions restores the current page's timer. Waking while the library or a resume prompt is visible does not start a reading timer. Regression coverage exercises these paths with the real plugin hooks; a live Android/Kindle round trip remains pending. Opening Caesuravo itself continues to show the cached library; Sync library refreshes the entire library explicitly.
 
 ## Lighter sync and download management, 0.4.0
 
@@ -114,9 +114,9 @@ Host tests cover the slice cache, inline tree publication, race retry, orphan de
 
 ## About, 0.4.2–0.4.3
 
-**Tools → Vayana → About Vayana for Kindle** (also in the Connection panel) opens a laid-out panel:
+**Tools → Caesuravo → About Caesuravo for Kindle** (also in the Connection panel) opens a laid-out panel:
 
-- the Vayana mark (`vayana-icon.svg`, the app icon in black and white) centred above the name, version and credits;
+- the Caesuravo mark (`vayana-icon.svg`, the app icon in black and white) centred above the name, version and credits;
 - a short description of what the companion does;
 - a **Status** table: KOReader version, EPUB position sync support, companion check, connection (connected, locked or not set up), device name, automatic sync interval and background downloads;
 - the licence in a small footer.

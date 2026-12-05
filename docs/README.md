@@ -1,4 +1,4 @@
-# Vayana documentation
+# Caesuravo documentation
 
 ## For readers
 
@@ -7,7 +7,7 @@
 - [Wear OS companion](WEAR_OS.md) — installation, offline reading, shared timer controls, goals and sync troubleshooting.
 - [Changes since v0.92](releases/v0.93.md) — summary of the phone and Wear OS release.
 - [GitHub sync setup](GITHUB_SYNC_SETUP.md) — step-by-step private repository and token setup.
-- [Vayana 0.93 release notes](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) — summary of the current release.
+- [Vayana 0.93 release notes](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) — historical release summary.
 
 ## Feature and engineering references
 
@@ -20,4 +20,4 @@
 - [Baseline profile](BASELINE_PROFILE.md)
 - [UI design audit](UI_DESIGN_AUDIT.md)
 
-The user guide is the best starting point for using Vayana. The engineering documents describe implementation constraints and may include historical decisions that are not intended as end-user instructions.
+The user guide is the best starting point for using Caesuravo. The engineering documents describe implementation constraints and may include historical decisions that are not intended as end-user instructions.

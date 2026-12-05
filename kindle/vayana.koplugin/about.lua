@@ -1,7 +1,7 @@
 -- About content for the companion. Pure: callers gather the live status, and aboutview.lua lays it out.
 local A = {
-    SOURCE = "https://github.com/rjwarrier/Vayana",
-    GUIDE = "https://github.com/rjwarrier/Vayana/blob/main/kindle/README.md",
+    SOURCE = "https://github.com/jpotelle/Caesuravo",
+    GUIDE = "https://github.com/jpotelle/Caesuravo/blob/caesuravo-dev/kindle/README.md",
     SUPPORT = "https://www.buymeacoffee.com/ranjithj",
 }
 
@@ -11,10 +11,10 @@ function A.model(info)
     local connection = ({ connected = "Connected", locked = "Saved, locked for this session",
         none = "Not set up" })[info.connection] or "Not set up"
     return {
-        title = "Vayana",
+        title = "Caesuravo",
         subtitle = "for Kindle  ·  v" .. tostring(info.version),
         credits = { "From the Labs of RJ  ·  Vibe Coded", "Made in India" },
-        description = "Read the books in your Vayana library on Kindle. Reading position and reading time stay in step with the Android app through your private GitHub sync.",
+        description = "Read the books in your Caesuravo library on Kindle. Reading position and reading time stay in step with the Android app through your private GitHub sync.",
         rows = {
             { "KOReader", info.koreader or "unknown" },
             { "EPUB position sync", info.cfi and "Supported" or "Needs a CFI-capable KOReader nightly" },

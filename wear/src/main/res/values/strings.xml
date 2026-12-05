@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">Caesuravo</string>
     <string name="watch_stop">Stop</string>
     <string name="watch_vibration">Vibration</string>
     <string name="watch_current_page">Current page</string>

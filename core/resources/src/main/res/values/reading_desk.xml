@@ -27,7 +27,7 @@
     <string name="desk_choose">Choose a book</string>
     <string name="desk_search_books">Search books</string>
     <string name="desk_no_match">No matching books</string>
-    <string name="desk_external">Read outside Vayana</string>
+    <string name="desk_external">Read outside Caesuravo</string>
     <string name="desk_source_unavailable">Download or locate the book in Details</string>
     <string name="desk_history">Recent sessions</string>
     <string name="desk_delete_session">Delete session</string>

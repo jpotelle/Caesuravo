@@ -37,7 +37,7 @@ end
 function C.decrypt(envelope, passphrase, aad, maximum)
     if type(envelope) ~= "string" or #envelope < 53 or #envelope > maximum + 53
             or envelope:sub(1, 8) ~= "VAYANAA1" or envelope:byte(9) ~= 1 then
-        error("Invalid or unsupported Vayana encrypted file", 0)
+        error("Invalid or unsupported Caesuravo encrypted file", 0)
     end
     if type(passphrase) ~= "string" or #passphrase == 0 then error("Enter the sync passphrase", 0) end
     local salt, nonce = envelope:sub(10, 25), envelope:sub(26, 37)
@@ -46,7 +46,7 @@ function C.decrypt(envelope, passphrase, aad, maximum)
     if lib.PKCS5_PBKDF2_HMAC(passphrase, #passphrase, salt, #salt, 210000,
             lib.EVP_sha256(), 32, key) ~= 1 then
         ffi.fill(key, 32)
-        error("Could not derive the Vayana encryption key", 0)
+        error("Could not derive the Caesuravo encryption key", 0)
     end
     local context = lib.EVP_CIPHER_CTX_new()
     if context == nil then ffi.fill(key, 32); error("Could not allocate the decryption context", 0) end
@@ -112,7 +112,7 @@ function C.decryptFile(source, destination, passphrase, aad, expected_size, expe
         assert(size == expected_size + 53, "Encrypted book size does not match its asset reference")
         local header = input:read(37)
         assert(header and #header == 37 and header:sub(1, 8) == "VAYANAA1" and header:byte(9) == 1,
-            "Invalid Vayana book envelope")
+            "Invalid Caesuravo book envelope")
         local salt, nonce = header:sub(10, 25), header:sub(26, 37)
         assert(lib.PKCS5_PBKDF2_HMAC(passphrase, #passphrase, salt, #salt, 210000,
             lib.EVP_sha256(), 32, key) == 1, "Key derivation failed")
@@ -149,7 +149,7 @@ function C.decryptFile(source, destination, passphrase, aad, expected_size, expe
         assert(output:write(ffi.string(buffer, last)), "Could not finish writing the book")
         assert(lib.EVP_DigestUpdate(digest, buffer, last) == 1, "Checksum update failed")
         assert(written + last == expected_size and digestFinish(digest) == expected_hash,
-            "Downloaded book checksum does not match Vayana's asset reference")
+            "Downloaded book checksum does not match Caesuravo's asset reference")
         assert(output:flush(), "Could not flush the downloaded book")
     end)
     input:close()

@@ -114,7 +114,7 @@ function H.show(controller, books, library)
         if state.fit[key] then return state.fit[key] end
         local sample=books[1]
         if not sample then return columns end
-        local available=Page.availableHeight("Vayana","0 books")
+        local available=Page.availableHeight("Caesuravo","0 books")
         local function measure(card_rows)
             local rows={}
             for _,row in ipairs(header)do rows[#rows+1]=row end
@@ -155,7 +155,7 @@ function H.show(controller, books, library)
     rows[#rows+1]=footer(page,pages)
 
     if Page then
-        panel=Page:new{title="Vayana",subtitle=#filtered..(#filtered==1 and " book" or " books"),buttons=rows,
+        panel=Page:new{title="Caesuravo",subtitle=#filtered..(#filtered==1 and " book" or " books"),buttons=rows,
             close_callback=function()
                 panel=nil
                 if controller.onReadingResumed then controller:onReadingResumed()end
@@ -163,7 +163,7 @@ function H.show(controller, books, library)
             next_page=function()if page<pages then state.page=page+1;redraw()end end,
             previous_page=function()if page>1 then state.page=page-1;redraw()end end}
     else
-        panel=ButtonDialog:new{title="VAYANA   ·   "..#filtered.." books",title_face=Font:getFace("tfont",26),
+        panel=ButtonDialog:new{title="CAESURAVO   ·   "..#filtered.." books",title_face=Font:getFace("tfont",26),
             use_info_style=false,width=Screen:getWidth()-Screen:scaleBySize(12),buttons=rows,
             tap_close_callback=close}
     end

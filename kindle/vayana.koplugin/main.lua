@@ -56,7 +56,7 @@ local function read(path, maximum)
     return content
 end
 local function mkdir(path)
-    if lfs.attributes(path, "mode") ~= "directory" then assert(lfs.mkdir(path), "Could not create the Vayana folder") end
+    if lfs.attributes(path, "mode") ~= "directory" then assert(lfs.mkdir(path), "Could not create the Caesuravo folder") end
 end
 
 local Vayana = WidgetContainer:extend{ name = "vayana", is_doc_only = false }
@@ -104,7 +104,7 @@ function Vayana:promptCompanionCheck()
     if check_prompted or not session or self:selfTestPassed() then return end
     check_prompted = true
     UIManager:show(ConfirmBox:new{
-        text = "Vayana for Kindle was installed or updated. Run Check companion now?\n\nReading position and time upload only after it passes; until then they stay queued.",
+        text = "Caesuravo for Kindle was installed or updated. Run Check companion now?\n\nReading position and time upload only after it passes; until then they stay queued.",
         ok_text = "Check now", cancel_text = "Later",
         ok_callback = function() self:selfTest() end,
     })
@@ -126,8 +126,8 @@ function Vayana:currentBinding()
 end
 
 function Vayana:addToMainMenu(items)
-    items.vayana = { text = "Vayana", sorting_hint = "tools", sub_item_table = {
-        { text = "Open Vayana library", callback = function() self:browse() end },
+    items.vayana = { text = "Caesuravo", sorting_hint = "tools", sub_item_table = {
+        { text = "Open Caesuravo library", callback = function() self:browse() end },
         { text = "Sync library", callback = function() self:refresh() end },
         { text = "Resume cloud position", enabled_func = function() return self:currentBinding() ~= nil end,
             callback = function() self:pullPosition() end },
@@ -138,7 +138,7 @@ function Vayana:addToMainMenu(items)
         { text = "Sync status / pending positions", callback=function()self:syncStatus()end },
         { text = "Device name", callback = function() self:editDeviceName() end },
         { text = "Connection and checks", callback = function() self:connectionMenu() end },
-        { text = "About Vayana for Kindle", callback = function() self:about() end },
+        { text = "About Caesuravo for Kindle", callback = function() self:about() end },
     } }
 end
 
@@ -147,7 +147,7 @@ function Vayana:connectionMenu()
     local ButtonDialog = require("ui/widget/buttondialog")
     local panel
     local function action(run) return function() UIManager:close(panel);self:onReadingResumed();run() end end
-    panel=ButtonDialog:new{title="Vayana connection\n" .. self:deviceName(),tap_close_callback=function()self:onReadingResumed()end,buttons={
+    panel=ButtonDialog:new{title="Caesuravo connection\n" .. self:deviceName(),tap_close_callback=function()self:onReadingResumed()end,buttons={
         {{text=self:autoEnabled() and "Automatic reading sync: ON" or "Automatic reading sync: OFF",callback=action(function()self:toggleAutoSync()end)}},
         {{text="Upload interval: "..self:autoMinutes().." min",callback=action(function()self:cycleAutoMinutes()end)}},
         {{text=self:prefetchEnabled() and "Download books I'm reading: ON" or "Download books I'm reading: OFF",
@@ -158,7 +158,7 @@ function Vayana:connectionMenu()
         {{text="Check companion",callback=action(function()self:selfTest()end)}},
         {{text="Lock connection for this session",callback=action(function()self:lockConnection()end)}},
         {{text="Forget saved connection",callback=action(function()self:forgetConnection()end)}},
-        {{text="About Vayana for Kindle",callback=action(function()self:about()end)}},
+        {{text="About Caesuravo for Kindle",callback=action(function()self:about()end)}},
         {{text="Back to library",callback=action(function()self:browse()end)}},
     }}
     UIManager:show(panel)
@@ -426,7 +426,7 @@ function Vayana:offerOrphanCleanup(library)
     if self.settings:readSetting("declined_orphans")==key then return end
     UIManager:show(ConfirmBox:new{
         text=#orphans..(#orphans==1 and " downloaded book is" or " downloaded books are")
-            .." no longer in your Vayana library (removed or replaced on another device). Delete "
+            .." no longer in your Caesuravo library (removed or replaced on another device). Delete "
             ..(#orphans==1 and "it" or "them").." from this Kindle?",
         ok_text="Delete", cancel_text="Keep",
         ok_callback=function()
@@ -441,7 +441,7 @@ end
 
 function Vayana:chooseSetup(after)
     UIManager:show(PathChooser:new{
-        title = "Long-press the Android Vayana sync-settings export",
+        title = "Long-press the Android Caesuravo sync-settings export",
         path = "/mnt/us", select_file = true, select_directory = false,
         show_unsupported = true,
         onConfirm = function(path) self:unlock(path, after) end,
@@ -451,8 +451,8 @@ end
 function Vayana:unlock(path, after)
     local dialog
     dialog = InputDialog:new{
-        title = "Unlock Vayana sync setup", input = "", text_type = "password",
-        description = "Enter the Android Vayana sync password once. Vayana remembers this connection on this Kindle. Use Forget saved connection to remove it.",
+        title = "Unlock Caesuravo sync setup", input = "", text_type = "password",
+        description = "Enter the Android Caesuravo sync password once. Caesuravo remembers this connection on this Kindle. Use Forget saved connection to remove it.",
         buttons = {{
             { text = "Cancel", id = "close", callback = function() UIManager:close(dialog) end },
             { text = "Unlock", callback = function()
@@ -466,7 +466,7 @@ function Vayana:unlock(path, after)
                 end)
                 if not ok then self:message(tostring(result)); return end
                 self:rememberConnection(result,path)
-                if after then after() else self:message("Connected setup: " .. result.owner .. "/" .. result.repository .. "\nChoose Refresh Vayana library.") end
+                if after then after() else self:message("Connected setup: " .. result.owner .. "/" .. result.repository .. "\nChoose Refresh Caesuravo library.") end
             end },
         }},
     }
@@ -522,7 +522,7 @@ end
 
 function Vayana:refresh()
     self:connected(function()
-        self:job("Refreshing Vayana library…\nTap to cancel.", function()
+        self:job("Refreshing Caesuravo library…\nTap to cancel.", function()
             return self:client():snapshot()
         end, function(state)
             self.state = state
@@ -760,7 +760,7 @@ function Vayana:onReaderReady()
             self:stopAutomaticWorker()
             self:onReadingPaused()
             UIManager:show(ConfirmBox:new{
-                text = "Resume Vayana's saved reading position?",
+                text = "Resume Caesuravo's saved reading position?",
                 ok_text = "Resume", cancel_text = "Keep Kindle position",
                 ok_callback = function() self.awaiting_resume=false;position_prompt=false;self:resume(book);self:rememberObservedPosition();self:onReadingResumed();self:scheduleAutoSync(false) end,
                 cancel_callback = function()self:keepKindlePosition(book)end,
@@ -899,7 +899,7 @@ function Vayana:selfTestPassed()
     return self.settings:readSetting("selftest_version")==SELFTEST_VERSION
 end
 
-local SELFTEST_NEEDED="Uploads are paused until the companion check passes. Run Check companion from Vayana's Connection panel; queued positions and reading time are kept."
+local SELFTEST_NEEDED="Uploads are paused until the companion check passes. Run Check companion from Caesuravo's Connection panel; queued positions and reading time are kept."
 
 function Vayana:autoMinutes()
     local minutes = tonumber(self.settings:readSetting("auto_sync_minutes")) or 10
@@ -1131,11 +1131,11 @@ function Vayana:onExit()self:onSuspend();self:save()end
 
 function Vayana:fetchCurrent(title, done)
     local document, binding = self.ui.document, self:currentBinding()
-    if not document or not binding then self:message("Open a book from the Vayana library first."); return end
+    if not document or not binding then self:message("Open a book from the Caesuravo library first."); return end
     local file = document.file
     self:connected(function()
         self:job(title, function()
-            assert(crypto.fileHash(file) == binding.sha256, "The local book file changed. Download it again from Vayana.")
+            assert(crypto.fileHash(file) == binding.sha256, "The local book file changed. Download it again from Caesuravo.")
             local state = self:client():snapshot()
             for _, book in ipairs(state.library) do
                 if book.syncId == binding.syncId then
@@ -1153,13 +1153,13 @@ end
 
 function Vayana:pullPosition()
     self:stopAutomaticWorker()
-    self:fetchCurrent("Checking Vayana reading position…", function(_, book)
+    self:fetchCurrent("Checking Caesuravo reading position…", function(_, book)
         position_prompt=true;self.awaiting_resume=true;self:onReadingPaused()
         local function finish()
             position_prompt=false;self.awaiting_resume=false
             self:onReadingResumed();self:scheduleAutoSync(false)
         end
-        UIManager:show(ConfirmBox:new{ text = "Resume Vayana's current saved position?",
+        UIManager:show(ConfirmBox:new{ text = "Resume Caesuravo's current saved position?",
             ok_text = "Resume", ok_callback = function() self:resume(book);finish()end,
             cancel_callback=finish })
     end)
@@ -1168,11 +1168,11 @@ end
 function Vayana:sendPosition(replace)
     if auto_worker then self:message("An automatic position sync is running. Try again in a moment.");return end
     local document, binding = self.ui.document, self:currentBinding()
-    if not document or not binding then self:message("Open a Vayana book first."); return end
+    if not document or not binding then self:message("Open a Caesuravo book first."); return end
     self:checkpointReadingTime(false,false)
     self:queueCurrentPosition()
     if not self:selfTestPassed() then
-        self:message("Run Vayana → Check companion before sending your first reading position."); return
+        self:message("Run Caesuravo → Check companion before sending your first reading position."); return
     end
     if binding.format ~= "PDF" and (binding.format ~= "EPUB" or not document.getEPubCFI) then
         self:message("This preview sends EPUB positions from a CFI-capable KOReader build."); return
@@ -1222,13 +1222,13 @@ function Vayana:sendPosition(replace)
             self.settings:saveSetting("last_auto_sync",os.time())
             self.settings:saveSetting("auto_sync_error",nil)
             self:save()
-            self:message("Kindle position sent. Sync in Android Vayana to resume there.")
+            self:message("Kindle position sent. Sync in Android Caesuravo to resume there.")
         end)
     end)
 end
 
 function Vayana:selfTest()
-    self:job("Checking Vayana companion…", function()
+    self:job("Checking Caesuravo companion…", function()
         modules()
         local run = dofile(directory .. "/selftest.lua")
         mkdir(self.cache_dir)

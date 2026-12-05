@@ -21,7 +21,7 @@
     <string name="reader_ocr_chip_running">Reconhecendo texto · %1$d de %2$d</string>
     <string name="reader_ocr_chip_hide">Ocultar</string>
     <string name="reader_ocr_dialog_title">Reconhecer o texto deste livro?</string>
-    <string name="reader_ocr_dialog_body">O Vayana lê as páginas digitalizadas neste telefone, em segundo plano, para que você possa pesquisá-las, selecioná-las, consultá-las e ouvi-las. Leva cerca de %1$d min.</string>
+    <string name="reader_ocr_dialog_body">O Caesuravo lê as páginas digitalizadas neste telefone, em segundo plano, para que você possa pesquisá-las, selecioná-las, consultá-las e ouvi-las. Leva cerca de %1$d min.</string>
     <string name="reader_ocr_model_malayalam">Malaiala</string>
     <string name="reader_ocr_model_malayalam_subtitle">O mais rápido, para livros só em malaiala.</string>
     <string name="reader_ocr_model_mixed">Malaiala e inglês</string>

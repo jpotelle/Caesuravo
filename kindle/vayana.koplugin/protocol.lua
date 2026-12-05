@@ -28,7 +28,7 @@ end
 
 function P.setup(document, passphrase)
     check(type(document) == "table" and document.format == "vayana.github-sync-settings"
-        and document.formatVersion == 1, "Choose a Vayana sync-settings export (version 1)")
+        and document.formatVersion == 1, "Choose a Caesuravo sync-settings export (version 1)")
     local s = document.settings
     check(type(s) == "table", "The setup export has no settings")
     local c = {
@@ -62,7 +62,7 @@ end
 
 function P.manifest(document)
     check(type(document) == "table" and document.formatVersion == 1,
-        "Unsupported Vayana snapshot format")
+        "Unsupported Caesuravo snapshot format")
     local version = document.sliceVersion or 0
     check(type(version) == "number" and version >= 0 and version <= 2
         and version % 1 == 0, "Update the Kindle companion for this sync format")
@@ -90,7 +90,7 @@ function P.asset(reference)
 end
 
 function P.library(document)
-    check(type(document) == "table" and type(document.books) == "table", "Invalid Vayana book list")
+    check(type(document) == "table" and type(document.books) == "table", "Invalid Caesuravo book list")
     local books, seen = {}, {}
     check(#document.books <= 50000, "Library exceeds the companion's book limit")
     for _, book in ipairs(document.books) do

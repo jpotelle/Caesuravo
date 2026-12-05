@@ -1,8 +1,8 @@
-# Vayana user guide
+# Caesuravo user guide
 
 **Languages:** English · [Español](USER_GUIDE.es.md) · [Português (Brasil)](USER_GUIDE.pt.md) · [Français](USER_GUIDE.fr.md) · [Deutsch](USER_GUIDE.de.md)
 
-This guide describes the features available in Vayana 0.93 and explains the most common reading, library, backup, sync, and support workflows. Vayana is a local-first Android reader for EPUB and PDF books. It also tracks physical, borrowed, audiobook, and other offline books without requiring a digital file.
+This guide describes the features available in Caesuravo 0.93 and explains the most common reading, library, backup, sync, and support workflows. Caesuravo is a local-first Android reader for EPUB and PDF books. It also tracks physical, borrowed, audiobook, and other offline books without requiring a digital file.
 
 > **Release 0.93:** Download both signed APKs from the [release page](https://github.com/rjwarrier/Vayana/releases/tag/v0.93) for the [Wear OS companion](WEAR_OS.md). See the [release notes](releases/v0.93.md) for changes since v0.92.
 
@@ -35,19 +35,19 @@ This guide describes the features available in Vayana 0.93 and explains the most
 
 ## Quick start
 
-1. Install the APK from the [latest GitHub release](https://github.com/rjwarrier/Vayana/releases/latest).
+1. Install the APK from the [latest GitHub release](https://github.com/jpotelle/Caesuravo/releases/latest).
 2. Complete onboarding and choose the display profile that matches the device: **Standard** or **E-Ink**.
 3. Open **Books** and tap **Add books**.
 4. Import an EPUB/PDF, scan a folder, or choose **Free books** to browse Project Gutenberg.
 5. Tap a cover to open **Book details**, then choose **Continue reading**.
 6. Tap the middle third of an EPUB page to briefly show reading information. Double-tap blank space there to open reader tools; the controls gesture can be changed in Settings.
 
-Vayana stores the library locally by default. An account is not required. Backup, GitHub sync, Goodreads, Project Gutenberg, OPDS, dictionary downloads, Wikimedia lookup, and translation are optional.
+Caesuravo stores the library locally by default. An account is not required. Backup, GitHub sync, Goodreads, Project Gutenberg, OPDS, dictionary downloads, Wikimedia lookup, and translation are optional.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/user-guide/01-library.png" alt="Vayana library with Today, Continue reading, suggestions, and a grid of public-domain books" width="360"><br>
+      <img src="assets/user-guide/01-library.png" alt="Caesuravo library with Today, Continue reading, suggestions, and a grid of public-domain books" width="360"><br>
       <sub><strong>Library</strong> — reading status, Continue reading, suggestions, filters, and book covers.</sub>
     </td>
     <td width="50%" align="center">
@@ -72,7 +72,7 @@ The **Add books** button appears beside the main navigation. The Library toolbar
 - **More library actions** for views such as Read Next, shelves, offline books, and Recently Deleted.
 - **Settings** for appearance, reader behavior, backup, sync, goals, Help, About, and Diagnostics.
 
-On larger screens, Vayana uses adaptive layouts, side navigation, and list/detail views where space allows. A two-column reader/notes layout can be enabled for wide landscape screens.
+On larger screens, Caesuravo uses adaptive layouts, side navigation, and list/detail views where space allows. A two-column reader/notes layout can be enabled for wide landscape screens.
 
 ## Adding books
 
@@ -82,10 +82,10 @@ From **Books → Add books**:
 
 - **Import books** opens Android's file picker for one or more EPUB/PDF files.
 - **Import folder** scans a selected folder and imports supported books it finds.
-- Android **Open with** and **Share to Vayana** can import a supported file from another app.
-- **Replace source** on Book details replaces a missing or updated book file while retaining Vayana's library record and reading data where possible.
+- Android **Open with** and **Share to Caesuravo** can import a supported file from another app.
+- **Replace source** on Book details replaces a missing or updated book file while retaining Caesuravo's library record and reading data where possible.
 
-Vayana detects likely duplicate imports. Keep the original source files available until an import finishes. Password-protected PDFs are reported as unsupported.
+Caesuravo detects likely duplicate imports. Keep the original source files available until an import finishes. Password-protected PDFs are reported as unsupported.
 
 ### Download free books from Project Gutenberg
 
@@ -95,7 +95,7 @@ Open **Books → Add books → Free books**. You can:
 - Switch between **Popular**, **Latest**, and **Random** lists.
 - Filter by language and topics such as adventure, mystery, science fiction, fantasy, poetry, or children.
 - Open a title, compare available editions, and choose versions with or without images.
-- See which books are already in the Vayana library.
+- See which books are already in the Caesuravo library.
 - Continue browsing a cached catalog when Project Gutenberg is temporarily unavailable.
 
 Project Gutenberg titles may be free of copyright in the United States but not necessarily everywhere. Check the copyright rules where you live.
@@ -151,11 +151,11 @@ Borrow reminders can notify three days before, one day before, and on the due da
 
 ### Home Library mirror
 
-If the developer's Home Library app is installed on the same device and sharing is enabled, Vayana can mirror that catalog into Offline books:
+If the developer's Home Library app is installed on the same device and sharing is enabled, Caesuravo can mirror that catalog into Offline books:
 
 - Enable **Sync with Home Library** in Settings.
 - Mirrored catalog fields are read-only; Home Library remains the owner of that data.
-- Vayana keeps its own reading progress, dates, Read Next state, notes, and statistics.
+- Caesuravo keeps its own reading progress, dates, Read Next state, notes, and statistics.
 - With [GitHub sync](#github-sync), these books and their reading progress and time also reach your other devices,
   even ones without Home Library. There they stay read-only, and a book removed from Home Library stays on them.
 - Shelf location and shared metadata appear in search and Book details.
@@ -174,7 +174,7 @@ Book details brings metadata and reading activity together. Depending on the boo
 - File actions, source replacement, sharing, and cover editing
 - Optional Goodreads metadata, rating, genres, series data, and community quotes
 
-Metadata and cover changes affect Vayana's local record unless the book is a read-only Home Library mirror.
+Metadata and cover changes affect Caesuravo's local record unless the book is a read-only Home Library mirror.
 
 <p align="center">
   <img src="assets/user-guide/04-book-details.png" alt="Book details for The Hound of the Baskervilles" width="360"><br>
@@ -183,7 +183,7 @@ Metadata and cover changes affect Vayana's local record unless the book is a rea
 
 ## Reading EPUB books
 
-Vayana's EPUB reader remembers the position for each book and supports reflowable text, fixed-layout EPUBs, and per-book presentation choices.
+Caesuravo's EPUB reader remembers the position for each book and supports reflowable text, fixed-layout EPUBs, and per-book presentation choices.
 
 ### Clean up an EPUB
 
@@ -213,7 +213,7 @@ The dialog checks which items are present and estimates compressed resource size
 - The back arrow at the top of the reader tools closes the book, which helps on E-Ink devices where back gestures are unreliable.
 - Landscape can use two columns on wide screens.
 
-When returning after time away, Vayana can show a short **Welcome back** recap with the last chapter and recent reading context.
+When returning after time away, Caesuravo can show a short **Welcome back** recap with the last chapter and recent reading context.
 
 ### Typography and page appearance
 
@@ -222,7 +222,7 @@ Open **Style** from the reader tools to adjust the options below. The page stays
 - Page theme: System, Light, Paper, Sepia, Mint, or other available themes
 - Font family, imported custom font, font size, and bolder text
 - Line height, alignment, hyphenation, and side margins
-- Publisher styles and whether Vayana overrides book typography
+- Publisher styles and whether Caesuravo overrides book typography
 - Header/footer content and page progress style
 - Optional bionic reading
 - Per-book custom styles
@@ -296,7 +296,7 @@ The global **Notes** destination groups annotations by book and shows counts and
 
 ## Dictionary, translation, and vocabulary
 
-Double-tap a word to look it up offline. Vayana tries the dictionaries for the book's language first, and below the main definition it adds the word's meaning in your other installed languages, such as **In Malayalam** from Olam. Lookups also find possessives, contractions, older verb endings (*canst*, *lendeth*) and words written with or without accents.
+Double-tap a word to look it up offline. Caesuravo tries the dictionaries for the book's language first, and below the main definition it adds the word's meaning in your other installed languages, such as **In Malayalam** from Olam. Lookups also find possessives, contractions, older verb endings (*canst*, *lendeth*) and words written with or without accents.
 
 ### Offline dictionaries
 
@@ -361,7 +361,7 @@ Locally available EPUB content is indexed for fast search. PDF page text and phy
 
 ## Statistics and goals
 
-Choose **Week**, **Month**, **Year**, or **All time** at the top of Stats. The main card shows the time read in that period and how it compares with the same point of the previous period, along with sessions, days read, and books finished. Its chart can show bars or a line; the small chip in the card's corner switches between them, and Vayana remembers the choice. Tap a bar to see its time. **All time** shows the last 12 months, including months without reading.
+Choose **Week**, **Month**, **Year**, or **All time** at the top of Stats. The main card shows the time read in that period and how it compares with the same point of the previous period, along with sessions, days read, and books finished. Its chart can show bars or a line; the small chip in the card's corner switches between them, and Caesuravo remembers the choice. Tap a bar to see its time. **All time** shows the last 12 months, including months without reading.
 
 The cards below are grouped:
 
@@ -374,7 +374,7 @@ The cards below are grouped:
 
 **Reading records** lists books with saved reading activity, including physical books that are still in progress. Each entry shows its cover, title, author, recorded start and finish dates, and accumulated reading time. Tap an entry to open Book details; use **View all reading records** when more than three books are available. Missing dates appear as **Not recorded**. Recorded time comes from saved sessions; entering a finish date does not estimate time spent reading.
 
-Statistics are based on activity recorded by Vayana. Sessions synced from another device can contribute after synchronization. Set the daily minute and yearly book goals in **Settings → Reading goals**.
+Statistics are based on activity recorded by Caesuravo. Sessions synced from another device can contribute after synchronization. Set the daily minute and yearly book goals in **Settings → Reading goals**.
 
 <p align="center">
   <img src="assets/user-guide/05-statistics.png" alt="Statistics screen with reading activity, goals, and storage" width="360"><br>
@@ -386,7 +386,7 @@ Statistics are based on activity recorded by Vayana. Sessions synced from anothe
 The companion tracks physical-book reading on Wear OS 3+ with Google Play services and a paired Android phone. Set it up with matching current phone and watch builds using the [Wear OS guide](WEAR_OS.md#install-and-build).
 
 1. Add a physical book on the phone and mark it as currently reading.
-2. Open Vayana on the watch and choose **Sync with phone** to cache your books.
+2. Open Caesuravo on the watch and choose **Sync with phone** to cache your books.
 3. Select a book, check the starting page, and tap **Start timer**. Watch-owned timers, pauses and page edits work offline.
 4. Tap **Stop**, enter your ending page, then **Save**. Cancel leaves a watch-owned timer paused.
 5. Reconnect to send saved sessions to the phone's history and statistics. Pending sessions stay on the watch until acknowledged.
@@ -399,14 +399,14 @@ The watch does not open ebook files. Its companion connection uses Google's Data
 
 ## Widgets and app shortcuts
 
-Vayana provides two configurable home-screen widgets:
+Caesuravo provides two configurable home-screen widgets:
 
 - **Continue Reading** shows the current book, cover, progress, and a one-tap return to reading. When read aloud is enabled, it can show play/pause.
 - **Reading Time** shows today's minutes and a responsive seven-day chart with an average.
 
-The widget configuration screen previews changes and applies shared corner-radius and progress-style choices to Vayana widgets. Layout adapts to the size selected in the launcher.
+The widget configuration screen previews changes and applies shared corner-radius and progress-style choices to Caesuravo widgets. Layout adapts to the size selected in the launcher.
 
-Long-press the Vayana launcher icon for shortcuts to:
+Long-press the Caesuravo launcher icon for shortcuts to:
 
 - Free books
 - Search
@@ -416,7 +416,7 @@ Long-press the Vayana launcher icon for shortcuts to:
 
 ### Manual backup
 
-Open **Settings → Backup & restore** to create a portable ZIP containing the library database, settings, book files managed by Vayana, covers, and related reading data.
+Open **Settings → Backup & restore** to create a portable ZIP containing the library database, settings, book files managed by Caesuravo, covers, and related reading data.
 
 ### Automatic backup
 
@@ -424,7 +424,7 @@ Choose a folder, frequency, and retention count. Available schedules include dai
 
 ### Restore safely
 
-Vayana shows a backup summary before restoring, including creation date, app version, book count, annotation count, and size. Restore replaces the current on-device library and settings, then restarts the app. Create a fresh backup first if the current library may still be needed.
+Caesuravo shows a backup summary before restoring, including creation date, app version, book count, annotation count, and size. Restore replaces the current on-device library and settings, then restarts the app. Create a fresh backup first if the current library may still be needed.
 
 Backup is separate from GitHub sync: a backup is a point-in-time portable archive; sync merges supported state across configured devices.
 
@@ -441,17 +441,17 @@ GitHub sync uses a repository controlled by you. It can synchronize:
 
 Book and cover assets are encrypted with AES-GCM using the sync passphrase before upload. The GitHub token is stored on the device. Lightweight progress sync can run during reading, while full sync reconciles library state and assets. Only changed data is uploaded, so a sync with nothing new takes about a second, and **Settings → Help and about → Data usage** shows what each sync sent and received.
 
-Every device that shares a repository needs the same Vayana version. Versions after 0.95 store community quotes in 16 files grouped by book and positions pushed while reading in a small file of their own; a device on 0.95 or older misses what is saved there. After a sync, Vayana names any device that last synced with an older version so you can update it, then run one full sync on that device.
+Every device that shares a repository needs the same Caesuravo version. Versions after 0.95 store community quotes in 16 files grouped by book and positions pushed while reading in a small file of their own; a device on 0.95 or older misses what is saved there. After a sync, Caesuravo names any device that last synced with an older version so you can update it, then run one full sync on that device.
 
-**Sync in the background** (**Settings → Sync**, on by default) runs a full sync every few hours on Wi-Fi when the battery isn't low, and once the phone is back online after a sync failed for lack of a connection, even with Vayana closed. A full sync started from the app that fails because the connection dropped also tries again by itself once the phone is back online.
+**Sync in the background** (**Settings → Sync**, on by default) runs a full sync every few hours on Wi-Fi when the battery isn't low, and once the phone is back online after a sync failed for lack of a connection, even with Caesuravo closed. A full sync started from the app that fails because the connection dropped also tries again by itself once the phone is back online.
 
 While a sync runs, its sheet shows each step, any retries, and failures in plain words; you can hide it and the sync carries on.
 
-**Sync repository history** (**Settings → Sync**) shows the repository's size on GitHub, including its history. Every change to the library is kept in Git history, so the repository grows over time; the size turns red as it nears 1 GB and Vayana sends a notification once it passes it. **Clear sync history** replaces the repository's history with a single commit of its current files. Nothing Vayana reads changes, and other devices keep syncing normally; GitHub frees the space when it next cleans up the repository, which can take from hours to days, so the size shown may not drop at once.
+**Sync repository history** (**Settings → Sync**) shows the repository's size on GitHub, including its history. Every change to the library is kept in Git history, so the repository grows over time; the size turns red as it nears 1 GB and Caesuravo sends a notification once it passes it. **Clear sync history** replaces the repository's history with a single commit of its current files. Nothing Caesuravo reads changes, and other devices keep syncing normally; GitHub frees the space when it next cleans up the repository, which can take from hours to days, so the size shown may not drop at once.
 
 Important setup rules:
 
-- Use a private repository dedicated to Vayana sync.
+- Use a private repository dedicated to Caesuravo sync.
 - Give the token only the repository access it needs.
 - Use the same repository, branch, and passphrase on every device.
 - Give each device a recognizable name for conflict and history messages and the **Devices** card in Stats.
@@ -499,7 +499,7 @@ Settings are grouped and searchable:
 - **Backup & restore:** manual and scheduled backups
 - **Help and about:** built-in help, Diagnostics, Privacy & data, Data usage, version, source code, release link, sharing, and developer links
 
-Vayana's interface can be selected independently of book language. Version 0.93 includes English, Spanish, Portuguese, Russian, German, French, Italian, Malayalam, and Tamil. Search Settings for **Language** to change the app language; books retain their own language metadata.
+Caesuravo's interface can be selected independently of book language. Version 0.93 includes English, Spanish, Portuguese, Russian, German, French, Italian, Malayalam, and Tamil. Search Settings for **Language** to change the app language; books retain their own language metadata.
 
 <p align="center">
   <img src="assets/user-guide/11-settings.png" alt="Searchable Settings categories" width="360"><br>
@@ -536,19 +536,19 @@ Never post a GitHub token or sync passphrase in an issue.
       <sub><strong>Diagnostics</strong> — review and share redacted crash or sync information.</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/user-guide/09-about.png" alt="Vayana About screen showing version, source, releases, support, and other apps" width="360"><br>
+      <img src="assets/user-guide/09-about.png" alt="Caesuravo About screen showing version, source, releases, support, and other apps" width="360"><br>
       <sub><strong>About</strong> — version, source code, releases, support, sharing, and developer links.</sub>
     </td>
   </tr>
 </table>
 
-Report reproducible problems through [GitHub Issues](https://github.com/rjwarrier/Vayana/issues).
+Report reproducible problems through [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues).
 
 ## Privacy and online services
 
-Core reading, local search, notes, installed offline dictionaries, statistics, and local backup work without a Vayana account.
+Core reading, local search, notes, installed offline dictionaries, statistics, and local backup work without a Caesuravo account.
 
-**Settings → Help and about → Privacy & data** shows where your data is stored on the device, what leaves it and to whom, and the live status of device encryption, screen lock, and the sync repository's visibility. **Data usage**, beside it, shows Vayana's Wi-Fi and mobile data by day and what each sync sent and received; these records stay on the device.
+**Settings → Help and about → Privacy & data** shows where your data is stored on the device, what leaves it and to whom, and the live status of device encryption, screen lock, and the sync repository's visibility. **Data usage**, beside it, shows Caesuravo's Wi-Fi and mobile data by day and what each sync sent and received; these records stay on the device.
 
 Network access occurs when you choose or configure an online feature:
 
@@ -572,21 +572,21 @@ Diagnostic logs stay on the device until you explicitly copy/share or clear them
 - Confirm it is a valid EPUB or PDF and can be opened by another reader.
 - Password-protected PDFs are not supported.
 - If Android reports a generic file type, keep the `.epub` or `.pdf` extension.
-- Try the Vayana file picker instead of Share/Open with.
+- Try the Caesuravo file picker instead of Share/Open with.
 - Check available storage and grant access to the selected file/folder.
 
 ### A book is missing after moving files
 
 - Open Book details and use **Replace source** to reconnect the record.
-- If it was permanently deleted from Vayana, re-import the file.
+- If it was permanently deleted from Caesuravo, re-import the file.
 - Check **Recently Deleted** if it was removed recently and restore it there.
 
 ### Project Gutenberg or OPDS does not load
 
 - Check the internet connection and retry.
-- Project Gutenberg may respond slowly; Vayana can show the saved catalog while offline.
+- Project Gutenberg may respond slowly; Caesuravo can show the saved catalog while offline.
 - For OPDS, verify the exact catalog URL and server reachability.
-- Confirm server credentials outside Vayana if authentication fails.
+- Confirm server credentials outside Caesuravo if authentication fails.
 
 ### Dictionary or translation is unavailable
 
@@ -610,19 +610,19 @@ Diagnostic logs stay on the device until you explicitly copy/share or clear them
 - Ensure the token has access to the configured repository.
 - Use the same passphrase on every device.
 - Open Diagnostics and share the redacted sync event if the error remains unclear.
-- If Vayana says another device last synced with an older version, update Vayana on that device and run a full sync there.
+- If Caesuravo says another device last synced with an older version, update Caesuravo on that device and run a full sync there.
 - If the repository has grown large, use **Clear sync history** in **Settings → Sync**, then allow GitHub time to reclaim the space.
 
 ### Statistics look incomplete
 
-- Only sessions recorded by Vayana are counted.
-- Confirm the book is being opened through Vayana and the device clock is correct.
+- Only sessions recorded by Caesuravo are counted.
+- Confirm the book is being opened through Caesuravo and the device clock is correct.
 - Run sync if activity was recorded on another configured device.
 - If the **Devices** card is missing a device, give each device its own name in **Settings → Sync** and sync again.
 
 ### The app crashed
 
-1. Reopen Vayana.
+1. Reopen Caesuravo.
 2. Go to **Settings → Help and about → Diagnostics**.
 3. Expand the newest crash and confirm the time matches.
 4. Use **Share with developer** or **Copy report**.

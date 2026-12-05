@@ -26,7 +26,7 @@ class ReadingComplicationService : ComplicationDataSourceService() {
             book != null -> PlainComplicationText.Builder("p${book.page}").build()
             else -> PlainComplicationText.Builder("Read").build()
         }
-        val description = PlainComplicationText.Builder(book?.title ?: "Vayana reading").build()
+        val description = PlainComplicationText.Builder(book?.title ?: "${getString(R.string.app_name)} reading").build()
         val tap = PendingIntent.getActivity(this, 102, Intent(this, WatchActivity::class.java)
             .putExtra("bookId", book?.id).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -40,7 +40,7 @@ class ReadingComplicationService : ComplicationDataSourceService() {
                     .setTapAction(tap).build()
             }
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(PlainComplicationText.Builder(
-                (book?.title ?: "Vayana") + " · page ${active?.page ?: book?.page ?: 0}" +
+                (book?.title ?: getString(R.string.app_name)) + " · page ${active?.page ?: book?.page ?: 0}" +
                     (active?.let { " · " + if (it.timer.phase == PhysicalTimerPhase.RUNNING) "Reading" else "Paused" } ?: "")).build(), description).setTapAction(tap).build()
             else -> ShortTextComplicationData.Builder(text, description).setTapAction(tap).build()
         }
@@ -48,7 +48,7 @@ class ReadingComplicationService : ComplicationDataSourceService() {
     }
     override fun getPreviewData(type: ComplicationType): ComplicationData {
         val text = PlainComplicationText.Builder("p132").build()
-        val description = PlainComplicationText.Builder("Vayana reading progress").build()
+        val description = PlainComplicationText.Builder("${getString(R.string.app_name)} reading progress").build()
         return when (type) {
             ComplicationType.RANGED_VALUE -> RangedValueComplicationData.Builder(132f, 0f, 194f, description).setText(text).build()
             ComplicationType.LONG_TEXT -> LongTextComplicationData.Builder(description, description).build()

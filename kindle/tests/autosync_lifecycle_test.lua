@@ -363,13 +363,13 @@ package.loaded["document/credocument"]={getPageEPubCFI=function()end}
 fresh.reader_ready=true;fresh.reading_paused=false
 fresh:about()
 local about_panel=prompt
-assert(about_panel.title:find("Vayana for Kindle",1,true) and about_panel.title:find("KOReader: 2026.07.2-362",1,true))
+assert(about_panel.title:find("Caesuravo for Kindle",1,true) and about_panel.title:find("KOReader: 2026.07.2-362",1,true))
 assert(about_panel.title:find("Connection: Connected",1,true) and about_panel.title:find("Companion check: Passed",1,true))
 assert(fresh.reading_paused,"About did not pause the reading timer")
 about_panel.buttons[1][1].callback()
-assert(prompt.text=="https://github.com/rjwarrier/Vayana" and prompt.dismiss_callback)
+assert(prompt.text=="https://github.com/jpotelle/Caesuravo" and prompt.dismiss_callback)
 prompt.dismiss_callback()
-assert(prompt.title and prompt.title:find("Vayana for Kindle",1,true),"Closing the QR code did not return to About")
+assert(prompt.title and prompt.title:find("Caesuravo for Kindle",1,true),"Closing the QR code did not return to About")
 prompt.buttons[2][2].callback()
 assert(not fresh.reading_paused,"Closing About left reading paused")
 -- With KOReader's dialog widgets, the Vayana mark renders above the status text.
@@ -380,11 +380,11 @@ package.loaded["ui/widget/buttondialog"]={new=function(_,args)
  return args end}
 fresh:about()
 assert(prompt.title==nil and #added==1 and added[1].kind=="view","About did not add the laid-out view")
-assert(added[1].icon:match("/vayana%-icon%.svg$") and added[1].width==400 and added[1].model.title=="Vayana")
+assert(added[1].icon:match("/vayana%-icon%.svg$") and added[1].width==400 and added[1].model.title=="Caesuravo")
 assert(added[1].model.rows[4][2]=="Connected")
 prompt.buttons[2][2].callback()
 assert(not fresh.reading_paused,"Closing the laid-out About left reading paused")
-print("PASS: about panel status, reading pause, QR links and Vayana icon")
+print("PASS: about panel status, reading pause, QR links and Caesuravo icon")
 
 dofile=old_dofile
 os.time=original_time

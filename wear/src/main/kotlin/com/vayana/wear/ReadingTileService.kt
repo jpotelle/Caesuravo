@@ -33,7 +33,7 @@ class ReadingTileService : TileService() {
         fun text(value: String, size: Float, color: Int = 0xfff2f5ed.toInt(), lines: Int = 1) = L.Text.Builder()
             .setText(value).setMaxLines(lines).setFontStyle(L.FontStyle.Builder().setSize(sp(size)).setColor(argb(color)).build()).build()
         val column = L.Column.Builder().setWidth(dp(176f)).setHorizontalAlignment(L.HORIZONTAL_ALIGN_CENTER)
-            .addContent(text("VAYANA", 12f, 0xffcfe6a1.toInt()))
+            .addContent(text(getString(com.vayana.wear.R.string.app_name), 12f, 0xffcfe6a1.toInt()))
             .addContent(L.Spacer.Builder().setHeight(dp(8f)).build())
         if (book != null) {
             column.addContent(L.Row.Builder().setWidth(dp(176f)).setHeight(dp(60f))
@@ -56,7 +56,7 @@ class ReadingTileService : TileService() {
             active?.timer?.phase == PhysicalTimerPhase.RUNNING -> "Open timer"
             active != null -> "Resume"
             book != null -> "Start timer"
-            else -> "Open Vayana"
+            else -> "Open ${getString(com.vayana.wear.R.string.app_name)}"
         }
         column.addContent(L.Box.Builder().setWidth(dp(150f)).setHeight(dp(48f))
             .setModifiers(M.Modifiers.Builder().setClickable(click)

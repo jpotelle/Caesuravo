@@ -15,7 +15,7 @@ local Screen = Device.screen
 
 local F = FocusManager:extend{
     fullscreen = true,
-    title = "Vayana",
+    title = "Caesuravo",
     subtitle = nil,
     buttons = nil,
     close_callback = nil, -- after the page closes from its title bar, Back or a swipe down

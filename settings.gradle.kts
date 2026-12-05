@@ -19,7 +19,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "vayana"
+rootProject.name = "Caesuravo"
 
 include(":app")
 include(":baselineprofile")

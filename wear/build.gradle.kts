@@ -11,7 +11,7 @@ android {
     namespace = "com.vayana.wear"
     defaultConfig {
         // Data Layer requires the phone package identity and signing key.
-        applicationId = "com.vayana.app"
+        applicationId = "com.kt.caesuravo"
         minSdk = 30
         versionCode = 7
         versionName = "0.96"

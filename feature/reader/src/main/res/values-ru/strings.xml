@@ -21,7 +21,7 @@
     <string name="reader_ocr_chip_running">Распознавание текста · %1$d из %2$d</string>
     <string name="reader_ocr_chip_hide">Скрыть</string>
     <string name="reader_ocr_dialog_title">Распознать текст этой книги?</string>
-    <string name="reader_ocr_dialog_body">Vayana читает сканированные страницы на этом телефоне в фоне, чтобы их можно было искать, выделять, смотреть в словаре и слушать. Это займёт около %1$d мин.</string>
+    <string name="reader_ocr_dialog_body">Caesuravo читает сканированные страницы на этом телефоне в фоне, чтобы их можно было искать, выделять, смотреть в словаре и слушать. Это займёт около %1$d мин.</string>
     <string name="reader_ocr_model_malayalam">Малаялам</string>
     <string name="reader_ocr_model_malayalam_subtitle">Самая быстрая, для книг только на малаялам.</string>
     <string name="reader_ocr_model_mixed">Малаялам и английский</string>

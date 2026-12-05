@@ -17,13 +17,13 @@ local books={{syncId="a",title="First book",author="Writer",format="EPUB",readin
  {syncId="b",title="Second book",format="PDF",readingPercent=0,lastReadAt=0}}
 home.show(controller,books,Library)
 local panel=shown[#shown]
-assert(panel.title=="VAYANA   ·   2 books" and #panel.buttons==7, panel.title.." rows="..#panel.buttons)
+assert(panel.title=="CAESURAVO   ·   2 books" and #panel.buttons==7, panel.title.." rows="..#panel.buttons)
 assert(panel.buttons[2][1].text=="Resume cloud position" and panel.buttons[2][2].text=="Send Kindle position")
 assert(panel.buttons[3][1].text:find("CONTINUE READING",1,true))
 panel.buttons[6][1].callback();assert(actions.details=="a")
 home.show(controller,books,Library);panel=shown[#shown]
 panel.buttons[4][3].callback();panel=shown[#shown]
-assert(controller.library_view.filter=="downloaded" and panel.title=="VAYANA   ·   1 books")
+assert(controller.library_view.filter=="downloaded" and panel.title=="CAESURAVO   ·   1 books")
 assert(panel.buttons[#panel.buttons][1].enabled==false and panel.buttons[#panel.buttons][3].enabled==false)
 panel.buttons[5][3].callback();assert(controller.library_view.layout=="list")
 controller.library_view.query="missing";home.show(controller,books,Library);panel=shown[#shown]
@@ -53,7 +53,7 @@ local book_rows=0
 for _,row in ipairs(made.buttons)do if row[1].text and row[1].text:find("^Book ") then book_rows=book_rows+1 end end
 -- 3 header rows + footer = 200; grid cards are 244 high (122 scaled by 2): three rows fit in the remaining 800.
 assert(book_rows==3,"Expected three grid rows to fill the screen, got "..book_rows)
-assert(made.title=="Vayana" and made.subtitle=="30 books")
+assert(made.title=="Caesuravo" and made.subtitle=="30 books")
 assert(made.buttons[1][3].text=="About");made.buttons[1][3].callback();assert(actions.about)
 local first_page=full_controller.library_view.page
 made.next_page();assert(full_controller.library_view.page==first_page+1,"Swipe west did not advance")

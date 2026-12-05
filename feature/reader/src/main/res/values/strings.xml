@@ -21,7 +21,7 @@
     <string name="reader_ocr_chip_running">Recognizing text · %1$d of %2$d</string>
     <string name="reader_ocr_chip_hide">Hide</string>
     <string name="reader_ocr_dialog_title">Recognize this book’s text?</string>
-    <string name="reader_ocr_dialog_body">Vayana reads the scanned pages on this phone, in the background, so you can search, select, look up and listen to them. It takes about %1$d min.</string>
+    <string name="reader_ocr_dialog_body">Caesuravo reads the scanned pages on this phone, in the background, so you can search, select, look up and listen to them. It takes about %1$d min.</string>
     <string name="reader_ocr_model_malayalam">Malayalam</string>
     <string name="reader_ocr_model_malayalam_subtitle">Fastest, for books only in Malayalam.</string>
     <string name="reader_ocr_model_mixed">Malayalam and English</string>

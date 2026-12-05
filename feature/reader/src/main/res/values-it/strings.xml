@@ -21,7 +21,7 @@
     <string name="reader_ocr_chip_running">Riconoscimento del testo · %1$d di %2$d</string>
     <string name="reader_ocr_chip_hide">Nascondi</string>
     <string name="reader_ocr_dialog_title">Riconoscere il testo di questo libro?</string>
-    <string name="reader_ocr_dialog_body">Vayana legge le pagine scansionate su questo telefono, in background, così puoi cercarle, selezionarle, consultarle e ascoltarle. Ci vogliono circa %1$d min.</string>
+    <string name="reader_ocr_dialog_body">Caesuravo legge le pagine scansionate su questo telefono, in background, così puoi cercarle, selezionarle, consultarle e ascoltarle. Ci vogliono circa %1$d min.</string>
     <string name="reader_ocr_model_malayalam">Malayalam</string>
     <string name="reader_ocr_model_malayalam_subtitle">Il più veloce, per libri solo in malayalam.</string>
     <string name="reader_ocr_model_mixed">Malayalam e inglese</string>

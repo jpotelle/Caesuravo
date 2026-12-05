@@ -393,7 +393,7 @@ class WatchActivity : androidx.activity.ComponentActivity(), SharedPreferences.O
                 statusLabel = label("", 12f).apply { setTextColor(muted) }
                 updateSyncStatus(state)
 
-                if (state.books.isEmpty()) label("Mark a physical book as currently reading in Vayana on your phone, then tap Sync. Your books stay available offline.", 14f)
+                if (state.books.isEmpty()) label("Mark a physical book as currently reading in ${getString(R.string.app_name)} on your phone, then tap Sync. Your books stay available offline.", 14f)
 
                 state.books.forEach { book -> bookCard(book) }
 

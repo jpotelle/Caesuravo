@@ -1,67 +1,67 @@
 # Set up GitHub sync
 
-Vayana can sync your library through a GitHub repository that you control. No Vayana account or proprietary cloud service is required.
+Caesuravo can sync your library through a GitHub repository that you control. No Caesuravo account or proprietary cloud service is required.
 
-This guide creates a dedicated private repository, gives Vayana access only to that repository, performs the first upload, and connects additional devices safely.
+This guide creates a dedicated private repository, gives Caesuravo access only to that repository, performs the first upload, and connects additional devices safely.
 
 ## Before you begin
 
 You need:
 
 - A GitHub account
-- The same Vayana version on each Android device (a device on 0.95 or older misses quotes and positions saved by newer versions)
+- The same Caesuravo version on each Android device (a device on 0.95 or older misses quotes and positions saved by newer versions)
 - A strong sync passphrase that you can enter on every device
 - About 10 minutes for the initial setup
 
 > [!IMPORTANT]
-> Use a **private** repository. Vayana encrypts EPUB and cover files before upload, but sync metadata—including book titles, reading positions, annotations, shelves, vocabulary, and reading history—is stored as readable JSON.
+> Use a **private** repository. Caesuravo encrypts EPUB and cover files before upload, but sync metadata—including book titles, reading positions, annotations, shelves, vocabulary, and reading history—is stored as readable JSON.
 
 > [!WARNING]
-> Your GitHub token is a credential. Never post it in an issue, screenshot, log, or public repository. Vayana keeps the token on the device; an exported sync-setup file contains it and is therefore encrypted with your sync passphrase.
+> Your GitHub token is a credential. Never post it in an issue, screenshot, log, or public repository. Caesuravo keeps the token on the device; an exported sync-setup file contains it and is therefore encrypted with your sync passphrase.
 
 ## 1. Create a private sync repository
 
 1. Sign in to [GitHub](https://github.com/).
 2. In the upper-right corner, select **+**, then **New repository**.
 3. Choose your personal account as the **Owner**. An organization also works if its policies allow fine-grained tokens and direct writes.
-4. Enter a repository name, such as `vayana-sync`.
+4. Enter a repository name, such as `caesuravo-sync`.
 5. Select **Private**.
-6. Turn on **Add a README file**. This creates the initial `main` branch that Vayana will use.
+6. Turn on **Add a README file**. This creates the initial `main` branch that Caesuravo will use.
 7. Select **Create repository**.
 
 Write down these three values:
 
-| Vayana field | Example | What to enter |
+| Caesuravo field | Example | What to enter |
 | --- | --- | --- |
 | **Owner** | `octocat` | Your GitHub username or organization name |
-| **Repository** | `vayana-sync` | The repository name only, without the owner or `.git` |
-| **Branch** | `main` | The branch Vayana may write to |
+| **Repository** | `caesuravo-sync` | The repository name only, without the owner or `.git` |
+| **Branch** | `main` | The branch Caesuravo may write to |
 
 GitHub also provides an official [repository creation guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository).
 
 ## 2. Create a fine-grained access token
 
-A fine-grained personal access token lets Vayana read and write only the sync repository instead of granting access to all of your repositories.
+A fine-grained personal access token lets Caesuravo read and write only the sync repository instead of granting access to all of your repositories.
 
 1. On GitHub, open your profile menu and select **Settings**.
 2. Open **Developer settings**.
 3. Select **Personal access tokens** → **Fine-grained tokens**.
 4. Select **Generate new token**.
-5. Enter a recognizable name, such as `Vayana on Phone`.
+5. Enter a recognizable name, such as `Caesuravo on Phone`.
 6. Choose an expiration date. When the token expires, create a replacement and update it on every device.
 7. Set **Resource owner** to the account that owns the sync repository.
-8. Under **Repository access**, choose **Only select repositories**, then select `vayana-sync`.
+8. Under **Repository access**, choose **Only select repositories**, then select `caesuravo-sync`.
 9. Under **Repository permissions**, set **Contents** to **Read and write**. No other write permission is needed.
 10. Select **Generate token**, then copy it immediately and keep it private.
 
 GitHub documents both [fine-grained token creation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) and the [Contents permission required to create or update files](https://docs.github.com/en/rest/repos/contents#create-or-update-file-contents).
 
 > [!NOTE]
-> An organization may require an administrator to approve the token. If approval is pending, Vayana cannot reach the private repository yet. A repository under your personal account is usually the simplest setup.
+> An organization may require an administrator to approve the token. If approval is pending, Caesuravo cannot reach the private repository yet. A repository under your personal account is usually the simplest setup.
 
 ## 3. Configure the first device
 
-1. Open Vayana.
+1. Open Caesuravo.
 2. Open **Settings**.
 3. Find **Sync — GitHub sync, device name, and encryption**.
 4. Set **Device name** to a short, unique name, such as `Pixel 9`, `Boox Palma`, or `Tablet`. This name appears in sync history and conflict messages.
@@ -69,7 +69,7 @@ GitHub documents both [fine-grained token creation](https://docs.github.com/en/a
 6. Paste the fine-grained token into **GitHub token**.
 7. Enter a strong **Sync passphrase**.
 8. Under **Test GitHub connection**, select **Test connection**.
-9. Confirm that Vayana reports either:
+9. Confirm that Caesuravo reports either:
    - **GitHub connection works. Existing sync metadata is readable**, or
    - **No sync snapshot exists yet, so initial sync can create one**.
 10. Turn on **GitHub sync**.
@@ -78,7 +78,7 @@ GitHub documents both [fine-grained token creation](https://docs.github.com/en/a
 The passphrase encrypts uploaded EPUB and cover files and the exported setup file. It is not sent to GitHub. Every connected device must use exactly the same passphrase.
 
 > [!CAUTION]
-> Vayana cannot recover a lost passphrase. Keep it in a trusted password manager. Changing it later will prevent existing encrypted book and cover files from being opened by devices using the new passphrase.
+> Caesuravo cannot recover a lost passphrase. Keep it in a trusted password manager. Changing it later will prevent existing encrypted book and cover files from being opened by devices using the new passphrase.
 
 ## 4. Perform the first full sync
 
@@ -87,15 +87,15 @@ Complete the first upload on one device before configuring another device.
 1. Return to the **Books** screen.
 2. Select the circular **Sync** icon in the top app bar.
 3. Select **Full sync**.
-4. When Vayana asks **Start initial GitHub sync?**, verify that this is the new repository and select **Yes, upload**.
-5. Keep Vayana open while it reads the cloud library, uploads books and covers, and saves the snapshot.
+4. When Caesuravo asks **Start initial GitHub sync?**, verify that this is the new repository and select **Yes, upload**.
+5. Keep Caesuravo open while it reads the cloud library, uploads books and covers, and saves the snapshot.
 6. Wait for the sync progress to show **Complete**.
 
-The repository will now contain a `vayana/` directory. Let Vayana manage the files in that directory; editing or renaming them manually can break sync.
+The repository will now contain a `vayana/` directory. Let Caesuravo manage the files in that directory; editing or renaming them manually can break sync.
 
 ## 5. Connect another device
 
-You can enter the settings manually, but Vayana's encrypted setup transfer is faster and avoids token-entry mistakes.
+You can enter the settings manually, but Caesuravo's encrypted setup transfer is faster and avoids token-entry mistakes.
 
 ### On the first device
 
@@ -105,7 +105,7 @@ You can enter the settings manually, but Vayana's encrypted setup transfer is fa
 
 ### On the additional device
 
-1. Install and open Vayana.
+1. Install and open Caesuravo.
 2. Open **Settings** → **Sync**.
 3. Enter the same **Sync passphrase** used on the first device. This must be done before importing.
 4. Under **Transfer sync setup**, select **Import**, then choose the exported setup file.
@@ -126,7 +126,7 @@ Repeat these steps for each additional device, giving every device a different n
 - If two devices report different positions, the conflict dialog shows the sync time and device name so you can choose the correct position.
 - Only changed data is uploaded. **Settings** → **Help and about** → **Data usage** shows what each sync sent and received.
 - Each device's name is recorded with its reading sessions for the **Devices** card in Stats. Sessions from before 0.93 are credited once from the repository's commit history, the next time the device is on Wi-Fi.
-- **Sync in the background** (on by default) runs a full sync every few hours on Wi-Fi when the battery isn't low, and once the phone is back online after a sync failed offline, even with Vayana closed.
+- **Sync in the background** (on by default) runs a full sync every few hours on Wi-Fi when the battery isn't low, and once the phone is back online after a sync failed offline, even with Caesuravo closed.
 - A full sync that fails because the connection dropped tries again by itself once the phone is back online.
 - Only files that changed are uploaded, but Git keeps every earlier version, so the repository grows. **Settings** → **Sync** → **Sync repository history** shows its size and warns as it nears 1 GB. **Clear sync history** keeps only the current files; GitHub frees the space when it next cleans up the repository, which can take a while.
 - Permanently deleted encrypted files may remain in older Git commits until the history is cleared.
@@ -139,12 +139,12 @@ For the cleanest results, let one device finish syncing before starting a sync o
 | --- | --- |
 | **No sync snapshot exists yet** | This is expected for a new repository. Run the first full sync from the device whose library should initialize the cloud copy. |
 | **401 / bad credentials** | The token is incorrect, expired, or revoked. Create a replacement token, update every device, and test again. |
-| **403 / forbidden** | Confirm the token has **Contents: Read and write**, organization approval is complete, and branch rules allow Vayana to write directly. |
+| **403 / forbidden** | Confirm the token has **Contents: Read and write**, organization approval is complete, and branch rules allow Caesuravo to write directly. |
 | **404 / not found** | Check the owner, repository name, branch, selected repository access, and whether the token can access a private repository. |
 | **Upload rejected or protected branch error** | Use a dedicated branch that does not require pull requests, reviews, or signed commits for every change. |
 | **Import or decryption fails** | Enter the exact passphrase used to export the setup and encrypt the existing cloud assets. Passphrases are case-sensitive. |
-| **A device stopped syncing after another was updated** | Update every device that shares the repository to the same Vayana version, then run a full sync on it. |
-| **"…last synced with an older Vayana"** | Update Vayana on the named device and run one full sync there; it then reads and writes the current format. |
+| **A device stopped syncing after another was updated** | Update every device that shares the repository to the same Caesuravo version, then run a full sync on it. |
+| **"…last synced with an older Caesuravo"** | Update Caesuravo on the named device and run one full sync there; it then reads and writes the current format. |
 | **Repository size keeps growing** | Use **Clear sync history**. The size GitHub reports drops only after GitHub's own cleanup, which can take hours to days. |
 | **Background sync didn't run** | Check that **Sync in the background** is on, the phone is on Wi-Fi and not in battery saver. Android decides the exact time. |
 | **Both devices show the same device name** | Rename each device in **Settings** before the next sync. |
@@ -161,4 +161,4 @@ For the cleanest results, let one device finish syncing before starting a sync o
 - Delete exported setup files after import.
 - Never share the token, passphrase, or repository contents in public bug reports.
 
-[Return to the Vayana README](../README.md)
+[Return to the Caesuravo README](../README.md)
