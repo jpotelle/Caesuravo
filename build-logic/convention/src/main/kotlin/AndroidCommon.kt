@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
  * lambda sugar `ApplicationExtension` still has — set via property access instead (docs/DECISIONS.md).
  */
 internal fun Project.configureAndroidCommon(extension: CommonExtension) {
+    configureTestJvm()
+
     extension.apply {
         compileSdk = 37
         defaultConfig.minSdk = 26
