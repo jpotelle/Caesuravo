@@ -8,13 +8,6 @@ import com.kt.caesuravo.core.common.runCatchingCancellable
 import com.kt.caesuravo.core.diagnostics.CrashReporter
 import com.kt.caesuravo.core.filesystem.StorageMaintenance
 import com.kt.caesuravo.core.homelibrary.HomeLibrarySync
-import com.kt.caesuravo.app.widget.AppShortcuts
-import com.kt.caesuravo.app.widget.ContinueReadingWidgetUpdater
-import com.kt.caesuravo.app.widget.ReadingTimeWidgetUpdater
-import com.kt.caesuravo.app.widget.ReadingWidgetProjection
-import com.kt.caesuravo.app.widget.ReadingWidgetResult
-import com.kt.caesuravo.app.widget.ReadingWidgetCover
-import java.io.FileNotFoundException
 import com.kt.caesuravo.feature.reminders.ReminderScheduler
 import com.kt.caesuravo.feature.library.PhysicalReadingTimerNotification
 import dagger.hilt.android.HiltAndroidApp
@@ -29,14 +22,11 @@ class VayanaApp : Application() {
     @Inject lateinit var crashReporter: CrashReporter
     @Inject lateinit var storageMaintenance: StorageMaintenance
     @Inject lateinit var reminderScheduler: ReminderScheduler
-    @Inject lateinit var continueReadingWidgetUpdater: ContinueReadingWidgetUpdater
     @Inject lateinit var appShortcuts: AppShortcuts
     @Inject lateinit var notebookExport: com.kt.caesuravo.feature.notes.AutomaticNotebookExport
     @Inject lateinit var epubContentIndex: com.kt.caesuravo.feature.search.EpubContentIndex
     @Inject lateinit var homeLibrarySync: HomeLibrarySync
     @Inject lateinit var backgroundFullSync: com.kt.caesuravo.feature.library.BackgroundFullSync
-    @Inject lateinit var readingTimeWidgetUpdater: ReadingTimeWidgetUpdater
-    @Inject @Volatile lateinit var readingWidgetProjection: ReadingWidgetProjection
     @Inject lateinit var physicalReadingTimerNotification: PhysicalReadingTimerNotification
     @Inject lateinit var appDataUsageHistory: com.kt.caesuravo.feature.settings.AppDataUsageHistory
     @Inject lateinit var settingsRepository: com.kt.caesuravo.core.datastore.settings.SettingsRepository
@@ -45,13 +35,6 @@ class VayanaApp : Application() {
     // Initializes recovery of pending Desk uploads even when another screen opens first.
     @Inject lateinit var readingStateSyncScheduler: com.kt.caesuravo.core.sync.progress.ReadingStateSyncScheduler
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
-
-    internal fun readingWidgetSnapshot(): ReadingWidgetResult =
-        if (::readingWidgetProjection.isInitialized) readingWidgetProjection.current() else ReadingWidgetResult.Unavailable
-
-    internal suspend fun readingWidgetCover(key: String): ReadingWidgetCover =
-        if (::readingWidgetProjection.isInitialized) readingWidgetProjection.cover(key)
-        else throw FileNotFoundException("Reading data is loading")
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguage.wrap(base))
@@ -65,10 +48,7 @@ class VayanaApp : Application() {
         }
         crashReporter.install()
         reminderScheduler.start()
-        continueReadingWidgetUpdater.start()
         appShortcuts.start()
-        readingTimeWidgetUpdater.start()
-        readingWidgetProjection.start()
         physicalReadingTimerNotification.start()
         homeLibrarySync.start()
         backgroundFullSync.start()

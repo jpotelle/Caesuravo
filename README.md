@@ -157,7 +157,7 @@ Follow the [step-by-step GitHub sync setup guide](docs/GITHUB_SYNC_SETUP.md) to 
 | [**Search**](docs/USER_GUIDE.md#search) | Full-text search across book text, metadata, highlights, notes and chapter names; exact phrases in quotes, results scoped by book or shelf, prefix matching and recent searches |
 | [**Statistics**](docs/USER_GUIDE.md#statistics-and-goals) | Week, month, year and all-time views compared with the previous period, bar or line charts, when you read (time of day, weekday, session length), most-read books, reading time per synced device, listened-versus-read time, streaks, daily/yearly goals, finished books, date-based activity, book-level reading history and storage used on the device |
 
-| [**Widgets and shortcuts**](docs/USER_GUIDE.md#widgets-and-app-shortcuts) | Continue Reading with read-aloud play/pause, a responsive seven-day reading-time chart and shortcuts into key library destinations |
+| [**App shortcuts**](docs/USER_GUIDE.md#app-shortcuts) | Long-press shortcuts to Free books and Search, plus a dynamic shortcut to the book you were reading |
 | [**Backup**](docs/USER_GUIDE.md#backup-and-restore) | Manual portable ZIP backup/restore and automatic backups to a selected folder with daily, weekly or 30-day schedules and retention controls |
 | [**Diagnostics**](docs/USER_GUIDE.md#diagnostics-and-support) | Local crash and sync history, environment details, sensitive-data sanitization, copy/share actions and a one-tap developer support path |
 | [**Privacy and data**](docs/USER_GUIDE.md#privacy-and-online-services) | A Privacy & data screen showing where your data lives, what leaves the device and the device's security status; Data usage with app Wi-Fi/mobile traffic and what each sync sent |

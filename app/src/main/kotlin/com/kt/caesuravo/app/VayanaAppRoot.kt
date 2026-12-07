@@ -40,7 +40,6 @@ import com.kt.caesuravo.app.navigation.VayanaNavHost
 import com.kt.caesuravo.app.navigation.VayanaNavigationRail
 import com.kt.caesuravo.app.navigation.navigateToTopLevel
 import com.kt.caesuravo.app.navigation.resolveNavigationPresentation
-import com.kt.caesuravo.app.widget.ShortcutDestination
 import com.kt.caesuravo.core.datastore.settings.StartScreen
 import com.kt.caesuravo.core.designsystem.theme.VayanaTheme
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
@@ -88,7 +87,7 @@ fun VayanaAppRoot() {
         LaunchedEffect(startScreen) {
             if (startScreen != StartScreen.LAST_BOOK || lastBookOpened) return@LaunchedEffect
             lastBookOpened = true
-            if (settingsViewModel.openBookRequest.value?.readingWidgetTarget != null ||
+            if (settingsViewModel.openBookRequest.value != null ||
                 settingsViewModel.shortcutRequest.value != null
             ) return@LaunchedEffect
             settingsViewModel.lastReadBookId()?.let { bookId -> navController.navigate(ReaderRoute(bookId)) }
@@ -98,13 +97,12 @@ fun VayanaAppRoot() {
         LaunchedEffect(hasIncomingBooks) {
             if (hasIncomingBooks) navController.navigateToTopLevel(TopLevelRoute.Library)
         }
-        // The home-screen widget's book, straight into the reader - and read aloud, from its play button.
+        // A book requested by a shortcut or passage link, opened directly in the reader.
         val openBookRequest by settingsViewModel.openBookRequest.collectAsStateWithLifecycle()
         LaunchedEffect(openBookRequest) {
             val pending = openBookRequest ?: return@LaunchedEffect
             val request = settingsViewModel.resolveOpenBookRequest(pending)
             if (request == null) {
-                if (pending.readingWidgetTarget != null) navController.navigateToTopLevel(TopLevelRoute.Library)
                 settingsViewModel.consumeOpenBookRequest(pending)
                 return@LaunchedEffect
             }
@@ -135,7 +133,6 @@ fun VayanaAppRoot() {
                     navController.navigateToTopLevel(TopLevelRoute.Library)
                     navController.navigate(SearchRoute) { launchSingleTop = true }
                 }
-                ShortcutDestination.STATISTICS -> navController.navigateToTopLevel(TopLevelRoute.Statistics)
             }
             settingsViewModel.consumeShortcutRequest(destination)
         }

@@ -213,7 +213,6 @@ class ReaderViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val bookRepository: BookRepository,
     private val chapterTimeEstimates: ChapterTimeEstimates,
-    private val readAloudStatusHolder: ReadAloudStatusHolder,
     storedAnnotations: AnnotationRepository,
     private val database: VayanaDatabase,
     private val storageRoots: StorageRoots,
@@ -1657,12 +1656,6 @@ class ReaderViewModel @Inject constructor(
             }
                 .distinctUntilChanged()
                 .collectLatest { notification ->
-                    // The widget's play/pause button follows this book's read-aloud.
-                    if (notification.active) {
-                        readAloudStatusHolder.publish(ReadAloudStatus(bookId, notification.playing))
-                    } else {
-                        readAloudStatusHolder.clear(bookId)
-                    }
                     if (notification.active) {
                         ReadAloudForegroundService.show(
                             context = appContext,
@@ -1986,7 +1979,6 @@ class ReaderViewModel @Inject constructor(
         autoProgressSyncJob = null
         readAloudPlayer.release()
         ReadAloudForegroundService.stop(appContext)
-        readAloudStatusHolder.clear(bookId)
     }
 
     private fun showReturnRecap(previousReadAt: Long?) {

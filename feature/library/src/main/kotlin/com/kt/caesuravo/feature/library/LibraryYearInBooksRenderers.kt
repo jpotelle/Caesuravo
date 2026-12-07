@@ -19,7 +19,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * Draws one of the six year-in-books layouts designed on the "Vayana widgets" canvas: three story cards
+ * Draws one of the six year-in-books layouts designed on the year-in-books canvas: three story cards
  * (cover wall, stats, shelf) and three square cards (mosaic, number+list, month-by-month timeline). Every
  * layout draws its own fixed palette ([LibraryShareLayout.palette]) rather than taking a theme, matching
  * how each was designed as one intentional look.

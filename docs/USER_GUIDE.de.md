@@ -25,7 +25,7 @@ Dieses Handbuch beschreibt die Funktionen von Caesuravo 0.93 und erklärt die h�
 - [Vorlesen](#read-aloud)
 - [Suche](#search)
 - [Statistiken und Ziele](#statistics-and-goals)
-- [Widgets und App-Verknüpfungen](#widgets-and-app-shortcuts)
+- [App-Verknüpfungen](#app-shortcuts)
 - [Sicherung und Wiederherstellung](#backup-and-restore)
 - [GitHub-Synchronisierung](#github-sync)
 - [E-Ink und Barrierefreiheit](#e-ink-and-accessibility)
@@ -372,7 +372,6 @@ Android-Sprachausgabe kann ein EPUB Satz für Satz lesen und zwischen Kapiteln f
 - Pausiere durch Tippen in den Reader.
 - Steuere die Wiedergabe über Benachrichtigungen, Sperrbildschirm, Kopfhörer oder Bluetooth.
 - Audiofokus pausiert die Wiedergabe oder senkt ihre Lautstärke, wenn eine andere App Audio benötigt.
-- Das Weiterlesen-Widget kann das Vorlesen des angezeigten Buches starten oder pausieren.
 
 Verfügbare Stimmen und Sprachen hängen von den auf dem Gerät installierten TTS-Engines ab. Vorlesen ist hauptsächlich für anpassbaren Textfluss gedacht, nicht für gescannte PDFs.
 
@@ -429,22 +428,16 @@ Nutze **Leseziele** (Reading goals) für ein Tagesziel oder eine Sitzungserinner
 
 Die Uhr öffnet keine E-Book-Dateien. Ihre Begleitverbindung nutzt Googles Data Layer unabhängig von der optionalen GitHub-Synchronisierung.
 
-<a id="widgets-and-app-shortcuts"></a>
+<a id="app-shortcuts"></a>
 
-## Widgets und App-Verknüpfungen
+## App-Verknüpfungen
 
-Caesuravo bietet zwei konfigurierbare Startbildschirm-Widgets:
-
-- **Weiterlesen** zeigt das aktuelle Buch, Cover, Fortschritt und eine Rückkehr zum Lesen mit einem Tippen. Bei aktiviertem Vorlesen kann es Wiedergabe/Pause anzeigen.
-- **Lesezeit** zeigt die heutigen Minuten und ein anpassbares Sieben-Tage-Diagramm mit Durchschnitt.
-
-Die Widget-Konfiguration zeigt eine Vorschau der Änderungen und wendet gemeinsame Einstellungen für Eckenradius und Fortschrittsstil auf Caesuravo-Widgets an. Das Layout passt sich der im Launcher gewählten Größe an.
+Wenn ein Buch auf diesem Gerät verfügbar ist, öffnet ein dynamischer Weiterlesen-Kurzbefehl es direkt.
 
 Halte das Caesuravo-Symbol im Launcher gedrückt, um folgende Verknüpfungen aufzurufen:
 
 - Kostenlose Bücher
 - Suche
-- Statistiken
 
 <a id="backup-and-restore"></a>
 

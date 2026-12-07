@@ -1727,8 +1727,6 @@
         <item quantity="many">%1$d страниц в день — и вы успеете дочитать.</item>
         <item quantity="other">%1$d страницы в день — и вы успеете дочитать.</item>
     </plurals>
-    <string name="widget_description">Текущая книга и прогресс — одно касание, и вы читаете.</string>
-    <string name="widget_empty">Откройте книгу в Caesuravo, и она появится здесь.</string>
     <string name="shortcut_continue_long">Продолжить «%1$s»</string>
     <string name="shortcut_free_books_long">Бесплатные книги из Project Gutenberg</string>
     <string name="shortcut_search">Поиск</string>
@@ -1742,51 +1740,6 @@
     <string name="define_nothing">Выделите слово или короткую фразу, чтобы увидеть определение.</string>
     <string name="define_pack_missing">Офлайн-словарь Caesuravo ещё не установлен: найдите любое слово в книге, чтобы добавить его. Поиск в интернете:</string>
     <string name="define_close">Закрыть</string>
-    <string name="widget_preview_title">Книга, которую вы читаете</string>
-    <string name="widget_preview_author">Её автор</string>
-    <string name="widget_preview_progress" formatted="false">Прочитано 42%</string>
-    <string name="widget_read_aloud">Читать вслух</string>
-    <string name="widget_pause_read_aloud">Приостановить чтение вслух</string>
-    <string name="widget_configure_title">Стиль виджета</string>
-    <string name="widget_configure_done">Готово</string>
-    <string name="widget_configure_applies_to_all">Применяется ко всем виджетам Caesuravo на главном экране.</string>
-    <string name="widget_section_layout">Макет</string>
-    <string name="widget_section_all">Все виджеты</string>
-    <string name="widget_corners">Углы</string>
-    <string name="widget_corners_match">Как на главном экране</string>
-    <string name="widget_corners_match_subtitle">Использовать углы виджетов главного экрана</string>
-    <string name="widget_border">Рамка виджета</string>
-    <string name="widget_border_subtitle">Тонкая обводка вокруг виджета</string>
-    <string name="widget_corners_value">%1$d dp</string>
-    <string name="widget_progress_style">Индикатор прогресса</string>
-    <string name="widget_progress_flat">Прямой</string>
-    <string name="widget_progress_squiggly">Волнистый</string>
-    <string name="widget_chart_style">График</string>
-    <string name="widget_chart_line">Линия</string>
-    <string name="widget_chart_curve">Кривая</string>
-    <string name="widget_chart_bars">Столбцы</string>
-    <string name="widget_chart_grid">Линии сетки</string>
-    <string name="widget_chart_days">Число дней</string>
-    <plurals name="widget_chart_days_value">
-        <item quantity="one">%1$d день</item>
-        <item quantity="few">%1$d дня</item>
-        <item quantity="many">%1$d дней</item>
-        <item quantity="other">%1$d дня</item>
-    </plurals>
-    <string name="widget_chart_axis_labels">Подписи осей</string>
-    <string name="widget_chart_axis_labels_subtitle">Дни внизу, часы сбоку</string>
-    <string name="widget_chart_header">Заголовок</string>
-    <string name="widget_chart_header_subtitle">Время за сегодня и среднее за 7 дней</string>
-    <string name="widget_chart_fill">Заполнить виджет</string>
-    <string name="widget_chart_fill_subtitle">График до краёв, рамкой служит сам виджет, без подписей</string>
-    <string name="widget_reading_title">Время чтения</string>
-    <string name="widget_reading_description">Время чтения за сегодня на всех устройствах и график за последние 7 дней.</string>
-    <string name="widget_reading_today">Сегодня</string>
-    <string name="widget_reading_preview_today">1h 6m</string>
-    <string name="widget_reading_avg_label">Ср. за 7 дн.</string>
-    <string name="widget_reading_duration_hours">%1$d ч</string>
-    <string name="widget_reading_preview_average">43m</string>
-    <string name="widget_reading_chart_description">Время чтения за последние 7 дней: %1$s. Среднее за 7 дней: %2$s.</string>
     <string name="gutenberg_clear_saved">Очистить сохранённый каталог</string>
     <string name="gutenberg_choose_edition">Выбрать другое издание</string>
     <string name="gutenberg_clear_recent">Очистить</string>
@@ -2009,7 +1962,6 @@
     <string name="help_section_discover_title">Добавление и поиск книг</string>
     <string name="help_section_offline_title">Офлайн-книги и взятые почитать</string>
     <string name="help_section_reading_tools_title">Словарь, перевод и чтение вслух</string>
-    <string name="help_section_widgets_title">Виджеты и ярлыки</string>
     <string name="help_section_accessibility_title">E-ink и специальные возможности</string>
     <string name="help_section_diagnostics_title">Диагностика и поддержка</string>
     <string name="privacy_title">Конфиденциальность и данные</string>
@@ -2120,13 +2072,6 @@
         <item>Сохраняйте полезные слова в список словаря, чтобы повторить их позже.</item>
         <item>Используйте чтение вслух, настройте голос, скорость и тон и научите его произносить имена в каждой книге.</item>
         <item>Укажите язык книги, чтобы поиск слов и озвучивание использовали правильный язык.</item>
-    </string-array>
-    <string name="help_section_widgets_description">Продолжайте чтение и следите за прогрессом прямо с главного экрана.</string>
-    <string-array name="help_section_widgets_tips">
-        <item>Добавляйте виджеты Caesuravo через меню виджетов лаунчера Android.</item>
-        <item>Используйте «Продолжить чтение», чтобы открыть текущую книгу одним нажатием.</item>
-        <item>Используйте виджеты прогресса и целей, чтобы ваша активность была на виду.</item>
-        <item>Ярлыки приложения дают быстрый доступ к частым разделам, если лаунчер их поддерживает.</item>
     </string-array>
     <string name="help_section_accessibility_description">Настройте Caesuravo для более чёткого чтения, спокойной анимации и экранов E-ink.</string>
     <string-array name="help_section_accessibility_tips">

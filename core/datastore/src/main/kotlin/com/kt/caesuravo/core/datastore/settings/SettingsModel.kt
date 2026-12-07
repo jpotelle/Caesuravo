@@ -145,26 +145,7 @@ data class SettingsSnapshot(
     val readingReminderHour: Int = 20,
     /** Notifications before a borrowed physical book is due back. */
     val borrowRemindersEnabled: Boolean = true,
-    /** Home-screen widgets' corner radius in dp, or [WidgetCornerRadiusMatchLauncher]. */
-    val widgetCornerRadius: Int = WidgetCornerRadiusMatchLauncher,
-    val widgetProgressStyle: WidgetProgressStyle = WidgetProgressStyle.FLAT,
-    /** Every widget's thin outline. */
-    val widgetBorder: Boolean = true,
     val statisticsLineChart: Boolean = false,
-    val widgetChartStyle: WidgetChartStyle = WidgetChartStyle.LINE,
-    val widgetChartAxisLabels: Boolean = true,
-    /** The reading-time widget's grid lines, as a percentage of their full strength. */
-    val widgetChartGridOpacity: Int = 100,
-    /** Days the reading-time widget charts, today included. */
-    val widgetChartDays: Int = WidgetChartDaysMin,
-    /** The reading-time widget's header: today's time and the 7-day average. */
-    val widgetChartHeader: Boolean = true,
-    /** Without a header, the reading-time widget's graph may fill the widget edge to edge. */
-    val widgetChartFill: Boolean = false,
-    /** The overview widget's streak chip turns to its "at risk" state from this hour, local time, on a day with no
-     * reading yet and a streak that would otherwise break. */
-    val widgetStreakAtRiskHour: Int = 18,
-    val batteryWidgetSharingEnabled: Boolean = false,
     val yearlyBooksGoal: Int = 12,
     val defaultCoverSource: DefaultCoverSource = DefaultCoverSource.YOURS,
     /** Mirrors Home Library's catalog into Offline books while it is installed on this phone. */
@@ -741,31 +722,6 @@ object SettingsRegistry {
         range = 6..23,
         step = 1,
     )
-    /**
-     * Every Vayana home-screen widget's corner radius in dp, set on the widget configure screen; [MatchLauncher] (the
-     * default) uses the home screen's own widget corners.
-     */
-    val WidgetCornerRadius: IntSetting = IntSetting(
-        key = "widgets.corner_radius",
-        defaultValue = WidgetCornerRadiusMatchLauncher,
-        titleRes = R.string.widget_corners,
-        subtitleRes = null,
-        group = SettingsGroup.APPEARANCE,
-        range = WidgetCornerRadiusMatchLauncher..WidgetCornerRadiusMax,
-        step = WidgetCornerRadiusStep,
-    )
-    /** Every widget's progress bar: flat, or M3 Expressive's squiggle. Set on the widget configure screen. */
-    val WidgetProgressBar: ChoiceSetting<WidgetProgressStyle> = ChoiceSetting(
-        key = "widgets.progress_style",
-        defaultValue = WidgetProgressStyle.FLAT,
-        titleRes = R.string.widget_progress_style,
-        subtitleRes = null,
-        group = SettingsGroup.APPEARANCE,
-        options = listOf(
-            ChoiceOption(WidgetProgressStyle.FLAT, R.string.widget_progress_flat),
-            ChoiceOption(WidgetProgressStyle.SQUIGGLY, R.string.widget_progress_squiggly),
-        ),
-    )
     /** The Statistics hero draws a line instead of bars. Switched by the chip on the hero card. */
     val StatisticsLineChart: BooleanSetting = BooleanSetting(
         key = "statistics.line_chart",
@@ -773,83 +729,6 @@ object SettingsRegistry {
         titleRes = R.string.statistics_chart_show_line,
         subtitleRes = null,
         group = SettingsGroup.APPEARANCE,
-    )
-    /** Every widget's thin outline. Set on the widget configure screen. */
-    val WidgetBorder: BooleanSetting = BooleanSetting(
-        key = "widgets.border",
-        defaultValue = true,
-        titleRes = R.string.widget_border,
-        subtitleRes = R.string.widget_border_subtitle,
-        group = SettingsGroup.APPEARANCE,
-    )
-    /** The reading-time widget's graph. Set on the widget configure screen. */
-    val WidgetChart: ChoiceSetting<WidgetChartStyle> = ChoiceSetting(
-        key = "widgets.chart_style",
-        defaultValue = WidgetChartStyle.LINE,
-        titleRes = R.string.widget_chart_style,
-        subtitleRes = null,
-        group = SettingsGroup.APPEARANCE,
-        options = listOf(
-            ChoiceOption(WidgetChartStyle.LINE, R.string.widget_chart_line),
-            ChoiceOption(WidgetChartStyle.CURVE, R.string.widget_chart_curve),
-            ChoiceOption(WidgetChartStyle.BARS, R.string.widget_chart_bars),
-        ),
-    )
-    val WidgetChartGridOpacity: IntSetting = IntSetting(
-        key = "widgets.chart_grid_opacity",
-        defaultValue = 100,
-        titleRes = R.string.widget_chart_grid,
-        subtitleRes = null,
-        group = SettingsGroup.APPEARANCE,
-        range = 0..100,
-        step = WidgetChartGridOpacityStep,
-    )
-    val WidgetChartDays: IntSetting = IntSetting(
-        key = "widgets.chart_days",
-        defaultValue = WidgetChartDaysMin,
-        titleRes = R.string.widget_chart_days,
-        subtitleRes = null,
-        group = SettingsGroup.APPEARANCE,
-        range = WidgetChartDaysMin..WidgetChartDaysMax,
-        step = 1,
-    )
-    val WidgetChartHeader: BooleanSetting = BooleanSetting(
-        key = "widgets.chart_header",
-        defaultValue = true,
-        titleRes = R.string.widget_chart_header,
-        subtitleRes = R.string.widget_chart_header_subtitle,
-        group = SettingsGroup.APPEARANCE,
-    )
-    val WidgetChartFill: BooleanSetting = BooleanSetting(
-        key = "widgets.chart_fill",
-        defaultValue = false,
-        titleRes = R.string.widget_chart_fill,
-        subtitleRes = R.string.widget_chart_fill_subtitle,
-        group = SettingsGroup.APPEARANCE,
-    )
-    val WidgetChartAxisLabels: BooleanSetting = BooleanSetting(
-        key = "widgets.chart_axis_labels",
-        defaultValue = true,
-        titleRes = R.string.widget_chart_axis_labels,
-        subtitleRes = R.string.widget_chart_axis_labels_subtitle,
-        group = SettingsGroup.APPEARANCE,
-    )
-    val BatteryWidgetSharing = BooleanSetting(
-        key = "widgets.battery_widget_sharing",
-        defaultValue = false,
-        titleRes = R.string.settings_battery_widget_sharing,
-        subtitleRes = R.string.settings_battery_widget_sharing_subtitle,
-        group = SettingsGroup.APPEARANCE,
-    )
-
-    val WidgetStreakAtRiskHour: IntSetting = IntSetting(
-        key = "widgets.streak_at_risk_hour",
-        defaultValue = 18,
-        titleRes = R.string.widget_streak_at_risk_hour_title,
-        subtitleRes = R.string.widget_streak_at_risk_hour_subtitle,
-        group = SettingsGroup.APPEARANCE,
-        range = 12..23,
-        step = 1,
     )
     val BorrowReminders: BooleanSetting = BooleanSetting(
         key = "reminders.borrowed_enabled",
@@ -1014,7 +893,6 @@ object SettingsRegistry {
         TodayCardEnabled,
         ReadNextEnabled,
         ReadNextRecommendationCount,
-        BatteryWidgetSharing,
         DailyReadingGoalMinutes,
         ReadingReminderEnabled,
         ReadingReminderHour,
@@ -1077,17 +955,7 @@ object SettingsRegistry {
         LibraryViewMode,
         ReaderPdfCropMargins,
         ReaderPdfFitWidth,
-        WidgetCornerRadius,
-        WidgetProgressBar,
-        WidgetBorder,
-        WidgetChart,
         StatisticsLineChart,
-        WidgetChartAxisLabels,
-        WidgetChartGridOpacity,
-        WidgetChartDays,
-        WidgetChartHeader,
-        WidgetChartFill,
-        WidgetStreakAtRiskHour,
         ReaderPaceActualSeconds,
         ReaderPaceEstimatedSeconds,
     )
@@ -1096,20 +964,3 @@ object SettingsRegistry {
 
 /** Far above any real reader's lifetime of reading, so the pace totals never reach the cap. */
 const val PaceSecondsMax = 1_000_000_000f
-
-/** Widgets follow the home screen's own corner radius. */
-const val WidgetCornerRadiusMatchLauncher = -1
-const val WidgetCornerRadiusMax = 32
-const val WidgetCornerRadiusStep = 4
-
-/** How home-screen widgets draw progress. */
-enum class WidgetProgressStyle { FLAT, SQUIGGLY }
-
-const val WidgetChartGridOpacityStep = 10
-
-/** The reading-time widget charts from a week and today up to a month. */
-const val WidgetChartDaysMin = 8
-const val WidgetChartDaysMax = 31
-
-/** How the reading-time widget draws the week. */
-enum class WidgetChartStyle { LINE, CURVE, BARS }

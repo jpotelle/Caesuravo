@@ -21,7 +21,7 @@ This guide describes the features available in Caesuravo 0.93 and explains the m
 - [Read aloud](#read-aloud)
 - [Search](#search)
 - [Statistics and goals](#statistics-and-goals)
-- [Widgets and app shortcuts](#widgets-and-app-shortcuts)
+- [App shortcuts](#app-shortcuts)
 - [Backup and restore](#backup-and-restore)
 - [GitHub sync](#github-sync)
 - [E-Ink and accessibility](#e-ink-and-accessibility)
@@ -340,7 +340,6 @@ Android text-to-speech can read an EPUB sentence by sentence and continue across
 - Pause by tapping the reader.
 - Control playback from notifications, lock screen, headset, or Bluetooth controls.
 - Audio focus pauses or ducks playback when another app needs audio.
-- The Continue Reading widget can start or pause read-aloud for its displayed book.
 
 Available voices and languages depend on the TTS engines installed on the device. Read aloud is primarily designed for reflowable text, not scanned PDFs.
 
@@ -392,20 +391,14 @@ A timer running on the phone can also appear on the watch, where you can pause, 
 
 The watch does not open ebook files. Its companion connection uses Google's Data Layer, independently of optional GitHub sync.
 
-## Widgets and app shortcuts
+## App shortcuts
 
-Caesuravo provides two configurable home-screen widgets:
-
-- **Continue Reading** shows the current book, cover, progress, and a one-tap return to reading. When read aloud is enabled, it can show play/pause.
-- **Reading Time** shows today's minutes and a responsive seven-day chart with an average.
-
-The widget configuration screen previews changes and applies shared corner-radius and progress-style choices to Caesuravo widgets. Layout adapts to the size selected in the launcher.
+When a book is available on this device, a dynamic Continue Reading shortcut opens it.
 
 Long-press the Caesuravo launcher icon for shortcuts to:
 
 - Free books
 - Search
-- Statistics
 
 ## Backup and restore
 

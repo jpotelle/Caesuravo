@@ -3,11 +3,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <permission
-        android:name="${applicationId}.permission.SEND_READING_WIDGET_UPDATE"
-        android:protectionLevel="signature" />
-    <uses-permission android:name="${applicationId}.permission.SEND_READING_WIDGET_UPDATE" />
-
     <!-- Online catalogs on the home network (Calibre, a NAS): Android 17 blocks local addresses without it. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
@@ -18,7 +13,6 @@
     <queries>
         <!-- Home Library: package visibility to query its catalog and open books in it. -->
         <package android:name="com.mj.homelibrary" />
-        <package android:name="com.rj.batterywidget" />
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
@@ -33,18 +27,6 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Vayana">
-
-        <activity
-            android:name=".widget.WidgetConfigureActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:label="@string/widget_configure_title"
-            android:taskAffinity=""
-            android:theme="@style/Theme.Vayana">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
 
         <activity
             android:name=".MainActivity"
@@ -87,15 +69,6 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="vayana" android:host="passage" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="vayana" android:host="reading-widget" />
-                <data android:path="/current" />
-                <data android:path="/next" />
-                <data android:path="/statistics" />
-                <data android:path="/library" />
-            </intent-filter>
             <!-- Share sheet. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -107,12 +80,6 @@
         </activity>
 
         <provider
-            android:name=".widget.ReadingWidgetProvider"
-            android:authorities="${applicationId}.readingwidget"
-            android:exported="true"
-            android:grantUriPermissions="false" />
-
-        <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
@@ -121,42 +88,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
-        <receiver
-            android:name=".widget.ContinueReadingWidget"
-            android:exported="false"
-            android:label="@string/library_continue_reading">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_continue_reading_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.ReadingTimeWidget"
-            android:exported="false"
-            android:label="@string/widget_reading_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_reading_time_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.OverviewWidget"
-            android:exported="false"
-            android:label="@string/widget_overview_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_overview_info" />
-        </receiver>
 
         <!-- The web engine would otherwise keep usage metrics (megabytes) in the app's storage. -->
         <meta-data

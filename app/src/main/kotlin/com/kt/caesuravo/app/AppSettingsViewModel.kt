@@ -8,15 +8,7 @@ import com.kt.caesuravo.core.datastore.settings.SettingsRepository
 import com.kt.caesuravo.core.datastore.settings.NavigationMode
 import com.kt.caesuravo.core.datastore.settings.SettingsRegistry
 import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
-import com.kt.caesuravo.app.widget.OpenBookRequest
-import com.kt.caesuravo.app.widget.OpenBookRequests
-import com.kt.caesuravo.app.widget.ReadingWidgetBookTarget
-import com.kt.caesuravo.app.widget.ShortcutDestination
-import com.kt.caesuravo.app.widget.ShortcutRequests
-import com.kt.caesuravo.app.widget.opensInReaderFromWidget
-import com.kt.caesuravo.app.widget.readingWidgetCurrentBook
 import com.kt.caesuravo.core.common.IncomingBookFiles
-import com.kt.caesuravo.core.database.model.orderedReadNext
 import com.kt.caesuravo.feature.library.RecentlyDeletedAutoPurge
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -45,21 +37,10 @@ class AppSettingsViewModel @Inject constructor(
 
     fun consumeShortcutRequest(destination: ShortcutDestination) = shortcutRequests.consume(destination)
 
-    /** A book the home-screen widget asked to open, until navigation has opened it. */
+    /** A book requested from outside the app, until navigation has opened it. */
     val openBookRequest: StateFlow<OpenBookRequest?> = openBookRequests.pending
 
     suspend fun resolveOpenBookRequest(request: OpenBookRequest): OpenBookRequest? {
-        request.readingWidgetTarget?.let { target ->
-            return runCatchingCancellable {
-                val digital = if (target == ReadingWidgetBookTarget.CURRENT) bookRepository.observeContinueReading().first() else null
-                val catalog = bookRepository.observeAll().first()
-                val book = when (target) {
-                    ReadingWidgetBookTarget.CURRENT -> readingWidgetCurrentBook(catalog, digital)
-                    ReadingWidgetBookTarget.NEXT -> orderedReadNext(catalog).firstOrNull()
-                }
-                book?.let { request.copy(bookId = it.id, offline = !it.opensInReaderFromWidget()) }
-            }.getOrNull()
-        }
         if (request.bookSyncId == null) return request
         val book = bookRepository.observeAll().first().firstOrNull { it.syncId == request.bookSyncId } ?: return null
         val annotation = request.annotationSyncId?.let { annotationRepository.getBySyncId(it) } ?: return null

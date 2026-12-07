@@ -1,6 +1,6 @@
 # Vayana Reading Desk and Library implementation plan
 
-Status: implementation handoff. Prepared 29 November 2026 from the current source in `C:\Projects\Vayana`. This is a proposed feature design; no application changes accompany it. All source paths below are relative to that Vayana repository unless explicitly qualified. The document is temporarily delivered in the BatteryWidget workspace; copy it to Vayana's `docs/` when implementation starts.
+Status: implementation handoff. Prepared 29 November 2026 from the current source in `C:\Projects\Vayana`. This is a proposed feature design; no application changes accompany it. All source paths below are relative to that Vayana repository unless explicitly qualified.
 
 ## 1. Product decision
 
@@ -13,7 +13,7 @@ Replace the Library item in all navigation presentations with **Desk**. Keep the
 
 Many books may be currently reading at once, in any supported format. There is no active-book limit, and starting one book never pauses or removes another. A running timer is a separate concept: the existing physical reading timer remains a single durable session, with its existing phone/watch ownership rules.
 
-The desk uses Vayana's implemented Material 3 Expressive theme, typography, covers, surfaces, controls, density, motion settings, and E-Ink behavior. BatteryWidget's widget design rules do not define Vayana's in-app appearance.
+The desk uses Vayana's implemented Material 3 Expressive theme, typography, covers, surfaces, controls, density, motion settings, and E-Ink behavior.
 
 ### First release scope
 
@@ -31,7 +31,7 @@ Deliver the navigation split, all-format current-reading list, today goal and re
 | `feature/library/.../LibraryViewModel.kt` | Catalog state, source operations, sync, physical session actions, metadata, and many other responsibilities. Do not make the new desk depend on this entire ViewModel. |
 | `feature/library/.../LibraryReadingTools.kt` | Smart-shelf selection and finish-by plans; reading-state predicates currently appear in multiple places. |
 | `core/database/.../model/Book.kt` | `BookFormat`, `isOffline`, `tracksPages`, `hasStartedReading`, `isActiveForReading`, `isFinished`, `shownReadingPercent`, Read Next ordering, stable sync identity. |
-| `core/database/.../repository/BookRepository.kt` | Existing progress, disposition, offline pages, completion, queue, and atomic physical-session mutations. `observeContinueReading()` intentionally selects a local file and serves existing widgets/shortcuts. |
+| `core/database/.../repository/BookRepository.kt` | Existing progress, disposition, offline pages, completion, queue, and atomic physical-session mutations. `observeContinueReading()` intentionally selects a local file and serves launcher shortcuts. |
 | `core/database/.../repository/ReadingSessionRepository.kt` | Deduplicated sessions, overlapping-window observations, cumulative checkpoint writes, physical history, and sync merges. |
 | `core/datastore/.../settings/SettingsModel.kt` | `DailyReadingGoalMinutes`, `TodayCardEnabled`, `ReadNextCapacity`, `StartScreen`, motion and other settings. SettingsRegistry is defined in this file. |
 | `core/datastore/.../settings/ReadingToolsRepository.kt` | Existing finish-by plans. Preserve their keys and book identities. |
@@ -39,9 +39,8 @@ Deliver the navigation split, all-format current-reading list, today goal and re
 | `app/.../navigation/VayanaNavHost.kt` | Navigation graph, shared transitions, Library-scoped ViewModel lookup, import-result routing, and tab transition logic. |
 | `app/.../navigation/LibraryListDetailRoute.kt` | Catalog/detail arrangement. Current behavior explicitly reserves side-by-side panes for enabled wide landscape; portrait remains single pane. |
 | `app/.../navigation/VayanaBottomBar.kt`, `VayanaFloatingBar.kt`, `VayanaNavigationRail.kt` | All navigation variants; Library-specific add-book/long-press branches need explicit audit. |
-| `app/.../VayanaAppRoot.kt`, `MainActivity.kt`, `widget/AppShortcuts.kt` | Launch preference, external routes, cold/warm intent handling, and shortcuts. |
+| `app/.../VayanaAppRoot.kt`, `MainActivity.kt`, `AppShortcuts.kt` | Launch preference, external routes, cold/warm intent handling, and shortcuts. |
 | `core/designsystem/.../theme/VayanaTheme.kt`, `MotionExtensions.kt`; `tokens/Spacing.kt`, `Radii.kt`, `Motion.kt` | Canonical runtime appearance and motion helpers. |
-| `app/.../widget/ReadingWidgetSnapshot.kt`, `ReadingWidgetProjection.kt`, `ReadingWidgetProvider.kt` | Existing external reading projection. Preserve its v1 contract and library deep link. |
 
 The `...` in these paths stands for `src/main/kotlin/com/vayana/<module package>/`. For example, the first path is `feature/library/src/main/kotlin/com/vayana/feature/library/LibraryScreen.kt`.
 
@@ -67,7 +66,7 @@ Primary navigation:       Desk          Notes          Statistics
 3. Opening a reader/detail from Desk returns to Desk; opening it from Library returns to Library. Do not force every book open through Library merely to obtain a ViewModel.
 4. Tapping Desk from Notes/Statistics restores the desk-owned stack, including a previously opened Library. Reselecting the already selected Desk item returns to the Desk root; it does not erase catalog state or reset its filters. Implement and test this distinction explicitly.
 5. Back from a deep-linked Library with no prior app history goes to Desk, then exits. Cold-start route builders seed the Desk root before the catalog. Do not rely on `popBackStack(Library)` succeeding when that entry was never created.
-6. Preserve existing `vayana://reading-widget/library`, launcher Library shortcuts, import entry points, and search links as catalog destinations. Current/next widget links retain their existing contract; they must resolve a target or use their documented catalog fallback. A future `/desk` deep link can be additive, but is not necessary for the split.
+6. Preserve launcher Library shortcuts, import entry points, and search links as catalog destinations. A future `/desk` deep link can be additive, but is not necessary for the split.
 7. Imports from Desk go to Library and display existing import progress there. Successful import does not automatically mark a book as currently reading. Offer **Start reading** after creation instead.
 8. Preserve the floating bar's attachment and add-book menu on the catalog screen. On Desk, its add affordance opens **Add to desk** rather than silently launching a file picker. Long-press menu items must have ordinary accessible alternatives. Keep the navigation registry as the source of item order/labels.
 9. Keep current app behavior for hiding navigation inside the reader and other immersive destinations.
@@ -100,7 +99,7 @@ Preserve these semantics for the first release. In particular:
 - A local file is not required for membership. Physical, audiobook, other-device ebook, cloud-only, and missing-file books remain visible with appropriate actions.
 - Repository observations exclude soft-deleted books. Deleted or purged records must never survive as stale interactive desk cards.
 
-`todayLibraryState` currently has a different finish-date/last-read exception, and other helpers use `BookReadingState`. Before extraction, write characterization tests for these differences. Adopt the predicate above for Desk and Library Reading; reconcile dashboard/widget-specific exceptions deliberately rather than silently changing all readers. Re-reading a finished book continues through the existing explicit restart flow and its confirmation; viewing or opening it does not silently delete its completion history.
+`todayLibraryState` currently has a different finish-date/last-read exception, and other helpers use `BookReadingState`. Before extraction, write characterization tests for these differences. Adopt the predicate above for Desk and Library Reading; reconcile dashboard-specific exceptions deliberately rather than silently changing all readers. Re-reading a finished book continues through the existing explicit restart flow and its confirmation; viewing or opening it does not silently delete its completion history.
 
 ### Add, pause, resume and finish
 
@@ -332,7 +331,7 @@ The current Today dashboard uses `observeSecondsSince(day.start)`, whose documen
 6. On save, reconcile by the same timer/session sync ID so the provisional segment disappears as the persisted segment appears. No frame may count both. The existing watch included-ID/receipt logic remains authoritative for delivered watch sessions.
 7. On date/zone change or foreground resume, rebuild the window and resubscribe. No polling while the desk is stopped just to maintain an invisible daily total.
 
-Extract the clipping/summary logic into a layer available to the current consumers without a database → Wear dependency. `core/common/ReadingIntervals` is the existing low-level candidate; repository-dependent aggregation can live in `core/database`. Use a compatibility wrapper from Wear if extracting its function. Migrate Today/Desk and the relevant Statistics/widget daily totals to the same accounting helper where they claim the same metric. Keep metric differences explicit where Statistics intentionally groups by session start date. Add midnight tests before changing any totals.
+Extract the clipping/summary logic into a layer available to the current consumers without a database → Wear dependency. `core/common/ReadingIntervals` is the existing low-level candidate; repository-dependent aggregation can live in `core/database`. Use a compatibility wrapper from Wear if extracting its function. Migrate Today/Desk and the relevant Statistics daily totals to the same accounting helper where they claim the same metric. Keep metric differences explicit where Statistics intentionally groups by session start date. Add midnight tests before changing any totals.
 
 ## 9. Settings, migration, sync and external compatibility
 
@@ -343,14 +342,13 @@ Extract the clipping/summary logic into a layer available to the current consume
 - Existing Home Library catalog metadata remains owned by its provider. Vayana reading/session overlays can be edited only through already permitted repository paths. Verify add/pause/log on mirrored physical titles without writing back catalog fields.
 - Preserve ongoing timer preferences, boot recovery, unsaved stop logs and watch receipt state. A UI refactor must not clear `physical_reading_timer`.
 - Keep `observeContinueReading()` semantics for existing local-reader consumers. Add a shared all-format desk selector; do not change a public local-reader helper to return an audiobook that cannot open.
-- Preserve the BatteryWidget provider v1 shape, security, sharing setting, snapshot freshness, covers and invalidation. Its single `currentBook` remains the documented compatibility projection; do not serialize an arbitrary array under it. If an all-format continuation projection is later desired, version it independently. Library aggregate counts should use compatible shared state rules.
 - Update backup/import settings validation for `READING_DESK`, preserving unknown-value fallback. Use a fresh restore fixture plus an older backup fixture. No user-data resets to test this feature.
 
 ## 10. Implementation sequence and concrete completion gates
 
 ### Phase 1 — Characterize and extract shared reading rules
 
-Read the files in section 2 and current repository instructions. Record the worktree state and preserve unrelated edits. Add membership/ordering/capability tests before extracting duplicated predicates. Identify current queue consumption, completion threshold, re-read behavior, session mutation transactions and settings enum serialization. Extract `isCurrentlyReading` and the pure desk selector; leave existing widget-specific continuation behavior intact.
+Read the files in section 2 and current repository instructions. Record the worktree state and preserve unrelated edits. Add membership/ordering/capability tests before extracting duplicated predicates. Identify current queue consumption, completion threshold, re-read behavior, session mutation transactions and settings enum serialization. Extract `isCurrentlyReading` and the pure desk selector; preserve the local-reader semantics of `observeContinueReading()`.
 
 Gate: All-format membership tests pass, existing Library Reading selection remains compatible, and no session/book data changes occur merely by observing the selector.
 
@@ -382,7 +380,7 @@ Gate: No continuous animation or ripple on E-Ink, no hidden book/action at 200% 
 
 Run affected module tests/build/lint and targeted app navigation tests. Test an in-place upgrade with existing mixed books, goal settings, queue, notes, paused/DNF/completed books, timer state and sync fixtures. Update `docs/PRODUCT_SPEC.md`, `docs/DECISIONS.md`, README navigation description and relevant design notes to describe Desk/Library ownership. Keep older mocks clearly subordinate to implemented behavior.
 
-Gate: Acceptance checklist below is satisfied, validation results and any limitations are recorded, no destructive setup was used, and no unrelated widget/app behavior was changed.
+Gate: Acceptance checklist below is satisfied, validation results and any limitations are recorded, no destructive setup was used, and no unrelated app behavior was changed.
 
 ## 11. Verification matrix
 
@@ -395,9 +393,9 @@ Gate: Acceptance checklist below is satisfied, validation results and any limita
 | Timer | Active timer visible outside filter; second book start does not overwrite it; navigation/background/process death; reboot recovery; stopped-unsaved save failure; phone/watch ownership; delayed acknowledgment; no double count on save. |
 | Navigation | Fresh launch, explicit Library start preference, LAST_BOOK fallback, all three nav presentations, reselect behavior, system Back/predictive Back, details/reader return origin, cold/warm external links, import result and add-mode restoration. |
 | Visual/accessibility | Light/dark/softer dark/true black/dynamic color; density settings; 320dp narrow phone; landscape/tablet/foldable resizing; 200% font; RTL; long title; absent cover; TalkBack, keyboard focus and reduced/off/E-Ink motion. |
-| Continuity | Old/new backup restore, existing IDs/queue/plans/goal/card visibility, reading-progress sync, Home Library mirror, widget provider schema/security/deep links, unaffected local continue-reading shortcut. |
+| Continuity | Old/new backup restore, existing IDs/queue/plans/goal/card visibility, reading-progress sync, Home Library mirror, app shortcuts and passage links. |
 
-Add meaningful pure tests near `feature/library/src/test`, core model/summary tests near their owning modules, repository transaction tests using the existing Room/Robolectric fixtures, and navigation/UI tests using the app's supported setup. Reuse `LibraryReadingToolsTest`, `ManualPhysicalReadingSessionTest`, `ReadingSessionSyncTest`, `NarrowLibraryObserversTest`, `ReadingSessionCheckpointSyncTest`, and widget snapshot/time-chart tests as regression anchors. Verify exact existing Gradle task names and test infrastructure rather than assuming every module supports the same instrumentation runner.
+Add meaningful pure tests near `feature/library/src/test`, core model/summary tests near their owning modules, repository transaction tests using the existing Room/Robolectric fixtures, and navigation/UI tests using the app's supported setup. Reuse `LibraryReadingToolsTest`, `ManualPhysicalReadingSessionTest`, `ReadingSessionSyncTest`, `NarrowLibraryObserversTest`, and `ReadingSessionCheckpointSyncTest` as regression anchors. Verify exact existing Gradle task names and test infrastructure rather than assuming every module supports the same instrumentation runner.
 
 Suggested initial commands, subject to that task check:
 
@@ -406,7 +404,7 @@ Suggested initial commands, subject to that task check:
 .\gradlew.bat :app:assembleDebug :app:lintDebug
 ```
 
-Install updates in place with `adb install -r`; never uninstall or clear app data. Build test APKs separately and run targeted `adb shell am instrument` tests rather than connected-device tasks that uninstall on cleanup. Use isolated fixtures/hosts and do not alter existing user widgets or books. Compare preserved data/settings before and after the upgrade without exporting private content into logs.
+Install updates in place with `adb install -r`; never uninstall or clear app data. Build test APKs separately and run targeted `adb shell am instrument` tests rather than connected-device tasks that uninstall on cleanup. Use isolated fixtures/hosts and do not alter existing user books. Compare preserved data/settings before and after the upgrade without exporting private content into logs.
 
 Performance checks should compare observer/query counts, recomposition frequency and frame timing under the same seeded dataset/device conditions. Expect no per-card clocks, no parsing during list composition, and no duplicate launch sync merely from visiting Desk. Report measurements; do not claim battery or speed improvements from structure alone.
 

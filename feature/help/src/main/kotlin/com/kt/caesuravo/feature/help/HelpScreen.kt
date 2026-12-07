@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -114,12 +113,6 @@ private val helpSections = listOf(
         description = R.string.help_section_statistics_description,
         bullets = R.array.help_section_statistics_tips,
         icon = Icons.Outlined.BarChart,
-    ),
-    HelpSection(
-        title = R.string.help_section_widgets_title,
-        description = R.string.help_section_widgets_description,
-        bullets = R.array.help_section_widgets_tips,
-        icon = Icons.Outlined.Smartphone,
     ),
     HelpSection(
         title = R.string.help_section_search_title,

@@ -1706,8 +1706,6 @@
         <item quantity="many">Com %1$d páginas por dia você termina a tempo.</item>
         <item quantity="other">Com %1$d páginas por dia você termina a tempo.</item>
     </plurals>
-    <string name="widget_description">Seu livro atual e o progresso, a um toque de continuar lendo.</string>
-    <string name="widget_empty">Abra um livro no Caesuravo e ele aparece aqui.</string>
     <string name="shortcut_continue_long">Continuar “%1$s”</string>
     <string name="shortcut_free_books_long">Livros grátis do Project Gutenberg</string>
     <string name="shortcut_search">Pesquisar</string>
@@ -1721,50 +1719,6 @@
     <string name="define_nothing">Selecione uma palavra ou frase curta para ver a definição.</string>
     <string name="define_pack_missing">O dicionário offline do Caesuravo ainda não está instalado: consulte qualquer palavra em um livro para adicioná-lo. Pesquise on-line:</string>
     <string name="define_close">Fechar</string>
-    <string name="widget_preview_title">O livro que você está lendo</string>
-    <string name="widget_preview_author">O autor</string>
-    <string name="widget_preview_progress" formatted="false">42% lido</string>
-    <string name="widget_read_aloud">Ler em voz alta</string>
-    <string name="widget_pause_read_aloud">Pausar a leitura em voz alta</string>
-    <string name="widget_configure_title">Estilo do widget</string>
-    <string name="widget_configure_done">Concluído</string>
-    <string name="widget_configure_applies_to_all">Vale para todos os widgets do Caesuravo na sua tela inicial.</string>
-    <string name="widget_section_layout">Layout</string>
-    <string name="widget_section_all">Todos os widgets</string>
-    <string name="widget_corners">Cantos</string>
-    <string name="widget_corners_match">Igual à tela inicial</string>
-    <string name="widget_corners_match_subtitle">Usar os cantos de widget da sua tela inicial</string>
-    <string name="widget_border">Borda do widget</string>
-    <string name="widget_border_subtitle">Um contorno fino em volta do widget</string>
-    <string name="widget_corners_value">%1$d dp</string>
-    <string name="widget_progress_style">Barra de progresso</string>
-    <string name="widget_progress_flat">Reta</string>
-    <string name="widget_progress_squiggly">Ondulada</string>
-    <string name="widget_chart_style">Gráfico</string>
-    <string name="widget_chart_line">Linha</string>
-    <string name="widget_chart_curve">Curva</string>
-    <string name="widget_chart_bars">Barras</string>
-    <string name="widget_chart_grid">Linhas de grade</string>
-    <string name="widget_chart_days">Dias exibidos</string>
-    <plurals name="widget_chart_days_value">
-        <item quantity="one">%1$d dia</item>
-        <item quantity="many">%1$d dias</item>
-        <item quantity="other">%1$d dias</item>
-    </plurals>
-    <string name="widget_chart_axis_labels">Rótulos dos eixos</string>
-    <string name="widget_chart_axis_labels_subtitle">Dias embaixo, horas ao lado</string>
-    <string name="widget_chart_header">Cabeçalho</string>
-    <string name="widget_chart_header_subtitle">Tempo de hoje e média de 7 dias</string>
-    <string name="widget_chart_fill">Preencher o widget</string>
-    <string name="widget_chart_fill_subtitle">O gráfico vai até as bordas, emoldurado pelo próprio widget, sem rótulos</string>
-    <string name="widget_reading_title">Tempo de leitura</string>
-    <string name="widget_reading_description">Seu tempo de leitura de hoje em todos os dispositivos e os últimos 7 dias em um gráfico.</string>
-    <string name="widget_reading_today">Hoje</string>
-    <string name="widget_reading_preview_today">1h 6m</string>
-    <string name="widget_reading_avg_label">Média 7 dias</string>
-    <string name="widget_reading_duration_hours">%1$d h</string>
-    <string name="widget_reading_preview_average">43m</string>
-    <string name="widget_reading_chart_description">Tempo de leitura dos últimos 7 dias: %1$s. Média de 7 dias %2$s.</string>
     <string name="gutenberg_clear_saved">Limpar catálogo salvo</string>
     <string name="gutenberg_choose_edition">Escolher outra edição</string>
     <string name="gutenberg_clear_recent">Limpar</string>
@@ -1985,7 +1939,6 @@
     <string name="help_section_discover_title">Adicionar e descobrir livros</string>
     <string name="help_section_offline_title">Livros offline e emprestados</string>
     <string name="help_section_reading_tools_title">Dicionário, tradução e leitura em voz alta</string>
-    <string name="help_section_widgets_title">Widgets e atalhos</string>
     <string name="help_section_accessibility_title">E-ink e acessibilidade</string>
     <string name="help_section_diagnostics_title">Diagnóstico e suporte</string>
     <string name="privacy_title">Privacidade e dados</string>
@@ -2067,7 +2020,7 @@
     <string name="data_usage_network_other">Outra rede</string>
     <string name="data_usage_network_none">Sem rede</string>
     <string name="data_usage_sync_row">%1$s · %2$s · ↑ %3$s ↓ %4$s</string>
-    <string name="about_feature_summary">Um leitor privado de EPUB e PDF com descoberta de livros, anotações, ferramentas de idioma, estatísticas de leitura, widgets, acompanhamento da coleção offline, backup e sincronização criptografada com o GitHub.</string>
+    <string name="about_feature_summary">Um leitor privado de EPUB e PDF com descoberta de livros, anotações, ferramentas de idioma, estatísticas de leitura, acompanhamento da coleção offline, backup e sincronização criptografada com o GitHub.</string>
     <string name="about_documentation">Ler o guia do usuário</string>
     <string name="settings_eink_palette_title">Paleta E-ink</string>
     <string name="settings_eink_palette_subtitle">“Cor” usa as cores do Material 3, incluindo as do plano de fundo quando ativadas. O comportamento de atualização E-ink continua ativo.</string>
@@ -2095,13 +2048,6 @@
         <item>Salve palavras úteis na sua lista de vocabulário para revisar depois.</item>
         <item>Use a leitura em voz alta, ajuste voz, velocidade e tom, e ensine como pronunciar os nomes de cada livro.</item>
         <item>Escolha o idioma do livro para que consultas e voz usem o idioma certo.</item>
-    </string-array>
-    <string name="help_section_widgets_description">Continue lendo e veja seu progresso direto da tela inicial.</string>
-    <string-array name="help_section_widgets_tips">
-        <item>Adicione widgets do Caesuravo pelo seletor de widgets do seu launcher Android.</item>
-        <item>Use Continuar lendo para reabrir o livro atual com um toque.</item>
-        <item>Use os widgets de progresso e de metas para manter sua atividade à vista.</item>
-        <item>Os atalhos do app dão acesso rápido a destinos comuns, quando o launcher oferece suporte.</item>
     </string-array>
     <string name="help_section_accessibility_description">Ajuste o Caesuravo para uma leitura mais clara, movimentos mais suaves e telas E-ink.</string>
     <string-array name="help_section_accessibility_tips">

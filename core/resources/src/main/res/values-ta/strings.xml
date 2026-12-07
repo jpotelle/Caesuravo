@@ -1685,8 +1685,6 @@
         <item quantity="one">நாளுக்கு %1$d பக்கம் வாசித்தால் நேரத்தில் முடிக்கலாம்.</item>
         <item quantity="other">நாளுக்கு %1$d பக்கங்கள் வாசித்தால் நேரத்தில் முடிக்கலாம்.</item>
     </plurals>
-    <string name="widget_description">நீங்கள் வாசிக்கும் புத்தகமும் முன்னேற்றமும், ஒரு தொடுதலில் வாசிப்புக்கு.</string>
-    <string name="widget_empty">Caesuravo-வில் ஒரு புத்தகத்தைத் திறந்தால் அது இங்கே தோன்றும்.</string>
     <string name="shortcut_continue_long">“%1$s” தொடர்க</string>
     <string name="shortcut_free_books_long">Project Gutenberg இலவச புத்தகங்கள்</string>
     <string name="shortcut_search">தேடு</string>
@@ -1700,49 +1698,6 @@
     <string name="define_nothing">பொருள் அறிய ஒரு சொல்லை அல்லது சிறிய சொற்றொடரைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="define_pack_missing">Caesuravo-வின் ஆஃப்லைன் அகராதி இன்னும் நிறுவப்படவில்லை: புத்தகத்தில் ஏதேனும் ஒரு சொல்லைத் தேடி அதைச் சேர்க்கவும். இணையத்தில் தேடுக:</string>
     <string name="define_close">மூடு</string>
-    <string name="widget_preview_title">நீங்கள் படிக்கும் புத்தகம்</string>
-    <string name="widget_preview_author">அதன் ஆசிரியர்</string>
-    <string name="widget_preview_progress" formatted="false">42% படித்தது</string>
-    <string name="widget_read_aloud">உரக்கப் படி</string>
-    <string name="widget_pause_read_aloud">உரக்கப் படிப்பதை இடைநிறுத்து</string>
-    <string name="widget_configure_title">விட்ஜெட் பாணி</string>
-    <string name="widget_configure_done">முடிந்தது</string>
-    <string name="widget_configure_applies_to_all">முகப்புத் திரையில் உள்ள எல்லா Caesuravo விட்ஜெட்களுக்கும் பொருந்தும்.</string>
-    <string name="widget_section_layout">அமைப்பு</string>
-    <string name="widget_section_all">அனைத்து விட்ஜெட்டுகளும்</string>
-    <string name="widget_corners">மூலைகள்</string>
-    <string name="widget_corners_match">முகப்புத் திரைபோல</string>
-    <string name="widget_corners_match_subtitle">முகப்புத் திரையின் விட்ஜெட் மூலைகளைப் பயன்படுத்து</string>
-    <string name="widget_border">விட்ஜெட் ஓரம்</string>
-    <string name="widget_border_subtitle">விட்ஜெட்டைச் சுற்றி மெல்லிய கோடு</string>
-    <string name="widget_corners_value">%1$d dp</string>
-    <string name="widget_progress_style">முன்னேற்றப் பட்டை</string>
-    <string name="widget_progress_flat">நேர்</string>
-    <string name="widget_progress_squiggly">அலை</string>
-    <string name="widget_chart_style">வரைபடம்</string>
-    <string name="widget_chart_line">கோடு</string>
-    <string name="widget_chart_curve">வளைவு</string>
-    <string name="widget_chart_bars">பட்டைகள்</string>
-    <string name="widget_chart_grid">கட்டக் கோடுகள்</string>
-    <string name="widget_chart_days">காட்டும் நாட்கள்</string>
-    <plurals name="widget_chart_days_value">
-        <item quantity="one">%1$d நாள்</item>
-        <item quantity="other">%1$d நாட்கள்</item>
-    </plurals>
-    <string name="widget_chart_axis_labels">அச்சுக் குறிகள்</string>
-    <string name="widget_chart_axis_labels_subtitle">கீழே நாட்கள், பக்கத்தில் மணிநேரம்</string>
-    <string name="widget_chart_header">தலைப்பு</string>
-    <string name="widget_chart_header_subtitle">இன்றைய நேரமும் 7 நாள் சராசரியும்</string>
-    <string name="widget_chart_fill">விட்ஜெட்டை நிரப்பு</string>
-    <string name="widget_chart_fill_subtitle">வரைபடம் ஓரங்கள் வரை, விட்ஜெட்டே சட்டகம், குறிகள் இல்லாமல்</string>
-    <string name="widget_reading_title">வாசிப்பு நேரம்</string>
-    <string name="widget_reading_description">எல்லாச் சாதனங்களிலும் இன்றைய வாசிப்பு நேரம், கடந்த 7 நாட்களின் வரைபடம்.</string>
-    <string name="widget_reading_today">இன்று</string>
-    <string name="widget_reading_preview_today">1h 6m</string>
-    <string name="widget_reading_avg_label">7 நாள் சராசரி</string>
-    <string name="widget_reading_duration_hours">%1$d ம</string>
-    <string name="widget_reading_preview_average">43m</string>
-    <string name="widget_reading_chart_description">கடந்த 7 நாட்களின் வாசிப்பு நேரம்: %1$s. 7 நாள் சராசரி %2$s.</string>
     <string name="gutenberg_clear_saved">சேமித்த பட்டியலை அழிக்கவும்</string>
     <string name="gutenberg_choose_edition">வேறு பதிப்பைத் தேர்வுசெய்க</string>
     <string name="gutenberg_clear_recent">அழி</string>
@@ -1961,7 +1916,6 @@
     <string name="help_section_discover_title">நூல்களைச் சேர்த்தல் &amp; கண்டறிதல்</string>
     <string name="help_section_offline_title">ஆஃப்லைன் &amp; இரவல் நூல்கள்</string>
     <string name="help_section_reading_tools_title">அகராதி, மொழிபெயர்ப்பு &amp; உரக்க வாசித்தல்</string>
-    <string name="help_section_widgets_title">விட்ஜெட்டுகள் &amp; குறுக்குவழிகள்</string>
     <string name="help_section_accessibility_title">இ-இங்க் &amp; அணுகல்தன்மை</string>
     <string name="help_section_diagnostics_title">சிக்கல் கண்டறிதல் &amp; ஆதரவு</string>
     <string name="privacy_title">தனியுரிமை &amp; தரவு</string>
@@ -2070,13 +2024,6 @@
         <item>பின்னர் மீள்பார்வைக்குப் பயனுள்ள சொற்களைச் சொல்லகராதிப் பட்டியலில் சேமியுங்கள்.</item>
         <item>உரக்கப் படித்தலைப் பயன்படுத்துங்கள், குரல், வேகம், சுருதியைச் சரிசெய்யுங்கள், ஒவ்வொரு நூலிலும் பெயர்களை எப்படி உச்சரிப்பது எனக் கற்பியுங்கள்.</item>
         <item>தேடலும் குரலும் சரியான மொழியைப் பயன்படுத்த நூலின் மொழியைத் தேர்ந்தெடுங்கள்.</item>
-    </string-array>
-    <string name="help_section_widgets_description">முகப்புத் திரையிலிருந்தே வாசிப்பைத் தொடர்ந்து முன்னேற்றத்தைப் பாருங்கள்.</string>
-    <string-array name="help_section_widgets_tips">
-        <item>உங்கள் Android லாஞ்சரின் விட்ஜெட் தேர்வியிலிருந்து Caesuravo விட்ஜெட்டுகளைச் சேருங்கள்.</item>
-        <item>தற்போதைய நூலை ஒரே தட்டலில் மீண்டும் திறக்க வாசிப்பைத் தொடர் என்பதைப் பயன்படுத்துங்கள்.</item>
-        <item>உங்கள் செயல்பாட்டைக் கண்முன் வைத்திருக்க வாசிப்பு முன்னேற்ற, இலக்கு விட்ஜெட்டுகளைப் பயன்படுத்துங்கள்.</item>
-        <item>லாஞ்சர் ஆதரித்தால், ஆப் குறுக்குவழிகள் பொதுவான இடங்களுக்கு விரைவு அணுகலைத் தரும்.</item>
     </string-array>
     <string name="help_section_accessibility_description">தெளிவான வாசிப்பு, அமைதியான அசைவுகள், இ-இங்க் திரைகளுக்காக Caesuravo-வைச் சரிசெய்யுங்கள்.</string>
     <string-array name="help_section_accessibility_tips">

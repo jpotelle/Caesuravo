@@ -4,7 +4,7 @@ Implemented in Vayana on 29 November 2026. The detailed product plan is in `VAYA
 
 ## Delivered behavior
 
-Desk is the first primary navigation destination. Library remains the full catalog, with its existing serialized route and launcher/widget links, and is available from the fixed Desk toolbar. Existing explicit Library launch choices still open the catalog; new or unset preferences default to Desk. Notes and Statistics remain primary destinations.
+Desk is the first primary navigation destination. Library remains the full catalog, with its existing serialized route and launcher shortcut, and is available from the fixed Desk toolbar. Existing explicit Library launch choices still open the catalog; new or unset preferences default to Desk. Notes and Statistics remain primary destinations.
 
 Current reading uses existing book state across digital, physical, audiobook and other-device ebook formats. It has no three-book cap. Explicit Reading joins immediately, while automatic digital membership retains the existing five-minute start threshold and completion-threshold rules. Paused, DNF, finished and deleted books are excluded. Starting a book consumes its Read Next entry atomically without inventing reading time.
 
@@ -40,11 +40,11 @@ The existing shared Library ViewModel is scoped to Library when available, or to
 - Additional on-device navigation checks were stopped because another instrumentation run was using the phone; no exhaustive tablet, E-Ink, large-font or light/dark device matrix is claimed.
 - Lint passed on the final source: 0 errors, 44 warnings and 1 hint. Report: app/build/reports/lint-results-debug.html.
 
-Lint also exposed an existing Overview widget API-level check that was implicit through a nullable layout value. The call now has an explicit Android 12 guard, preserving its intended older-device behavior.
+Before home-screen widget removal, lint also exposed an Overview widget API-level check that was implicit through a nullable layout value. The call had an explicit Android 12 guard, preserving its intended older-device behavior.
 
 ## Follow-up verification
 
-Run the remaining navigation and adaptive/accessibility matrix from the detailed plan when the device is available without competing instrumentation. In particular, exercise cold/warm catalog links, saved catalog scroll/back behavior, all navigation presentations, shared-cover transitions and timer recovery under process recreation. Keep all app updates in place and use isolated fixtures rather than changing existing user books or widgets.
+Run the remaining navigation and adaptive/accessibility matrix from the detailed plan when the device is available without competing instrumentation. In particular, exercise cold/warm catalog links, saved catalog scroll/back behavior, all navigation presentations, shared-cover transitions and timer recovery under process recreation. Keep all app updates in place and use isolated fixtures rather than changing existing user books.
 
 ## Not reading status
 

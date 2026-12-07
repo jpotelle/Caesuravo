@@ -1,4 +1,4 @@
-package com.kt.caesuravo.app.widget
+package com.kt.caesuravo.app
 
 import android.content.Context
 import android.content.Intent
@@ -6,9 +6,6 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.kt.caesuravo.app.AppRuntimeIdentifiers
-import com.kt.caesuravo.app.MainActivity
-import com.kt.caesuravo.app.R
 import com.kt.caesuravo.core.common.ApplicationScope
 import com.kt.caesuravo.core.common.DispatcherProvider
 import com.kt.caesuravo.core.database.repository.BookRepository
@@ -54,8 +51,8 @@ class AppShortcuts @Inject constructor(
                         shortLabel = title,
                         longLabel = context.getString(Res.string.shortcut_continue_long, title),
                         icon = R.drawable.ic_shortcut_continue,
-                        intent = intent(ContinueReadingWidgetUpdater.ActionOpenBook)
-                            .putExtra(ContinueReadingWidgetUpdater.ExtraBookId, id),
+                        intent = intent(AppRuntimeIdentifiers.openBookAction)
+                            .putExtra(AppRuntimeIdentifiers.bookIdExtra, id),
                     ),
                 )
             }
@@ -95,15 +92,14 @@ class AppShortcuts @Inject constructor(
     companion object {
         val ActionFreeBooks = AppRuntimeIdentifiers.freeBooksAction
         val ActionSearch = AppRuntimeIdentifiers.searchAction
-        val ActionStatistics = AppRuntimeIdentifiers.statisticsAction
         private const val IdContinue = "continue_reading"
         private const val IdFreeBooks = "free_books"
         private const val IdSearch = "search"
     }
 }
 
-/** Screens a launcher shortcut (or a widget) asked for, waiting for the app's navigation. */
-enum class ShortcutDestination { LIBRARY, FREE_BOOKS, SEARCH, STATISTICS }
+/** Screens a launcher shortcut asked for, waiting for the app's navigation. */
+enum class ShortcutDestination { LIBRARY, FREE_BOOKS, SEARCH }
 
 @Singleton
 class ShortcutRequests @Inject constructor() {

@@ -1685,8 +1685,6 @@
         <item quantity="one">ദിവസം %1$d പേജ് വായിച്ചാൽ സമയത്തിന് തീരും.</item>
         <item quantity="other">ദിവസം %1$d പേജ് വായിച്ചാൽ സമയത്തിന് തീരും.</item>
     </plurals>
-    <string name="widget_description">ഇപ്പോൾ വായിക്കുന്ന പുസ്തകവും പുരോഗതിയും, ഒരു തൊടലിൽ വായനയിലേക്ക്.</string>
-    <string name="widget_empty">Caesuravo-യിൽ ഒരു പുസ്തകം തുറന്നാൽ അത് ഇവിടെ കാണാം.</string>
     <string name="shortcut_continue_long">“%1$s” തുടരുക</string>
     <string name="shortcut_free_books_long">Project Gutenberg-ൽ നിന്നുള്ള സൗജന്യ പുസ്തകങ്ങൾ</string>
     <string name="shortcut_search">തിരയുക</string>
@@ -1700,49 +1698,6 @@
     <string name="define_nothing">അർത്ഥം അറിയാൻ ഒരു വാക്കോ ചെറിയ വാചകമോ തിരഞ്ഞെടുക്കുക.</string>
     <string name="define_pack_missing">Caesuravo-യുടെ ഓഫ്‌ലൈൻ നിഘണ്ടു ഇനിയും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല: ഒരു പുസ്തകത്തിൽ ഏതെങ്കിലും വാക്ക് നോക്കി അത് ചേർക്കുക. ഓൺലൈനിൽ നോക്കുക:</string>
     <string name="define_close">അടയ്ക്കുക</string>
-    <string name="widget_preview_title">നിങ്ങൾ വായിക്കുന്ന പുസ്തകം</string>
-    <string name="widget_preview_author">എഴുത്തുകാരൻ</string>
-    <string name="widget_preview_progress" formatted="false">42% വായിച്ചു</string>
-    <string name="widget_read_aloud">ഉറക്കെ വായിക്കുക</string>
-    <string name="widget_pause_read_aloud">ഉറക്കെ വായന നിർത്തിവയ്ക്കുക</string>
-    <string name="widget_configure_title">വിജറ്റ് ശൈലി</string>
-    <string name="widget_configure_done">പൂർത്തിയായി</string>
-    <string name="widget_configure_applies_to_all">ഹോം സ്ക്രീനിലെ എല്ലാ Caesuravo വിജറ്റുകൾക്കും ബാധകം.</string>
-    <string name="widget_section_layout">ലേഔട്ട്</string>
-    <string name="widget_section_all">എല്ലാ വിജറ്റുകളും</string>
-    <string name="widget_corners">മൂലകൾ</string>
-    <string name="widget_corners_match">ഹോം സ്ക്രീൻ പോലെ</string>
-    <string name="widget_corners_match_subtitle">ഹോം സ്ക്രീനിന്റെ സ്വന്തം വിജറ്റ് മൂലകൾ ഉപയോഗിക്കുക</string>
-    <string name="widget_border">വിജറ്റ് അതിര്</string>
-    <string name="widget_border_subtitle">വിജറ്റിന് ചുറ്റും നേർത്ത വര</string>
-    <string name="widget_corners_value">%1$d dp</string>
-    <string name="widget_progress_style">പുരോഗതി ബാർ</string>
-    <string name="widget_progress_flat">നേർ</string>
-    <string name="widget_progress_squiggly">തിരമാല</string>
-    <string name="widget_chart_style">ഗ്രാഫ്</string>
-    <string name="widget_chart_line">രേഖ</string>
-    <string name="widget_chart_curve">വക്രം</string>
-    <string name="widget_chart_bars">ബാറുകൾ</string>
-    <string name="widget_chart_grid">ഗ്രിഡ് വരകൾ</string>
-    <string name="widget_chart_days">കാണിക്കുന്ന ദിവസങ്ങൾ</string>
-    <plurals name="widget_chart_days_value">
-        <item quantity="one">%1$d ദിവസം</item>
-        <item quantity="other">%1$d ദിവസം</item>
-    </plurals>
-    <string name="widget_chart_axis_labels">അക്ഷ ലേബലുകൾ</string>
-    <string name="widget_chart_axis_labels_subtitle">താഴെ ദിവസങ്ങൾ, വശത്ത് മണിക്കൂറുകൾ</string>
-    <string name="widget_chart_header">തലക്കെട്ട്</string>
-    <string name="widget_chart_header_subtitle">ഇന്നത്തെ സമയവും 7 ദിവസത്തെ ശരാശരിയും</string>
-    <string name="widget_chart_fill">വിജറ്റ് നിറയ്ക്കുക</string>
-    <string name="widget_chart_fill_subtitle">ഗ്രാഫ് അരികുകൾ വരെ, വിജറ്റ് തന്നെ ഫ്രെയിം, ലേബലുകൾ ഇല്ലാതെ</string>
-    <string name="widget_reading_title">വായനാ സമയം</string>
-    <string name="widget_reading_description">എല്ലാ ഉപകരണങ്ങളിലെയും ഇന്നത്തെ വായനാ സമയവും കഴിഞ്ഞ 7 ദിവസത്തെ ചാർട്ടും.</string>
-    <string name="widget_reading_today">ഇന്ന്</string>
-    <string name="widget_reading_preview_today">1h 6m</string>
-    <string name="widget_reading_avg_label">7 ദിവസ ശരാശരി</string>
-    <string name="widget_reading_duration_hours">%1$d മ</string>
-    <string name="widget_reading_preview_average">43m</string>
-    <string name="widget_reading_chart_description">കഴിഞ്ഞ 7 ദിവസത്തെ വായനാ സമയം: %1$s. 7 ദിവസത്തെ ശരാശരി %2$s.</string>
     <string name="gutenberg_clear_saved">സേവ് ചെയ്ത കാറ്റലോഗ് മായ്ക്കുക</string>
     <string name="gutenberg_choose_edition">മറ്റൊരു പതിപ്പ് തിരഞ്ഞെടുക്കുക</string>
     <string name="gutenberg_clear_recent">മായ്ക്കുക</string>
@@ -1961,7 +1916,6 @@
     <string name="help_section_discover_title">പുസ്തകങ്ങൾ ചേർക്കലും കണ്ടെത്തലും</string>
     <string name="help_section_offline_title">ഓഫ്‌ലൈൻ, കടം വാങ്ങിയ പുസ്തകങ്ങൾ</string>
     <string name="help_section_reading_tools_title">നിഘണ്ടു, വിവർത്തനം, ഉറക്കെ വായന</string>
-    <string name="help_section_widgets_title">വിജറ്റുകളും കുറുക്കുവഴികളും</string>
     <string name="help_section_accessibility_title">ഇ-ഇങ്കും പ്രവേശനക്ഷമതയും</string>
     <string name="help_section_diagnostics_title">പ്രശ്നനിർണ്ണയവും പിന്തുണയും</string>
     <string name="privacy_title">സ്വകാര്യതയും ഡാറ്റയും</string>
@@ -2070,13 +2024,6 @@
         <item>പിന്നീട് ആവർത്തിക്കാൻ ഉപകാരപ്രദമായ വാക്കുകൾ പദസമ്പത്ത് പട്ടികയിൽ സംരക്ഷിക്കുക.</item>
         <item>ഉറക്കെ വായിക്കുക ഉപയോഗിക്കുക, ശബ്ദം, വേഗം, സ്വരം എന്നിവ ക്രമീകരിക്കുക, ഓരോ പുസ്തകത്തിലെയും പേരുകൾ എങ്ങനെ ഉച്ചരിക്കണമെന്ന് പഠിപ്പിക്കുക.</item>
         <item>തിരയലും ശബ്ദവും ശരിയായ ഭാഷ ഉപയോഗിക്കാൻ പുസ്തകത്തിന്റെ ഭാഷ തിരഞ്ഞെടുക്കുക.</item>
-    </string-array>
-    <string name="help_section_widgets_description">ഹോം സ്ക്രീനിൽ നിന്ന് തന്നെ വായന തുടരുകയും പുരോഗതി കാണുകയും ചെയ്യുക.</string>
-    <string-array name="help_section_widgets_tips">
-        <item>Android ലോഞ്ചറിന്റെ വിജറ്റ് പട്ടികയിൽ നിന്ന് Caesuravo വിജറ്റുകൾ ചേർക്കുക.</item>
-        <item>ഇപ്പോഴത്തെ പുസ്തകം ഒറ്റ സ്പർശത്തിൽ വീണ്ടും തുറക്കാൻ വായന തുടരുക ഉപയോഗിക്കുക.</item>
-        <item>പ്രവർത്തനം കണ്മുന്നിൽ നിർത്താൻ വായനാ പുരോഗതി, ലക്ഷ്യ വിജറ്റുകൾ ഉപയോഗിക്കുക.</item>
-        <item>ലോഞ്ചർ പിന്തുണയ്ക്കുന്നെങ്കിൽ ആപ്പ് കുറുക്കുവഴികൾ സാധാരണ ഇടങ്ങളിലേക്ക് വേഗം എത്തിക്കും.</item>
     </string-array>
     <string name="help_section_accessibility_description">കൂടുതൽ വ്യക്തമായ വായനയ്ക്കും ശാന്തമായ ചലനങ്ങൾക്കും ഇ-ഇങ്ക് സ്ക്രീനുകൾക്കുമായി Caesuravo ക്രമീകരിക്കുക.</string>
     <string-array name="help_section_accessibility_tips">

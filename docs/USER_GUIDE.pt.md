@@ -25,7 +25,7 @@ Este guia descreve os recursos disponíveis no Caesuravo 0.93 e explica os proce
 - [Leitura em voz alta](#read-aloud)
 - [Busca](#search)
 - [Estatísticas e metas](#statistics-and-goals)
-- [Widgets e atalhos do aplicativo](#widgets-and-app-shortcuts)
+- [Atalhos do aplicativo](#app-shortcuts)
 - [Backup e restauração](#backup-and-restore)
 - [Sincronização com o GitHub](#github-sync)
 - [E-Ink e acessibilidade](#e-ink-and-accessibility)
@@ -372,7 +372,6 @@ A síntese de voz do Android pode ler um EPUB frase por frase e continuar entre 
 - Pause tocando no leitor.
 - Controle a reprodução pelas notificações, tela de bloqueio, fone de ouvido ou controles Bluetooth.
 - O foco de áudio pausa ou reduz o volume quando outro aplicativo precisa de áudio.
-- O widget Continuar lendo pode iniciar ou pausar a leitura em voz alta do livro exibido.
 
 As vozes e os idiomas disponíveis dependem dos mecanismos TTS instalados no dispositivo. A leitura em voz alta foi pensada principalmente para texto reajustável, não para PDFs digitalizados.
 
@@ -429,22 +428,16 @@ Use **Metas de leitura** (Reading goals) para definir uma meta diária ou um lem
 
 O relógio não abre arquivos de livros digitais. Sua conexão com o celular usa o Data Layer do Google, independentemente da sincronização opcional com o GitHub.
 
-<a id="widgets-and-app-shortcuts"></a>
+<a id="app-shortcuts"></a>
 
-## Widgets e atalhos do aplicativo
+## Atalhos do aplicativo
 
-O Caesuravo oferece dois widgets configuráveis para a tela inicial:
-
-- **Continuar lendo** mostra o livro atual, a capa, o progresso e o retorno à leitura com um toque. Quando a leitura em voz alta está ativada, pode mostrar reprodução/pausa.
-- **Tempo de leitura** mostra os minutos de hoje e um gráfico adaptável de sete dias com uma média.
-
-A tela de configuração do widget permite visualizar as alterações e aplica opções compartilhadas de raio dos cantos e estilo de progresso aos widgets do Caesuravo. O layout se adapta ao tamanho escolhido no inicializador.
+Quando há um livro disponível neste dispositivo, um atalho dinâmico Continuar lendo o abre.
 
 Mantenha pressionado o ícone do Caesuravo no inicializador para acessar:
 
 - Livros gratuitos
 - Busca
-- Estatísticas
 
 <a id="backup-and-restore"></a>
 

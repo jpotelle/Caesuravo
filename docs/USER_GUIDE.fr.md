@@ -25,7 +25,7 @@ Ce guide décrit les fonctionnalités disponibles dans Caesuravo 0.93 et expliqu
 - [Lecture à voix haute](#read-aloud)
 - [Recherche](#search)
 - [Statistiques et objectifs](#statistics-and-goals)
-- [Widgets et raccourcis de l’application](#widgets-and-app-shortcuts)
+- [Raccourcis de l’application](#app-shortcuts)
 - [Sauvegarde et restauration](#backup-and-restore)
 - [Synchronisation GitHub](#github-sync)
 - [E-Ink et accessibilité](#e-ink-and-accessibility)
@@ -372,7 +372,6 @@ La synthèse vocale Android peut lire un EPUB phrase par phrase et poursuivre en
 - Mettez en pause en touchant le lecteur.
 - Contrôlez la lecture depuis les notifications, l’écran verrouillé, le casque ou les commandes Bluetooth.
 - La gestion de la priorité audio met en pause ou atténue la lecture lorsqu’une autre application a besoin de son.
-- Le widget Continuer la lecture peut lancer ou mettre en pause la lecture à voix haute du livre affiché.
 
 Les voix et langues disponibles dépendent des moteurs TTS installés sur l’appareil. La lecture à voix haute est principalement conçue pour le texte redistribuable, pas pour les PDF numérisés.
 
@@ -429,22 +428,16 @@ Utilisez **Objectifs de lecture** (Reading goals) pour un objectif quotidien ou 
 
 La montre n’ouvre pas les fichiers de livres numériques. Sa connexion compagnon utilise le Data Layer de Google, indépendamment de la synchronisation GitHub facultative.
 
-<a id="widgets-and-app-shortcuts"></a>
+<a id="app-shortcuts"></a>
 
-## Widgets et raccourcis de l’application
+## Raccourcis de l’application
 
-Caesuravo propose deux widgets configurables pour l’écran d’accueil :
-
-- **Continuer la lecture** affiche le livre actuel, sa couverture, la progression et le retour à la lecture en un toucher. Lorsque la lecture à voix haute est activée, il peut afficher lecture/pause.
-- **Temps de lecture** affiche les minutes du jour et un graphique adaptatif sur sept jours avec une moyenne.
-
-L’écran de configuration du widget prévisualise les modifications et applique des choix partagés de rayon des coins et de style de progression aux widgets Caesuravo. La disposition s’adapte à la taille choisie dans le lanceur.
+Lorsqu’un livre est disponible sur cet appareil, un raccourci dynamique « Continuer la lecture » l’ouvre directement.
 
 Appuyez longuement sur l’icône Caesuravo du lanceur pour accéder aux raccourcis :
 
 - Livres gratuits
 - Recherche
-- Statistiques
 
 <a id="backup-and-restore"></a>
 

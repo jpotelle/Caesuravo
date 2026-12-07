@@ -119,7 +119,7 @@ interface BookRepository {
 
     fun observeNotebookFields(): Flow<List<BookNotebookFields>>
 
-    /** The most recently read book whose file is on this device, for the widget and the launcher shortcut. */
+    /** The most recently read book whose file is on this device, for the launcher shortcut. */
     fun observeContinueReading(): Flow<Book?>
 
     suspend fun hasAnyBooks(): Boolean

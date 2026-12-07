@@ -1,4 +1,4 @@
-package com.kt.caesuravo.app.widget
+package com.kt.caesuravo.app
 
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -6,19 +6,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** A book to open in the reader - and, from the widget's play button, to read aloud. */
+/** A book to open in the reader, optionally at a linked passage. */
 data class OpenBookRequest(
     val bookId: Long = 0,
     val bookSyncId: String? = null,
     val annotationSyncId: String? = null,
     val locator: String? = null,
     val offline: Boolean = false,
-    val readingWidgetTarget: ReadingWidgetBookTarget? = null,
 )
 
-enum class ReadingWidgetBookTarget { CURRENT, NEXT }
-
-/** A book to open, asked for from outside the app (the widget, a shortcut), waiting for the app's navigation. */
+/** A book to open, asked for from outside the app, waiting for the app's navigation. */
 @Singleton
 class OpenBookRequests @Inject constructor() {
     private val _pending = MutableStateFlow<OpenBookRequest?>(null)

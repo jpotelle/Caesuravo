@@ -1046,7 +1046,6 @@
     <string name="help_section_reading_tools_title">Dictionary, translation &amp; read aloud</string>
     <string name="help_section_notes_title">Notes</string>
     <string name="help_section_statistics_title">Statistics</string>
-    <string name="help_section_widgets_title">Widgets &amp; shortcuts</string>
     <string name="help_section_search_title">Search</string>
     <string name="help_section_sync_title">Backup &amp; Sync</string>
     <string name="help_section_trash_title">Recently Deleted</string>
@@ -1147,7 +1146,7 @@
     <string name="data_usage_network_other">Other network</string>
     <string name="data_usage_network_none">No network</string>
     <string name="data_usage_sync_row">%1$s · %2$s · ↑ %3$s ↓ %4$s</string>
-    <string name="about_feature_summary">A private EPUB and PDF reader with book discovery, annotations, language tools, reading insights, widgets, offline collection tracking, backup, and encrypted GitHub sync.</string>
+    <string name="about_feature_summary">A private EPUB and PDF reader with book discovery, annotations, language tools, reading insights, offline collection tracking, backup, and encrypted GitHub sync.</string>
     <string name="about_documentation">Read the user guide</string>
     <string name="settings_reset_one_content_description">Reset setting</string>
     <string name="settings_reset_all_content_description">Reset all settings</string>
@@ -1627,13 +1626,6 @@
         <item>See when you read, your most-read books, time per device, and how much you listened.</item>
         <item>Open Words you looked up to see their meanings in Learn, and review vocabulary with flashcards.</item>
     </string-array>
-    <string name="help_section_widgets_description">Continue reading and see progress directly from your home screen.</string>
-    <string-array name="help_section_widgets_tips">
-        <item>Add Caesuravo widgets from your Android launcher’s widget picker.</item>
-        <item>Use Continue Reading to reopen the current book with one tap.</item>
-        <item>Use reading progress and goal widgets to keep your activity visible.</item>
-        <item>App shortcuts provide quick access to common destinations when supported by your launcher.</item>
-    </string-array>
     <string name="help_section_search_description">Find any book, note, or highlight across your entire library.</string>
     <string-array name="help_section_search_tips">
         <item>Search matches titles, authors, notes, highlighted text, and downloaded book text.</item>
@@ -2025,8 +2017,6 @@
         <item quantity="one">%1$d page a day finishes it in time.</item>
         <item quantity="other">%1$d pages a day finish it in time.</item>
     </plurals>
-    <string name="widget_description">Your current book and progress, one tap from reading.</string>
-    <string name="widget_empty">Open a book in Caesuravo and it appears here.</string>
     <string name="shortcut_continue_long">Continue “%1$s”</string>
     <string name="shortcut_free_books_long">Free books from Project Gutenberg</string>
     <string name="shortcut_search">Search</string>
@@ -2040,73 +2030,6 @@
     <string name="define_nothing">Select a word or a short phrase to define it.</string>
     <string name="define_pack_missing">Caesuravo’s offline dictionary isn’t installed yet: look up any word in a book to add it. Look this up online instead:</string>
     <string name="define_close">Close</string>
-    <string name="widget_preview_title">The book you’re reading</string>
-    <string name="widget_preview_author">Its author</string>
-    <string name="widget_preview_progress" formatted="false">42% read</string>
-    <string name="widget_read_aloud">Read aloud</string>
-    <string name="widget_pause_read_aloud">Pause reading aloud</string>
-    <string name="widget_configure_title">Widget style</string>
-    <string name="widget_configure_done">Done</string>
-    <string name="widget_configure_applies_to_all">Applies to all Caesuravo widgets on your home screen.</string>
-    <string name="widget_section_layout">Layout</string>
-    <string name="widget_section_all">All widgets</string>
-    <string name="widget_corners">Corners</string>
-    <string name="widget_corners_match">Match home screen</string>
-    <string name="widget_corners_match_subtitle">Use your home screen’s own widget corners</string>
-    <string name="widget_border">Widget border</string>
-    <string name="widget_border_subtitle">A thin outline around the widget</string>
-    <string name="widget_corners_value">%1$d dp</string>
-    <string name="widget_progress_style">Progress bar</string>
-    <string name="widget_progress_flat">Flat</string>
-    <string name="widget_progress_squiggly">Squiggly</string>
-    <string name="widget_chart_style">Graph</string>
-    <string name="widget_chart_line">Line</string>
-    <string name="widget_chart_curve">Curve</string>
-    <string name="widget_chart_bars">Bars</string>
-    <string name="widget_chart_grid">Grid lines</string>
-    <string name="widget_chart_days">Days shown</string>
-    <plurals name="widget_chart_days_value">
-        <item quantity="one">%1$d day</item>
-        <item quantity="other">%1$d days</item>
-    </plurals>
-    <string name="widget_chart_axis_labels">Axis labels</string>
-    <string name="widget_chart_axis_labels_subtitle">Days along the bottom, hours along the side</string>
-    <string name="widget_chart_header">Header</string>
-    <string name="widget_chart_header_subtitle">Today’s time and the 7-day average</string>
-    <string name="widget_chart_fill">Fill the widget</string>
-    <string name="widget_chart_fill_subtitle">The graph reaches the widget’s edges, framed by the widget itself, without labels</string>
-    <string name="widget_reading_title">Reading time</string>
-    <string name="widget_reading_description">Today’s reading time across your devices, and the last 7 days as a chart.</string>
-    <string name="widget_reading_today">Today</string>
-    <string name="widget_reading_preview_today">1h 6m</string>
-    <string name="widget_reading_avg_label">7-day avg</string>
-    <string name="widget_reading_duration_hours">%1$dh</string>
-    <string name="widget_reading_avg_none" translatable="false">—</string>
-    <string name="widget_reading_preview_average">43m</string>
-    <string name="widget_reading_chart_description">Reading time, last 7 days: %1$s. 7-day average %2$s.</string>
-    <string name="widget_overview_title">Reading overview</string>
-    <string name="widget_overview_description">Today’s reading and streak, the book you’re reading as a position meter, your yearly book-goal ring, and the library’s counts.</string>
-    <string name="settings_battery_widget_sharing">Share with BatteryWidget</string>
-    <string name="settings_battery_widget_sharing_subtitle">Share reading summaries and book titles with BatteryWidget on this device.</string>
-    <string name="widget_overview_week_label">WEEK</string>
-    <string name="widget_overview_year_label">YEAR</string>
-    <string name="widget_overview_pace_label">PACE</string>
-    <string name="widget_overview_books_label">Books</string>
-    <string name="widget_overview_reading_label">Reading</string>
-    <string name="widget_overview_unread_label">Unread</string>
-    <string name="widget_overview_read_next">Read Next</string>
-    <string name="widget_streak_at_risk_hour_title">Streak-at-risk time</string>
-    <string name="widget_streak_at_risk_hour_subtitle">The overview widget marks the streak as at risk from this hour on a day with no reading yet.</string>
-    <string name="widget_overview_finished_label">Finished</string>
-    <string name="widget_overview_offline_label">Offline</string>
-    <string name="widget_overview_streak_at_risk">STREAK AT RISK</string>
-    <string name="widget_overview_time_left">%1$s left</string>
-    <string name="widget_overview_ring_of">OF %1$d</string>
-    <string name="widget_overview_preview_streak" translatable="false">3</string>
-    <string name="widget_overview_preview_year" translatable="false">19/24</string>
-    <string name="widget_overview_preview_pace" translatable="false">-2</string>
-    <string name="widget_overview_preview_time_left" translatable="false">18m left</string>
-    <string name="widget_overview_preview_ring_of" translatable="false">OF 24</string>
     <string name="reader_pronunciation_title">Pronunciations for this book</string>
     <string name="reader_pronunciation_description">Correct a name or phrase by writing how it should sound. Corrections are saved on this device. Tap a correction to edit it.</string>
     <string name="reader_pronunciation_original">Word or phrase in the book</string>

@@ -1330,7 +1330,6 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.TodayCardEnabled -> todayCardEnabled
     SettingsRegistry.ReadNextEnabled -> readNextEnabled
     SettingsRegistry.ReadNextRecommendationCount -> readNextRecommendationCount
-    SettingsRegistry.BatteryWidgetSharing -> batteryWidgetSharingEnabled
     SettingsRegistry.ReaderAutoMarkSelection -> readerAutoMarkSelection
     SettingsRegistry.ReaderBionicReading -> readerBionicReading
     SettingsRegistry.ReaderBolderText -> readerBolderText

@@ -15,13 +15,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.kt.caesuravo.app.widget.AppShortcuts
-import com.kt.caesuravo.app.widget.ContinueReadingWidgetUpdater
-import com.kt.caesuravo.app.widget.OpenBookRequest
-import com.kt.caesuravo.app.widget.OpenBookRequests
-import com.kt.caesuravo.app.widget.ReadingWidgetBookTarget
-import com.kt.caesuravo.app.widget.ShortcutDestination
-import com.kt.caesuravo.app.widget.ShortcutRequests
 import com.kt.caesuravo.core.common.AppLanguage
 import com.kt.caesuravo.core.designsystem.theme.EinkPageKeys
 import com.kt.caesuravo.core.homelibrary.HomeLibrarySync
@@ -117,37 +110,22 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch { physicalReadingTimer.stop() }
             return
         }
-        if (intent.action == Intent.ACTION_VIEW && handleReadingWidgetLink(intent.dataString)) return
         val passage = intent.data?.toString()?.let { com.kt.caesuravo.core.common.parsePassageLink(it) }
         if (intent.action == Intent.ACTION_VIEW && passage != null) {
             openBookRequests.offer(OpenBookRequest(bookSyncId = passage.bookSyncId, annotationSyncId = passage.annotationSyncId))
             return
         }
         when (intent.action) {
-            ContinueReadingWidgetUpdater.ActionOpenBook ->
-                intent.getLongExtra(ContinueReadingWidgetUpdater.ExtraBookId, NoBook).takeIf { it != NoBook }?.let { bookId ->
+            AppRuntimeIdentifiers.openBookAction ->
+                intent.getLongExtra(AppRuntimeIdentifiers.bookIdExtra, NoBook).takeIf { it != NoBook }?.let { bookId ->
                     openBookRequests.offer(
                         OpenBookRequest(bookId),
                     )
                 }
             AppShortcuts.ActionFreeBooks -> shortcutRequests.offer(ShortcutDestination.FREE_BOOKS)
             AppShortcuts.ActionSearch -> shortcutRequests.offer(ShortcutDestination.SEARCH)
-            AppShortcuts.ActionStatistics -> shortcutRequests.offer(ShortcutDestination.STATISTICS)
             else -> incomingBookFiles.offer(intent.incomingBookUris())
         }
-    }
-
-    private fun handleReadingWidgetLink(link: String?): Boolean {
-        when (link) {
-            "vayana://reading-widget/current" ->
-                openBookRequests.offer(OpenBookRequest(readingWidgetTarget = ReadingWidgetBookTarget.CURRENT))
-            "vayana://reading-widget/next" ->
-                openBookRequests.offer(OpenBookRequest(readingWidgetTarget = ReadingWidgetBookTarget.NEXT))
-            "vayana://reading-widget/statistics" -> shortcutRequests.offer(ShortcutDestination.STATISTICS)
-            "vayana://reading-widget/library" -> shortcutRequests.offer(ShortcutDestination.LIBRARY)
-            else -> return false
-        }
-        return true
     }
 }
 
