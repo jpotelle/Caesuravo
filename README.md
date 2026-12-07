@@ -219,11 +219,6 @@ On Windows:
 
 The debug APK is written under `app/build/outputs/apk/debug/`.
 
-To build the companion too, run `./gradlew :app:assembleDebug :wear:assembleDebug`
-(or `.\gradlew.bat :app:assembleDebug :wear:assembleDebug` on Windows).
-
-use the same signing certificate; see [installation and verification](docs/WEAR_OS.md#install-and-build).
-
 ### Release signing
 
 Release credentials stay outside Git. Point the build at a local Java-properties file using `VAYANA_KEYSTORE_PROPERTIES` as a Gradle property or environment variable:

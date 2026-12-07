@@ -65,7 +65,7 @@ class GitHubSyncSettingsTransfer @Inject constructor(
         val currentPassphrase = current[SettingsRegistry.GithubSyncPassphrase.key].orEmpty().toCharArray()
         if (currentPassphrase.isEmpty()) return@withContext GitHubSyncSettingsTransferOutcome.MissingPassphrase
         try {
-            importWith(source, currentPassphrase, keepDeviceName = current[SettingsRegistry.KindleDeviceName.key]?.trim()?.takeIf { it.isNotEmpty() })
+            importWith(source, currentPassphrase, keepDeviceName = current[SettingsRegistry.DeviceName.key]?.trim()?.takeIf { it.isNotEmpty() })
         } finally {
             currentPassphrase.fill('\u0000')
         }
@@ -101,7 +101,7 @@ class GitHubSyncSettingsTransfer @Inject constructor(
         )
         val values = parsePlaintext(plaintext.toString(Charsets.UTF_8))
         settingsRepository.importFromMap(
-            if (keepDeviceName == null) values else values + (SettingsRegistry.KindleDeviceName.key to keepDeviceName),
+            if (keepDeviceName == null) values else values + (SettingsRegistry.DeviceName.key to keepDeviceName),
         )
         GitHubSyncSettingsTransferOutcome.Success
     } catch (cancellation: CancellationException) {
@@ -169,7 +169,7 @@ private fun java.io.InputStream.readBytesLimited(maxBytes: Int): ByteArray {
 
 private val GitHubSyncSettingKeys = listOf(
     SettingsRegistry.GithubSyncEnabled.key,
-    SettingsRegistry.KindleDeviceName.key,
+    SettingsRegistry.DeviceName.key,
     SettingsRegistry.GithubOwner.key,
     SettingsRegistry.GithubRepository.key,
     SettingsRegistry.GithubBranch.key,

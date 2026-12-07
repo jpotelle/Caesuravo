@@ -20,7 +20,7 @@ fun SettingsSnapshot.isGitHubSyncReady(): Boolean =
     githubSyncEnabled && gitHubSyncConfig()?.canBuildRepository() == true
 
 fun SettingsSnapshot.deviceLabelForSync(): String =
-    kindleDeviceName.trim().ifBlank { "Vayana Sync" }
+    deviceName.trim().ifBlank { "Vayana Sync" }
 
 fun SettingsSnapshot.gitHubSyncConfig(): GitHubSyncConfig? {
     val owner = githubOwner.trim()

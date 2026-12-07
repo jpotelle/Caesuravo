@@ -61,7 +61,7 @@ class VayanaApp : Application() {
         super.onCreate()
         // Reading sessions are stamped with this device's sync name, for per-device statistics.
         applicationScope.launch {
-            settingsRepository.snapshot.collect { localDeviceName.value = it.kindleDeviceName.trim().ifBlank { null } }
+            settingsRepository.snapshot.collect { localDeviceName.value = it.deviceName.trim().ifBlank { null } }
         }
         crashReporter.install()
         reminderScheduler.start()

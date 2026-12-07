@@ -24469,7 +24469,6 @@ SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getGithubRepository()Lc
 SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getGithubSyncEnabled()Lcom/vayana/core/datastore/settings/BooleanSetting;
 SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getGithubSyncPassphrase()Lcom/vayana/core/datastore/settings/StringSetting;
 SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getGithubToken()Lcom/vayana/core/datastore/settings/StringSetting;
-SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getKindleDeviceName()Lcom/vayana/core/datastore/settings/StringSetting;
 SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getLandscapeTwoColumnLayout()Lcom/vayana/core/datastore/settings/BooleanSetting;
 SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getLibraryViewMode()Lcom/vayana/core/datastore/settings/StringSetting;
 SPLcom/vayana/core/datastore/settings/SettingsRegistry;->getMotion()Lcom/vayana/core/datastore/settings/ChoiceSetting;

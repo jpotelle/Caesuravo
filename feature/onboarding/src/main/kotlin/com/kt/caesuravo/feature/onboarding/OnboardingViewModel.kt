@@ -52,7 +52,7 @@ class OnboardingViewModel @Inject constructor(
     private val connectionTester: GitHubConnectionTester,
 ) : ViewModel() {
     /** The phone's own model name ("Pixel 9"), a sensible start the reader can change. */
-    val suggestedDeviceName: String = Build.MODEL.orEmpty().trim().ifBlank { SettingsRegistry.KindleDeviceName.defaultValue }
+    val suggestedDeviceName: String = Build.MODEL.orEmpty().trim().ifBlank { SettingsRegistry.DeviceName.defaultValue }
 
     private val _syncStatus = MutableStateFlow<SyncSetupStatus>(SyncSetupStatus.Idle)
     val syncStatus: StateFlow<SyncSetupStatus> = _syncStatus
@@ -115,7 +115,7 @@ class OnboardingViewModel @Inject constructor(
     fun complete(deviceName: String, freshSync: FreshSyncConfig?) {
         viewModelScope.launch {
             syncJob?.join()
-            deviceName.trim().takeIf { it.isNotEmpty() }?.let { settingsRepository.update(SettingsRegistry.KindleDeviceName, it) }
+            deviceName.trim().takeIf { it.isNotEmpty() }?.let { settingsRepository.update(SettingsRegistry.DeviceName, it) }
             freshSync?.let { saveFreshSync(it) }
             settingsRepository.updateOnboardingCompleted(true)
         }

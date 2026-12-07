@@ -19,7 +19,7 @@ class PortableSettingsTest {
         assertTrue(SettingsRegistry.ReadAloudRate.key in PortableSettings.allowlist)
         assertTrue(SettingsRegistry.ReadAloudPitch.key in PortableSettings.allowlist)
 
-        assertFalse(SettingsRegistry.KindleDeviceName.key in PortableSettings.allowlist)
+        assertFalse(SettingsRegistry.DeviceName.key in PortableSettings.allowlist)
         assertFalse(SettingsRegistry.GithubSyncEnabled.key in PortableSettings.allowlist)
         assertFalse(SettingsRegistry.GithubOwner.key in PortableSettings.allowlist)
         assertFalse(SettingsRegistry.GithubRepository.key in PortableSettings.allowlist)

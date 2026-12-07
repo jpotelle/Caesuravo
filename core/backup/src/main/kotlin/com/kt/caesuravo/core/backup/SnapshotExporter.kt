@@ -59,7 +59,7 @@ class SnapshotExporter @Inject constructor(
         PortableSnapshot(
             formatVersion = CurrentPortableSnapshotVersion,
             exportedAt = System.currentTimeMillis(),
-            deviceLabel = allSettings[SettingsRegistry.KindleDeviceName.key].orEmpty().ifBlank { SettingsRegistry.KindleDeviceName.defaultValue },
+            deviceLabel = allSettings[SettingsRegistry.DeviceName.key].orEmpty().ifBlank { SettingsRegistry.DeviceName.defaultValue },
             books = books.map { it.toPortable() }.sortedBy { it.syncId },
             // Community quotes are most of the annotations and rarely change; they are read only when they did.
             annotations = (

@@ -951,8 +951,8 @@
     <string name="settings_reset_all_cancel">Abbrechen</string>
     <string name="settings_backup_subtitle">Sichere oder stelle Bücher, Notizen und Einstellungen in einer ZIP-Datei wieder her.</string>
     <string name="settings_backup_manual_title">Manuelle Sicherung</string>
-    <string name="settings_kindle_device_name_title">Gerätename</string>
-    <string name="settings_kindle_device_name_subtitle">Wird im Sync-Verlauf und bei Konflikten angezeigt, damit du deine Geräte unterscheiden kannst.</string>
+    <string name="settings_device_name_title">Gerätename</string>
+    <string name="settings_device_name_subtitle">Wird im Sync-Verlauf und bei Konflikten angezeigt, damit du deine Geräte unterscheiden kannst.</string>
     <string name="settings_backup_create">Sicherung erstellen</string>
     <string name="settings_backup_restore">Wiederherstellen</string>
     <string name="settings_backup_creating">Sicherung wird erstellt… Lass Caesuravo geöffnet.</string>
@@ -1462,7 +1462,7 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">wischen rand helligkeit warmes licht geste</string>
     <string name="settings_search_keywords_default_cover_source">standard cover quelle goodreads deins eigenes bücher bibliothek import</string>
     <string name="settings_search_keywords_landscape_two_column_layout">querformat zwei spalten layout breiter bildschirm tablet faltbar</string>
-    <string name="settings_search_keywords_kindle_device_name">gerät name bezeichnung smartphone tablet sync verlauf konflikte</string>
+    <string name="settings_search_keywords_device_name">gerät name bezeichnung smartphone tablet sync verlauf konflikte</string>
     <string name="settings_search_keywords_github_sync_enabled">github synchronisierung cloud aktivieren repository bücher notizen einstellungen</string>
     <string name="settings_search_keywords_github_owner">github inhaber benutzer organisation konto synchronisierung repository</string>
     <string name="settings_search_keywords_github_repository">github repository repo cloud synchronisierung bücher notizen einstellungen</string>

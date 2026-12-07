@@ -171,7 +171,7 @@ data class SettingsSnapshot(
     val homeLibrarySyncEnabled: Boolean = true,
     val finishedPercent: Int = 98,
     val landscapeTwoColumnLayout: Boolean = true,
-    val kindleDeviceName: String = "My Vayana",
+    val deviceName: String = "My Vayana",
     val githubSyncEnabled: Boolean = false,
     val backgroundFullSync: Boolean = true,
     val githubOwner: String = "",
@@ -893,11 +893,11 @@ object SettingsRegistry {
         subtitleRes = R.string.settings_landscape_two_column_subtitle,
         group = SettingsGroup.LIBRARY,
     )
-    val KindleDeviceName: StringSetting = StringSetting(
+    val DeviceName: StringSetting = StringSetting(
         key = "sync.kindle_device_name",
         defaultValue = "My Vayana",
-        titleRes = R.string.settings_kindle_device_name_title,
-        subtitleRes = R.string.settings_kindle_device_name_subtitle,
+        titleRes = R.string.settings_device_name_title,
+        subtitleRes = R.string.settings_device_name_subtitle,
         group = SettingsGroup.SYNC,
     )
     val GithubSyncEnabled: BooleanSetting = BooleanSetting(
@@ -1022,7 +1022,7 @@ object SettingsRegistry {
         YearlyBooksGoal,
         WeekStart,
         GithubSyncEnabled,
-        KindleDeviceName,
+        DeviceName,
         GithubOwner,
         GithubRepository,
         GithubBranch,

@@ -1359,7 +1359,7 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.DefaultCoverSource -> defaultCoverSource
     SettingsRegistry.HomeLibrarySync -> homeLibrarySyncEnabled
     SettingsRegistry.LandscapeTwoColumnLayout -> landscapeTwoColumnLayout
-    SettingsRegistry.KindleDeviceName -> kindleDeviceName
+    SettingsRegistry.DeviceName -> deviceName
     SettingsRegistry.GithubSyncEnabled -> githubSyncEnabled
     SettingsRegistry.BackgroundFullSync -> backgroundFullSync
     SettingsRegistry.GithubOwner -> githubOwner
@@ -1429,7 +1429,7 @@ private fun Setting<out Any>.searchTokens(resources: Resources): String {
         SettingsRegistry.ReaderEdgeSwipeLight -> R.string.settings_search_keywords_reader_edge_swipe_light
         SettingsRegistry.DefaultCoverSource -> R.string.settings_search_keywords_default_cover_source
         SettingsRegistry.LandscapeTwoColumnLayout -> R.string.settings_search_keywords_landscape_two_column_layout
-        SettingsRegistry.KindleDeviceName -> R.string.settings_search_keywords_kindle_device_name
+        SettingsRegistry.DeviceName -> R.string.settings_search_keywords_device_name
         SettingsRegistry.GithubSyncEnabled -> R.string.settings_search_keywords_github_sync_enabled
         SettingsRegistry.BackgroundFullSync -> R.string.settings_search_keywords_background_full_sync
         SettingsRegistry.GithubOwner -> R.string.settings_search_keywords_github_owner

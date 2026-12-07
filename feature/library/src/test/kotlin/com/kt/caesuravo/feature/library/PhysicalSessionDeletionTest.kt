@@ -45,15 +45,13 @@ class PhysicalSessionDeletionTest {
         assertFalse(sessions.deletePhysicalSession(book.id, "first"))
         assertEquals(120L, books.getById(book.id)!!.totalReadingSeconds)
     }
-    @Test fun deletedSessionCannotBeRestoredByCloudOrWatchRetry() = runBlocking {
+    @Test fun deletedSessionCannotBeRestoredByCloudRetry() = runBlocking {
         val book = books.insertOfflineBook("Paper", null, BookFormat.PHYSICAL, null, null, 100, 0)
         books.recordPhysicalReadingSession(book.id, "deleted", 1000, 61000, 60, 0, 20, 100)
         assertTrue(sessions.deletePhysicalSession(book.id, "deleted"))
         assertEquals(0L, books.getById(book.id)!!.totalReadingSeconds)
         assertEquals(ReadingSessionMergeResult.SKIPPED, sessions.mergeCloudSession(
             CloudReadingSessionRecord("deleted", book.syncId, 1000, 61000, 60, 0, 20)))
-        val companion = CompanionReadingRepository(db, db.bookDao(), db.readingSessionDao(), db.tombstoneDao())
-        assertEquals("reset", companion.importSession(book.syncId, "deleted", 1000, 61000, 60, 0, 20, 100, book.updatedAt))
         assertTrue(db.readingSessionDao().getAllForSync().isEmpty())
     }
     @Test fun wrongBookCannotDeleteAnotherBooksSession() = runBlocking {

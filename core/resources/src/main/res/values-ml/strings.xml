@@ -951,8 +951,8 @@
     <string name="settings_reset_all_cancel">റദ്ദാക്കുക</string>
     <string name="settings_backup_subtitle">നിങ്ങളുടെ പുസ്തകങ്ങളും കുറിപ്പുകളും ക്രമീകരണങ്ങളും ഒറ്റ ZIP-ൽ സൂക്ഷിക്കുകയോ വീണ്ടെടുക്കുകയോ ചെയ്യുക.</string>
     <string name="settings_backup_manual_title">കരുതൽപ്പകർപ്പ് സ്വയം എടുക്കുക</string>
-    <string name="settings_kindle_device_name_title">ഉപകരണത്തിന്റെ പേര്</string>
-    <string name="settings_kindle_device_name_subtitle">ഉപകരണങ്ങൾ തിരിച്ചറിയാൻ സമന്വയ ചരിത്രത്തിലും പൊരുത്തക്കേടുകളിലും കാണിക്കും.</string>
+    <string name="settings_device_name_title">ഉപകരണത്തിന്റെ പേര്</string>
+    <string name="settings_device_name_subtitle">ഉപകരണങ്ങൾ തിരിച്ചറിയാൻ സമന്വയ ചരിത്രത്തിലും പൊരുത്തക്കേടുകളിലും കാണിക്കും.</string>
     <string name="settings_backup_create">കരുതൽപ്പകർപ്പ് ഉണ്ടാക്കുക</string>
     <string name="settings_backup_restore">വീണ്ടെടുക്കുക</string>
     <string name="settings_backup_creating">കരുതൽപ്പകർപ്പ് ഉണ്ടാക്കുന്നു… Caesuravo തുറന്നുവയ്ക്കുക.</string>
@@ -1462,7 +1462,7 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">വിരലോടിക്കൽ അരിക് തെളിച്ചം ചൂടുള്ള വെളിച്ചം ആംഗ്യം</string>
     <string name="settings_search_keywords_default_cover_source">പുറംചട്ട കവർ ഉറവിടം goodreads നിങ്ങളുടേത് സ്വന്തം പുസ്തകശാല</string>
     <string name="settings_search_keywords_landscape_two_column_layout">കിടക്കുന്ന നില രണ്ട് നിര വിന്യാസം വീതി ടാബ്‌ലെറ്റ്</string>
-    <string name="settings_search_keywords_kindle_device_name">ഉപകരണം പേര് ഫോൺ ടാബ്‌ലെറ്റ് സമന്വയം ചരിത്രം പൊരുത്തക്കേട്</string>
+    <string name="settings_search_keywords_device_name">ഉപകരണം പേര് ഫോൺ ടാബ്‌ലെറ്റ് സമന്വയം ചരിത്രം പൊരുത്തക്കേട്</string>
     <string name="settings_search_keywords_github_sync_enabled">github സമന്വയം സിങ്ക് ക്ലൗഡ് ഓൺ കലവറ പുസ്തകങ്ങൾ കുറിപ്പുകൾ</string>
     <string name="settings_search_keywords_github_owner">github ഉടമ ഉപയോക്താവ് സ്ഥാപനം അക്കൗണ്ട് സമന്വയം കലവറ</string>
     <string name="settings_search_keywords_github_repository">github കലവറ repo ക്ലൗഡ് സമന്വയം പുസ്തകങ്ങൾ</string>

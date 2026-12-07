@@ -965,8 +965,8 @@
     <string name="settings_reset_all_cancel">Cancelar</string>
     <string name="settings_backup_subtitle">Salve ou restaure seus livros, notas e configurações em um único ZIP.</string>
     <string name="settings_backup_manual_title">Backup manual</string>
-    <string name="settings_kindle_device_name_title">Nome do dispositivo</string>
-    <string name="settings_kindle_device_name_subtitle">Aparece no histórico de sincronização e nos conflitos para você distinguir seus dispositivos.</string>
+    <string name="settings_device_name_title">Nome do dispositivo</string>
+    <string name="settings_device_name_subtitle">Aparece no histórico de sincronização e nos conflitos para você distinguir seus dispositivos.</string>
     <string name="settings_backup_create">Criar backup</string>
     <string name="settings_backup_restore">Restaurar</string>
     <string name="settings_backup_creating">Criando backup… Mantenha o Caesuravo aberto.</string>
@@ -1476,7 +1476,7 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">deslizar borda brilho luz quente gesto</string>
     <string name="settings_search_keywords_default_cover_source">capa padrão origem goodreads sua personalizada livros biblioteca importar</string>
     <string name="settings_search_keywords_landscape_two_column_layout">horizontal paisagem duas colunas layout tela larga tablet dobrável</string>
-    <string name="settings_search_keywords_kindle_device_name">dispositivo nome rótulo celular tablet sincronização histórico conflitos</string>
+    <string name="settings_search_keywords_device_name">dispositivo nome rótulo celular tablet sincronização histórico conflitos</string>
     <string name="settings_search_keywords_github_sync_enabled">github sincronização nuvem ativar repositório livros notas configurações</string>
     <string name="settings_search_keywords_github_owner">github proprietário usuário organização conta sincronização repositório</string>
     <string name="settings_search_keywords_github_repository">github repositório repo nuvem sincronização livros notas configurações</string>

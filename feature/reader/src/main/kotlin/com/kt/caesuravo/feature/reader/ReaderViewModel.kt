@@ -2166,7 +2166,7 @@ class ReaderViewModel @Inject constructor(
 }
 
 internal fun SettingsSnapshot.lookupWriterOrigin(): String =
-    kindleDeviceName.trim().ifBlank { "Vayana Sync" }
+    deviceName.trim().ifBlank { "Vayana Sync" }
 
 private val SettingsSnapshot.selectedImportedFont
     get() = readerCustomFontId?.let { selectedId -> readerImportedFonts.firstOrNull { it.id == selectedId } }

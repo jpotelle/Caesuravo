@@ -32,9 +32,16 @@ captures/
 *.apk
 *.aab
 
-# Kindle device-local sync credentials
+# Legacy KOReader connection credentials; keep local copies out of Git.
 vayana-connection.json
 vayana-connection.json.tmp
 
 # Local Claude design and work files
 /Claude outputs/
+ARCHITECTURAL_ANALYSIS.md
+CAESURAVO_NAMESPACE_REFACTOR_REPORT.md
+CAESURAVO_RENAMING_REPORT.md
+CAESURAVO_UNIT_TEST_BASELINE_REPORT.md
+CAESURAVO_WEAR_REMOVAL_REPORT.md
+NARRATA_PROVIDER_AUTHORITY_REPORT.md
+TECHNICAL_DEBT_ANALYSIS.md

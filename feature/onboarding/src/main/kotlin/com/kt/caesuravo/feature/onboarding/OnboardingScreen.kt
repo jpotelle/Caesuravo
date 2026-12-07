@@ -151,7 +151,7 @@ private fun OnboardingScreen(
                             OnboardingPage.DEVICE -> OutlinedTextField(
                                 value = deviceName,
                                 onValueChange = { deviceName = it.take(MaxDeviceNameChars) },
-                                label = { Text(stringResource(R.string.settings_kindle_device_name_title)) },
+                                label = { Text(stringResource(R.string.settings_device_name_title)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )

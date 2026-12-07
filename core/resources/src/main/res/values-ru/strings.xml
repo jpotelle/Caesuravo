@@ -979,8 +979,8 @@
     <string name="settings_reset_all_cancel">Отмена</string>
     <string name="settings_backup_subtitle">Сохраните или восстановите книги, заметки и настройки одним ZIP-файлом.</string>
     <string name="settings_backup_manual_title">Ручное копирование</string>
-    <string name="settings_kindle_device_name_title">Имя устройства</string>
-    <string name="settings_kindle_device_name_subtitle">Отображается в истории синхронизации и конфликтах, чтобы различать ваши устройства.</string>
+    <string name="settings_device_name_title">Имя устройства</string>
+    <string name="settings_device_name_subtitle">Отображается в истории синхронизации и конфликтах, чтобы различать ваши устройства.</string>
     <string name="settings_backup_create">Создать копию</string>
     <string name="settings_backup_restore">Восстановить</string>
     <string name="settings_backup_creating">Создание копии… Не закрывайте Caesuravo.</string>
@@ -1490,7 +1490,7 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">свайп край яркость тёплый свет жест</string>
     <string name="settings_search_keywords_default_cover_source">обложка по умолчанию источник goodreads ваша своя книги библиотека импорт</string>
     <string name="settings_search_keywords_landscape_two_column_layout">альбомная две колонки макет широкий экран планшет складной</string>
-    <string name="settings_search_keywords_kindle_device_name">устройство имя метка телефон планшет синхронизация история конфликты</string>
+    <string name="settings_search_keywords_device_name">устройство имя метка телефон планшет синхронизация история конфликты</string>
     <string name="settings_search_keywords_github_sync_enabled">github синхронизация облако включить репозиторий книги заметки настройки</string>
     <string name="settings_search_keywords_github_owner">github владелец пользователь организация аккаунт синхронизация репозиторий</string>
     <string name="settings_search_keywords_github_repository">github репозиторий repo облако синхронизация книги заметки настройки</string>

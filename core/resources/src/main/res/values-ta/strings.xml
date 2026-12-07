@@ -951,8 +951,8 @@
     <string name="settings_reset_all_cancel">ரத்துசெய்</string>
     <string name="settings_backup_subtitle">உங்கள் நூல்கள், குறிப்புகள், அமைப்புகளை ஒரே ZIP-இல் சேமியுங்கள் அல்லது மீட்டெடுங்கள்.</string>
     <string name="settings_backup_manual_title">கைமுறைக் காப்புப்பிரதி</string>
-    <string name="settings_kindle_device_name_title">சாதனப் பெயர்</string>
-    <string name="settings_kindle_device_name_subtitle">சாதனங்களை வேறுபடுத்த ஒத்திசைவு வரலாற்றிலும் முரண்பாடுகளிலும் காட்டப்படும்.</string>
+    <string name="settings_device_name_title">சாதனப் பெயர்</string>
+    <string name="settings_device_name_subtitle">சாதனங்களை வேறுபடுத்த ஒத்திசைவு வரலாற்றிலும் முரண்பாடுகளிலும் காட்டப்படும்.</string>
     <string name="settings_backup_create">காப்புப்பிரதி உருவாக்கு</string>
     <string name="settings_backup_restore">மீட்டெடு</string>
     <string name="settings_backup_creating">காப்புப்பிரதி உருவாகிறது… Caesuravo-வைத் திறந்தே வையுங்கள்.</string>
@@ -1462,7 +1462,7 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">தேய் ஓரம் ஒளிர்வு வெதுவெதுப்பான ஒளி சைகை</string>
     <string name="settings_search_keywords_default_cover_source">அட்டை இயல்பு மூலம் goodreads உங்களுடையது சொந்தம் நூலகம்</string>
     <string name="settings_search_keywords_landscape_two_column_layout">கிடைமட்டம் இரண்டு நெடுவரிசை அமைப்பு அகலத் திரை கைக்கணினி</string>
-    <string name="settings_search_keywords_kindle_device_name">சாதனம் பெயர் கைபேசி கைக்கணினி ஒத்திசைவு வரலாறு முரண்பாடு</string>
+    <string name="settings_search_keywords_device_name">சாதனம் பெயர் கைபேசி கைக்கணினி ஒத்திசைவு வரலாறு முரண்பாடு</string>
     <string name="settings_search_keywords_github_sync_enabled">github ஒத்திசைவு sync கிளவுட் இயக்கு களஞ்சியம் நூல்கள் குறிப்புகள்</string>
     <string name="settings_search_keywords_github_owner">github உரிமையாளர் பயனர் அமைப்பு கணக்கு ஒத்திசைவு களஞ்சியம்</string>
     <string name="settings_search_keywords_github_repository">github களஞ்சியம் repo கிளவுட் ஒத்திசைவு நூல்கள்</string>

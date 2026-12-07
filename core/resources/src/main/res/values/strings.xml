@@ -1157,8 +1157,8 @@
     <string name="settings_reset_all_cancel">Cancel</string>
     <string name="settings_backup_subtitle">Save or restore your books, notes, and settings in one ZIP.</string>
     <string name="settings_backup_manual_title">Manual backup</string>
-    <string name="settings_kindle_device_name_title">Device name</string>
-    <string name="settings_kindle_device_name_subtitle">Shown in sync history and conflicts so you can tell your devices apart.</string>
+    <string name="settings_device_name_title">Device name</string>
+    <string name="settings_device_name_subtitle">Shown in sync history and conflicts so you can tell your devices apart.</string>
     <string name="settings_backup_create">Create backup</string>
     <string name="settings_backup_restore">Restore</string>
     <string name="settings_backup_creating">Creating backup… Keep Caesuravo open.</string>
@@ -1721,7 +1721,7 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">swipe edge brightness warm light gesture</string>
     <string name="settings_search_keywords_default_cover_source">default cover source goodreads yours custom book covers library import</string>
     <string name="settings_search_keywords_landscape_two_column_layout">landscape two column layout wide screen tablet foldable</string>
-    <string name="settings_search_keywords_kindle_device_name">device name label phone tablet sync history conflicts</string>
+    <string name="settings_search_keywords_device_name">device name label phone tablet sync history conflicts</string>
     <string name="settings_search_keywords_github_sync_enabled">github sync cloud enable repository books notes settings</string>
     <string name="settings_search_keywords_github_owner">github owner username organization account sync repository</string>
     <string name="settings_search_keywords_github_repository">github repository repo cloud sync books notes settings</string>

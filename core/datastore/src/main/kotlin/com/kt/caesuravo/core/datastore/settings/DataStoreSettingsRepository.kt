@@ -259,7 +259,7 @@ internal fun Preferences.toSnapshot(): SettingsSnapshot {
         homeLibrarySyncEnabled = read(SettingsRegistry.HomeLibrarySync),
         finishedPercent = read(SettingsRegistry.FinishedPercent),
         landscapeTwoColumnLayout = read(SettingsRegistry.LandscapeTwoColumnLayout),
-        kindleDeviceName = read(SettingsRegistry.KindleDeviceName),
+        deviceName = read(SettingsRegistry.DeviceName),
         githubSyncEnabled = read(SettingsRegistry.GithubSyncEnabled),
         backgroundFullSync = read(SettingsRegistry.BackgroundFullSync),
         githubOwner = read(SettingsRegistry.GithubOwner),
