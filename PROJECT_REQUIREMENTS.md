@@ -320,7 +320,7 @@ Remove the following inherited features in controlled, independently tested chan
   user-initiated online dictionary lookup remains permitted; retain offline dictionary support.
 - Reading and borrowed-book reminder notifications and their scheduling.
 - Non-English application UI translations (the application interface is English-only regardless of the Android system language; retain foreign-language book content, metadata, dictionaries, OCR, translation and narration).
-- 32-bit ARM support, subject to verification of the supported device and native library architecture matrix.
+- 32-bit ARM and 32-bit x86 Android support.
 
 Retain notes, annotations, bookmarks, reading statistics, local backups, Project Gutenberg, OPDS, embedded book metadata, all existing book-format conversion capabilities, PDF and OCR. Do not remove shared code or dependencies merely because an excluded feature uses them.
 

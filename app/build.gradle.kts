@@ -38,22 +38,20 @@ android {
     }
 
     // One APK per CPU type, so a phone downloads only its own native code (text recognition's engine is ~7.5 MB of
-    // it per type), plus a universal APK for anyone unsure which to take. ARM phones and tablets, and 64-bit x86
-    // (emulators, Chromebooks); 32-bit x86 Android devices are gone (its copy of ML Kit's native code was 1.3 MB).
+    // it per type), plus a universal APK for anyone unsure which to take. ARM64 phones/tablets and x86-64
+    // emulators/Chromebooks are supported.
     // The APKs share a version code: they are installed from GitHub, not Google Play, and any of them updates any.
     splits {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            include("arm64-v8a", "x86_64")
             isUniversalApk = true
         }
     }
-    // ... and nothing for 32-bit x86, not even in the universal APK (the split list above doesn't reach it, and
-    // ndk.abiFilters can't be combined with splits)
     packaging {
         jniLibs {
-            excludes += "lib/x86/**"
+            excludes += listOf("lib/armeabi-v7a/**", "lib/x86/**")
         }
     }
 

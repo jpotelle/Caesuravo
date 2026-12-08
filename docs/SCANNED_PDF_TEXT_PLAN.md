@@ -29,8 +29,8 @@ Tesseract 5.5, pages rendered at 300 dpi, one core of a desktop PC:
 
 - Times include drawing the page. The text matches the desktop trial word for word.
 - Engine start-up is 40–50 ms (`mal`), 135–190 ms (`Malayalam`).
-- APK: +7.6 MB of native libraries per ABI (`libtesseract` 4.2, `libleptonica` 2.9, `libjpeg`, `libpngx`), +19 MB
-  for the universal APK with three ABIs. All four are 16 KB page-aligned (`zipalign -c -P 16` passes; LOAD segments
+- APK: +7.6 MB of native libraries per supported ABI (`libtesseract` 4.2, `libleptonica` 2.9, `libjpeg`, `libpngx`), +19 MB
+  for the universal APK with the supported ABIs. All four are 16 KB page-aligned (`zipalign -c -P 16` passes; LOAD segments
   aligned to 0x4000).
 - Trigger (debug builds): `adb shell am broadcast -n com.kt.caesuravo.app/.debug.OcrSpikeReceiver --es pdf <path>
   --es pages 10,12 [--es lang mal] [--ei threads 2]`, models in `files/ocr-models/tessdata/`; logs under `OcrSpike`.
@@ -65,7 +65,7 @@ Tesseract 5.5, pages rendered at 300 dpi, one core of a desktop PC:
   Malayalam-only. The APK carries only the engine (~7.5 MB of native code per ABI).
 - Downloaded on first use, not bundled: `mal` (fast) by default for Malayalam books, the `Malayalam` script model as
   an option for books mixing English, `eng` (fast) for English scans. Language from the book's metadata, else the
-  app language, changeable before starting.
+  book metadata, changeable before starting.
 - From `raw.githubusercontent.com/tesseract-ocr/tessdata_fast` over HTTPS, checked against SHA-256 values pinned in
   the app, stored in `filesDir/ocr-models/`. Recorded in Data usage like other downloads. Wi-Fi only unless the
   person says otherwise; size shown before downloading.
@@ -150,5 +150,5 @@ Total: about 4–5 days of work.
 - **Highlights depend on the recognised text.** Re-running recognition (another model) changes the text layer, and
   highlights made on it may no longer resolve. v1: keep the first result; offer re-running only with a warning that
   marks on that book may be lost.
-- **APK size.** Native libraries for three ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`); measure in phase 1.
+- **APK size.** Native libraries for the supported ABIs (`arm64-v8a`, `x86_64`); measure in phase 1.
 - **Other scripts.** Tamil, Hindi etc. work the same way with their models; only Malayalam and English are tested.
