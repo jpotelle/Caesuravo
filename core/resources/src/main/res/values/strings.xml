@@ -1003,7 +1003,7 @@
     <string name="privacy_leaves_goodreads">Goodreads</string>
     <string name="privacy_leaves_goodreads_detail">Only when you fetch or import a book: its title and author, or the pages you open.</string>
     <string name="privacy_leaves_wikimedia">Wikipedia and Wiktionary</string>
-    <string name="privacy_leaves_wikimedia_detail">Only words you look up online. Offline dictionary lookups stay on the phone.</string>
+    <string name="privacy_leaves_wikimedia_detail">Only words you explicitly choose to look up online. Offline dictionary lookups stay on the phone.</string>
     <string name="privacy_leaves_catalogs">Project Gutenberg and online catalogs</string>
     <string name="privacy_leaves_catalogs_detail">Catalog browsing and downloads from Gutenberg and the catalog servers you add. Local servers may use plain HTTP.</string>
     <string name="privacy_leaves_apps">Other apps and your watch</string>
@@ -1703,7 +1703,7 @@
     <string name="reader_translate_unavailable">No translation app found. Install Google Translate to translate text.</string>
     <string name="define_action_label">Define</string>
     <string name="define_nothing">Select a word or a short phrase to define it.</string>
-    <string name="define_pack_missing">Caesuravo’s offline dictionary isn’t installed yet: look up any word in a book to add it. Look this up online instead:</string>
+    <string name="define_pack_missing">Caesuravo’s offline dictionary isn’t installed yet: install one for local lookup, or explicitly choose an online lookup instead:</string>
     <string name="define_close">Close</string>
     <string name="reader_pronunciation_title">Pronunciations for this book</string>
     <string name="reader_pronunciation_description">Correct a name or phrase by writing how it should sound. Corrections are saved on this device. Tap a correction to edit it.</string>

@@ -192,6 +192,29 @@ Retain a usable visual ebook reader, not merely a text-to-speech controller.
 
 Visual navigation and listening navigation must cooperate without conflating their persisted positions. The user must be able to return to the library, visual reader, or relevant passage without inadvertently restarting narration.
 
+### 8.1 Dictionary lookup and spoken dictionary access
+
+- Offline dictionary lookup is the preferred lookup method.
+- Online dictionary lookup is available only after explicit user initiation; an unsuccessful
+  offline lookup must not automatically fall back to an online service.
+- The application must provide spoken pronunciation of a selected word.
+- The application must provide on-demand narration of dictionary definitions.
+- Narration of usage examples is optional for the user.
+- Allow navigation between multiple definitions and senses.
+- Provide accessible pronunciation, playback and dismissal controls.
+- Use the configured text-to-speech engine with an appropriate dictionary language and voice.
+- Support playback through device speakers and connected headphones.
+- If a dictionary is opened during a listening session, suspend book narration while the
+  dictionary is active.
+- Preserve the exact book narration position while accessing a dictionary.
+- Dictionary narration must never modify current or furthest book narration positions.
+- Dismissing the dictionary returns to the previous reading context without automatically
+  resuming book narration.
+- Book narration resumes only after explicit user action.
+
+Spoken dictionary functionality is a required feature for the upcoming narration development
+phase. It is not implemented by the current requirements update.
+
 ## 9. Book formats, conversion, and OCR
 
 Do not remove inherited book-format support, conversion modules, PDF support, or OCR during current scope reduction. Actual format support must be audited before claiming support for particular formats or adding new ones.
@@ -293,7 +316,8 @@ Remove the following inherited features in controlled, independently tested chan
 - Home-screen widgets.
 - GitHub-based cloud synchronization (retain GitHub as the development repository).
 - Unsolicited online cover and metadata enrichment or retrieval. Explicitly user-initiated Goodreads and cover-image searches, and metadata or covers returned by an explicitly opened supported catalog, remain permitted.
-- Online dictionary services (retain offline dictionary support).
+- Automatic online dictionary fallback or background dictionary requests. Explicitly
+  user-initiated online dictionary lookup remains permitted; retain offline dictionary support.
 - Reading reminders.
 - Non-English application UI translations (retain foreign-language book content and narration).
 - 32-bit ARM support, subject to verification of the supported device and native library architecture matrix.
