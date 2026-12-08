@@ -183,7 +183,7 @@ internal fun BulkBooksDialog(books: List<Book>, shelves: List<Shelf>, onAction: 
                 OutlinedTextField(tags, { tags = it.take(1024) }, enabled = !busy, label = { Text(stringResource(R.string.tools_add_tags)) }, supportingText = { Text(stringResource(R.string.tools_tags_hint)) })
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     TextButton(enabled = activeSelected.isNotEmpty() && tags.isNotBlank() && !busy, onClick = { run(BulkLibraryAction.AddTags(tags)) }) { Text(stringResource(R.string.tools_add_tags)) }
-                    TextButton(enabled = activeSelected.isNotEmpty() && !busy, onClick = { onPrepare(activeSelected) }) { Text(stringResource(R.string.tools_download_selected)) }
+                    TextButton(enabled = activeSelected.isNotEmpty() && !busy, onClick = { onPrepare(activeSelected) }) { Text(stringResource(R.string.tools_recognize_selected_pdfs)) }
                 }
                 TextButton(enabled = !busy, onClick = { onPrepare(activeSelected) }) { Text(stringResource(R.string.offline_prepare_title)) }
             }

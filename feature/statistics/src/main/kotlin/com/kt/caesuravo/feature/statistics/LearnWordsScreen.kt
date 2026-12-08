@@ -167,7 +167,7 @@ private fun LearnWordsHeader(summary: LearnWordsSummary, onHideKnownChange: (Boo
                 label = { Text(stringResource(R.string.learn_words_hide_known, summary.hiddenKnownCount)) },
             )
             Text(
-                text = stringResource(R.string.learn_words_sync_support),
+                text = stringResource(R.string.learn_words_library_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.End,

@@ -113,7 +113,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import com.kt.caesuravo.core.designsystem.component.cloudSyncStatusText
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -236,7 +235,6 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
     val settings by viewModel.effectiveSettings.collectAsStateWithLifecycle()
     val usingCustomStyle by viewModel.usingCustomStyle.collectAsStateWithLifecycle()
     val dictionaryLookup by viewModel.dictionaryLookup.collectAsStateWithLifecycle()
-    val readingPositionPrompt by viewModel.readingPositionPrompt.collectAsStateWithLifecycle()
     val recentLookups by viewModel.recentLookups.collectAsStateWithLifecycle()
     val searchResults by viewModel.searchResults.collectAsStateWithLifecycle()
     val activeReadingSessionSeconds = viewModel.activeReadingSessionSeconds
@@ -319,7 +317,6 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
 
     // Routine auto-sync fires every few page turns; a snackbar per run interrupts reading (and on E-Ink
     // costs a full-screen refresh), so the outcome shows as a standing dot beside the clock instead.
-    val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
     val footnote by viewModel.footnote.collectAsStateWithLifecycle()
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
@@ -335,12 +332,10 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
                 modifier = Modifier.weight(if (notesSidePanelVisible) ReaderPaneWeight else 1f).fillMaxHeight(),
                 uiState = uiState,
                 settings = settings,
-                syncStatus = syncStatus,
                 usingCustomStyle = usingCustomStyle,
                 onUseCustomStyleChange = viewModel::setUseCustomStyle,
                 onSaveJournal = viewModel::saveJournalEntry,
                 dictionaryLookup = dictionaryLookup,
-                readingPositionPrompt = readingPositionPrompt,
                 recentLookups = recentLookups,
                 searchResults = searchResults,
                 onSearchQueryChange = viewModel::search,
@@ -350,8 +345,6 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
                 onLookupOnline = viewModel::lookupOnline,
                 onSaveLookupAsNote = viewModel::saveLookupAsNote,
                 onSaveLookupAsVocabulary = viewModel::saveLookupAsVocabularyCard,
-                onAcceptReadingPositionPrompt = viewModel::acceptReadingPositionPrompt,
-                onDismissReadingPositionPrompt = viewModel::dismissReadingPositionPrompt,
                 engineGeneration = engineGeneration,
                 readerControlsRequest = readerControlsRequest,
                 readingInfoRequest = readingInfoRequest,
@@ -462,12 +455,10 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
         modifier = Modifier.fillMaxSize(),
         uiState = uiState,
         settings = settings,
-        syncStatus = syncStatus,
         usingCustomStyle = usingCustomStyle,
         onUseCustomStyleChange = viewModel::setUseCustomStyle,
         onSaveJournal = viewModel::saveJournalEntry,
         dictionaryLookup = dictionaryLookup,
-        readingPositionPrompt = readingPositionPrompt,
         recentLookups = recentLookups,
         searchResults = searchResults,
         onSearchQueryChange = viewModel::search,
@@ -477,8 +468,6 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
         onLookupOnline = viewModel::lookupOnline,
         onSaveLookupAsNote = viewModel::saveLookupAsNote,
         onSaveLookupAsVocabulary = viewModel::saveLookupAsVocabularyCard,
-        onAcceptReadingPositionPrompt = viewModel::acceptReadingPositionPrompt,
-        onDismissReadingPositionPrompt = viewModel::dismissReadingPositionPrompt,
         engineGeneration = engineGeneration,
         readerControlsRequest = readerControlsRequest,
         readingInfoRequest = readingInfoRequest,
@@ -828,7 +817,6 @@ private fun ReaderScreen(
     modifier: Modifier = Modifier,
     uiState: ReaderUiState,
     settings: SettingsSnapshot,
-    syncStatus: ReaderSyncStatus,
     usingCustomStyle: Boolean,
     onUseCustomStyleChange: (Boolean) -> Unit,
     onSaveJournal: suspend (String) -> Unit,
@@ -842,9 +830,6 @@ private fun ReaderScreen(
     onLookupOnline: (OnlineDictionarySource) -> Unit,
     onSaveLookupAsNote: (DictionaryEntry) -> Unit,
     onSaveLookupAsVocabulary: (DictionaryEntry) -> Unit,
-    readingPositionPrompt: ReadingPositionPrompt?,
-    onAcceptReadingPositionPrompt: () -> Unit,
-    onDismissReadingPositionPrompt: () -> Unit,
     engineGeneration: Int,
     readerControlsRequest: Long,
     readingInfoRequest: Long,
@@ -1398,7 +1383,6 @@ private fun ReaderScreen(
                 modifier = Modifier.align(Alignment.TopCenter),
                 isEink = isEink,
                 pageKey = currentLocatorCfi,
-                syncStatus = syncStatus,
                 headerGap = headerGap,
             )
             ReaderSessionHeader(
@@ -1764,14 +1748,6 @@ private fun ReaderScreen(
         )
     }
 
-    if (readingPositionPrompt != null) {
-        ReadingPositionPromptDialog(
-            prompt = readingPositionPrompt,
-            onGoToRecentLocation = onAcceptReadingPositionPrompt,
-            onStayHere = onDismissReadingPositionPrompt,
-        )
-    }
-
     footnote?.let {
         FootnoteDialog(footnote = it, onDismiss = onDismissFootnote, onGoToNote = onOpenFootnote)
     }
@@ -1795,7 +1771,6 @@ private fun ReaderClockHeader(
     isEink: Boolean,
     /** Changes with every page turn; on E-Ink the clock only catches up then. */
     pageKey: Any?,
-    syncStatus: ReaderSyncStatus,
     headerGap: Dp = readerHeaderTopPadding,
 ) {
     // The clock ticks here rather than in the reader: its state lives in this small header, so each tick recomposes
@@ -1828,56 +1803,7 @@ private fun ReaderClockHeader(
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs),
         ) {
-            ReaderSyncStatusDot(syncStatus = syncStatus)
             Text(text = clockText, style = MaterialTheme.typography.labelMedium)
-        }
-    }
-}
-
-/**
- * The reader's whole sync UI: one dot beside the clock.
- *
- * On a colour display the three states are hues - syncing red, settled green, needs-attention amber. The E-Ink
- * profile has no hue to spend and renders greys too close together to tell apart at this size, so it separates
- * the same three states by *fill* against the single ink colour: an empty ring while a sync is in flight, a
- * solid dot once it lands, and a ring around a centre dot when it needs attention. [ReaderSyncStatus.Idle]
- * draws nothing at all, keeping the header clean when sync is switched off.
- */
-@Composable
-private fun ReaderSyncStatusDot(syncStatus: ReaderSyncStatus, modifier: Modifier = Modifier) {
-    if (syncStatus is ReaderSyncStatus.Idle) return
-    val isEink = LocalDisplayProfile.current == DisplayProfile.E_INK
-    val description = stringResource(
-        when (syncStatus) {
-            ReaderSyncStatus.Syncing -> R.string.reader_sync_dot_syncing
-            ReaderSyncStatus.Synced -> R.string.reader_sync_dot_synced
-            else -> R.string.reader_sync_dot_failed
-        },
-    )
-    val ink = MaterialTheme.colorScheme.onSurface
-    val color = when {
-        LocalDisplayProfile.current.isMonochrome(LocalEinkPalette.current) -> ink
-        syncStatus is ReaderSyncStatus.Syncing -> Palette.SyncActive
-        syncStatus is ReaderSyncStatus.Synced -> Palette.SyncSettled
-        else -> Palette.SyncWarning
-    }
-    Canvas(
-        modifier = modifier
-            .size(if (isEink) ReaderSyncDotEinkSize else ReaderSyncDotSize)
-            .semantics { contentDescription = description },
-    ) {
-        val radius = size.minDimension / 2f
-        val stroke = size.minDimension * ReaderSyncDotStrokeFraction
-        when {
-            // Colour displays carry the state in the hue, so every state is the same solid dot.
-            !isEink -> drawCircle(color = color, radius = radius)
-            syncStatus is ReaderSyncStatus.Syncing ->
-                drawCircle(color = color, radius = radius - stroke / 2f, style = Stroke(width = stroke))
-            syncStatus is ReaderSyncStatus.Synced -> drawCircle(color = color, radius = radius)
-            else -> {
-                drawCircle(color = color, radius = radius - stroke / 2f, style = Stroke(width = stroke))
-                drawCircle(color = color, radius = radius * ReaderSyncDotCoreFraction)
-            }
         }
     }
 }
@@ -2197,53 +2123,6 @@ private fun NoteDialog(initialNote: String = "", onDismiss: () -> Unit, onConfir
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.settings_reset_all_cancel))
-            }
-        },
-    )
-}
-
-@Composable
-private fun ReadingPositionPromptDialog(
-    prompt: ReadingPositionPrompt,
-    onGoToRecentLocation: () -> Unit,
-    onStayHere: () -> Unit,
-) {
-    val recentLocation = prompt.targetPage?.let { page ->
-        stringResource(R.string.reader_reading_position_page, page)
-    } ?: stringResource(R.string.reader_progress_percent, (prompt.targetProgress * 100).roundToInt())
-    val currentLocation = prompt.currentPage?.let { page ->
-        stringResource(R.string.reader_reading_position_page, page)
-    } ?: stringResource(R.string.reader_progress_percent, (prompt.currentProgress * 100).roundToInt())
-    val syncStatus = cloudSyncStatusText(prompt.syncedAt, prompt.syncedDeviceLabel)
-
-    AlertDialog(
-        onDismissRequest = onStayHere,
-        title = { Text(stringResource(R.string.reader_reading_position_prompt_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Text(
-                    text = stringResource(
-                        R.string.reader_reading_position_prompt_body,
-                        recentLocation,
-                        currentLocation,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    text = syncStatus,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = onGoToRecentLocation) {
-                Text(stringResource(R.string.reader_reading_position_prompt_go))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onStayHere) {
-                Text(stringResource(R.string.reader_reading_position_prompt_stay))
             }
         },
     )
@@ -3573,12 +3452,6 @@ internal fun shouldShowReaderSettingsFooterButton(
 
 internal fun needsNotificationPermission(sdkInt: Int, permissionGranted: Boolean): Boolean =
     sdkInt >= 33 && !permissionGranted
-private val ReaderSyncDotSize = Sizes.syncDot
-
-private val ReaderSyncDotEinkSize = Sizes.syncDotEink
-private const val ReaderSyncDotStrokeFraction = 0.22f
-private const val ReaderSyncDotCoreFraction = 0.34f
-
 private const val EinkFlashDurationMillis = 120L
 
 /** Entries kept above the current chapter when the contents list opens scrolled to it. */

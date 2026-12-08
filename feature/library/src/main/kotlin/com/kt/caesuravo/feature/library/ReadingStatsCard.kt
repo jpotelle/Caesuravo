@@ -44,8 +44,8 @@ import com.kt.caesuravo.core.resources.R
 import kotlin.math.roundToInt
 
 /**
- * Where the reader is with a started book: a heading ([action], reading-progress sync, at its end), the progress bar
- * while still reading, then four equal tiles - start and last read (or finish) dates, time spent and days taken. The
+ * Where the reader is with a started book: a heading, progress bar while still reading, then four equal tiles - start
+ * and last read (or finish) dates, time spent and days taken. The
  * date tiles open a date picker when [onEditStarted] / [onEditFinished] are set.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -54,7 +54,6 @@ internal fun ReadingStatsCard(
     book: Book,
     finished: Boolean,
     modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
     /** Set to let the reader correct the start date; the Started tile then opens it. */
     onEditStarted: (() -> Unit)? = null,
     /** As [onEditStarted], for the finish date of a finished book. */
@@ -131,7 +130,6 @@ internal fun ReadingStatsCard(
             stringResource(R.string.library_progress_value, (book.readingPercent * 100).roundToInt())
         },
         modifier = modifier,
-        action = action,
     ) {
         if (!finished) {
             VayanaLinearWavyProgressIndicator(

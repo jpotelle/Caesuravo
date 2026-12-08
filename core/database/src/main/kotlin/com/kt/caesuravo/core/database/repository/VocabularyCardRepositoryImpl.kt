@@ -2,8 +2,6 @@ package com.kt.caesuravo.core.database.repository
 
 import androidx.room.withTransaction
 import com.kt.caesuravo.core.database.VayanaDatabase
-import com.kt.caesuravo.core.database.dao.BookAliasDao
-import com.kt.caesuravo.core.database.dao.BookDao
 import com.kt.caesuravo.core.database.dao.TombstoneDao
 import com.kt.caesuravo.core.database.dao.VocabularyCardDao
 import com.kt.caesuravo.core.database.entity.TombstoneEntity
@@ -16,8 +14,6 @@ import kotlinx.coroutines.flow.map
 class VocabularyCardRepositoryImpl @Inject constructor(
     private val database: VayanaDatabase,
     private val vocabularyCardDao: VocabularyCardDao,
-    private val bookDao: BookDao,
-    private val bookAliasDao: BookAliasDao,
     private val tombstoneDao: TombstoneDao,
 ) : VocabularyCardRepository {
 
@@ -79,57 +75,7 @@ class VocabularyCardRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun mergeCloudCard(record: CloudVocabularyCardRecord): VocabularyCardMergeResult = database.withTransaction {
-        if (record.syncId.isBlank() || record.word.isBlank() || record.definition.isBlank() || record.createdAt <= 0L) {
-            return@withTransaction VocabularyCardMergeResult.SKIPPED
-        }
-        val existing = vocabularyCardDao.findBySyncId(record.syncId)
-        val tombstone = tombstoneDao.findBySyncId(record.syncId)
-        val remoteVersion = record.lastReviewedAt ?: record.createdAt
-        val existingVersion = existing?.let { it.lastReviewedAt ?: it.createdAt }
-        if (tombstone != null && tombstoneDao.supersedes(tombstone, remoteVersion, existingVersion)) {
-            return@withTransaction VocabularyCardMergeResult.SKIPPED
-        }
-        val localBookId = record.bookSyncId?.let { bookDao.findActiveBySyncIdOrAlias(it, bookAliasDao)?.id }
-        if (existing == null) {
-            vocabularyCardDao.insert(
-                VocabularyCardEntity(
-                    syncId = record.syncId,
-                    word = record.word,
-                    definition = record.definition,
-                    sentence = record.sentence,
-                    bookId = localBookId,
-                    bookTitle = record.bookTitle,
-                    createdAt = record.createdAt,
-                    lastReviewedAt = record.lastReviewedAt,
-                    known = record.known,
-                    dueAt = record.dueAt,
-                    intervalDays = record.intervalDays,
-                    easeFactor = record.easeFactor,
-                    repetitions = record.repetitions,
-                ),
-            )
-            return@withTransaction VocabularyCardMergeResult.CREATED
-        }
-        val localVersion = existing.lastReviewedAt ?: existing.createdAt
-        if (remoteVersion <= localVersion) return@withTransaction VocabularyCardMergeResult.SKIPPED
-        vocabularyCardDao.update(
-            existing.copy(
-                word = record.word,
-                definition = record.definition,
-                sentence = record.sentence,
-                bookId = localBookId ?: existing.bookId,
-                bookTitle = record.bookTitle ?: existing.bookTitle,
-                lastReviewedAt = record.lastReviewedAt,
-                known = record.known,
-                dueAt = record.dueAt,
-                intervalDays = record.intervalDays,
-                easeFactor = record.easeFactor,
-                repetitions = record.repetitions,
-            ),
-        )
-        VocabularyCardMergeResult.UPDATED
-    }
+
 }
 
 private fun VocabularyCardEntity.toDomain(): VocabularyCard = VocabularyCard(

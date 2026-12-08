@@ -6,8 +6,6 @@ import com.kt.caesuravo.core.database.model.BookFileAvailability
 import com.kt.caesuravo.core.database.model.BookFormat
 import com.kt.caesuravo.core.database.model.PhysicalBookOwnership
 import com.kt.caesuravo.core.database.repository.BookRepositoryImpl
-import com.kt.caesuravo.core.database.repository.CloudBookMergeResult
-import com.kt.caesuravo.core.database.repository.CloudBookRecord
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -93,7 +91,6 @@ class OfflineBookRepositoryTest {
             tombstoneDao = database.tombstoneDao(),
             readingSessionDao = database.readingSessionDao(),
             vocabularyCardDao = database.vocabularyCardDao(),
-            pendingCloudDeletionDao = database.pendingCloudDeletionDao(),
         )
     }
 
@@ -107,7 +104,7 @@ class OfflineBookRepositoryTest {
         val book = repository.insertOfflineBook("Paper", null, BookFormat.PHYSICAL, null, null)
         val other = repository.insertOfflineBook("Other", null, BookFormat.PHYSICAL, null, null)
         val sessions = com.kt.caesuravo.core.database.repository.ReadingSessionRepositoryImpl(
-            database, database.readingSessionDao(), database.bookDao(), database.bookAliasDao(), database.tombstoneDao())
+            database, database.readingSessionDao(), database.bookDao(), database.tombstoneDao())
         assertEquals(0L, sessions.observePhysicalSummary(book.id).first().sessionCount)
         assertEquals(0L, sessions.observePhysicalSummary(book.id).first().averageSeconds)
         val dao = database.readingSessionDao()
@@ -143,7 +140,7 @@ class OfflineBookRepositoryTest {
         assertTrue(reading.lastReadAt != null)
         assertEquals(0L, reading.totalReadingSeconds)
         assertEquals(0f, reading.readingPercent)
-        assertTrue(database.readingSessionDao().getAllForSync().isEmpty())
+        assertTrue(database.readingSessionDao().getAllRows().isEmpty())
         repository.recordPhysicalReadingSession(book.id, "logged", 1000, 61000, 60, 0, 20, 200)
         repository.markPhysicalBookReading(book.id)
         assertEquals(60L, repository.getById(book.id)!!.totalReadingSeconds)
@@ -191,7 +188,7 @@ class OfflineBookRepositoryTest {
         assertEquals(600L, saved.totalReadingSeconds)
         assertEquals(0.25f, saved.readingPercent)
         assertEquals(maxOf(priorLastRead, 601000L), saved.lastReadAt)
-        val logs = database.readingSessionDao().getAllForSync()
+        val logs = database.readingSessionDao().getAllRows()
         assertEquals(1, logs.size)
         assertEquals(40, logs.single().startPage)
         assertEquals(50, logs.single().endPage)
@@ -207,7 +204,7 @@ class OfflineBookRepositoryTest {
             repository.recordPhysicalReadingSession(book.id, "bad-session", 1000, 61000, 60, 10, 101, null)
         }
         assertEquals(0L, repository.getById(book.id)!!.totalReadingSeconds)
-        assertTrue(database.readingSessionDao().getAllForSync().isEmpty())
+        assertTrue(database.readingSessionDao().getAllRows().isEmpty())
     }
 
     @Test
@@ -227,7 +224,7 @@ class OfflineBookRepositoryTest {
         restored.save(20, 100)
         retry.save(20, 100)
         assertEquals(60L, repository.getById(book.id)!!.totalReadingSeconds)
-        assertEquals(1, database.readingSessionDao().getAllForSync().size)
+        assertEquals(1, database.readingSessionDao().getAllRows().size)
         assertNull(PhysicalReadingTimerController(context, repository).session.value)
     }
 
@@ -305,7 +302,7 @@ class OfflineBookRepositoryTest {
         assertEquals(560000L, saved.lastReadAt)
         assertEquals(560000L, saved.finishedReadingAt)
         assertEquals(1000L, saved.startedReadingAt)
-        assertEquals(2, database.readingSessionDao().getAllForSync().size)
+        assertEquals(2, database.readingSessionDao().getAllRows().size)
     }
 
     @Test
@@ -318,7 +315,7 @@ class OfflineBookRepositoryTest {
             repository.recordPhysicalReadingSession(book.id, "bad-start", 62000, 122000, 60, 101, 30, null)
         }
         assertEquals(60L, repository.getById(book.id)!!.totalReadingSeconds)
-        assertEquals(1, database.readingSessionDao().getAllForSync().size)
+        assertEquals(1, database.readingSessionDao().getAllRows().size)
     }
 
     @Test
@@ -341,8 +338,7 @@ class OfflineBookRepositoryTest {
 
     @Test
     fun projectedNoteMembershipMatchesFullAnnotationsIncludingWhitespaceAndDeletion() = runBlocking {
-        val notes = com.kt.caesuravo.core.database.repository.AnnotationRepositoryImpl(database, database.annotationDao(),
-            database.bookDao(), database.bookAliasDao(), database.tombstoneDao())
+        val notes = com.kt.caesuravo.core.database.repository.AnnotationRepositoryImpl(database, database.annotationDao(), database.tombstoneDao())
         val types = com.kt.caesuravo.core.database.model.AnnotationType.entries
         val blanks = listOf<String?>(null, "", " \t\n\u00a0\u2003\u202f\u3000", "personal note")
         val locators = listOf("quote:1", "goodreads-quote:1", "Quote:1", "epubcfi(/6/2)")
@@ -366,13 +362,12 @@ class OfflineBookRepositoryTest {
     @Test
     fun journalNotesPersistWithoutSelectedTextAndKeepStableSyncIdentity() = runBlocking {
         val book = repository.insertOfflineBook("Dune", null, BookFormat.PHYSICAL, null, null)
-        val notes = com.kt.caesuravo.core.database.repository.AnnotationRepositoryImpl(database, database.annotationDao(),
-            database.bookDao(), database.bookAliasDao(), database.tombstoneDao())
+        val notes = com.kt.caesuravo.core.database.repository.AnnotationRepositoryImpl(database, database.annotationDao(), database.tombstoneDao())
         val entry = notes.create(book.id, com.kt.caesuravo.core.database.model.AnnotationType.NOTE, "journal",
             "epubcfi(/6/2)", "Chapter one", "chapter.xhtml", "", "Stopped after the revelation. #reflection")
         assertEquals(entry, notes.observeForBook(book.id).first().single())
         assertTrue(entry.syncId.isNotBlank())
-        val synced = database.annotationDao().getAllForSync().single()
+        val synced = database.annotationDao().getAllRows().single()
         assertEquals("journal", synced.colorKey)
         assertEquals(entry.readerNote, synced.readerNote)
         assertEquals("", synced.selectedText)
@@ -380,7 +375,7 @@ class OfflineBookRepositoryTest {
         assertEquals(entry.syncId, notes.getById(entry.id)!!.syncId)
         notes.softDelete(entry.id)
         assertTrue(notes.observeForBook(book.id).first().isEmpty())
-        assertTrue(database.annotationDao().getAllForSync().single().isDeleted)
+        assertTrue(database.annotationDao().getAllRows().single().isDeleted)
     }
 
     @Test
@@ -536,7 +531,7 @@ class OfflineBookRepositoryTest {
         assertNull(reading.finishedReadingAt)
         assertEquals(0f, reading.readingPercent)
         assertEquals(60L, reading.totalReadingSeconds)
-        assertEquals(1, database.readingSessionDao().getAllForSync().size)
+        assertEquals(1, database.readingSessionDao().getAllRows().size)
     }
 
     @Test
@@ -588,99 +583,15 @@ class OfflineBookRepositoryTest {
     }
 
     @Test
-    fun syncedOfflineBookArrivesReadyWithoutADownload() = runBlocking {
-        assertEquals(CloudBookMergeResult.CREATED, repository.mergeCloudBook(offlineRecord(updatedAt = 10, finishedAt = 300)))
-
-        val book = repository.observeAll().first().single()
-        assertEquals(BookFileAvailability.LOCAL, book.fileAvailability)
-        assertEquals(BookFormat.PHYSICAL, book.format)
-        assertEquals(300L, book.finishedReadingAt)
-        assertNull(book.fileAssetId)
-    }
-
-    @Test
-    fun newerSyncedOfflineBookUpdatesDatesAndFormat() = runBlocking {
-        repository.mergeCloudBook(offlineRecord(updatedAt = 10, finishedAt = null))
-
-        val result = repository.mergeCloudBook(
-            offlineRecord(updatedAt = 20, finishedAt = 400, format = BookFormat.OTHER_EBOOK, readingPercent = 1f, pageCount = 320),
-        )
-
-        assertEquals(CloudBookMergeResult.UPDATED, result)
-        val book = repository.observeAll().first().single()
-        assertEquals(BookFormat.OTHER_EBOOK, book.format)
-        assertEquals(320, book.pageCount)
-        assertEquals(400L, book.finishedReadingAt)
-        assertEquals(1f, book.readingPercent)
-    }
-
-    @Test
-    fun newerSyncedPhysicalBookUpdatesLoanDetails() = runBlocking {
-        repository.mergeCloudBook(offlineRecord(updatedAt = 10, finishedAt = null))
-
-        repository.mergeCloudBook(
-            offlineRecord(
-                updatedAt = 20,
-                finishedAt = null,
-                physicalOwnership = PhysicalBookOwnership.BORROWED,
-                borrowReturnAt = 8_000L,
-            ),
-        )
-
-        val book = repository.observeAll().first().single()
-        assertEquals(PhysicalBookOwnership.BORROWED, book.physicalOwnership)
-        assertEquals(8_000L, book.borrowReturnAt)
-    }
-
-    @Test
-    fun olderSyncedOfflineBookLeavesLocalDatesAlone() = runBlocking {
-        repository.mergeCloudBook(offlineRecord(updatedAt = 20, finishedAt = 400))
-
-        repository.mergeCloudBook(offlineRecord(updatedAt = 10, finishedAt = null))
-
-        assertEquals(400L, repository.observeAll().first().single().finishedReadingAt)
-    }
-
-    @Test
-    fun sourceReplacementSurvivesOldCloudMergeAndNewRevisionInvalidatesDownloadedCopy() = runBlocking {
-        val old = offlineRecord(10, null, BookFormat.EPUB).copy(
-            fileHash = "old", assetId = "asset-old", assetSha256 = "old", assetSizeBytes = 10, assetUploadedAt = 10)
-        repository.mergeCloudBook(old)
-        val id = repository.observeAll().first().single().id
-        repository.attachDownloadedFile(id, "books/old.epub", "old", "asset-old", "old", 10, 10)
-        repository.replaceSource(id, "New", null, null, null, null, null, "books/new.epub", BookFormat.EPUB, "new")
-        repository.mergeCloudBook(old)
-        assertNull(repository.getById(id)!!.fileAssetId)
-        assertEquals("new", repository.getById(id)!!.fileHash)
-
-        repository.markFileAssetUploaded(id, "asset-new", "new", 20, 20)
-        val newer = old.copy(fileHash = "newer", assetId = "asset-newer", assetSha256 = "newer",
-            assetUploadedAt = 30, updatedAt = 30)
-        repository.mergeCloudBook(newer)
-        val received = repository.getById(id)!!
-        assertEquals(BookFileAvailability.CLOUD_ONLY, received.fileAvailability)
-        assertEquals("newer", received.fileHash)
-        assertEquals("asset-newer", received.fileAssetId)
-        repository.mergeCloudBook(old.copy(updatedAt = System.currentTimeMillis() + 1000))
-        assertEquals("newer", repository.getById(id)!!.fileHash)
-        assertEquals("asset-newer", repository.getById(id)!!.fileAssetId)
-        repository.attachDownloadedFile(id, "books/newer.epub", "newer", "asset-newer", "newer", 10, 30)
-        repository.mergeCloudBook(old.copy(updatedAt = System.currentTimeMillis() + 2000))
-        assertEquals("newer", repository.getById(id)!!.fileHash)
-        assertEquals("asset-newer", repository.getById(id)!!.fileAssetId)
-        assertEquals(BookFileAvailability.LOCAL, repository.getById(id)!!.fileAvailability)
-    }
-
-    @Test
     fun cleanupKeepsReadingHistoryAndRejectsStaleSource() = runBlocking {
         val book = repository.insertOfflineBook("Book", null, BookFormat.PHYSICAL, 1000, null)
         repository.replaceSource(book.id, "Book", null, null, null, null, null, "books/a.epub", BookFormat.EPUB, "original")
         val sessions = com.kt.caesuravo.core.database.repository.ReadingSessionRepositoryImpl(
-            database, database.readingSessionDao(), database.bookDao(), database.bookAliasDao(), database.tombstoneDao())
+            database, database.readingSessionDao(), database.bookDao(), database.tombstoneDao())
         sessions.recordCheckpoint(book.id, "reading", 1000, 61000, 60)
         assertTrue(repository.attachCleanedSource(book.id, "original", "books/clean.epub", "clean"))
         assertEquals(60L, repository.getById(book.id)!!.totalReadingSeconds)
-        assertEquals(1, database.readingSessionDao().getAllForSync().size)
+        assertEquals(1, database.readingSessionDao().getAllRows().size)
         assertNull(repository.getById(book.id)!!.fileAssetId)
         assertTrue(!repository.attachCleanedSource(book.id, "original", "books/stale.epub", "stale"))
         assertEquals("clean", repository.getById(book.id)!!.fileHash)
@@ -702,114 +613,5 @@ class OfflineBookRepositoryTest {
         assertEquals(recovered, repository.getById(book.id)!!.lastLocator)
     }
 
-    @Test
-    fun newerReadingChoiceReopensDownloadedEbookThroughCloudMetadata() = runBlocking {
-        val added = repository.insertOfflineBook("Book", null, BookFormat.PHYSICAL, 100, 200)
-        val original = database.bookDao().getById(added.id)!!
-        database.bookDao().update(original.copy(
-            format = "EPUB", filePath = "books/book.epub", fileAvailability = "LOCAL",
-            lastLocator = "end", readingPercent = 1f, finishedReadingAt = 200,
-            lastReadAt = 200, updatedAt = 200,
-        ))
-        val remote = offlineRecord(500, null, format = BookFormat.EPUB).copy(
-            syncId = original.syncId, fileHash = original.fileHash,
-            readingDisposition = "READING", dispositionUpdatedAt = 500, lastReadAt = 500,
-        )
-        assertEquals(CloudBookMergeResult.UPDATED, repository.mergeCloudBook(remote))
-        val after = repository.getById(added.id)!!
-        assertEquals("READING", after.readingDisposition)
-        assertNull(after.finishedReadingAt)
-        assertEquals(0f, after.readingPercent)
-        assertNull(after.lastLocator)
-        assertEquals("books/book.epub", after.filePath)
-        // Older finished metadata must not undo the explicit restart.
-        repository.mergeCloudBook(remote.copy(updatedAt = 200, dispositionUpdatedAt = null,
-            readingDisposition = "ACTIVE", finishedReadingAt = 200, readingPercent = 1f, lastReadAt = 200))
-        assertNull(repository.getById(added.id)!!.finishedReadingAt)
-    }
-
-    @Test
-    fun cloudOnlyReadingRestartSurvivesNewerCatalogWithStaleCompletion() = runBlocking {
-        val remote = offlineRecord(500, 200, format = BookFormat.EPUB).copy(lastReadAt = 200)
-        repository.mergeCloudBook(remote)
-        val book = repository.observeAll().first().single()
-        repository.updateDisposition(book.id, "READING", null)
-        val restarted = repository.getById(book.id)!!
-        repository.mergeCloudBook(remote.copy(updatedAt = restarted.updatedAt + 1000, title = "Renamed"))
-        val after = repository.getById(book.id)!!
-        assertEquals("Renamed", after.title)
-        assertEquals("READING", after.readingDisposition)
-        assertNull(after.finishedReadingAt)
-        assertEquals(0f, after.readingPercent)
-        assertEquals(restarted.lastReadAt, after.lastReadAt)
-    }
-
-    private fun offlineRecord(
-        updatedAt: Long,
-        finishedAt: Long?,
-        format: BookFormat = BookFormat.PHYSICAL,
-        readingPercent: Float = if (finishedAt != null) 1f else 0f,
-        pageCount: Int? = null,
-        physicalOwnership: PhysicalBookOwnership? = null,
-        borrowReturnAt: Long? = null,
-    ) = CloudBookRecord(
-        syncId = "offline-a",
-        title = "Paper Book",
-        author = null,
-        series = null,
-        seriesNumber = null,
-        description = null,
-        tagsCsv = null,
-        format = format,
-        fileHash = "physical:a",
-        assetId = null,
-        assetSha256 = null,
-        assetSizeBytes = null,
-        assetUploadedAt = null,
-        coverAssetId = null,
-        coverAssetSha256 = null,
-        coverAssetSizeBytes = null,
-        coverAssetUploadedAt = null,
-        lastLocator = null,
-        readingPercent = readingPercent,
-        rating = 0f,
-        wordCount = null,
-        pageEstimate = pageCount,
-        createdAt = 1,
-        updatedAt = updatedAt,
-        lastReadAt = null,
-        startedReadingAt = 100,
-        finishedReadingAt = finishedAt,
-        totalReadingSeconds = 0,
-        customFontSizePercent = null,
-        customLineHeight = null,
-        customFontFamily = null,
-        customSideMarginPercent = null,
-        readNextAddedAt = null,
-        readNextUpdatedAt = null,
-        goodreadsUrl = null,
-        goodreadsRating = null,
-        goodreadsRatingsCount = null,
-        originalPublicationYear = null,
-        physicalOwnership = physicalOwnership,
-        borrowReturnAt = borrowReturnAt,
-    )
-
-    @Test
-    fun unchangedCloudOnlyBookIsNotRewrittenOnEverySync() = runBlocking {
-        val record = offlineRecord(updatedAt = 10, finishedAt = null, format = BookFormat.EPUB).copy(
-            syncId = "cloud-a",
-            fileHash = "hash-e",
-            assetId = "asset-e",
-            assetSha256 = "hash-e",
-            assetSizeBytes = 10,
-            assetUploadedAt = 5,
-        )
-
-        assertEquals(CloudBookMergeResult.CREATED, repository.mergeCloudBook(record))
-        assertEquals(BookFileAvailability.CLOUD_ONLY.name, database.bookDao().findBySyncId("cloud-a")?.fileAvailability)
-        assertEquals(CloudBookMergeResult.SKIPPED, repository.mergeCloudBook(record))
-        assertEquals(CloudBookMergeResult.UPDATED, repository.mergeCloudBook(record.copy(title = "Renamed", updatedAt = 11)))
-    }
 
 }

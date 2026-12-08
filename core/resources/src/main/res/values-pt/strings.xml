@@ -63,20 +63,8 @@
     <string name="onboarding_appearance_body">Use o perfil padrão para celulares e tablets, ou e-ink para telas de alto contraste com animações mais calmas.</string>
     <string name="onboarding_import_title">Traga seus livros</string>
     <string name="onboarding_import_body">Comece pelo botão Biblioteca para importar arquivos EPUB e PDF, adicionar um livro físico ou organizar títulos em estantes.</string>
-    <string name="onboarding_sync_title">Sincronize quando quiser</string>
     <string name="onboarding_device_title">Dê um nome a este dispositivo</string>
-    <string name="onboarding_device_body">A sincronização mostra este nome ao lado de cada posição de leitura, para você diferenciar seus dispositivos.</string>
-    <string name="onboarding_sync_setup_body">Mantenha sua biblioteca, notas e progresso sincronizados entre dispositivos com seu próprio repositório privado no GitHub. Você também pode configurar isso depois nas Configurações.</string>
-    <string name="onboarding_sync_mode_later">Agora não</string>
-    <string name="onboarding_sync_mode_fresh">Nova sincronização</string>
-    <string name="onboarding_sync_mode_import">Outro dispositivo</string>
-    <string name="onboarding_sync_fresh_hint">Use um repositório privado e um token que só consiga acessá-lo. Todos os dispositivos precisam da mesma frase secreta.</string>
-    <string name="onboarding_sync_import_hint">No outro dispositivo, abra Configurações › Sincronização com GitHub › Transferir configuração e exporte o arquivo. Escolha-o aqui e digite a frase secreta daquele dispositivo.</string>
-    <string name="onboarding_sync_choose_file">Escolher arquivo</string>
-    <string name="onboarding_sync_import_action">Importar configuração</string>
-    <string name="onboarding_sync_working">Processando…</string>
-    <string name="onboarding_sync_imported">A sincronização está pronta. Ao terminar, toque em Sincronizar na biblioteca para trazer seus livros.</string>
-    <string name="sync_setup_error_wrong_passphrase">Essa frase secreta não abre este arquivo. Use a do dispositivo que o exportou.</string>
+    <string name="onboarding_device_body">Este nome identifica as sessões de leitura e as estatísticas deste dispositivo.</string>
     <string name="onboarding_done_title">Tudo pronto</string>
     <string name="onboarding_done_body">Abra a Biblioteca, adicione um livro e o Caesuravo vai lembrar onde você parou, o que marcou e as palavras que pesquisou.</string>
     <string name="onboarding_display_standard">Padrão</string>
@@ -156,16 +144,8 @@
     <string name="library_import_status_duplicate">Duplicado ignorado</string>
     <string name="library_import_status_unsupported">Formato não compatível</string>
     <string name="library_import_status_failed">Falhou</string>
-    <string name="library_cloud_book_badge">Na nuvem</string>
-    <string name="library_book_cloud_download_started">Baixando do GitHub…</string>
-    <string name="library_book_cloud_download_complete">Baixado.</string>
-    <string name="library_book_cloud_sync_disabled">Ative primeiro a sincronização com o GitHub em Configurações.</string>
-    <string name="library_book_cloud_sync_config_missing">Conclua as configurações de sincronização com o GitHub antes de baixar.</string>
-    <string name="library_book_cloud_asset_missing">Falta a referência ao arquivo deste livro na nuvem.</string>
-    <string name="library_book_cloud_download_failed">Falha no download. Verifique o acesso ao GitHub e a frase-senha de sincronização.</string>
     <string name="library_book_file_missing">O arquivo deste livro não está disponível neste dispositivo.</string>
     <string name="library_book_upload_pending">Este livro precisa ser enviado antes que outros dispositivos possam baixá-lo.</string>
-    <string name="library_sync_now_content_description">Sincronizar agora</string>
     <string name="library_more_content_description">Mais ações da biblioteca</string>
     <string name="library_stats_share_action">Compartilhar estatísticas da biblioteca</string>
     <string name="library_stats_share_title">Compartilhe sua biblioteca</string>
@@ -192,24 +172,6 @@
     <string name="library_stats_share_percent_read">%1$d%% da minha biblioteca lida</string>
     <string name="library_stats_share_read_legend">Livros lidos</string>
     <string name="library_stats_share_footer">Feito com o Caesuravo</string>
-    <string name="library_sync_all">Sincronização completa</string>
-    <string name="library_sync_reading_progress_only">Só o progresso de leitura</string>
-    <string name="library_sync_progress_button">Sincronizar</string>
-    <string name="library_sync_started">Sincronizando com o GitHub…</string>
-    <string name="library_sync_progress_only_complete">Progresso de leitura sincronizado. Recebidos %1$d; enviados %2$d.</string>
-    <string name="library_sync_progress_only_conflicts">Progresso de leitura sincronizado. Recebidos %1$d; enviados %2$d; progresso local mantido em %3$d conflitos.</string>
-    <string name="library_sync_progress_only_failed">Falha ao sincronizar o progresso de leitura. %1$s</string>
-    <string name="library_sync_complete">Sincronização concluída. %1$d livros enviados; progresso atualizado em %2$d.</string>
-    <string name="library_sync_complete_with_cloud">Sincronização concluída. %1$d livros da nuvem adicionados; %2$d atualizados; %3$d enviados; progresso atualizado em %4$d.</string>
-    <string name="library_sync_partial">Sincronização concluída com problemas. %1$d livros enviados; %2$d com falha; progresso atualizado em %3$d.</string>
-    <string name="library_sync_conflicts">Sincronização concluída. %1$d livros enviados; progresso atualizado em %2$d; progresso local mantido em %3$d conflitos.</string>
-    <string name="library_sync_pull_failed">Não foi possível ler o progresso da nuvem, então a sincronização parou antes de enviar. %1$s</string>
-    <string name="library_sync_metadata_failed">O envio dos livros terminou, mas a sincronização de metadados falhou. %1$d livros enviados; %2$d com falha. %3$s</string>
-    <string name="library_sync_disabled">Ative primeiro a sincronização com o GitHub em Configurações.</string>
-    <string name="library_sync_config_missing">Conclua as configurações de sincronização com o GitHub antes de sincronizar.</string>
-    <string name="reader_sync_dot_syncing">Sincronizando o progresso de leitura</string>
-    <string name="reader_sync_dot_synced">Progresso de leitura sincronizado</string>
-    <string name="reader_sync_dot_failed">A sincronização do progresso de leitura precisa de atenção</string>
     <string name="diagnostics_title">Diagnóstico</string>
     <string name="diagnostics_share_title">Enviar um relatório de diagnóstico</string>
     <string name="diagnostics_share_description">Ajude o desenvolvedor a investigar um problema com dados do app, do dispositivo e de falhas (com dados sensíveis ocultos).</string>
@@ -237,7 +199,6 @@
     <string name="diagnostics_empty_title">Tudo certo</string>
     <string name="diagnostics_empty">Nenhuma falha ou problema de sincronização foi registrado. Mesmo assim, você pode compartilhar um relatório com dados do app e do dispositivo.</string>
     <string name="diagnostics_crash_label">Falha do app</string>
-    <string name="diagnostics_sync_log_label">Registro de sincronização</string>
     <string name="diagnostics_sync_issue_label">Problema de sincronização</string>
     <string name="diagnostics_source_value">Origem: %1$s</string>
     <string name="diagnostics_show_details">Mostrar detalhes técnicos</string>
@@ -247,23 +208,6 @@
     <string name="diagnostics_clear_body">Todas as falhas e problemas de sincronização registrados serão removidos deste dispositivo. Não é possível desfazer.</string>
     <string name="diagnostics_clear_confirm">Limpar</string>
     <string name="diagnostics_clear_cancel">Cancelar</string>
-    <string name="library_sync_initial_confirm_title">Iniciar a primeira sincronização com o GitHub?</string>
-    <string name="library_sync_initial_confirm_body">O Caesuravo não conseguiu ler o progresso existente na nuvem. Se esta é sua primeira sincronização com este repositório, continue para enviar a biblioteca e os arquivos de livros deste dispositivo. Continuar pode substituir o progresso ilegível da nuvem pelo estado atual deste dispositivo.</string>
-    <string name="library_sync_initial_confirm_detail">O GitHub respondeu: %1$s</string>
-    <string name="library_sync_initial_confirm_yes">Sim, enviar</string>
-    <string name="library_sync_initial_confirm_no">Cancelar</string>
-    <string name="library_sync_progress_title">Sincronização com o GitHub</string>
-    <string name="library_sync_progress_summary">Nuvem +%1$d, atualizados %2$d · envios %3$d ok, %4$d com falha · progresso %5$d · capas enviadas %6$d, baixadas %7$d</string>
-    <string name="library_sync_progress_prepare">Preparar</string>
-    <string name="library_sync_progress_read_cloud">Ler a biblioteca na nuvem</string>
-    <string name="library_sync_progress_add_cloud">Adicionar livros da nuvem</string>
-    <string name="library_sync_progress_upload">Enviar livros</string>
-    <string name="library_sync_progress_save">Salvar snapshot</string>
-    <string name="library_sync_progress_complete">Concluído</string>
-    <string name="library_sync_progress_waiting">Aguardando</string>
-    <string name="library_sync_progress_running">Em andamento</string>
-    <string name="library_sync_progress_done">Feito</string>
-    <string name="library_sync_progress_failed">Falhou</string>
     <string name="library_download_progress_title">Baixando livro</string>
     <string name="library_download_progress_percent">%1$d%% concluído</string>
     <string name="library_settings_content_description">Abrir configurações</string>
@@ -316,7 +260,6 @@
     <string name="library_reading_date_finished_title">Quando você terminou?</string>
     <string name="library_reading_date_save">Salvar</string>
     <string name="library_stat_days_so_far">Lendo há</string>
-    <string name="library_book_cloud_downloading">Baixando</string>
     <string name="library_edit_metadata">Editar metadados</string>
     <string name="library_edit_metadata_title">Editar metadados</string>
     <string name="library_edit_metadata_title_label">Título</string>
@@ -449,54 +392,23 @@
     <string name="library_source_unsupported">Só arquivos EPUB e PDF (sem senha) podem substituir um livro.</string>
     <string name="library_source_failed">Não foi possível substituir o arquivo de origem.</string>
     <string name="library_remove_from_device">Remover deste dispositivo</string>
-    <string name="library_remove_from_device_title">Remover o arquivo local?</string>
-    <string name="library_remove_from_device_body">O arquivo do livro é excluído só deste dispositivo. O livro continua na sua biblioteca na nuvem e pode ser baixado de novo.</string>
-    <string name="library_remove_from_device_confirm">Remover arquivo local</string>
-    <string name="library_remove_from_device_done">Removido deste dispositivo.</string>
-    <string name="library_remove_from_device_unavailable">Sincronize este livro com a nuvem antes de remover o arquivo local.</string>
-    <string name="library_remove_from_device_failed">Não foi possível remover o arquivo local.</string>
     <string name="library_delete_book">Excluir livro</string>
     <string name="library_delete_choice_title">Excluir “%1$s”?</string>
     <string name="library_delete_choice_body">Escolha como excluir este livro.</string>
     <string name="library_delete_move_to_recent">Mover para Excluídos recentemente</string>
-    <string name="library_delete_move_to_recent_detail">Fica oculto da sua biblioteca em todos os dispositivos. Você pode restaurá-lo depois.</string>
-    <string name="library_delete_everywhere">Excluir permanentemente em todos os lugares</string>
-    <string name="library_delete_everywhere_detail">Remove de todos os dispositivos e da nuvem. Não é possível desfazer.</string>
-    <string name="library_delete_everywhere_title">Excluir permanentemente?</string>
-    <string name="library_delete_everywhere_intro">“%1$s” será removido de todos os dispositivos que sincronizam esta biblioteca, incluindo:</string>
-    <string name="library_delete_everywhere_files">O arquivo do livro e as capas neste dispositivo</string>
-    <string name="library_delete_everywhere_cloud">A cópia na nuvem no seu repositório de sincronização do GitHub</string>
-    <string name="library_delete_everywhere_notes">Destaques e notas (%1$d)</string>
-    <string name="library_delete_everywhere_reading">Histórico de leitura (%1$s), também removido das Estatísticas</string>
-    <string name="library_delete_everywhere_shelves">Suas entradas em estantes e em Ler depois</string>
-    <string name="library_delete_everywhere_kept">As palavras de vocabulário salvas deste livro são mantidas.</string>
-    <string name="library_delete_everywhere_history">Cópias criptografadas anteriores permanecem no histórico do seu repositório do GitHub.</string>
-    <string name="library_delete_everywhere_acknowledge">Entendo que não é possível desfazer</string>
-    <string name="library_delete_everywhere_confirm">Excluir em todos os lugares</string>
-    <string name="library_deleted_everywhere">“%1$s” excluído em todos os lugares.</string>
-    <string name="library_deleted_everywhere_cloud_pending">“%1$s” excluído. A cópia na nuvem será removida na próxima sincronização.</string>
-    <string name="library_deleted_on_other_device_one">“%1$s” foi excluído em outro dispositivo.</string>
-    <string name="library_deleted_on_other_device_many">%1$d livros foram excluídos em outro dispositivo.</string>
+    <string name="library_delete_move_to_recent_detail">Oculto da biblioteca neste dispositivo. Você pode restaurá-lo depois.</string>
+    <string name="library_delete_permanently">Excluir permanentemente</string>
+    <string name="library_delete_permanently_detail">Remove permanentemente o livro e os dados locais. Não é possível desfazer.</string>
+    <string name="library_delete_permanently_title">Excluir permanentemente?</string>
+    <string name="library_delete_permanently_intro">“%1$s” será removido deste dispositivo, incluindo:</string>
+    <string name="library_delete_permanently_files">O arquivo do livro e as capas neste dispositivo</string>
+    <string name="library_delete_permanently_notes">Destaques e notas (%1$d)</string>
+    <string name="library_delete_permanently_reading">Histórico de leitura (%1$s), também removido das Estatísticas</string>
+    <string name="library_delete_permanently_shelves">Suas entradas em estantes e em Ler depois</string>
+    <string name="library_delete_permanently_kept">As palavras de vocabulário salvas deste livro são mantidas.</string>
+    <string name="library_delete_permanently_acknowledge">Entendo que não é possível desfazer</string>
+    <string name="library_delete_permanently_confirm">Excluir permanentemente</string>
     <string name="library_delete_confirm">Excluir</string>
-    <string name="library_book_progress_sync_prompt_title">O progresso de leitura mudou</string>
-    <string name="library_book_progress_sync_prompt_body">A sincronização moveu este livro de %1$d%% para %2$d%%. Manter o progresso sincronizado ou voltar para onde você estava?</string>
-    <string name="library_book_progress_sync_prompt_local">Este dispositivo</string>
-    <string name="library_book_progress_sync_prompt_synced">Sincronizado</string>
-    <plurals name="sync_status_minutes_ago">
-        <item quantity="one">Última sincronização há %1$d minuto de %2$s</item>
-        <item quantity="many">Última sincronização há %1$d minutos de %2$s</item>
-        <item quantity="other">Última sincronização há %1$d minutos de %2$s</item>
-    </plurals>
-    <plurals name="sync_status_hours_ago">
-        <item quantity="one">Última sincronização há %1$d hora de %2$s</item>
-        <item quantity="many">Última sincronização há %1$d horas de %2$s</item>
-        <item quantity="other">Última sincronização há %1$d horas de %2$s</item>
-    </plurals>
-    <string name="sync_status_on_date">Última sincronização em %1$s de %2$s</string>
-    <string name="sync_status_from_device">Última sincronização de %1$s</string>
-    <string name="sync_status_unknown_device">outro dispositivo</string>
-    <string name="library_book_progress_sync_prompt_keep">Manter progresso sincronizado</string>
-    <string name="library_book_progress_sync_prompt_revert">Voltar para %1$d%%</string>
     <string name="library_back_to_library_content_description">Voltar à Biblioteca</string>
     <string name="library_recently_deleted_title">Excluídos recentemente</string>
     <string name="offline_books_title">Livros fora do app</string>
@@ -776,7 +688,7 @@
     <string name="statistics_storage_category_fonts">Fontes</string>
     <string name="statistics_storage_category_cache">Cache</string>
     <string name="statistics_storage_category_other">Outros</string>
-    <string name="statistics_storage_outside_note">Os snapshots de sincronização e os backups ficam fora do app, por isso não são contados.</string>
+    <string name="statistics_storage_outside_note">Backups armazenados fora do app não são incluídos nestes totais.</string>
     <string name="statistics_average_progress_title">Progresso médio</string>
     <string name="statistics_average_progress_value">%1$d%%</string>
     <string name="statistics_average_progress_support">Entre os livros ativos desta biblioteca.</string>
@@ -815,9 +727,9 @@
     <string name="statistics_vocabulary_see_all">Ver tudo</string>
     <string name="learn_words_title">Aprender</string>
     <string name="learn_words_subtitle">Palavras que você pesquisou</string>
-    <string name="learn_words_sync_support">Somado entre os dispositivos sincronizados</string>
+    <string name="learn_words_library_summary">Em todos os livros desta biblioteca</string>
     <string name="learn_words_empty_title">Ainda não há palavras</string>
-    <string name="learn_words_empty_body">Pesquise palavras no leitor e sincronize para montar seu panorama de aprendizado.</string>
+    <string name="learn_words_empty_body">Pesquise palavras no leitor para montar seu panorama de aprendizado.</string>
     <string name="learn_words_unique_title">Palavras únicas</string>
     <string name="learn_words_unique_value">%1$d</string>
     <string name="learn_words_total_title">Total de pesquisas</string>
@@ -939,7 +851,6 @@
     <string name="help_section_notes_title">Notas</string>
     <string name="help_section_statistics_title">Estatísticas</string>
     <string name="help_section_search_title">Busca</string>
-    <string name="help_section_sync_title">Backup e sincronização</string>
     <string name="help_section_trash_title">Excluídos recentemente</string>
     <string name="help_section_settings_title">Configurações</string>
 
@@ -954,7 +865,7 @@
     <string name="settings_help_about_card_subtitle">Ajuda, diagnóstico, versão, código-fonte e compartilhamento.</string>
     <string name="settings_about_section_title">Sobre</string>
     <string name="settings_open_help_title">Ajuda</string>
-    <string name="settings_open_help_subtitle">Guia de recursos, dicas de leitura, noções de sincronização e recuperação.</string>
+    <string name="settings_open_help_subtitle">Guia de recursos, dicas de leitura e notas para restauração de backup.</string>
     <string name="settings_open_diagnostics_title">Diagnóstico</string>
     <string name="settings_open_diagnostics_subtitle">Abra os registros de falhas e sincronização gravados neste dispositivo.</string>
     <string name="settings_reset_one_content_description">Redefinir configuração</string>
@@ -966,7 +877,7 @@
     <string name="settings_backup_subtitle">Salve ou restaure seus livros, notas e configurações em um único ZIP.</string>
     <string name="settings_backup_manual_title">Backup manual</string>
     <string name="settings_device_name_title">Nome do dispositivo</string>
-    <string name="settings_device_name_subtitle">Aparece no histórico de sincronização e nos conflitos para você distinguir seus dispositivos.</string>
+    <string name="settings_device_name_subtitle">Aparece nas sessões de leitura e nas estatísticas para identificar este dispositivo.</string>
     <string name="settings_backup_create">Criar backup</string>
     <string name="settings_backup_restore">Restaurar</string>
     <string name="settings_backup_creating">Criando backup… Mantenha o Caesuravo aberto.</string>
@@ -1017,8 +928,6 @@
     <string name="settings_group_reader_page_subtitle">Cores da página, margens, cabeçalho e rodapé</string>
     <string name="settings_group_reader_controls">Controles do leitor</string>
     <string name="settings_group_reader_controls_subtitle">Virar páginas, destacar e manter a tela ligada</string>
-    <string name="settings_group_sync">Sincronização</string>
-    <string name="settings_group_sync_subtitle">Sincronização com o GitHub, nome do dispositivo e criptografia</string>
     <string name="settings_group_backup">Backup e restauração</string>
     <string name="settings_group_backup_subtitle">Salve ou restaure tudo em um único arquivo</string>
     <string name="settings_group_goals">Metas de leitura</string>
@@ -1033,49 +942,6 @@
     <string name="settings_default_cover_source_goodreads">Goodreads</string>
     <string name="settings_landscape_two_column_title">Duas colunas na horizontal</string>
     <string name="settings_landscape_two_column_subtitle">Em telas largas na horizontal, mostra a lista da biblioteca ao lado dos detalhes do livro e o leitor ao lado das notas</string>
-    <string name="settings_github_sync_enabled_title">Sincronização com o GitHub</string>
-    <string name="settings_github_sync_enabled_subtitle">Sincronize livros, notas e progresso de leitura pelo seu próprio repositório do GitHub.</string>
-    <string name="settings_github_owner_title">Proprietário no GitHub</string>
-    <string name="settings_github_owner_subtitle">Usuário ou organização dona do repositório de sincronização.</string>
-    <string name="settings_github_repository_title">Repositório do GitHub</string>
-    <string name="settings_github_repository_subtitle">Repositório onde o Caesuravo guarda os snapshots e os arquivos de livros criptografados.</string>
-    <string name="settings_github_branch_title">Branch do GitHub</string>
-    <string name="settings_github_branch_subtitle">Branch usado para os commits de sincronização.</string>
-    <string name="settings_github_token_title">Token do GitHub</string>
-    <string name="settings_github_token_subtitle">Token de acesso pessoal guardado só neste dispositivo.</string>
-    <string name="settings_github_passphrase_title">Frase-senha de sincronização</string>
-    <string name="settings_github_passphrase_subtitle">Criptografa os arquivos de livros sincronizados e a configuração do GitHub exportada. Use a mesma frase-senha em cada dispositivo.</string>
-    <string name="settings_github_health_title">Estado da sincronização</string>
-    <string name="settings_github_health_off">A sincronização com o GitHub está desativada.</string>
-    <string name="settings_github_health_ready">Pronto para sincronizar esta biblioteca.</string>
-    <string name="settings_github_health_needs_setup">Conclua a configuração que falta antes de sincronizar.</string>
-    <string name="settings_github_health_repository">Repositório</string>
-    <string name="settings_github_health_token">Token</string>
-    <string name="settings_github_health_passphrase">Frase-senha</string>
-    <string name="settings_github_health_last_check">Última verificação</string>
-    <string name="settings_github_health_pending_deletions">Arquivos na nuvem aguardando exclusão</string>
-    <string name="settings_github_health_present">Presente</string>
-    <string name="settings_github_health_missing">Ausente</string>
-    <string name="settings_github_health_not_checked">Ainda não verificado</string>
-    <string name="settings_github_connection_test_title">Testar conexão com o GitHub</string>
-    <string name="settings_github_connection_test_subtitle">Verifica se este token consegue acessar o repositório configurado e os arquivos de sincronização.</string>
-    <string name="settings_github_connection_test_action">Testar conexão</string>
-    <string name="settings_github_connection_test_working">Testando o acesso ao GitHub…</string>
-    <string name="settings_github_connection_test_connected">A conexão com o GitHub funciona. Os metadados de sincronização existentes podem ser lidos.</string>
-    <string name="settings_github_connection_test_ready_initial">A conexão com o GitHub funciona. Ainda não existe snapshot de sincronização, então a primeira sincronização pode criar um.</string>
-    <string name="settings_github_connection_test_missing_config">Informe primeiro o proprietário, o repositório, o branch e o token do GitHub.</string>
-    <string name="settings_github_connection_test_failed">Falha na conexão com o GitHub: %1$s</string>
-    <string name="settings_sync_warning_title">A sincronização precisa de atenção</string>
-    <string name="settings_sync_warning_dismiss">Entendi</string>
-    <string name="settings_github_transfer_title">Transferir configuração de sincronização</string>
-    <string name="settings_github_transfer_subtitle">Exporte ou importe a configuração de sincronização com o GitHub deste dispositivo, criptografada com a frase-senha.</string>
-    <string name="settings_github_transfer_export">Exportar</string>
-    <string name="settings_github_transfer_import">Importar</string>
-    <string name="settings_github_transfer_working">Processando…</string>
-    <string name="settings_github_transfer_export_complete">Configurações de sincronização com o GitHub exportadas.</string>
-    <string name="settings_github_transfer_import_complete">Configurações de sincronização com o GitHub importadas.</string>
-    <string name="settings_github_transfer_missing_passphrase">Informe a frase-senha antes de exportar ou importar.</string>
-    <string name="settings_github_transfer_failed">Falha ao transferir as configurações de sincronização com o GitHub: %1$s</string>
     <string name="settings_theme_mode_title">Tema</string>
     <string name="settings_theme_mode_subtitle">Escolha como o app lida com os modos claro e escuro.</string>
     <string name="settings_theme_mode_system">Usar configuração do dispositivo</string>
@@ -1203,8 +1069,6 @@
     <string name="settings_eink_refresh_pages_subtitle">Com o perfil e-ink, pisca a tela a cada N páginas para limpar imagens residuais. 0 para desativar.</string>
     <string name="settings_finished_percent_title">Contar como concluído em</string>
     <string name="settings_finished_percent_subtitle">Porcentagem de progresso a partir da qual um livro conta como concluído na biblioteca e nas estatísticas.</string>
-    <string name="settings_reading_auto_sync_pages_title">Sincronizar durante a leitura</string>
-    <string name="settings_reading_auto_sync_pages_subtitle">Sincroniza sua posição de leitura a cada N páginas viradas. 0 para desativar.</string>
     <string name="settings_dynamic_color_title">Cores do papel de parede</string>
     <string name="settings_dynamic_color_subtitle">Usa as cores do seu papel de parede no Android 12 ou mais recente. Não é usado com o perfil e-ink.</string>
     <string name="settings_date_format_title">Formato de data</string>
@@ -1220,7 +1084,7 @@
     <string name="settings_start_screen_notes">Notas</string>
     <string name="settings_start_screen_statistics">Estatísticas</string>
     <string name="settings_recently_deleted_retention_title">Esvaziar Excluídos recentemente</string>
-    <string name="settings_recently_deleted_retention_subtitle">Exclui permanentemente os livros, em todos os dispositivos sincronizados, depois de ficarem esse tempo em Excluídos recentemente.</string>
+    <string name="settings_recently_deleted_retention_subtitle">Exclui permanentemente os livros deste dispositivo após esse período em Excluídos recentemente.</string>
     <string name="settings_recently_deleted_retention_forever">Nunca</string>
     <string name="settings_recently_deleted_retention_7">Após 7 dias</string>
     <string name="settings_recently_deleted_retention_30">Após 30 dias</string>
@@ -1378,7 +1242,6 @@
         <item>Toque na capa de um livro para abrir os detalhes e depois em Continuar lendo.</item>
         <item>Abra os detalhes de um livro para editar metadados, trocar a capa, adicionar a estantes ou removê-lo.</item>
         <item>Use estantes para agrupar livros por série, gênero ou humor.</item>
-        <item>Toque em Sincronizar na barra de Livros para trazer as mudanças dos seus outros dispositivos.</item>
     </string-array>
     <string name="help_section_reader_description">A própria tela de leitura, com destaques, notas e controles de tipografia.</string>
     <string-array name="help_section_reader_tips">
@@ -1387,7 +1250,6 @@
         <item>Abra Estilo para mudar fonte, tamanho, espaçamento e tema. A página mostra cada mudança na hora.</item>
         <item>Use o sumário para pular entre capítulos instantaneamente.</item>
         <item>Livros em PDF incluem navegação por páginas, zoom, progresso, marcadores e histórico de leitura.</item>
-        <item>A seta de voltar nas ferramentas do leitor fecha o livro. Com a sincronização com o GitHub, sua posição pode sincronizar enquanto você lê.</item>
     </string-array>
     <string name="help_section_notes_description">Todos os destaques e notas que você registrou em cada livro, em um só lugar.</string>
     <string-array name="help_section_notes_tips">
@@ -1409,13 +1271,6 @@
         <item>Coloque uma frase entre aspas para uma correspondência exata, ou limite os resultados a um livro ou estante.</item>
         <item>Toque em um resultado para abri-lo no local exato da correspondência.</item>
         <item>Busque dentro de um livro para pular para outras ocorrências de uma frase.</item>
-    </string-array>
-    <string name="help_section_sync_description">Mantenha sua biblioteca, notas e progresso com backup e sincronizados entre dispositivos.</string>
-    <string-array name="help_section_sync_tips">
-        <item>Conecte um repositório do GitHub para sincronizar seus dados automaticamente.</item>
-        <item>Crie um backup manual a qualquer momento em Configurações.</item>
-        <item>Restaure um backup para recuperar sua biblioteca em um novo dispositivo.</item>
-        <item>Teste a conexão se a sincronização parar de funcionar. Ajuda e sobre → Uso de dados mostra o que cada sincronização enviou.</item>
     </string-array>
     <string name="help_section_trash_description">Os livros removidos recentemente ficam aqui antes de sumirem de vez.</string>
     <string-array name="help_section_trash_tips">
@@ -1463,7 +1318,6 @@
     <string name="settings_search_keywords_reader_page_turn_animation">virar página animação deslizar transição</string>
     <string name="settings_search_keywords_eink_refresh_every_pages">eink e-ink atualizar piscar imagens residuais páginas</string>
     <string name="settings_search_keywords_finished_percent">concluído lido completo porcentagem limite pronto</string>
-    <string name="settings_search_keywords_reading_auto_sync_every_pages">sincronização automática leitura virar página posição progresso</string>
     <string name="settings_search_keywords_dynamic_color">cor dinâmica material you papel de parede destaque paleta</string>
     <string name="settings_search_keywords_date_format">data formato dia mês iso calendário</string>
     <string name="settings_search_keywords_start_screen">abrir início tela inicialização continuar último livro retomar aba</string>
@@ -1476,67 +1330,9 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">deslizar borda brilho luz quente gesto</string>
     <string name="settings_search_keywords_default_cover_source">capa padrão origem goodreads sua personalizada livros biblioteca importar</string>
     <string name="settings_search_keywords_landscape_two_column_layout">horizontal paisagem duas colunas layout tela larga tablet dobrável</string>
-    <string name="settings_search_keywords_device_name">dispositivo nome rótulo celular tablet sincronização histórico conflitos</string>
-    <string name="settings_search_keywords_github_sync_enabled">github sincronização nuvem ativar repositório livros notas configurações</string>
-    <string name="settings_search_keywords_github_owner">github proprietário usuário organização conta sincronização repositório</string>
-    <string name="settings_search_keywords_github_repository">github repositório repo nuvem sincronização livros notas configurações</string>
-    <string name="settings_search_keywords_github_branch">github branch main nuvem sincronização repositório</string>
-    <string name="settings_search_keywords_github_token">github token acesso pessoal pat credencial sincronização</string>
-    <string name="settings_search_keywords_github_sync_passphrase">github sincronização frase-senha senha criptografia nuvem arquivos livros</string>
+    <string name="settings_search_keywords_device_name">dispositivo nome rótulo celular tablet sessões de leitura estatísticas</string>
 
-    <!-- Sync and cloud download progress -->
-    <string name="sync_detail_publishing_latest_snapshot">Publicando o snapshot mais recente</string>
-    <string name="sync_detail_cleaning_old_slices">Limpando partes antigas de snapshots</string>
-    <string name="sync_detail_checking_settings">Verificando as configurações do GitHub</string>
-    <string name="sync_detail_cloud_book_missing">O arquivo do livro na nuvem está ausente</string>
-    <string name="sync_detail_sync_off">A sincronização com o GitHub está desativada</string>
-    <string name="sync_detail_settings_incomplete">As configurações do GitHub estão incompletas</string>
-    <string name="sync_detail_settings_invalid">As configurações do GitHub são inválidas</string>
-    <string name="sync_detail_downloading_book">Baixando o arquivo do livro</string>
-    <string name="sync_detail_decrypting_book">Descriptografando o arquivo do livro</string>
-    <string name="sync_detail_saving_book">Salvando o livro neste dispositivo</string>
-    <string name="sync_detail_checking_cover">Verificando a capa na nuvem</string>
-    <string name="sync_detail_book_downloaded">Livro baixado</string>
-    <string name="sync_detail_book_download_failed">Falha ao baixar o livro</string>
-    <string name="sync_detail_reading_cloud">Lendo a biblioteca na nuvem</string>
-    <string name="sync_detail_progress_unreadable">Não foi possível ler o progresso da nuvem</string>
-    <string name="sync_detail_progress_missing">O progresso na nuvem não foi encontrado</string>
-    <string name="sync_detail_progress_needs_confirmation">O progresso da nuvem precisa de confirmação</string>
-    <string name="sync_detail_saving_progress">Salvando o progresso de leitura</string>
-    <string name="sync_detail_progress_save_failed">Falha ao salvar o progresso de leitura</string>
-    <string name="sync_detail_progress_synced">Progresso de leitura sincronizado</string>
-    <string name="sync_detail_adding_cloud_books">Adicionando livros da nuvem</string>
-    <string name="sync_detail_saving_latest_snapshot">Salvando o snapshot mais recente</string>
-    <string name="library_sync_newer_build">Última sincronização a partir de uma versão mais nova do Caesuravo em %1$s (v%2$s, build %3$s). Atualize este app para manter tudo sincronizado.</string>
-    <string name="sync_detail_finished">Sincronização concluída</string>
-    <string name="sync_detail_snapshot_save_failed">Falha ao salvar o snapshot</string>
-    <string name="sync_error_concurrent_save">Outro dispositivo salvou alterações enquanto esta sincronização enviava dados. Seus envios estão seguros: sincronize de novo para terminar.</string>
-    <string name="sync_error_request_failed">Falha na solicitação ao GitHub</string>
-    <string name="sync_error_failed">Falha na sincronização com o GitHub</string>
-    <string name="sync_slice_community_quotes">citações do Goodreads</string>
-    <string name="sync_slice_annotations">anotações</string>
-    <string name="sync_slice_shelves">estantes</string>
-    <string name="sync_slice_shelf_memberships">livros nas estantes</string>
-    <string name="sync_slice_reading_sessions">sessões de leitura</string>
-    <string name="sync_slice_vocabulary_cards">cartões de vocabulário</string>
-    <string name="sync_slice_word_lookup_counters">contadores de pesquisas de palavras</string>
-    <string name="sync_slice_book_aliases">apelidos de livros</string>
-    <string name="sync_slice_deleted_items">itens excluídos</string>
-    <string name="sync_slice_library_metadata">metadados da biblioteca</string>
-    <string name="sync_detail_saving_slice">Salvando a parte %1$d de %2$d do snapshot: %3$s</string>
-    <string name="sync_detail_uploading">Enviando %1$s e %2$s</string>
-    <plurals name="sync_detail_book_count">
-        <item quantity="one">%d livro</item>
-        <item quantity="many">%d livros</item>
-        <item quantity="other">%d livros</item>
-    </plurals>
-    <plurals name="sync_detail_cover_count">
-        <item quantity="one">%d capa</item>
-        <item quantity="many">%d capas</item>
-        <item quantity="other">%d capas</item>
-    </plurals>
-    <string name="sync_detail_uploaded_books">%1$d de %2$d livros locais enviados</string>
-    <string name="sync_detail_uploaded_covers">%1$d de %2$d capas enviadas</string>
+    <!-- Download progress -->
 
     <!-- Library: Goodreads quotes, untitled imports, cover search -->
     <plurals name="goodreads_quotes_more">
@@ -1593,19 +1389,16 @@
     <string name="dictionary_import_word_language">As palavras estão em</string>
     <string name="dictionary_import_meaning_language">Os significados estão em</string>
 
-    <!-- Reader errors and sync status -->
+    <!-- Reader errors -->
     <string name="reader_error_book_not_found">Livro não encontrado</string>
-    <string name="reader_error_cloud_only">Este livro está na sua biblioteca na nuvem. Baixe-o pelos detalhes do livro para lê-lo aqui.</string>
     <string name="reader_error_file_unavailable">O arquivo deste livro não está disponível neste dispositivo.</string>
     <string name="reader_error_file_missing">O arquivo deste livro está faltando neste dispositivo.</string>
     <string name="reader_error_open_failed">Não foi possível abrir o livro</string>
     <string name="reader_error_renderer_crashed">O leitor parou de funcionar várias vezes. Feche o livro e abra-o de novo.</string>
     <string name="reader_error_dictionary_install_failed">Falha ao instalar o dicionário</string>
     <string name="reader_error_dictionary_lookup_failed">Falha ao pesquisar no dicionário</string>
-    <string name="reader_sync_config_incomplete">A sincronização não está totalmente configurada</string>
-    <string name="reader_sync_cloud_missing">Ainda não há snapshot na nuvem</string>
 
-    <!-- Backup, restore, font import and GitHub settings transfer errors -->
+    <!-- Backup, restore and font import errors -->
     <string name="settings_error_could_not_find_app_database">Não foi possível encontrar o banco de dados do app</string>
     <string name="settings_error_backup_archive_contains_too_many_entries">O backup tem entradas demais</string>
     <string name="settings_error_backup_database_damaged">O banco de dados do backup está danificado</string>
@@ -1640,15 +1433,6 @@
     <string name="settings_error_could_not_use_selected_folder">Não foi possível usar a pasta selecionada</string>
     <string name="settings_error_could_not_update_backup_schedule">Não foi possível atualizar a programação de backup</string>
     <string name="settings_error_could_not_import_font">Não foi possível importar esta fonte</string>
-    <string name="settings_error_github_sync_settings_export_too_large">A exportação das configurações de sincronização com o GitHub é grande demais</string>
-    <string name="settings_error_github_sync_settings_import_too_large">A importação das configurações de sincronização com o GitHub é grande demais</string>
-    <string name="settings_error_not_vayana_github_sync_settings_file">Este não é um arquivo de configurações de sincronização com o GitHub do Caesuravo</string>
-    <string name="settings_error_unsupported_github_sync_settings_version">Versão de configurações de sincronização com o GitHub não compatível</string>
-    <string name="settings_error_github_sync_settings_value_too_large">Um valor das configurações de sincronização com o GitHub é grande demais</string>
-    <string name="settings_error_github_sync_settings_file_too_large">O arquivo de configurações de sincronização com o GitHub é grande demais</string>
-    <string name="settings_error_github_sync_settings_export_failed">Falha ao exportar as configurações de sincronização com o GitHub</string>
-    <string name="settings_error_github_sync_settings_import_failed">Falha ao importar as configurações de sincronização com o GitHub</string>
-    <string name="settings_error_github_connection_test_failed">Falha no teste de conexão com o GitHub</string>
 
     <!-- Backup restore details -->
     <string name="settings_error_restore_rolled_back">%1$s Seus dados anteriores foram restaurados.</string>
@@ -1658,7 +1442,6 @@
     <string name="settings_reader_imported_font_default_name">Fonte importada</string>
 
     <!-- Date patterns (java.time DateTimeFormatter syntax) -->
-    <string name="sync_status_date_time_pattern">dd/MM/yy HH:mm</string>
     <string name="library_stats_share_date_pattern">d MMM yyyy</string>
 
     <!-- Shared formats: quotation marks, percentages, dictionary senses -->
@@ -1725,7 +1508,6 @@
     <string name="gutenberg_hide_editions">Ocultar outras edições</string>
     <string name="gutenberg_recent">Atividade recente do Gutenberg</string>
     <string name="gutenberg_subject_filter">Assunto: %1$s</string>
-    <string name="library_full_sync_recommended_content_description">Sincronização completa recomendada: há alterações da biblioteca aguardando</string>
     <string name="opds_add">Adicionar catálogo</string>
     <string name="opds_back">Voltar</string>
     <string name="opds_cancel">Cancelar</string>
@@ -1955,27 +1737,16 @@
     <string name="privacy_book_files">Arquivos de livros e capas</string>
     <string name="privacy_book_files_private">Outros apps não podem lê-los (Android 11 e mais recentes).</string>
     <string name="privacy_book_files_shared">No Android 10 e anteriores, apps com permissão de armazenamento podem lê-los.</string>
-    <string name="privacy_sync">Sincronização com o GitHub</string>
-    <string name="privacy_sync_off">Desativada. Nada sobre sua leitura sai deste celular para sincronizar.</string>
-    <string name="privacy_sync_on">Ativada, com seu repositório %1$s.</string>
-    <string name="privacy_repository">Repositório de sincronização</string>
-    <string name="privacy_repository_private">Privado. Só você e as pessoas que você adicionar no GitHub podem lê-lo.</string>
-    <string name="privacy_repository_public">PÚBLICO. Qualquer pessoa pode ler nele suas notas, destaques e histórico de leitura. Torne o repositório privado no GitHub.</string>
-    <string name="privacy_repository_unknown">Não foi possível verificar agora (offline ou o GitHub não respondeu).</string>
     <string name="privacy_stored_section">Armazenado neste celular</string>
     <string name="privacy_stored_library">Biblioteca, notas, destaques, progresso de leitura, sessões e palavras</string>
     <string name="privacy_stored_library_detail">O banco de dados privado do Caesuravo. Só o Caesuravo pode abri-lo; protegido pelo isolamento de apps do Android e pela criptografia do dispositivo, sem criptografia própria.</string>
     <string name="privacy_stored_books">Arquivos de livros, capas e fontes importadas</string>
     <string name="privacy_stored_books_detail">A pasta do Caesuravo em Android/data. Também acessível de um computador via USB.</string>
-    <string name="privacy_stored_secrets">Token do GitHub e frase-senha de sincronização</string>
-    <string name="privacy_stored_secrets_detail">Configurações privadas do Caesuravo, ocultas na tela e nunca incluídas em backups, exportações ou sincronização. Sem criptografia própria.</string>
     <string name="privacy_stored_logs">Diagnóstico e registros de uso de dados</string>
     <string name="privacy_stored_logs_detail">Armazenamento privado do Caesuravo. Ficam neste celular, a menos que você compartilhe um relatório de diagnóstico.</string>
     <string name="privacy_stored_backups">Backups e exportações de cadernos</string>
     <string name="privacy_stored_backups_detail">A pasta que você escolher, como arquivos comuns sem criptografia. Qualquer coisa com acesso a essa pasta pode lê-los.</string>
     <string name="privacy_leaves_section">O que sai deste celular, e para quem</string>
-    <string name="privacy_leaves_github">GitHub, com a sincronização ativada</string>
-    <string name="privacy_leaves_github_detail">Progresso de leitura, notas, destaques, sessões, estantes e detalhes dos livros vão para o seu repositório como arquivos legíveis. Os arquivos de livros e as capas são criptografados antes (AES-256-GCM, chave derivada da sua frase-senha), então o GitHub não consegue lê-los.</string>
     <string name="privacy_leaves_goodreads">Goodreads</string>
     <string name="privacy_leaves_goodreads_detail">Só quando você busca ou importa um livro: o título e o autor, ou as páginas que você abre.</string>
     <string name="privacy_leaves_wikimedia">Wikipédia e Wikcionário</string>
@@ -1986,7 +1757,7 @@
         <string name="privacy_never_section">Nunca coletado</string>
     <string name="privacy_never_detail">Sem conta Caesuravo, sem anúncios, sem análises ou rastreamento. Os relatórios de falhas ficam neste celular e só saem dele se você os compartilhar.</string>
     <string name="settings_open_data_usage_title">Uso de dados</string>
-    <string name="settings_open_data_usage_subtitle">Wi-Fi e dados móveis usados pelo Caesuravo e por cada sincronização.</string>
+    <string name="settings_open_data_usage_subtitle">Wi-Fi e dados móveis usados pelo Caesuravo.</string>
     <string name="data_usage_title">Uso de dados</string>
     <string name="data_usage_app_section">Dados do app</string>
     <string name="data_usage_app_note">Tudo o que o Caesuravo envia e recebe, segundo a contagem do Android. O valor de hoje pode ter até duas horas de atraso.</string>
@@ -1998,29 +1769,15 @@
     <string name="data_usage_total">Total</string>
     <string name="data_usage_not_available">n/d</string>
     <string name="data_usage_not_available_note">n/d: esta versão do Android só compartilha os dados móveis com apps autorizados a ler o estado do telefone.</string>
-    <string name="data_usage_sync_section">Sincronização</string>
     <string name="data_usage_history_section">Histórico de dados do app</string>
     <string name="data_usage_history_chart">Últimos 30 dias</string>
     <string name="data_usage_history_chart_description">Dados do app por dia nos últimos 30 dias: %1$s no total, %2$s em dados móveis.</string>
-    <string name="data_usage_history_note">Salvo uma vez por dia somente neste dispositivo, nunca sincronizado, para que os meses continuem disponíveis depois que o Android descarta o próprio histórico. Os dias anteriores ao primeiro salvamento do Caesuravo começam com o que o Android ainda guardava.</string>
-    <plurals name="data_usage_sync_today">
-        <item quantity="one">Hoje: %1$d sincronização · %2$s Wi-Fi · %3$s móvel</item>
-        <item quantity="many">Hoje: %1$d sincronizações · %2$s Wi-Fi · %3$s móvel</item>
-        <item quantity="other">Hoje: %1$d sincronizações · %2$s Wi-Fi · %3$s móvel</item>
-    </plurals>
-    <string name="data_usage_sync_month">Últimos 30 dias: %1$s, sendo %2$s em dados móveis</string>
-    <string name="data_usage_sync_chart_title">Dados de sincronização, últimos 14 dias</string>
-    <string name="data_usage_sync_chart_description">Dados de sincronização por dia nos últimos 14 dias: %1$s no total, %2$s em dados móveis.</string>
-    <string name="data_usage_sync_recent">Sincronizações recentes</string>
-    <string name="data_usage_sync_empty">Nenhuma sincronização registrada ainda. O Caesuravo conta cada sincronização a partir desta versão.</string>
-    <string name="data_usage_kind_full">Sincronização completa</string>
-    <string name="data_usage_kind_background">Sincronização em segundo plano</string>
+    <string name="data_usage_history_note">Salvo uma vez por dia somente neste dispositivo para manter o histórico mensal depois que o Android descartar os próprios dados. Os dias anteriores usam os dados que ainda estiverem no Android.</string>
     <string name="data_usage_kind_launch_check">Verificação ao abrir</string>
     <string name="data_usage_kind_history">Histórico de dispositivos</string>
     <string name="data_usage_network_other">Outra rede</string>
     <string name="data_usage_network_none">Sem rede</string>
-    <string name="data_usage_sync_row">%1$s · %2$s · ↑ %3$s ↓ %4$s</string>
-    <string name="about_feature_summary">Um leitor privado de EPUB e PDF com descoberta de livros, anotações, ferramentas de idioma, estatísticas de leitura, acompanhamento da coleção offline, backup e sincronização criptografada com o GitHub.</string>
+    <string name="about_feature_summary">Um leitor privado de EPUB e PDF com descoberta de livros, anotações, ferramentas de idioma, estatísticas de leitura, acompanhamento da coleção offline e backups locais.</string>
     <string name="about_documentation">Ler o guia do usuário</string>
     <string name="settings_eink_palette_title">Paleta E-ink</string>
     <string name="settings_eink_palette_subtitle">“Cor” usa as cores do Material 3, incluindo as do plano de fundo quando ativadas. O comportamento de atualização E-ink continua ativo.</string>

@@ -5,15 +5,6 @@ reading one file. Keep this in step with the code when any of them changes.
 
 ---
 
-
-
-
-- **Shared controls:** Timer ownership stays on the device that started it. The other device sends commands tied to a session and revision; stale commands cannot silently modify a newer timer. Remote controls require acknowledgement, while local watch timers remain usable offline.
-- **Import safety:** Phone imports deduplicate stable session IDs. Known same-book active-interval overlaps contribute only uncovered time; ambiguous or conflicting sessions remain available for review. A newer phone page is preserved unless the user explicitly resolves the conflict.
-- **Cross-device reading time:** Reading-progress sync transports session checkpoints as well as positions. Stable session identity lets later checkpoints extend a session without repeatedly adding its previous duration. Deleted sessions and reset history use tombstones.
-- **Clock rollback:** Reader checkpoint end times are clamped to their start. Invalid or conflicting checkpoints are ignored rather than crashing the reader.
-- **Watch sync scheduling:** Physical-session changes trigger watch synchronization; unrelated ebook reading checkpoints no longer enqueue a full watch sync on every tick.
-
 ## Reading tools
 
 - **Smart shelves:** Library overflow → Smart shelves, or the button in Shelves. Save combined search,
@@ -21,8 +12,8 @@ reading one file. Keep this in step with the code when any of them changes.
   progress, metadata and annotations automatically; dormant rules refresh while the dialog is open.
   Community quotes and empty bookmarks do not count as personal notes.
 - **Bulk actions:** Library overflow → Select books. Select from the current filtered library, then
-  add to a shelf, add comma-separated tags, or download cloud copies. Tags preserve existing values;
-  downloads run sequentially and results distinguish completed, failed and skipped books.
+  add to a shelf, add comma-separated tags, or prepare selected local PDFs for text recognition. Tags
+  preserve existing values; recognition jobs run locally and report completed, failed and skipped books.
 - **Reader style:** Reader → Style offers compact left, center, right, and justify alignment icons.
   The per-book custom-style switch controls typography; theme and text options remain global.
 - **Finish-by plans:** Book details → Finish by. Choose a date to calculate daily pages, measured
@@ -33,14 +24,13 @@ reading one file. Keep this in step with the code when any of them changes.
   rating. It saves as an ordinary reading-journal note at the captured position (or the last saved position),
   with the existing 4,000-character limit. Completion, any changed rating and the reflection save in one
   transaction. A failure preserves the dialog text for retry; an empty reflection creates no note. Existing
-  note editing, search, Markdown export, backup and full sync carry the reflection without a new schema.
+  note editing, search, Markdown export and local backups carry the reflection without a new schema.
 - **Markdown notebooks:** Notes toolbar → Export Markdown notebooks. Select books and share one ZIP
   with a Markdown file per book, including title/author/tag frontmatter, chapters, quotes and notes.
 
 Smart shelves, presets and finish dates are registered structured DataStore settings included in
-settings backups and portable snapshot exports. Normal library sync keeps these settings local.
-Finish dates use book sync identities. Journals use ordinary synced
-annotation records. These tools do not require another database schema change.
+settings backups. Finish dates use stable book identities. Journals use ordinary annotation records.
+These tools do not require another database schema change.
 
 ## Today, reading status and capture
 
@@ -57,14 +47,13 @@ annotation records. These tools do not require another database schema change.
   timezone change recalculates the day boundary and finish-by plans.
 - **Paused / Did not finish:** Book details → Reading status. Save an optional reason. Dates, progress,
   time and sessions remain intact. Paused/DNF books leave Currently Reading and suggestions; Library filters
-  and smart-shelf status rules can find them. Opening a book resumes Active status. These fields sync in full
-  snapshots and backups; they do not travel in the lighter reading-progress-only payload.
+  and smart-shelf status rules can find them. Opening a book resumes Active status. Local backups retain these fields.
 - **Review questions:** In Notes, use the school icon on a personal highlight to write a question whose answer
   is the passage. Review highlights hides the answer until Reveal answer and then enables grading. Editing or
-  removing a question resets its local review schedule. Questions sync and export with their highlights.
+  removing a question resets its local review schedule. Questions export with their highlights and are retained in local backups.
 - **Photo highlights:** Notes → overflow → Photo to highlight. Pick a gallery image, select an existing physical
   book, run offline OCR, correct the recognized text and optionally add a page. Save creates an ordinary personal
-  highlight that can be searched, reviewed, exported and synced. The bundled recognizer supports Latin script;
+  highlight that can be searched, reviewed, exported and included in local backups. The bundled recognizer supports Latin script;
   manual correction is available. No camera or broad photo-library permission is requested.
 
 ## Automatic Markdown notebooks
@@ -82,7 +71,7 @@ files again. Export now and periodic runs still compare every notebook, so exter
 cache is device-local, lasts only for the process, and clears when the export folder changes or is disabled.
 
 Each notebook includes Markdown/frontmatter and stable `vayana://passage` links back to the original
-annotation. Links resolve book and annotation sync IDs on this device; physical books open their details,
+annotation. Links resolve book and annotation IDs on this device; physical books open their details,
 and locally available EPUB/PDF books open at the saved annotation. Deleted/missing annotations do not open.
 The exporter checks its ownership marker before replacing a file, stages writes, and preserves the previous
 notebook if the folder provider rejects replacement. Folder providers must support document rename.
@@ -92,7 +81,7 @@ notebook if the folder provider rejects replacement. Folder providers must suppo
 Global Search also searches a disposable device-local FTS4 index of downloaded EPUB spine text. Indexing
 runs after startup and when Search opens, refreshes when files/hashes change, and exposes progress and retry
 on failure. Up to 60 matching passages show chapter names and excerpts. Tapping opens that chapter at the
-passage (or the chapter start if exact text navigation fails). Cloud-only, removed and stale-file entries are
+passage (or the chapter start if exact text navigation fails). Missing, removed and stale-file entries are
 excluded. PDF and physical-book contents are not indexed; their personal highlights remain searchable.
 The index is excluded from snapshots and backups, and rebuilds locally. Cached book identities are checked
 in one database query; passage generation/insertion uses batches of at most 100 inside a transaction, so a
@@ -105,7 +94,7 @@ ZIP reads, XML steps and chapters, so a canceled indexing run does not finish de
 **Code:** `feature/onboarding/` (`OnboardingScreen.kt`, `OnboardingViewModel.kt`), `app/.../VayanaAppRoot.kt`,
 `app/.../AppSettingsViewModel.kt`.
 
-- Five pages: Welcome → Appearance → Import → Sync → Done, with Skip / Next / Finish and page dots.
+- Four pages: Welcome → Appearance → Import → Done, with Skip / Next / Finish and page dots.
 - The Appearance page writes `SettingsRegistry.DisplayProfile` (Standard or E-Ink) straight away.
 - Finishing or skipping sets the DataStore flag `onboarding.completed`.
 - **Gate:** `VayanaAppRoot` shows `OnboardingRoute` instead of the app while the flag is false.
@@ -131,7 +120,7 @@ Both selectors together mean the selected book must belong to the selected shelf
 **Matching (SQLite FTS, DB v18):**
 - `books_fts` indexes title, author, series, series number, tags and description; `annotations_fts` indexes
   highlighted text, note and chapter title (FTS4, `unicode61` tokenizer). `annotations_fts` is Room's
-  external-content table with its sync triggers; `books_fts` is a standalone copy kept current by the triggers in
+  external-content table with its maintenance triggers; `books_fts` is a standalone copy kept current by the triggers in
   `search/BookSearchIndex.kt`, which fire only when a book's searchable text changes (DB changelog v18–v19).
 - The query is split into at most 8 lower-cased words; punctuation (including FTS syntax) is dropped.
   Combining marks count as letters, so Malayalam and other Indic words stay whole.
@@ -152,7 +141,7 @@ Both selectors together mean the selected book must belong to the selected shelf
   each result name the fields that matched.
 - Opening a note result opens the reader at its locator; notes on physical books open the book's detail page.
 - **Recent searches:** the last 8 queries (newest first, no case-insensitive repeats) are stored locally in DataStore
-  (`search.recent`, not synced or backed up). A query is recorded when the user presses the keyboard's search
+  (`search.recent`, local-only and not backed up). A query is recorded when the user presses the keyboard's search
   action or opens one of its results. They are listed, with Clear, when the search box is empty.
 
 **Shared book paths:** Search and Library both use `ResolvedBooks.all`, one app-wide flow of books with absolute
@@ -162,7 +151,7 @@ cover and file paths, instead of each resolving paths on every library change.
 
 **Code:** `feature/library/ReadNext.kt` (shelf, suggestion logic, series-break warning and dialog),
 `BookDetailScreen.kt` (queue button, bump snackbar), `ShelvesScreen.kt` (full queue),
-`BookRepositoryImpl.setReadNext` / `mergeCloudBook`, `BookDao` read-next queries.
+`BookRepositoryImpl.setReadNext`, `BookDao` read-next queries.
 
 **Queue:**
 - A book is queued from its detail page ("Read next" button; hidden for physical books) and removed there, from
@@ -172,10 +161,6 @@ cover and file paths, instead of each resolving paths on every library change.
   until there is room.
 - Library previews up to five entries in a scrolling shelf. View all opens the queue manager, with move up/down,
   pin/unpin and remove actions. Pinned entries stay ahead of unpinned entries; each group retains its order.
-- Queue order, pins and removal timestamps travel through full and reading-progress-only sync. The repository
-  serializes changes and uses increasing versions so rapid edits cannot overwrite each other.
-
-
 **Suggestions** (shown on the shelf only while the queue is empty) come from the pure function
 `suggestedReadNext(books, currentBook)`:
 1. The current book must be started and unfinished, and be part of a series.
@@ -187,15 +172,6 @@ cover and file paths, instead of each resolving paths on every library change.
 book, opens "Break series order?". "Follow current series" queues the next series book instead; "Queue anyway"
 queues the chosen one.
 
-**Sync:**
-- `books.readNextAddedAt` (non-null = queued, ordering) and `books.readNextUpdatedAt` (when it was last queued or
-  removed) are part of the synced book record (DB v17).
-- Merges compare `readNextUpdatedAt` — **not** the book's `updatedAt`, which reading progress also bumps — and
-  the newer change wins; ties keep the local state. Records from builds without the field fall back to
-  `readNextAddedAt`.
-- When a merge applies a queued record, the queue is trimmed back to 2 without touching `updatedAt`, since that isn't
-  a user edit. (A record that isn't queued can't grow the queue, so it skips the check.)
-
 **Tests:** `feature/library/.../ReadNextTest.kt`, `core/database/.../repository/ReadNextStateTest.kt`.
 
 ## Offline books (physical, audiobooks, other ebooks)
@@ -203,7 +179,7 @@ queues the chosen one.
 **Code:** `feature/library/OfflineBooksScreen.kt`, `AddOfflineBookDialog.kt`, `ReadingStatsCard.kt`
 (`OfflineReadingStatsCard`), `BookShareStats.kt`, `ReadingDatePickerDialog.kt` (shared with Book details),
 `OfflinePages` (`core/database/model/Book.kt`), `BookFormat.isOffline` (`core/database/model/Book.kt`),
-`BookRepositoryImpl.insertOfflineBook` / `updateOfflineFormat` / `mergeCloudBook`.
+`BookRepositoryImpl.insertOfflineBook` / `updateOfflineFormat`.
 
 - Books read outside the app are ordinary `books` rows with format `PHYSICAL`, `AUDIOBOOK` or `OTHER_EBOOK` (an ebook
   read in another app or device), `filePath = ""` and a unique `fileHash` (`<format>:<uuid>`).
@@ -214,7 +190,7 @@ queues the chosen one.
 - The finish date drives progress (`BookRepositoryImpl.updateReadingDates` sets `readingPercent` to 1, or back to 0 when the finish is cleared), so
   finished offline books count towards the yearly goal like any other.
 - **Pages:** total pages live in the existing `pageEstimate` column (`Book.pageCount`); the current page is
-  `readingPercent × pageCount`, so page progress needs no schema change and syncs with the book. Reaching the last
+  `readingPercent × pageCount`, so page progress needs no schema change. Reaching the last
   page finishes the book and going back un-finishes it (`BookRepositoryImpl.updateOfflinePages`).
 - **Physical reading timer:** Book details offers M3 Expressive connected Start, Pause/Resume and Stop controls.
   Start confirms the starting page; Stop opens a page checkpoint dialog. Saving atomically records active time,
@@ -222,8 +198,8 @@ queues the chosen one.
   survives screen changes, phone locking and app process recreation; paused time is excluded. Dismissing the Stop
   dialog keeps the stopped session pending, while Discard explicitly drops it. Forward page movement in timed logs
   provides pages/hour and estimated reading time remaining when total pages is known. Existing untimed progress
-  does not contribute to this pace. Saved time contributes to book time and Statistics, and optional page checkpoints
-  travel through backup and sync. After a phone reboot a running timer is restored paused at its last saved duration.
+  does   not contribute to this pace. Saved time contributes to book time and Statistics, and optional page checkpoints
+  travel through local backups. After a phone reboot a running timer is restored paused at its last saved duration.
 - **Currently reading physical books:** Book details offers **Mark as reading** and **Read today** without adding
   guessed reading time. Starting/resuming the timer and changing the current page update last-read status. Home
   shows the three most recently read unfinished physical books in both list and grid views, including a library
@@ -237,23 +213,18 @@ queues the chosen one.
   The timer loads a count/time summary and only three recent checkpoints/five pace samples; the full history flow
   is collected only while the history dialog is open. Stop validates both starting and ending pages against totals.
 - **Manual physical sessions:** Reading timer → **Add session manually** records a date, start time, duration,
-  starting/current pages and optional total pages with the same logs, pace, Statistics and sync support. Future
+  starting/current pages and optional total pages with the same logs, pace and Statistics. Future
   sessions, zero durations and invalid pages are rejected. **Update current page** is optional and defaults off
   when choosing a past date, so historical entries preserve current progress and completion. Last-read dates never
   move backwards, and retries reuse one session ID to avoid double-counting time.
 - Physical books can be marked **Owned** or **Borrowed**. A borrowed book may include a return date; ownership and
-  return date are editable from Book details and travel with the synced book metadata. Sunday return dates move to
+  return date are editable from Book details and retained in local backups. Sunday return dates move to
   Saturday. While pages remain, Book details shows the available reading days and the rounded-up pages-per-day target
   needed to finish by the day before return.
 - Book details shows the wavy progress bar (once pages are known) and page, start, finish, days and type tiles, each
   editable (tapping type cycles Physical → Audiobook → Other ebook); the share card shows format and days in place of progress and
   reading time.
-- **Sync:** the full GitHub sync carries them as book records without a `fileAsset` (`parsePortableCloudBooks`
-  accepts that only for offline formats) and creates them `LOCAL` on other devices. Offline books have no reader
-  position, so their dates and type travel with the book metadata (LWW on `updatedAt`), not the progress-only sync.
-  Older app versions skip them.
-
-**Tests:** `feature/library/.../OfflineBookRepositoryTest.kt`, `core/backup/.../PortableReadingProgressJsonTest.kt`.
+**Tests:** `feature/library/.../OfflineBookRepositoryTest.kt`.
 
 ### Home Library mirror (read-only)
 
@@ -292,66 +263,28 @@ Offline books. Home Library owns the data; Caesuravo never writes to it.
   `homelibrary-<uuid>-<updated_at>.<ext>`; a changed `updated_at` fetches a new file and removes the old one.
 - **Not connected:** not installed, `SecurityException` or an unknown provider stops syncing quietly; Settings (and Offline
   books, once it holds mirrored books) says "Home Library not connected".
-- **GitHub sync (since DB v38):** mirrored books sync like any offline book, so a device without Home Library gets
-  them with their reading sessions, progress, dates and time taken. A snapshot book carries its provenance
-  (`source`, `syncUuid`, `sourceUpdatedAt`, `sourceHasCover`, `sourceMetadata`); it is trusted only when the sync id is
-  `BookSource.homeLibrarySyncId(syncUuid)`. On merge, Home Library's catalog fields (title, author, series, tags,
-  rating, format, page count, publication year, provenance) come from the remote copy only when its `sourceUpdatedAt`
-  is newer, so reading on another device never puts back an older catalog; reading data merges as for other offline
-  books. On a device without Home Library the book is read-only and Offline books says "Home Library not connected".
-  Deletions don't propagate: a book Home Library removes leaves the mirroring device only.
-
 **Tests:** `core/homelibrary/.../HomeLibrarySyncEngineTest.kt` (fake provider), `RoomHomeLibraryStoreTest.kt` (real Room,
 rollback), `HomeLibraryProviderTest.kt` (fake ContentProvider, ContentObserver), `feature/library/.../Migration29To30Test.kt`.
 
 ## Deleting books
 
-**Code:** `feature/library/BookDeletionDialogs.kt`, `PermanentDeletionNotices.kt`, `LibraryViewModel.deleteBook` /
-`deletePermanently`, `BookRepositoryImpl.purgeEverywhere` / `applyPurgeTombstone`, `core/filesystem/BookFileCleaner.kt`,
-`core/sync/asset/CloudAssetDeletionProcessor.kt`. Design: `docs/PERMANENT_BOOK_DELETION_PLAN.md`.
+**Code:** `feature/library/BookDeletionDialogs.kt`, `LibraryViewModel.deleteBook` / `deletePermanently`,
+`BookRepositoryImpl`, and `core/filesystem/BookFileCleaner.kt`.
 
 **Two ways to delete** (Book Detail ⋮ → Delete…):
-- **Move to Recently deleted** — soft delete (`isDeleted = 1` + a `book` tombstone). Other devices move it to their
-  Recently deleted too; it can be restored.
-- **Delete permanently everywhere** — also Recently deleted → "Delete forever". A confirmation lists what goes (file
-  and covers, cloud copy, highlights and notes, reading history, shelf and Read Next entries) and needs an explicit
-  "I understand" tick. Vocabulary words are kept, detached from the book.
+- **Move to Recently deleted** — soft delete (`isDeleted = 1`) on this device; it can be restored.
+- **Delete permanently** — also Recently deleted → "Delete forever". A confirmation lists what goes (file and covers,
+  highlights and notes, reading history, shelf and Read Next entries) and needs an explicit "I understand" tick.
+  Vocabulary words are kept, detached from the book.
 
 **What a permanent delete does:**
-1. One transaction: a `book` tombstone (older app versions soft-delete on it), a `book_purge` tombstone
-   (`purge:<syncId>`, plus one for any alias sync id of the same file), queue the book and cover assets in
-   `pending_cloud_deletions`, detach vocabulary cards, drop aliases, delete the row (highlights, notes, reading
-   sessions and shelf links cascade). Runs in `NonCancellable` so closing the screen can't cut it short.
+1. A local transaction detaches vocabulary cards and deletes the book row (highlights, notes, reading sessions and
+   shelf links cascade). It runs in `NonCancellable` so closing the screen cannot cut it short.
 2. `BookFileCleaner` deletes the book file and covers, only inside the app's storage root.
-3. A one-time snackbar on the Library or Recently deleted screen: deleted everywhere, or "cloud copy will be removed
-   on the next sync" when assets were queued.
-4. Next full sync: the snapshot with the tombstones is published first, then `CloudAssetDeletionProcessor` deletes
-   up to 20 queued assets per sync (404 counts as done; failures stay queued; 401/403/429 stop the batch). Settings →
-   sync health shows "Cloud files waiting to be deleted" while any remain.
-
-**Other devices:** a synced `book_purge` purges the book and its files there too, even if that device changed or read
-it later. Book merges skip any record with a purge tombstone, so nothing can bring it back; importing the same file
-again creates a new book with a new sync id. Older encrypted copies remain in the GitHub repository's history.
-
-**How deletions reach other devices (both kinds):**
-- **Sent right away.** Deleting a book runs the lightweight sync immediately (`ReadingProgressOnlySyncer`, skipping
-  its 20-second minimum interval). That sync — and the one the reader runs as you read — now also publishes `book` and
-  `book_purge` tombstones (`isSyncedWithReadingProgress`), then deletes queued cloud files once they're published.
-- **Applied automatically.** The reader's lightweight sync and the silent launch check apply book deletions
-  (`TombstoneMergeScope.BOOK_DELETIONS`); other deletions — notes, shelves, vocabulary — still wait for a full sync.
-  A full sync applies everything.
-- **Reported.** Every applied book deletion is posted to `RemoteBookDeletionNotices`; the library shows
-  "“Title” was deleted on another device" (or a count) once.
-- **Deletion version (DB v21).** `books.deletionUpdatedAt` is set whenever a book is deleted or restored and travels in
-  the book record. A synced delete applies unless the book was deleted or restored here *later*; reading doesn't count
-  (it bumps `updatedAt`, which deletions no longer look at). A stale record never brings a deleted book back or
-  duplicates it; a record restored after the delete clears the tombstone and restores the book.
-- **Restores spread on the next full sync**, not the lightweight one: the lightweight push patches reading data and
-  tombstones, not book records.
+3. A one-time snackbar confirms that the book was deleted.
 
 **Tests:** `feature/library/.../PermanentBookDeletionTest.kt` (Robolectric + Room),
-`core/sync/.../CloudAssetDeletionProcessorTest.kt`, `GitHubContentsAssetStoreTest` (delete cases),
-`core/filesystem/.../BookFileCleanerTest.kt`, `core/database/.../BookPurgeTombstoneIdTest.kt`.
+`core/filesystem/.../BookFileCleanerTest.kt`.
 
 ---
 
@@ -375,7 +308,7 @@ imported into the library like any picked file.
 ## Statistics
 
 **Code:** `feature/statistics/` (`StatisticsScreen.kt`, `PeriodStats.kt`, `StatisticsPeriodCards.kt`,
-`LearnWordsScreen.kt`), `core/sync/.../history/SessionDeviceBackfill.kt`.
+`LearnWordsScreen.kt`).
 
 - **Periods:** Week, Month, Year and All time. The hero compares the period with the same point of the previous
   one (not the whole previous period), with sessions, days read and books finished. All time always shows the last
@@ -384,10 +317,8 @@ imported into the library like any picked file.
   (Year in books and the year review, records, habits, authors/series, tags), Notes & words, Library.
 - **Listened vs read:** `reading_sessions.listenedSeconds` (DB v41) is the part of a session spent in read aloud,
   including with the screen off. It travels as an optional field, written only when above 0.
-- **Devices:** `reading_sessions.deviceName` (DB v40) is the sync device name of the device that recorded the
-  session. `SessionDeviceBackfill` names older sessions once per sync repository from its commit history: it waits
-  for an unmetered network, halves its GraphQL page size on gateway timeouts, retries a failed run a day later and
-  never repeats a finished one. Unmatched time is reported as not included rather than guessed.
+- **Devices:** `reading_sessions.deviceName` (DB v40) records the local device label for each session and supports
+  grouping reading time by device.
 
 ## Dictionaries and Learn words
 
@@ -400,7 +331,7 @@ imported into the library like any picked file.
   the catalog's SHA-512) and imported StarDict files with user-chosen word and meaning languages.
 - **Storage:** everything lives under `filesDir/dictionaries`. Installs build in a `.installing` staging location
   and are renamed into place; leftovers are deleted at start-up. The user's order is a local `order` file, so
-  dictionaries and their order are per device and never synced.
+  dictionaries and their order are stored per device.
 - **Lookup:** `lookupForms` generates candidate forms (possessives, contractions, archaic `-est`/`-eth`/`-st`
   endings, accent-folded spellings), and each pack answers all of them in one `WHERE key IN (…)` query. Accent
   folding covers Latin letters and the Cyrillic stress mark only, so Indic vowel signs stay intact. The book's
@@ -408,21 +339,16 @@ imported into the library like any picked file.
   dictionaries with other meaning languages are attached as `alsoIn`.
 - **Learn words:** a lookup counts only when it looks meant: the card stayed open 1.5 s and the word was then let
   go unchanged, or the user read it online, saved it or tapped a synonym. Growing the selection into a phrase or a
-  highlight discards it, and a word no installed dictionary knows is never counted. Counts aggregate across synced
-  devices; removals sync.
+  highlight discards it, and a word no installed dictionary knows is never counted. Counts and removals are stored locally.
 
 ## Data usage and Privacy & data
 
-**Code:** `feature/settings/` (`DataUsageViewModel`, `AppDataUsageHistory`, `PrivacyViewModel`),
-`core/sync/.../usage/SyncDataUsage.kt`.
+**Code:** `feature/settings/` (`DataUsageViewModel`, `AppDataUsageHistory`, `PrivacyViewModel`).
 
 - **App data:** Android's `NetworkStatsManager` per-UID Wi-Fi and mobile bytes, saved once a day on the device
-  (never synced) so history outlives Android's own. Android 8–9 may not report mobile data.
-- **Sync data:** `SyncDataUsageLog` appends one JSON line per sync (kind, network, bytes up/down, requests), kept for
-  120 days; a torn write loses only its own line.
+  (stored locally) so history outlives Android's own. Android 8–9 may not report mobile data.
 - **Privacy & data:** a read-only summary of where data is stored and what leaves the device, plus live device
-  encryption, screen-lock and sync-repository visibility checks. A public repository is flagged; an unreachable
-  GitHub shows as unknown, not private.
+  encryption and screen-lock checks.
 
 ## Read aloud: focus, media controls, start from selection
 
@@ -509,20 +435,20 @@ Read aloud now rejects callbacks and delayed chapter loads from older playback o
 
 Statistics → the highlight card opens a review of highlights that are due, instead of a fixed set of five.
 
-- Each highlight has a schedule in `highlight_reviews` (DB v23, keyed by the annotation's `syncId` since v24), reusing `VocabularySchedule` (SM-2 style) with three
+- Each highlight has a schedule in `highlight_reviews` (DB v23, keyed by the annotation's stable ID since v24), reusing `VocabularySchedule` (SM-2 style) with three
   answers: See soon (again), Got it (good), Know it well (easy).
 - `dueHighlights()` picks overdue highlights first (longest overdue first), then never-reviewed ones (oldest first),
   up to 10 per session. Only the reader's own highlights and notes count: no bookmarks, no Goodreads quotes.
 - With nothing due the screen says so and offers today's fixed set (`dailyHighlights`) as practice; practice answers
   are not recorded.
-- Schedules are **per device and not synced** (see `docs/DATABASE_CHANGELOG.md`, version 23).
+- Schedules are **per device** (see `docs/DATABASE_CHANGELOG.md`, version 23).
 - The repository selects at most ten due cards or five daily practice cards with bounded SQL queries. A review session keeps its chosen cards fixed while grades are recorded. Statistics uses a bounded due preview and refreshes the due cutoff when its screen is entered. The general Statistics summary still observes all annotations.
 
 **Tests:** `HighlightReviewTest`, `feature/library/.../HighlightReviewRepositoryTest.kt`.
 
 ## Reader and Notes work bounds
 
-Notes partitions highlights and computes community quote counts once per annotation revision, then reuses those counts for sorting. The WebView reader indexes community badges by loaded section and skips quote matching for a document whose annotation revision is unchanged. Page estimates and the contents page map are cached until layout samples change; relocation messages omit an unchanged contents map. Annotation mapping and JSON serialization run off the UI thread, while WebView application serializes updates and keeps only the newest waiting snapshot. Full sync skips slices this device already holds and skips publishing an unchanged snapshot; Goodreads quotes travel in their own zipped slice, so editing a highlight re-sends only personal annotations. A publish writes every changed file and prunes old slice folders in one Git commit. Concurrent readers of an immutable slice share its load.
+Notes partitions highlights and computes community quote counts once per annotation revision, then reuses those counts for sorting. The WebView reader indexes community badges by loaded section and skips quote matching for a document whose annotation revision is unchanged. Page estimates and the contents page map are cached until layout samples change; relocation messages omit an unchanged contents map. Annotation mapping and JSON serialization run off the UI thread, while WebView application serializes updates and keeps only the newest waiting snapshot. Concurrent readers of an immutable local snapshot share its load.
 
 ## E-Ink mode
 
@@ -551,8 +477,8 @@ Everything here applies when Appearance → Display profile is E-Ink; the reader
   generic binary), and Replace source. Title and author come from the PDF's info dictionary (else the file name);
   the cover is the first page. Password-protected PDFs are reported as unsupported.
 - The reader shows one page per screen, fitted to the screen, with page taps/keys, contents (the PDF outline, with
-  page numbers), the progress slider, bookmarks, headers/footers, "Book finished" on the last page, and progress sync
-  like any book. The last page counts as 100%.
+  page numbers), the progress slider, bookmarks, headers/footers, "Book finished" on the last page, and local progress
+  persistence like any book. The last page counts as 100%.
 - Zoom: pinch (up to 5x), or double-tap a spot with no word under it (2.5x / back to fit). Pan with one finger; side
   taps still turn pages, and the next page opens at its top-left at the same zoom. The page re-renders sharp at the
   new scale when the fingers lift.

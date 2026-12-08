@@ -4,7 +4,7 @@
 
 [English](USER_GUIDE.md) · **Español** · [Português (Brasil)](USER_GUIDE.pt.md) · [Français](USER_GUIDE.fr.md) · [Deutsch](USER_GUIDE.de.md) · [README en español](../README.es.md)
 
-Esta guía describe las funciones disponibles en Caesuravo 0.93 y explica los procedimientos más habituales de lectura, biblioteca, copias de seguridad, sincronización y soporte. Caesuravo es un lector Android de EPUB y PDF centrado en el almacenamiento local. También registra libros físicos, prestados, audiolibros y otros libros sin archivo digital.
+Esta guía describe las funciones disponibles en Caesuravo 0.93 y explica los procedimientos más habituales de lectura, biblioteca, copias de seguridad y soporte. Caesuravo es un lector Android de EPUB y PDF centrado en el almacenamiento local. También registra libros físicos, prestados, audiolibros y otros libros sin archivo digital.
 
 
 > Las capturas de esta guía se tomaron en un dispositivo de desarrollo con libros de dominio público de Project Gutenberg. La distribución de la pantalla puede variar según su tamaño, la versión de Android, el tema, el idioma y los ajustes E-Ink.
@@ -27,7 +27,6 @@ Esta guía describe las funciones disponibles en Caesuravo 0.93 y explica los pr
 - [Estadísticas y objetivos](#statistics-and-goals)
 - [Accesos directos](#app-shortcuts)
 - [Copias de seguridad y restauración](#backup-and-restore)
-- [Sincronización con GitHub](#github-sync)
 - [E-Ink y accesibilidad](#e-ink-and-accessibility)
 - [Ajustes e idiomas](#settings-and-languages)
 - [Diagnóstico y soporte](#diagnostics-and-support)
@@ -46,14 +45,10 @@ Esta guía describe las funciones disponibles en Caesuravo 0.93 y explica los pr
 5. Toca una portada para abrir **Detalles del libro** y elige **Continuar leyendo**.
 6. Toca el centro de una página EPUB para mostrar las herramientas del lector y los controles de apariencia.
 
-Caesuravo almacena la biblioteca localmente de forma predeterminada. No requiere una cuenta. Las copias de seguridad, la sincronización con GitHub, Goodreads, Project Gutenberg, OPDS, las descargas de diccionarios, las consultas Wikimedia y la traducción son opcionales.
+Caesuravo almacena la biblioteca localmente de forma predeterminada. No requiere una cuenta. Las copias de seguridad, Goodreads, Project Gutenberg, OPDS, las descargas de diccionarios, las consultas Wikimedia y la traducción son opcionales.
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="assets/user-guide/01-library.png" alt="Biblioteca de Caesuravo con Hoy, Continuar leyendo, sugerencias y una cuadrícula de libros de dominio público" width="360"><br>
-      <sub><strong>Biblioteca</strong>: estado de lectura, Continuar leyendo, sugerencias, filtros y portadas.</sub>
-    </td>
     <td width="50%" align="center">
       <img src="assets/user-guide/02-free-books.png" alt="Explorador de Project Gutenberg con búsqueda y filtros de idioma, tema y popularidad" width="360"><br>
       <sub><strong>Libros gratuitos</strong>: explora títulos de dominio público por popularidad, tema o idioma.</sub>
@@ -73,10 +68,9 @@ El diseño compacto para teléfonos tiene tres destinos principales:
 
 El botón **Añadir libros** aparece junto a la navegación principal. La barra de herramientas de la biblioteca también ofrece:
 
-- **Sincronizar ahora** para la sincronización con GitHub configurada.
 - **Buscar** en la biblioteca y los datos de lectura.
 - **Más acciones de biblioteca** para vistas como Próximas lecturas, estanterías, libros sin archivo digital y Eliminados recientemente.
-- **Ajustes** de apariencia, comportamiento del lector, copias de seguridad, sincronización, objetivos, Ayuda, Acerca de y Diagnóstico.
+- **Ajustes** de apariencia, comportamiento del lector, copias de seguridad, objetivos, Ayuda, Acerca de y Diagnóstico.
 
 En pantallas grandes, Caesuravo usa diseños adaptables, navegación lateral y vistas de lista/detalle cuando el espacio lo permite. Se puede activar un diseño de lector/notas en dos columnas para pantallas anchas en horizontal.
 
@@ -349,7 +343,7 @@ La consulta en línea envía solo la consulta seleccionada al proveedor elegido 
 
 ### Aprender y vocabulario
 
-- **Estadísticas → Palabras que buscaste → Ver todo** abre **Aprender**: cada palabra que buscaste, cuántas veces, cuándo y la frase de la que procede. Toca una palabra para ver su significado o quítala. La lista y lo que quitas se sincronizan entre dispositivos.
+- **Estadísticas → Palabras que buscaste → Ver todo** abre **Aprender**: cada palabra que buscaste, cuántas veces, cuándo y la frase de la que procede. Toca una palabra para ver su significado o quítala.
 - Solo se guardan las consultas intencionadas: una definición que dejas abierta un momento, lees en línea o guardas. Seleccionar una palabra para empezar un resaltado no cuenta, y las palabras que ningún diccionario instalado conoce, como nombres y erratas, no se guardan.
 - Oculta las palabras que ya conoces o guarda una palabra para el **repaso de vocabulario**.
 - Descubre palabras poco comunes del capítulo actual y marca términos conocidos.
@@ -398,16 +392,15 @@ Elige **Semana**, **Mes**, **Año** o **Todo** en la parte superior de Estadíst
 
 Las tarjetas de abajo se agrupan así:
 
-- **Lectura:** racha y objetivo diario, **Cuándo lees** (hora del día, día de la semana y sesión media y más larga), **Escuchado y leído**, **Lo más leído**, **Dispositivos**, actividad de lectura y ritmo para terminar el libro actual
+- **Lectura:** racha y objetivo diario, **Cuándo lees** (hora del día, día de la semana y sesión media y más larga), **Escuchado y leído**, **Lo más leído**, actividad de lectura y ritmo para terminar el libro actual
 - **Libros:** **El año en libros** con **Ver tu año**, un resumen del año para compartir; registros de lectura; hábitos de lectura; autores y series; y etiquetas según el tiempo de lectura
 - **Notas y palabras:** un resaltado para volver a ver, notas y resaltados, **Palabras que buscaste**, crecimiento del vocabulario y repaso de vocabulario
 - **Biblioteca:** totales de la biblioteca, progreso medio y almacenamiento usado por libros, portadas, notas/citas, diccionarios, fuentes y caché
 
-**Dispositivos** muestra el tiempo de lectura por dispositivo sincronizado y el más usado. Cada sesión guarda el nombre de sincronización del dispositivo en el que se leyó. Con la [sincronización con GitHub](#github-sync), las sesiones anteriores se asignan una sola vez a partir del historial del repositorio la próxima vez que el dispositivo esté en Wi‑Fi; el tiempo que no se puede asignar se muestra como no incluido.
 
 **Registros de lectura** muestra los libros con actividad de lectura guardada, incluidos libros físicos aún en curso. Cada entrada muestra portada, título, autor, fechas registradas de inicio y fin y el tiempo de lectura acumulado. Toca una entrada para abrir los detalles del libro; usa **Ver todos los registros de lectura** cuando haya más de tres libros. Las fechas que faltan aparecen como **Sin registrar**. El tiempo procede de las sesiones guardadas; una fecha de fin no estima el tiempo de lectura.
 
-Las estadísticas se basan en la actividad registrada por Caesuravo. Las sesiones de otro dispositivo pueden contribuir después de sincronizarse. Los objetivos diarios de minutos y anuales de libros se fijan en los ajustes de objetivos de lectura.
+Las estadísticas se basan en la actividad registrada por Caesuravo. Los objetivos diarios de minutos y anuales de libros se fijan en los ajustes de objetivos de lectura.
 
 <p align="center">
   <img src="assets/user-guide/05-statistics.png" alt="Pantalla de estadísticas con actividad de lectura, objetivos y almacenamiento" width="360"><br>
@@ -416,17 +409,6 @@ Las estadísticas se basan en la actividad registrada por Caesuravo. Las sesione
 
 
 
-1. Añade un libro físico en el teléfono y márcalo como lectura actual.
-2. Abre Caesuravo en el reloj y elige **Sincronizar con el teléfono** (Sync with phone) para guardar tus libros en caché.
-3. Selecciona un libro, comprueba la página inicial y toca **Iniciar temporizador** (Start timer). Los temporizadores del reloj, las pausas y la edición de páginas funcionan sin conexión.
-4. Toca **Detener** (Stop), introduce la página final y pulsa **Guardar** (Save). Cancelar deja en pausa un temporizador iniciado en el reloj.
-5. Vuelve a conectar para enviar las sesiones guardadas al historial y las estadísticas del teléfono. Las sesiones pendientes permanecen en el reloj hasta recibir confirmación.
-
-Un temporizador en ejecución en el teléfono también puede aparecer en el reloj, donde puedes pausarlo, reanudarlo, detenerlo y actualizar su página. Las acciones remotas esperan la confirmación del dispositivo responsable; ver un temporizador sin conexión no confirma que se haya aplicado una orden. El teléfono también permite controlar un temporizador iniciado en el reloj.
-
-Usa **Objetivos de lectura** (Reading goals) para fijar un objetivo diario o recordatorio de sesión, y **Vibración** (Vibration) para la respuesta háptica. La aplicación incluye una pantalla ambiental, una tarjeta de lectura y una complicación para la esfera. Para conflictos de página, revisión de solapamientos, recuperación tras reinicio e indicadores de conexión, consulta la [guía completa de la aplicación complementaria](WEAR_OS.md).
-
-El reloj no abre archivos de libros electrónicos. La conexión con el teléfono usa Data Layer de Google, independientemente de la sincronización opcional con GitHub.
 
 <a id="app-shortcuts"></a>
 
@@ -461,35 +443,6 @@ Elige una carpeta, una frecuencia y cuántas copias conservar. Las frecuencias d
 
 Caesuravo muestra un resumen antes de restaurar: fecha de creación, versión de la aplicación, número de libros, número de anotaciones y tamaño. La restauración sustituye la biblioteca y los ajustes actuales del dispositivo y reinicia la aplicación. Crea antes una copia nueva si aún puedes necesitar la biblioteca actual.
 
-Las copias de seguridad son independientes de la sincronización con GitHub: una copia es un archivo portable de un momento concreto; la sincronización combina los datos compatibles entre dispositivos configurados.
-
-<a id="github-sync"></a>
-
-## Sincronización con GitHub
-
-La sincronización con GitHub usa un repositorio bajo tu control. Puede sincronizar:
-
-- Libros, portadas y metadatos de la biblioteca
-- Posición de lectura, sesiones y fechas
-- Resaltados, notas, estanterías y Próximas lecturas
-- Vocabulario, palabras consultadas y ajustes portables
-- Libros de Home Library y sus datos de lectura
-- Eliminaciones y restauraciones
-
-Los archivos de libros y portadas se cifran con AES-GCM usando la frase de contraseña de sincronización antes de subirse. El token de GitHub se almacena en el dispositivo. La sincronización ligera del progreso puede ejecutarse mientras lees, y la sincronización completa concilia el estado de la biblioteca y sus archivos. Solo se sube lo que ha cambiado: una sincronización sin novedades tarda alrededor de un segundo, y **Ajustes → Ayuda e información → Uso de datos** muestra lo que envió y recibió cada sincronización.
-
-Todos los dispositivos que comparten un repositorio necesitan Caesuravo 0.93 o posterior: las versiones anteriores no pueden leer su formato de sincronización compacto.
-
-Reglas importantes de configuración:
-
-- Usa un repositorio privado dedicado a la sincronización de Caesuravo.
-- Concede al token solo el acceso al repositorio que necesita.
-- Usa el mismo repositorio, rama y frase de contraseña en todos los dispositivos.
-- Asigna a cada dispositivo un nombre reconocible para los mensajes de conflicto e historial y la tarjeta **Dispositivos** de Estadísticas.
-- Guarda la frase de contraseña en un lugar seguro; sin ella no se pueden recuperar los archivos cifrados.
-- Usa **Probar conexión con GitHub** antes de la primera sincronización completa.
-
-Consulta [Configurar la sincronización con GitHub](GITHUB_SYNC_SETUP.md) para ver el procedimiento completo y la lista de comprobaciones para resolver problemas.
 
 <a id="e-ink-and-accessibility"></a>
 
@@ -534,30 +487,24 @@ Los ajustes están agrupados y permiten búsquedas:
 - **Página del lector:** colores de página, márgenes, encabezado, pie y presentación del progreso
 - **Controles del lector:** toques, teclas, resaltado, mantenimiento de pantalla encendida, lectura en voz alta y controles relacionados
 - **Objetivos de lectura:** minutos diarios, libros anuales e inicio de semana
-- **Sincronización:** repositorio GitHub, credenciales, frase de contraseña, nombre del dispositivo, estado, pruebas y transferencia
 - **Copia de seguridad y restauración:** copias manuales y programadas
 - **Ayuda e información:** ayuda integrada, Diagnóstico, Privacidad y datos, Uso de datos, versión, código fuente, enlace a la versión, compartir y enlaces del desarrollador
 
 El idioma de la interfaz de Caesuravo se puede elegir independientemente del idioma de los libros. La versión 0.93 incluye inglés, español, portugués, ruso, alemán, francés, italiano, malayalam y tamil. Busca **Idioma** en Ajustes para cambiar el idioma de la aplicación; los libros conservan sus propios metadatos de idioma.
 
-<p align="center">
-  <img src="assets/user-guide/11-settings.png" alt="Categorías de Ajustes con búsqueda" width="360"><br>
-  <sub>Los grupos de ajustes con búsqueda separan las opciones globales de las específicas del lector.</sub>
-</p>
-
 <a id="diagnostics-and-support"></a>
 
 ## Diagnóstico y soporte
 
-Abre **Ajustes → Ayuda e información → Diagnóstico** cuando la aplicación se cierre inesperadamente o la sincronización no se comporte como esperas.
+Abre **Ajustes → Ayuda e información → Diagnóstico** cuando la aplicación se cierre inesperadamente.
 
-Diagnóstico registra localmente cierres inesperados no controlados y problemas recientes de sincronización. Una sincronización que solo falla porque el dispositivo no tiene conexión no se registra como problema. La pantalla muestra recuentos, eventos del más reciente al más antiguo y detalles técnicos desplegables. También ofrece:
+Diagnóstico registra localmente cierres inesperados no controlados. La pantalla muestra recuentos, eventos del más reciente al más antiguo y detalles técnicos desplegables. También ofrece:
 
 - **Compartir con el desarrollador** para abrir el panel de compartir de Android con un informe de texto
 - **Copiar informe** para colocarlo en el portapapeles
 - **Borrar todos los registros** para eliminar del dispositivo los eventos de diagnóstico guardados
 
-El informe generado incluye versión de la aplicación, versión de Android, modelo del dispositivo, horas de los eventos, orígenes, mensajes y trazas técnicas. No incluye contenido privado de libros, notas ni ajustes. Se ocultan valores de autorización habituales, parámetros secretos de URL, patrones de tokens GitHub, rutas de usuario, rutas de archivos externos, URI de contenido y direcciones de correo electrónico. Revisa siempre el informe antes de compartirlo.
+El informe generado incluye versión de la aplicación, versión de Android, modelo del dispositivo, horas de los eventos, orígenes, mensajes y trazas técnicas. No incluye contenido privado de libros, notas ni ajustes. Se ocultan valores de autorización habituales, parámetros secretos de URL, rutas de usuario, rutas de archivos externos, URI de contenido y direcciones de correo electrónico. Revisa siempre el informe antes de compartirlo.
 
 Al informar de un problema, incluye:
 
@@ -568,14 +515,9 @@ Al informar de un problema, incluye:
 - El formato del libro y si afecta a uno o a todos los libros
 - El informe de diagnóstico, si corresponde
 
-Nunca publiques un token GitHub ni la frase de contraseña de sincronización en una incidencia.
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="assets/user-guide/10-diagnostics.png" alt="Pantalla de Diagnóstico con acciones para compartir y copiar" width="360"><br>
-      <sub><strong>Diagnóstico</strong>: revisa y comparte información de cierres inesperados o sincronización con datos sensibles ocultos.</sub>
-    </td>
     <td width="50%" align="center">
       <img src="assets/user-guide/09-about.png" alt="Pantalla Acerca de Caesuravo con versión, código fuente, versiones publicadas, soporte y otras aplicaciones" width="360"><br>
       <sub><strong>Acerca de</strong>: versión, código fuente, versiones publicadas, soporte, compartir y enlaces del desarrollador.</sub>
@@ -591,7 +533,7 @@ Informa de problemas reproducibles mediante [GitHub Issues](https://github.com/j
 
 La lectura básica, búsqueda local, notas, los diccionarios sin conexión instalados, estadísticas y copias locales funcionan sin una cuenta Caesuravo.
 
-**Ajustes → Ayuda e información → Privacidad y datos** muestra dónde se guardan tus datos en el dispositivo, qué sale de él y hacia quién, y el estado actual del cifrado del dispositivo, el bloqueo de pantalla y la visibilidad del repositorio de sincronización. **Uso de datos**, a su lado, muestra los datos Wi‑Fi y móviles de Caesuravo por día y lo que envió y recibió cada sincronización; estos registros se quedan en el dispositivo.
+**Ajustes → Ayuda e información → Privacidad y datos** muestra dónde se guardan tus datos en el dispositivo, qué sale de él y hacia quién, y el estado del cifrado del dispositivo y del bloqueo de pantalla. **Uso de datos** muestra los datos Wi‑Fi y móviles de Caesuravo por día; estos registros se quedan en el dispositivo.
 
 Se accede a la red cuando eliges o configuras una función en línea:
 
@@ -603,7 +545,6 @@ Se accede a la red cuando eliges o configuras una función en línea:
 | Wiktionary/Wikipedia | La palabra o frase seleccionada cuando solicitas una consulta |
 | Descargas de diccionarios | Descargas desde Open English WordNet, GNU (GCIDE), Olam o FreeDict cuando instalas un diccionario; las consultas sin conexión se quedan en el dispositivo |
 | Traducción | Texto seleccionado enviado a la aplicación/proveedor de traducción elegido |
-| Sincronización con GitHub | Metadatos de sincronización y archivos de libros/portadas cifrados con AES-GCM; los identificadores del repositorio y el token permanecen en los ajustes de la aplicación en el dispositivo |
 | Búsqueda de portadas | Metadatos de búsqueda del libro necesarios para la fuente elegida |
 
 Los registros de diagnóstico permanecen en el dispositivo hasta que los copies, compartas o borres explícitamente. La aplicación receptora elegida en Android controla qué ocurre después de compartirlos.
@@ -658,24 +599,12 @@ Los registros de diagnóstico permanecen en el dispositivo hasta que los copies,
 - Revisa el motor, la voz, el idioma, la velocidad y el tono en los ajustes de lector/audio.
 - En dispositivos E-Ink, confirma que **Funciones de audio** esté activado.
 
-<a id="github-sync-fails"></a>
-
-### Falla la sincronización con GitHub
-
-- Abre **Ajustes → Sincronización** y ejecuta **Probar conexión con GitHub**.
-- Confirma propietario, repositorio, rama, token y frase de contraseña.
-- Asegúrate de que el token tenga acceso al repositorio configurado.
-- Usa la misma frase de contraseña en todos los dispositivos.
-- Abre Diagnóstico y comparte el evento de sincronización con datos sensibles ocultos si el error sigue sin estar claro.
-
 <a id="statistics-look-incomplete"></a>
 
 ### Las estadísticas parecen incompletas
 
 - Solo se cuentan las sesiones registradas por Caesuravo.
 - Confirma que el libro se abra mediante Caesuravo y que el reloj del dispositivo sea correcto.
-- Ejecuta la sincronización si la actividad se registró en otro dispositivo configurado.
-- Si falta un dispositivo en la tarjeta **Dispositivos**, da a cada uno su propio nombre en **Ajustes → Sincronización** y vuelve a sincronizar.
 
 <a id="the-app-crashed"></a>
 
@@ -698,15 +627,13 @@ Los registros de diagnóstico permanecen en el dispositivo hasta que los copies,
 - Los PDF protegidos con contraseña no son compatibles.
 - El contenido de los libros físicos y el texto de las páginas PDF no forman parte de la indexación del libro completo.
 - No están integrados los SDK de actualización E-Ink específicos de fabricantes.
-- El historial Git puede conservar archivos cifrados en commits antiguos de sincronización tras una eliminación permanente en la nube, salvo que se reescriba el historial del repositorio.
-- Las funciones de catálogos, enriquecimiento, consultas, traducción y sincronización en línea dependen de la disponibilidad de servicios de terceros.
+- Las funciones de catálogos, enriquecimiento, consultas y traducción en línea dependen de la disponibilidad de servicios de terceros.
 
 <a id="related-documentation"></a>
 
 ## Documentación relacionada
 
 - [Comportamiento de las funciones y detalles de implementación](FEATURES.md)
-- [Configuración de sincronización con GitHub](GITHUB_SYNC_SETUP.md)
 - [Decisiones de arquitectura e implementación](DECISIONS.md)
 - [Registro de cambios de la base de datos](DATABASE_CHANGELOG.md)
 - [Versión 0.93 de Vayana](https://github.com/rjwarrier/Vayana/releases/tag/v0.93)

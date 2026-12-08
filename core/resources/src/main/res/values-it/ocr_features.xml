@@ -3,9 +3,7 @@
     <string name="ocr_model_malayalam">Malayalam</string>
     <string name="ocr_model_mixed">Malayalam e inglese</string>
     <string name="offline_prepare_title">Prepara offline</string>
-    <string name="offline_prepare_detail">I download continuano dopo aver lasciato questa schermata. Il riconoscimento PDF facoltativo riprende dalle pagine salvate. I modelli linguistici vengono scaricati tramite Wi-Fi.</string>
-    <string name="offline_prepare_recognize">Riconosci i PDF selezionati</string>
-    <string name="offline_prepare_wifi">Scarica libri solo tramite Wi-Fi</string>
+    <string name="offline_prepare_detail">Il riconoscimento del testo nei PDF scansionati viene eseguito in background e può riprendere dalle pagine salvate. I modelli linguistici vengono scaricati tramite Wi-Fi.</string>
     <string name="offline_prepare_start">Accoda i libri selezionati</string>
     <string name="offline_prepare_waiting">In attesa di rete, spazio o attività in background</string>
     <string name="offline_prepare_recognizing">Riconoscimento del testo</string>

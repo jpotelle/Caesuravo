@@ -7,9 +7,9 @@
     <string name="library_cleanup_reduction">File size reduction</string>
     <string name="library_cleanup_increase">File size increase</string>
     <string name="library_cleanup_size_change">%1$s (%2$s)</string>
-    <string name="library_cleanup_result_note">The original file is kept on this device. These sizes compare the EPUB files. Use Full Sync to share the cleaned copy.</string>
-    <string name="library_clean_up_body">A cleaned copy becomes the reading file; the original is kept on this device, so device storage may increase. Reading time, notes, and the library cover are kept. Your position is restored from nearby text when possible; otherwise it is cleared. Note links may shift. Use Full Sync to share the cleaned copy.</string>
-    <string name="library_cleaned">Selected items cleaned up. Use Full Sync to update the cloud copy.</string>
+    <string name="library_cleanup_result_note">The original file is kept on this device. These sizes compare the EPUB files.</string>
+    <string name="library_clean_up_body">A cleaned copy becomes the reading file; the original is kept on this device, so device storage may increase. Reading time, notes, and the library cover are kept. Your position is restored from nearby text when possible; otherwise it is cleared. Note links may shift.</string>
+    <string name="library_cleaned">Selected items cleaned up.</string>
     <string name="library_nothing_to_clean">No selected items found to clean up. Book unchanged.</string>
     <string name="library_cleanup_choose">Choose what to remove. Only selected items will change.</string>
     <string name="library_cleanup_inspecting">Checking this book…</string>

@@ -306,7 +306,7 @@ private class YearPainter(
         val top = y + 24f
         vayanaMark(context, left, top, iconSize, palette.accent)
         val textX = left + iconSize + 16f
-        text("Vayana", textX, top + iconSize * 0.52f, iconSize * 0.52f, palette.ink, serifBold)
+        text("Caesuravo", textX, top + iconSize * 0.52f, iconSize * 0.52f, palette.ink, serifBold)
         text(tagline, textX, top + iconSize * 0.52f + iconSize * 0.3f, iconSize * 0.27f, palette.muted, sansBold)
     }
 
@@ -519,7 +519,7 @@ private fun YearPainter.drawMosaic(context: Context, snapshot: YearInBooksSnapsh
     val detailX = left + numberWidth + 28f
     text(copy.booksReadLabel, detailX, overlayTop + 56f + 92f, 26f, palette.ink, serif)
     text(yearSubtitle(copy, snapshot), detailX, overlayTop + 56f + 92f + 32f, 22f, palette.muted, serif)
-    text("Vayana · ${copy.tagline}", left, overlayBottom - 40f, 16f, palette.muted, sansBold)
+    text("Caesuravo · ${copy.tagline}", left, overlayBottom - 40f, 16f, palette.muted, sansBold)
 }
 
 // ---- Square · Number + list ----------------------------------------------------------------------------------

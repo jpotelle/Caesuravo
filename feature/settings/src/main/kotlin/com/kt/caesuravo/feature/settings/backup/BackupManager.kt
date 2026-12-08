@@ -65,7 +65,7 @@ class BackupManager @Inject constructor(
                     context.getDatabasePath(DatabaseFileName).isFile,
                     R.string.settings_error_could_not_find_app_database,
                 )
-                val snapshot = File.createTempFile("vayana-backup-", ".db", context.cacheDir)
+                val snapshot = File.createTempFile("caesuravo-backup-", ".db", context.cacheDir)
                 databaseSnapshot = snapshot
                 createDatabaseBackupSnapshot(liveDatabase, snapshot)
                 val output = context.contentResolver.openOutputStream(destination)

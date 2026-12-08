@@ -147,7 +147,7 @@ fun Book.isActiveForReading(): Boolean = readingDisposition == "ACTIVE" || readi
 
 /**
  * Whether the reader has begun this book. An explicit Reading choice counts immediately; otherwise an ebook
- * needs [StartedReadingSeconds] of reading here or on a synced device, or a finish date; a book read outside the app counts from any page, date or session recorded for it.
+ * needs [StartedReadingSeconds] of recorded reading time, or a finish date; a book read outside the app counts from any page, date or session recorded for it.
  */
 fun Book.hasStartedReading(): Boolean = readingDisposition == "READING" || finishedReadingAt != null || if (format.isOffline) {
     startedReadingAt != null || readingPercent > 0f || lastReadAt != null || totalReadingSeconds > 0L

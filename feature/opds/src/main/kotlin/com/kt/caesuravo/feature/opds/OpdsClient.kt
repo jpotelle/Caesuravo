@@ -279,7 +279,7 @@ class OpdsClient @Inject constructor(
 
     internal companion object {
         const val CacheDirectory = "opds"
-        private const val UserAgent = "Vayana/1.0 (https://github.com/rjwarrier/Vayana)"
+        private const val UserAgent = "Caesuravo/1.0 (https://github.com/jpotelle/Caesuravo)"
         private const val TimeoutMillis = 20_000
         private const val MaxRedirects = 5
         private val RedirectCodes = setOf(301, 302, 303, 307, 308)

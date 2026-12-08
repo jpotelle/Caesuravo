@@ -7,9 +7,6 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kt.caesuravo.core.common.DispatcherProvider
-import com.kt.caesuravo.core.datastore.settings.SettingsRepository
-import com.kt.caesuravo.core.sync.github.assetStore
-import com.kt.caesuravo.core.sync.github.gitHubSyncConfig
 import com.kt.caesuravo.format.ocr.BookRecognition
 import com.kt.caesuravo.format.ocr.OcrModel
 import com.kt.caesuravo.format.ocr.OcrStore
@@ -39,10 +36,6 @@ internal data class PrivacyState(
     val screenLock: Boolean,
     /** Android 11+ keeps the app-specific folder holding book files away from other apps. */
     val bookFilesPrivate: Boolean,
-    /** "owner/repository" when GitHub sync is on and set up; null when off. */
-    val syncRepository: String?,
-    /** As GitHub reports it; null when sync is off or GitHub couldn't be asked. */
-    val repositoryPrivate: Boolean?,
     /** Scanned books with recognised text kept on this phone, and its size. */
     val recognizedTextBooks: Int = 0,
     val recognizedTextBytes: Long = 0,
@@ -58,7 +51,6 @@ internal data class RecognitionModelStorage(val model: OcrModel, val bytes: Long
 @HiltViewModel
 internal class PrivacyViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val settingsRepository: SettingsRepository,
     private val dispatchers: DispatcherProvider,
     private val books: BookRepository,
 ) : ViewModel() {
@@ -69,14 +61,10 @@ internal class PrivacyViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             _state.value = withContext(dispatchers.io) {
-                val settings = settingsRepository.snapshot.first()
-                val config = settings.gitHubSyncConfig()?.takeIf { settings.githubSyncEnabled }
                 PrivacyState(
                     deviceEncryption = context.deviceEncryption(),
                     screenLock = context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true,
                     bookFilesPrivate = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
-                    syncRepository = config?.let { "${it.owner}/${it.repository}" },
-                    repositoryPrivate = config?.let { runCatching { it.assetStore().repositoryIsPrivate() }.getOrNull() },
                 ).withRecognizedText()
             }
             val recognition = BookRecognition.jobs(context).map { jobs -> jobs.filterNot { it.state.isFinished }.flatMap { it.tags }.toSet() }.distinctUntilChanged()

@@ -33,7 +33,7 @@ class PhraseSearchTest {
         val expected = book("River boat")
         val others = listOf("River slow boat", "Boat river", "River boating").map { book(it) }
         val books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(),
-            db.readingSessionDao(), db.vocabularyCardDao(), db.pendingCloudDeletionDao())
+            db.readingSessionDao(), db.vocabularyCardDao())
         assertEquals(listOf(expected), books.observeSearchIds("\"river boat\"", 10).first())
         assertEquals((others + expected).toSet(), books.observeSearchIds("river boa", 10).first().toSet())
     }
@@ -43,7 +43,7 @@ class PhraseSearchTest {
         val expected = annotation(id, "moon light")
         annotation(id, "moon then light")
         annotation(id, "light moon")
-        val notes = AnnotationRepositoryImpl(db, db.annotationDao(), db.bookDao(), db.bookAliasDao(), db.tombstoneDao())
+        val notes = AnnotationRepositoryImpl(db, db.annotationDao(), db.tombstoneDao())
         assertEquals(listOf(expected), notes.observeSearch("\"moon light\"", 10).first().map { it.id })
     }
 

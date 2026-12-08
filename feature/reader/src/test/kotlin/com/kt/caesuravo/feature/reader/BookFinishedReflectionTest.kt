@@ -28,8 +28,8 @@ class BookFinishedReflectionTest {
     @BeforeTest fun setup() = runBlocking {
         db = DatabaseModule.provideVayanaDatabase(RuntimeEnvironment.getApplication())
         books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(),
-            db.readingSessionDao(), db.vocabularyCardDao(), db.pendingCloudDeletionDao())
-        notes = AnnotationRepositoryImpl(db, db.annotationDao(), db.bookDao(), db.bookAliasDao(), db.tombstoneDao())
+            db.readingSessionDao(), db.vocabularyCardDao())
+        notes = AnnotationRepositoryImpl(db, db.annotationDao(), db.tombstoneDao())
         id = books.insertOfflineBook("Reflection", "Author", BookFormat.PHYSICAL, null, null).id
     }
     @AfterTest fun close() {
@@ -38,7 +38,6 @@ class BookFinishedReflectionTest {
     }
 
     @Test fun reflectionIsAnOrdinaryJournalNoteAtTheCapturedPosition() = runBlocking {
-        db.fullSyncStateDao().markSatisfied()
         val locator = Locator(cfi = "epubcfi(/6/2)", progression = 1f, href = "last.xhtml", chapterTitle = "Final chapter")
         finishBookWithReflection(db, books, notes, id, 4f, "  Café — 雪 stayed with me.  ", locator)
 
@@ -54,7 +53,6 @@ class BookFinishedReflectionTest {
         assertEquals("Café — 雪 stayed with me.", note.readerNote)
         assertEquals("", note.selectedText)
         assertTrue(note.syncId.isNotBlank())
-        assertTrue(db.fullSyncStateDao().observeRequired().first())
     }
 
     @Test fun blankReflectionNeedsNoLocatorAndPreservesTheExistingRating() = runBlocking {

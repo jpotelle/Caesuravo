@@ -62,7 +62,7 @@ interface ReadingSessionDao {
     fun observeRecentPhysicalSessions(bookId: Long, limit: Int, forwardOnly: Boolean): Flow<List<ReadingSessionEntity>>
 
     @Query("SELECT * FROM reading_sessions ORDER BY syncId ASC")
-    suspend fun getAllForSync(): List<ReadingSessionEntity>
+    suspend fun getAllRows(): List<ReadingSessionEntity>
 
     @Query("SELECT syncId FROM reading_sessions WHERE bookId = :bookId")
     suspend fun syncIdsForBook(bookId: Long): List<String>
@@ -71,15 +71,10 @@ interface ReadingSessionDao {
     suspend fun updatePages(syncId: String, startPage: Int, endPage: Int): Int
 
     /** Names the recording device of a session that has none yet; a known device is never overwritten. */
-    @Query("UPDATE reading_sessions SET deviceName = :deviceName WHERE syncId = :syncId AND deviceName IS NULL")
-    suspend fun fillDeviceName(syncId: String, deviceName: String): Int
-
     @Query("DELETE FROM reading_sessions WHERE bookId = :bookId")
     suspend fun deleteForBook(bookId: Long)
 
     @Query("DELETE FROM reading_sessions WHERE syncId = :syncId")
     suspend fun deleteBySyncId(syncId: String): Int
 
-    @Query("DELETE FROM reading_sessions WHERE bookId = :bookId AND startedAt <= :before")
-    suspend fun deleteForBookStartedBefore(bookId: Long, before: Long): Int
 }

@@ -604,7 +604,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
             statusCode,
             reasonPhrase,
             mapOf("Cache-Control" to "no-store"),
-            "Blocked by Vayana reader isolation".byteInputStream(),
+            "Blocked by Caesuravo reader isolation".byteInputStream(),
         )
 
     private inner class JsBridge {

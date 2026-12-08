@@ -293,7 +293,7 @@ internal class OfflineDictionaryRepository @Inject constructor(
             connection.connectTimeout = NetworkTimeoutMillis
             connection.readTimeout = NetworkTimeoutMillis
             connection.instanceFollowRedirects = false
-            connection.setRequestProperty("User-Agent", "Vayana")
+            connection.setRequestProperty("User-Agent", "Caesuravo")
             // Uncompressed on the wire, so the length is known and progress can be shown (archives are compressed already).
             connection.setRequestProperty("Accept-Encoding", "identity")
             failUnless(connection.responseCode == HttpURLConnection.HTTP_OK, R.string.dictionary_error_download_failed)

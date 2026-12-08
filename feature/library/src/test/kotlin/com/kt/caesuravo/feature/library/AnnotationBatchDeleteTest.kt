@@ -34,8 +34,6 @@ class AnnotationBatchDeleteTest {
         repository = AnnotationRepositoryImpl(
             database = database,
             annotationDao = database.annotationDao(),
-            bookDao = database.bookDao(),
-            bookAliasDao = database.bookAliasDao(),
             tombstoneDao = database.tombstoneDao(),
         )
         bookId = runBlocking { database.bookDao().insert(book()) }

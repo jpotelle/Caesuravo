@@ -69,5 +69,5 @@ interface VocabularyCardDao {
     suspend fun detachBook(bookId: Long)
 
     @Query("SELECT * FROM vocabulary_cards ORDER BY syncId ASC")
-    suspend fun getAllForSync(): List<VocabularyCardEntity>
+    suspend fun getAllRows(): List<VocabularyCardEntity>
 }

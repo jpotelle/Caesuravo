@@ -20,7 +20,7 @@ fun buildDiagnosticsReport(
 ): String = buildString {
     val crashCount = events.count { it.category == DiagnosticCategory.CRASH }
     val syncCount = events.count { it.category == DiagnosticCategory.SYNC }
-    appendLine("Vayana diagnostics report")
+    appendLine("Caesuravo diagnostics report")
     appendLine("Generated: ${generatedAt.toIsoTimestamp()}")
     appendLine("App: ${environment.appVersionName} (build ${environment.appBuildNumber})")
     appendLine("Android: ${environment.androidVersion} (SDK ${environment.sdkInt})")

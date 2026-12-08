@@ -102,7 +102,7 @@ class LearnWordsViewModel @Inject constructor(
         hideKnown.value = hide
     }
 
-    /** A slip of the finger, not a word to learn: gone from this list on every synced device. */
+    /** A slip of the finger, not a word to learn: remove it from this device's list. */
     fun removeWord(word: String) {
         viewModelScope.launch { wordLookupStatRepository.removeWord(word) }
     }

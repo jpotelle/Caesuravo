@@ -81,7 +81,9 @@ class AutomaticNotebookExport @Inject constructor(
         try {
             val root = requireNotNull(DocumentFile.fromTreeUri(context, Uri.parse(folder)))
             require(root.isDirectory && root.canWrite())
-            val destination = root.findFile(ExportDirectory) ?: root.createDirectory(ExportDirectory)
+            val destination = root.findFile(ExportDirectory)
+                ?: root.findFile(LegacyExportDirectory)
+                ?: root.createDirectory(ExportDirectory)
             requireNotNull(destination)
             require(destination.isDirectory && destination.canWrite())
             val library = books.observeAll().first().associateBy { it.id }
@@ -95,7 +97,7 @@ class AutomaticNotebookExport @Inject constructor(
                 val identity = notebookIdentity(book.syncId)
                 val name = "book-$identity.md"
                 activeNames.add(name)
-                val marker = "<!-- Vayana generated notebook: $identity -->"
+                val marker = "<!-- Caesuravo generated notebook: $identity -->"
                 val existing = files[name]
                 if (existing == null) exportedHashes.forget(name)
                 if (notes.isEmpty() && existing == null) continue
@@ -115,13 +117,13 @@ class AutomaticNotebookExport @Inject constructor(
                     exportedHashes.recordInputs(name, book, notes)
                     continue
                 }
-                val staged = requireNotNull(destination.createFile("text/markdown", ".vayana-${UUID.randomUUID()}.md"))
+                val staged = requireNotNull(destination.createFile("text/markdown", ".caesuravo-${UUID.randomUUID()}.md"))
                 try {
                     requireNotNull(context.contentResolver.openOutputStream(staged.uri, "wt")).bufferedWriter().use { it.write(content) }
                     if (existing == null) require(staged.renameTo(name))
                     else {
                         require(existing.isFile && existing.canWrite())
-                        require(existing.renameTo(".vayana-backup-${UUID.randomUUID()}.md"))
+                        require(existing.renameTo(".caesuravo-backup-${UUID.randomUUID()}.md"))
                         if (!staged.renameTo(name)) {
                             existing.renameTo(name)
                             error("Folder provider cannot replace a notebook")
@@ -202,4 +204,5 @@ class NotebookExportWorker(context: Context, parameters: WorkerParameters) : Cor
 }
 
 private const val WorkName = "vayana-notebook-export"
-private const val ExportDirectory = "Vayana"
+private const val ExportDirectory = "Caesuravo"
+private const val LegacyExportDirectory = "Vayana"

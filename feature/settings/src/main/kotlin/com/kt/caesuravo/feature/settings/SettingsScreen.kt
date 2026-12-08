@@ -56,7 +56,6 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -152,9 +151,6 @@ fun SettingsRoute(
     val automaticBackup by viewModel.automaticBackup.collectAsStateWithLifecycle()
     val backupFolderFiles by viewModel.backupFolderFiles.collectAsStateWithLifecycle()
     val restorePreview by viewModel.restorePreview.collectAsStateWithLifecycle()
-    val githubSyncSettingsTransferState by viewModel.githubSyncSettingsTransferState.collectAsStateWithLifecycle()
-    val githubConnectionTestState by viewModel.githubConnectionTestState.collectAsStateWithLifecycle()
-    val pendingCloudDeletions by viewModel.pendingCloudDeletions.collectAsStateWithLifecycle()
     val readerFontImportState by viewModel.readerFontImportState.collectAsStateWithLifecycle()
     RequestNotificationPermissionFor(settings.readingReminderEnabled)
 
@@ -165,9 +161,6 @@ fun SettingsRoute(
         automaticBackup = automaticBackup,
         backupFolderFiles = backupFolderFiles,
         restorePreview = restorePreview,
-        githubSyncSettingsTransferState = githubSyncSettingsTransferState,
-        githubConnectionTestState = githubConnectionTestState,
-        pendingCloudDeletions = pendingCloudDeletions,
         readerFontImportState = readerFontImportState,
         onBack = onBack,
         onOpenLibrary = onOpenLibrary,
@@ -186,13 +179,8 @@ fun SettingsRoute(
         onRefreshBackupFolderFiles = viewModel::refreshBackupFolderFiles,
         onPickRestoreFile = viewModel::inspectRestoreFile,
         onConfirmRestore = viewModel::restoreBackup,
-        onExportGitHubSyncSettings = viewModel::exportGitHubSyncSettings,
-        onImportGitHubSyncSettings = viewModel::importGitHubSyncSettings,
-        onTestGitHubConnection = viewModel::testGitHubConnection,
         onImportReaderFont = viewModel::importReaderFont,
         onSelectReaderCustomFont = viewModel::selectReaderCustomFont,
-        onDismissGitHubSyncSettingsTransferState = viewModel::dismissGitHubSyncSettingsTransferState,
-        onDismissGitHubConnectionTestState = viewModel::dismissGitHubConnectionTestState,
         onDismissRestorePreview = viewModel::dismissRestorePreview,
         onDismissBackupState = viewModel::dismissBackupState,
         onDismissReaderFontImportState = viewModel::dismissReaderFontImportState,
@@ -208,9 +196,6 @@ private fun SettingsScreen(
     automaticBackup: com.kt.caesuravo.feature.settings.backup.AutomaticBackupState,
     backupFolderFiles: BackupFolderFilesState,
     restorePreview: RestorePreviewState,
-    githubSyncSettingsTransferState: GitHubSyncSettingsTransferState,
-    githubConnectionTestState: GitHubConnectionTestState,
-    pendingCloudDeletions: Int,
     readerFontImportState: ReaderFontImportState,
     onBack: () -> Unit,
     onOpenLibrary: () -> Unit,
@@ -229,13 +214,8 @@ private fun SettingsScreen(
     onRefreshBackupFolderFiles: () -> Unit,
     onPickRestoreFile: (Uri) -> Unit,
     onConfirmRestore: (Uri) -> Unit,
-    onExportGitHubSyncSettings: (Uri) -> Unit,
-    onImportGitHubSyncSettings: (Uri) -> Unit,
-    onTestGitHubConnection: () -> Unit,
     onImportReaderFont: (Uri) -> Unit,
     onSelectReaderCustomFont: (String?) -> Unit,
-    onDismissGitHubSyncSettingsTransferState: () -> Unit,
-    onDismissGitHubConnectionTestState: () -> Unit,
     onDismissReaderFontImportState: () -> Unit,
     onDismissRestorePreview: () -> Unit,
     onDismissBackupState: () -> Unit,
@@ -293,9 +273,6 @@ private fun SettingsScreen(
                 group = destination.group,
                 showBackupGroupHeader = useTwoPane,
                 settings = settings,
-                githubSyncSettingsTransferState = githubSyncSettingsTransferState,
-                githubConnectionTestState = githubConnectionTestState,
-                pendingCloudDeletions = pendingCloudDeletions,
                 readerFontImportState = readerFontImportState,
                 backupState = backupState,
                 automaticBackup = automaticBackup,
@@ -310,13 +287,8 @@ private fun SettingsScreen(
                 onRefreshBackupFolderFiles = onRefreshBackupFolderFiles,
                 onPickRestoreFile = onPickRestoreFile,
                 onDismissBackupState = onDismissBackupState,
-                onExportGitHubSyncSettings = onExportGitHubSyncSettings,
-                onImportGitHubSyncSettings = onImportGitHubSyncSettings,
-                onTestGitHubConnection = onTestGitHubConnection,
                 onImportReaderFont = onImportReaderFont,
                 onSelectReaderCustomFont = onSelectReaderCustomFont,
-                onDismissGitHubSyncSettingsTransferState = onDismissGitHubSyncSettingsTransferState,
-                onDismissGitHubConnectionTestState = onDismissGitHubConnectionTestState,
                 onDismissReaderFontImportState = onDismissReaderFontImportState,
                 onOpenLibrary = onOpenLibrary,
             )
@@ -710,9 +682,6 @@ private fun SettingsGroupDetail(
     group: SettingsGroup?,
     showBackupGroupHeader: Boolean,
     settings: SettingsSnapshot,
-    githubSyncSettingsTransferState: GitHubSyncSettingsTransferState,
-    githubConnectionTestState: GitHubConnectionTestState,
-    pendingCloudDeletions: Int,
     readerFontImportState: ReaderFontImportState,
     backupState: BackupUiState,
     automaticBackup: com.kt.caesuravo.feature.settings.backup.AutomaticBackupState,
@@ -727,13 +696,8 @@ private fun SettingsGroupDetail(
     onRefreshBackupFolderFiles: () -> Unit,
     onPickRestoreFile: (Uri) -> Unit,
     onDismissBackupState: () -> Unit,
-    onExportGitHubSyncSettings: (Uri) -> Unit,
-    onImportGitHubSyncSettings: (Uri) -> Unit,
-    onTestGitHubConnection: () -> Unit,
     onImportReaderFont: (Uri) -> Unit,
     onSelectReaderCustomFont: (String?) -> Unit,
-    onDismissGitHubSyncSettingsTransferState: () -> Unit,
-    onDismissGitHubConnectionTestState: () -> Unit,
     onDismissReaderFontImportState: () -> Unit,
     onOpenLibrary: () -> Unit,
 ) {
@@ -777,13 +741,6 @@ private fun SettingsGroupDetail(
         if (group == SettingsGroup.APPEARANCE) {
             item {
                 SettingsContentContainer { AppLanguageCard() }
-            }
-        }
-        if (group == SettingsGroup.SYNC) {
-            item {
-                SettingsContentContainer {
-                    GitHubSyncHealthCard(settings = settings, connectionState = githubConnectionTestState, pendingCloudDeletions = pendingCloudDeletions)
-                }
             }
         }
         if (groupSettings.isNotEmpty()) {
@@ -843,32 +800,6 @@ private fun SettingsGroupDetail(
                         onSelectFont = onSelectReaderCustomFont,
                         onDismissImportState = onDismissReaderFontImportState,
                     )
-                }
-            }
-        }
-        if (group == SettingsGroup.SYNC) {
-            item {
-                SettingsContentContainer {
-                    GitHubConnectionTestCard(
-                        state = githubConnectionTestState,
-                        onTest = onTestGitHubConnection,
-                        onDismiss = onDismissGitHubConnectionTestState,
-                    )
-                }
-            }
-            item {
-                SettingsContentContainer {
-                    GitHubSyncSettingsTransferCard(
-                        state = githubSyncSettingsTransferState,
-                        onExport = onExportGitHubSyncSettings,
-                        onImport = onImportGitHubSyncSettings,
-                        onDismiss = onDismissGitHubSyncSettingsTransferState,
-                    )
-                }
-            }
-            item {
-                SettingsContentContainer {
-                    SyncHistoryCard()
                 }
             }
         }
@@ -1339,7 +1270,6 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.ReaderPageTurnAnimation -> readerPageTurnAnimation
     SettingsRegistry.EinkRefreshEveryPages -> einkRefreshEveryPages
     SettingsRegistry.FinishedPercent -> finishedPercent
-    SettingsRegistry.ReadingAutoSyncEveryPages -> readingAutoSyncEveryPages
     SettingsRegistry.DynamicColor -> dynamicColor
     SettingsRegistry.DateFormat -> dateFormatStyle
     SettingsRegistry.StartScreen -> startScreen
@@ -1359,13 +1289,6 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.HomeLibrarySync -> homeLibrarySyncEnabled
     SettingsRegistry.LandscapeTwoColumnLayout -> landscapeTwoColumnLayout
     SettingsRegistry.DeviceName -> deviceName
-    SettingsRegistry.GithubSyncEnabled -> githubSyncEnabled
-    SettingsRegistry.BackgroundFullSync -> backgroundFullSync
-    SettingsRegistry.GithubOwner -> githubOwner
-    SettingsRegistry.GithubRepository -> githubRepository
-    SettingsRegistry.GithubBranch -> githubBranch
-    SettingsRegistry.GithubToken -> githubToken
-    SettingsRegistry.GithubSyncPassphrase -> githubSyncPassphrase
     else -> setting.defaultValue
 }
 
@@ -1415,7 +1338,6 @@ private fun Setting<out Any>.searchTokens(resources: Resources): String {
         SettingsRegistry.ReaderPageTurnAnimation -> R.string.settings_search_keywords_reader_page_turn_animation
         SettingsRegistry.EinkRefreshEveryPages -> R.string.settings_search_keywords_eink_refresh_every_pages
         SettingsRegistry.FinishedPercent -> R.string.settings_search_keywords_finished_percent
-        SettingsRegistry.ReadingAutoSyncEveryPages -> R.string.settings_search_keywords_reading_auto_sync_every_pages
         SettingsRegistry.DynamicColor -> R.string.settings_search_keywords_dynamic_color
         SettingsRegistry.DateFormat -> R.string.settings_search_keywords_date_format
         SettingsRegistry.StartScreen -> R.string.settings_search_keywords_start_screen
@@ -1429,13 +1351,6 @@ private fun Setting<out Any>.searchTokens(resources: Resources): String {
         SettingsRegistry.DefaultCoverSource -> R.string.settings_search_keywords_default_cover_source
         SettingsRegistry.LandscapeTwoColumnLayout -> R.string.settings_search_keywords_landscape_two_column_layout
         SettingsRegistry.DeviceName -> R.string.settings_search_keywords_device_name
-        SettingsRegistry.GithubSyncEnabled -> R.string.settings_search_keywords_github_sync_enabled
-        SettingsRegistry.BackgroundFullSync -> R.string.settings_search_keywords_background_full_sync
-        SettingsRegistry.GithubOwner -> R.string.settings_search_keywords_github_owner
-        SettingsRegistry.GithubRepository -> R.string.settings_search_keywords_github_repository
-        SettingsRegistry.GithubBranch -> R.string.settings_search_keywords_github_branch
-        SettingsRegistry.GithubToken -> R.string.settings_search_keywords_github_token
-        SettingsRegistry.GithubSyncPassphrase -> R.string.settings_search_keywords_github_sync_passphrase
         else -> null
     }
     return listOfNotNull(
@@ -1455,7 +1370,6 @@ internal fun SettingsGroup.icon(): ImageVector = when (this) {
     SettingsGroup.READER_PAGE -> Icons.Outlined.AutoStories
     SettingsGroup.READER_CONTROLS -> Icons.Outlined.TouchApp
     SettingsGroup.GOALS -> Icons.Outlined.Flag
-    SettingsGroup.SYNC -> Icons.Outlined.Sync
     SettingsGroup.BACKUP -> Icons.Outlined.Backup
     SettingsGroup.PROFILE -> Icons.Outlined.AccountCircle
 }

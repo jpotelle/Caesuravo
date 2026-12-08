@@ -21,8 +21,8 @@ class PhysicalSessionDeletionTest {
         db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java)
             .allowMainThreadQueries().build()
         books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(),
-            db.vocabularyCardDao(), db.pendingCloudDeletionDao())
-        sessions = ReadingSessionRepositoryImpl(db, db.readingSessionDao(), db.bookDao(), db.bookAliasDao(), db.tombstoneDao())
+            db.vocabularyCardDao())
+        sessions = ReadingSessionRepositoryImpl(db, db.readingSessionDao(), db.bookDao(), db.tombstoneDao())
     }
     @AfterTest fun close() = db.close()
 
@@ -45,14 +45,12 @@ class PhysicalSessionDeletionTest {
         assertFalse(sessions.deletePhysicalSession(book.id, "first"))
         assertEquals(120L, books.getById(book.id)!!.totalReadingSeconds)
     }
-    @Test fun deletedSessionCannotBeRestoredByCloudRetry() = runBlocking {
+    @Test fun deletedSessionRemovesTheLocalLog() = runBlocking {
         val book = books.insertOfflineBook("Paper", null, BookFormat.PHYSICAL, null, null, 100, 0)
         books.recordPhysicalReadingSession(book.id, "deleted", 1000, 61000, 60, 0, 20, 100)
         assertTrue(sessions.deletePhysicalSession(book.id, "deleted"))
         assertEquals(0L, books.getById(book.id)!!.totalReadingSeconds)
-        assertEquals(ReadingSessionMergeResult.SKIPPED, sessions.mergeCloudSession(
-            CloudReadingSessionRecord("deleted", book.syncId, 1000, 61000, 60, 0, 20)))
-        assertTrue(db.readingSessionDao().getAllForSync().isEmpty())
+        assertTrue(db.readingSessionDao().getAllRows().isEmpty())
     }
     @Test fun wrongBookCannotDeleteAnotherBooksSession() = runBlocking {
         val a = books.insertOfflineBook("A", null, BookFormat.PHYSICAL, null, null)

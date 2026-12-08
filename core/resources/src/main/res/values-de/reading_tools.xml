@@ -27,7 +27,7 @@
     <string name="tools_selected">%1$d ausgewählt</string>
     <string name="tools_add_to_shelf">Zu Regal hinzufügen</string>
     <string name="tools_add_tags">Tags hinzufügen</string>
-    <string name="tools_download_selected">Cloud-Kopien herunterladen</string>
+    <string name="tools_recognize_selected_pdfs">Ausgewählte PDFs erkennen</string>
     <string name="tools_bulk_result">%1$d erledigt · %2$d fehlgeschlagen · %3$d übersprungen</string>
     <string name="tools_create_shelf_first">Lege zuerst unter „Regale“ ein Regal an.</string>
     <string name="tools_tags_hint">Tags durch Kommas getrennt; vorhandene Tags bleiben erhalten.</string>

@@ -44,17 +44,9 @@ interface WordLookupStatDao {
     )
     suspend fun incrementLookup(word: String, writerOrigin: String, lookedUpAt: Long)
 
-    /** Takes the larger count and later lookup; a counter that is no newer changes nothing (and fires no triggers). */
-    @Query(
-        "UPDATE word_lookup_stats SET count = MAX(count, :count), lastLookedUpAt = MAX(lastLookedUpAt, :lastLookedUpAt) " +
-            "WHERE word = :word AND writerOrigin = :writerOrigin AND (:count > count OR :lastLookedUpAt > lastLookedUpAt)",
-    )
-    suspend fun raiseCounter(word: String, writerOrigin: String, count: Int, lastLookedUpAt: Long): Int
-
     /** Every device's counter for [word] last looked up by [before]; a later lookup is a fresh one and stays. */
     @Query("DELETE FROM word_lookup_stats WHERE word = :word AND lastLookedUpAt <= :before")
     suspend fun deleteWord(word: String, before: Long): Int
 
-    @Query("SELECT * FROM word_lookup_stats ORDER BY word COLLATE NOCASE ASC, writerOrigin ASC")
-    suspend fun getAllForSync(): List<WordLookupStatEntity>
+
 }

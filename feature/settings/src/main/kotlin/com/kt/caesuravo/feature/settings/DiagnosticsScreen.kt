@@ -374,11 +374,9 @@ private fun DiagnosticsEmptyCard() {
 private fun DiagnosticEventCard(event: DiagnosticEvent) {
     var expanded by remember { mutableStateOf(false) }
     val isCrash = event.category == DiagnosticCategory.CRASH
-    val isLog = event.category == DiagnosticCategory.SYNC_LOG
     val (eventContainer, eventContent) = with(MaterialTheme.colorScheme) {
         when {
             isCrash -> errorContainer to onErrorContainer
-            isLog -> secondaryContainer to onSecondaryContainer
             else -> tertiaryContainer to onTertiaryContainer
         }
     }
@@ -400,7 +398,6 @@ private fun DiagnosticEventCard(event: DiagnosticEvent) {
                 DiagnosticsIconBadge(
                     icon = when {
                         isCrash -> Icons.Outlined.BugReport
-                        isLog -> Icons.Outlined.Info
                         else -> Icons.Outlined.SyncProblem
                     },
                     size = Sizes.badge,
@@ -412,7 +409,6 @@ private fun DiagnosticEventCard(event: DiagnosticEvent) {
                         text = stringResource(
                             when {
                                 isCrash -> R.string.diagnostics_crash_label
-                                isLog -> R.string.diagnostics_sync_log_label
                                 else -> R.string.diagnostics_sync_issue_label
                             },
                         ),
@@ -555,4 +551,4 @@ private fun Long.formatDiagnosticTimestamp(): String {
     return "${asAppDate()} $time"
 }
 
-private const val DiagnosticsReportFileName = "vayana-diagnostics.txt"
+private const val DiagnosticsReportFileName = "Caesuravo-diagnostics.txt"

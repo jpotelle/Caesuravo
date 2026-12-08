@@ -17,11 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.CloudSync
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material.icons.outlined.SignalCellularAlt
-import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -43,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,17 +50,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyColumn
-import com.kt.caesuravo.core.designsystem.theme.asAppDateTime
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.resources.R
-import com.kt.caesuravo.core.sync.usage.DataNetwork
-import com.kt.caesuravo.core.sync.usage.DayUsage
-import com.kt.caesuravo.core.sync.usage.NetworkSplit
-import com.kt.caesuravo.core.sync.usage.SyncDataUsageEntry
-import com.kt.caesuravo.core.sync.usage.SyncKind
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -113,8 +102,6 @@ private fun DataUsageScreen(state: DataUsageState?, onBack: () -> Unit, modifier
             item { SettingsContentContainer { TodayHero(state.app.firstOrNull { it.period == UsagePeriod.TODAY }) } }
             item { SettingsContentContainer { PeriodTiles(state.app.filter { it.period != UsagePeriod.TODAY }) } }
             item { SettingsContentContainer { AppHistoryCard(state.history) } }
-            item { SettingsContentContainer { SyncSummaryCard(state.sync) } }
-            item { SettingsContentContainer { RecentSyncsCard(state.sync.recent) } }
         }
     }
 }
@@ -251,27 +238,6 @@ private fun MonthRow(label: String, split: NetworkSplit) {
     }
 }
 
-@Composable
-private fun SyncSummaryCard(sync: SyncUsageSummary) {
-    UsageCard(stringResource(R.string.data_usage_sync_section)) {
-        Text(
-            pluralStringResource(R.plurals.data_usage_sync_today, sync.todayCount, sync.todayCount, bytes(sync.today.wifiBytes), bytes(sync.today.mobileBytes)),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text(
-            stringResource(R.string.data_usage_sync_month, bytes(sync.lastMonth.totalBytes), bytes(sync.lastMonth.mobileBytes)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(stringResource(R.string.data_usage_sync_chart_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        UsageChart(
-            sync.days,
-            stringResource(R.string.data_usage_sync_chart_description, bytes(sync.days.sumOf { it.split.totalBytes }), bytes(sync.days.sumOf { it.split.mobileBytes })),
-        )
-        Legend()
-    }
-}
-
 /** One rounded bar per day: Wi-Fi at the bottom, mobile stacked on top, scaled to the busiest day. */
 @Composable
 private fun UsageChart(days: List<DayUsage>, description: String) {
@@ -324,51 +290,6 @@ private fun LegendDot(color: Color, label: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
         Surface(Modifier.size(12.dp), shape = CircleShape, color = color) {}
         Text(label, style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-@Composable
-private fun RecentSyncsCard(recent: List<SyncDataUsageEntry>) {
-    UsageCard(stringResource(R.string.data_usage_sync_recent)) {
-        if (recent.isEmpty()) Text(stringResource(R.string.data_usage_sync_empty), style = MaterialTheme.typography.bodyMedium)
-        recent.forEach { SyncRow(it) }
-    }
-}
-
-@Composable
-private fun SyncRow(entry: SyncDataUsageEntry) {
-    val (kindLabel, kindIcon) = when (entry.kind) {
-        SyncKind.FULL -> R.string.data_usage_kind_full to Icons.Outlined.CloudSync
-        SyncKind.BACKGROUND -> R.string.data_usage_kind_background to Icons.Outlined.Sync
-        SyncKind.LAUNCH_CHECK -> R.string.data_usage_kind_launch_check to Icons.Outlined.RocketLaunch
-        SyncKind.HISTORY -> R.string.data_usage_kind_history to Icons.Outlined.History
-    }
-    val network = stringResource(
-        when (entry.network) {
-            DataNetwork.WIFI -> R.string.data_usage_wifi
-            DataNetwork.MOBILE -> R.string.data_usage_mobile
-            DataNetwork.OTHER -> R.string.data_usage_network_other
-            DataNetwork.NONE -> R.string.data_usage_network_none
-        },
-    )
-    val mobile = entry.network == DataNetwork.MOBILE
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-        Surface(
-            Modifier.size(Sizes.touchTarget - Spacing.sm),
-            shape = CircleShape,
-            color = if (mobile) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = if (mobile) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-        ) {
-            Box(contentAlignment = Alignment.Center) { Icon(kindIcon, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall)) }
-        }
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(kindLabel), style = MaterialTheme.typography.titleSmall)
-            Text("${entry.at.asAppDateTime()} · $network", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Text("↓ ${bytes(entry.downBytes)}", style = MaterialTheme.typography.labelLarge)
-            Text("↑ ${bytes(entry.upBytes)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
     }
 }
 

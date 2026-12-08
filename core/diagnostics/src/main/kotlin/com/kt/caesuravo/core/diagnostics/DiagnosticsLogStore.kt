@@ -10,7 +10,7 @@ import javax.inject.Singleton
 import org.json.JSONObject
 
 /**
- * A small on-device journal of app crashes and sync issues, so a developer can pull a device's
+ * A small on-device journal of app crashes and integration issues, so a developer can pull a device's
  * recent history when a user reports a problem. Deliberately file-based rather than a Room table:
  * the crash handler must be able to write a record synchronously, on whatever thread crashed,
  * without depending on subsystems (like the app database) that might themselves be implicated in

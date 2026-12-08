@@ -20,9 +20,6 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import com.kt.caesuravo.core.database.search.BookSearchIndexCallback
 import com.kt.caesuravo.core.database.dao.HighlightReviewDao
-import com.kt.caesuravo.core.database.dao.FullSyncStateDao
-import com.kt.caesuravo.core.database.dao.SyncedSnapshotSliceDao
-import com.kt.caesuravo.core.database.dao.PendingCloudDeletionDao
 import com.kt.caesuravo.core.database.sync.FullSyncChangeTrackerCallback
 
 @Module
@@ -67,14 +64,6 @@ object DatabaseModule {
     fun provideTombstoneDao(database: VayanaDatabase): TombstoneDao = database.tombstoneDao()
 
     @Provides
-    fun providePendingCloudDeletionDao(database: VayanaDatabase): PendingCloudDeletionDao = database.pendingCloudDeletionDao()
-
-    @Provides
     fun provideHighlightReviewDao(database: VayanaDatabase): HighlightReviewDao = database.highlightReviewDao()
 
-    @Provides
-    fun provideFullSyncStateDao(database: VayanaDatabase): FullSyncStateDao = database.fullSyncStateDao()
-
-    @Provides
-    fun provideSyncedSnapshotSliceDao(database: VayanaDatabase): SyncedSnapshotSliceDao = database.syncedSnapshotSliceDao()
 }

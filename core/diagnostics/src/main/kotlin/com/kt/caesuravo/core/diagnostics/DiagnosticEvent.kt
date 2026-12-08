@@ -3,11 +3,8 @@ package com.kt.caesuravo.core.diagnostics
 enum class DiagnosticCategory {
     CRASH,
 
-    /** Something in sync went wrong: counted as a sync issue. */
+    /** A locally configured integration failed. */
     SYNC,
-
-    /** A sync that went fine, recorded for its timings and counts: shown, but not counted as an issue. */
-    SYNC_LOG,
 }
 
 data class DiagnosticEvent(

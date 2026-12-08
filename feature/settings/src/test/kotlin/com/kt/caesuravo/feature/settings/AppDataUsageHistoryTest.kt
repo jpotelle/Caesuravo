@@ -1,7 +1,5 @@
 package com.kt.caesuravo.feature.settings
 
-import com.kt.caesuravo.core.sync.usage.DayUsage
-import com.kt.caesuravo.core.sync.usage.NetworkSplit
 import java.io.File
 import java.nio.file.Files
 import java.time.LocalDate

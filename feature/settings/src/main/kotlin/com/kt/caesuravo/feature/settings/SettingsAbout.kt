@@ -658,7 +658,7 @@ private suspend fun android.content.Context.shareApp(
 private fun android.content.Context.stageSharePromoImage(@DrawableRes imageRes: Int): Uri? = runCatching {
     val dir = File(cacheDir, "shared_images").apply { mkdirs() }
     // Encoded once per image per install or update, then reused.
-    val prefix = "vayana_share_${resources.getResourceEntryName(imageRes)}_"
+    val prefix = "caesuravo_share_${resources.getResourceEntryName(imageRes)}_"
     val imageFile = File(dir, "$prefix${packageManager.getPackageInfo(packageName, 0).lastUpdateTime}.jpg")
     if (imageFile.length() == 0L) {
         dir.listFiles { file -> file.name.startsWith(prefix) }?.forEach(File::delete)

@@ -28,12 +28,11 @@ import com.kt.caesuravo.core.designsystem.component.VayanaTopBarIconButton
 import com.kt.caesuravo.core.designsystem.tokens.*
 import com.kt.caesuravo.core.resources.R
 
-/** A single toolbar row: title, Sync, and a shared utility capsule. */
+/** A single toolbar row: title and shared utility actions. */
 @Composable
 internal fun ReadingDeskTopBar(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
-    syncAction: @Composable (Modifier) -> Unit,
 ) {
     val touchSize = if (LocalDisplayProfile.current == DisplayProfile.E_INK) Sizes.touchTargetEink else Sizes.touchTarget
     Surface(color = MaterialTheme.colorScheme.background) {
@@ -46,7 +45,6 @@ internal fun ReadingDeskTopBar(
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(end = Spacing.xs))
                 VayanaTopBarActions {
-                    syncAction(Modifier.size(touchSize))
                     VayanaTopBarIconButton(onClick = onSearch) {
                         Icon(Icons.Outlined.Search, stringResource(R.string.desk_search_books), Modifier.size(Sizes.icon))
                     }

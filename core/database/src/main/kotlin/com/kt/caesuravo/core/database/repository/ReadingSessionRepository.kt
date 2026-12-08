@@ -4,26 +4,6 @@ import com.kt.caesuravo.core.database.model.ReadingSession
 import com.kt.caesuravo.core.database.model.PhysicalReadingSessionSummary
 import kotlinx.coroutines.flow.Flow
 
-data class CloudReadingSessionRecord(
-    val syncId: String,
-    val bookSyncId: String,
-    val startedAt: Long,
-    val endedAt: Long,
-    val durationSeconds: Long,
-    val startPage: Int? = null,
-    val endPage: Int? = null,
-    val activeIntervals: String? = null,
-    val bookFileHash: String? = null,
-    val deviceName: String? = null,
-    val listenedSeconds: Long = 0L,
-)
-
-enum class ReadingSessionMergeResult {
-    CREATED,
-    UPDATED,
-    SKIPPED,
-}
-
 interface ReadingSessionRepository {
     fun observeAll(): Flow<List<ReadingSession>>
     fun observePhysical(): Flow<List<ReadingSession>>
@@ -31,7 +11,7 @@ interface ReadingSessionRepository {
     fun observePhysicalSummary(bookId: Long): Flow<PhysicalReadingSessionSummary>
     fun observeRecentPhysicalSessions(bookId: Long, limit: Int, forwardOnly: Boolean = false): Flow<List<ReadingSession>>
 
-    /** Sessions (this device's and synced ones) started at or after [since], epoch millis. */
+    /** Sessions started at or after [since], epoch millis. */
     fun observeSince(since: Long): Flow<List<ReadingSession>>
 
     /** Includes sessions that began before the window and continued into it. */
@@ -52,11 +32,8 @@ interface ReadingSessionRepository {
     /** User deletion of an externally read book session: subtracts time and writes a sync tombstone. */
     suspend fun deletePhysicalSession(bookId: Long, syncId: String): Boolean
 
-    suspend fun mergeCloudSession(record: CloudReadingSessionRecord): ReadingSessionMergeResult
 
-    /** Removes one session, for a synced reading-stats reset. Returns how many rows went (0 or 1). */
+    /** Removes one session and adjusts the book's reading time. Returns how many rows went (0 or 1). */
     suspend fun deleteBySyncId(syncId: String): Int
 
-    /** Records which device recorded each session (by syncId) where none is known yet; returns sessions named. */
-    suspend fun fillDeviceNames(deviceNamesBySyncId: Map<String, String>): Int
 }

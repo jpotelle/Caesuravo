@@ -42,8 +42,7 @@ interface AnnotationDao {
     @Query("SELECT * FROM annotations WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<Long>): List<AnnotationEntity>
 
-    /** Unlike [observeAll]/[observeForBook], deliberately not filtered by isDeleted - sync merge
-     *  needs to see the current deletion state to decide how to reconcile it. */
+    /** Includes deleted rows; callers decide whether to expose them. */
     @Query("SELECT * FROM annotations WHERE syncId = :syncId LIMIT 1")
     suspend fun findBySyncId(syncId: String): AnnotationEntity?
 
@@ -61,9 +60,6 @@ interface AnnotationDao {
 
     @Query("UPDATE annotations SET isDeleted = 1, updatedAt = :updatedAt WHERE id IN (:ids)")
     suspend fun softDeleteAll(ids: List<Long>, updatedAt: Long)
-
-    @Query("UPDATE annotations SET isDeleted = 1, updatedAt = :updatedAt WHERE syncId = :syncId AND isDeleted = 0 AND updatedAt <= :updatedAt")
-    suspend fun softDeleteBySyncId(syncId: String, updatedAt: Long): Int
 
     @Query("UPDATE annotations SET isDeleted = 0, updatedAt = :updatedAt WHERE id = :id")
     suspend fun restore(id: Long, updatedAt: Long)
@@ -85,12 +81,6 @@ interface AnnotationDao {
     fun observeSearch(match: String, limit: Int, bookId: Long? = null, shelfId: Long? = null): Flow<List<AnnotationEntity>>
 
     /** Personal annotations: everything but community quotes (same prefixes as isCommunityQuoteLocator). */
-    @Query("SELECT * FROM annotations WHERE NOT (locator GLOB 'quote:*' OR locator GLOB 'goodreads-quote:*') ORDER BY syncId ASC")
-    suspend fun getPersonalForSync(): List<AnnotationEntity>
-
-    @Query("SELECT * FROM annotations WHERE locator GLOB 'quote:*' OR locator GLOB 'goodreads-quote:*' ORDER BY syncId ASC")
-    suspend fun getCommunityQuotesForSync(): List<AnnotationEntity>
-
     @Query("SELECT * FROM annotations ORDER BY syncId ASC")
-    suspend fun getAllForSync(): List<AnnotationEntity>
+    suspend fun getAllRows(): List<AnnotationEntity>
 }

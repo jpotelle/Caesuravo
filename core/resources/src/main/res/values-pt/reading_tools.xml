@@ -27,7 +27,7 @@
     <string name="tools_selected">%1$d selecionados</string>
     <string name="tools_add_to_shelf">Adicionar à estante</string>
     <string name="tools_add_tags">Adicionar tags</string>
-    <string name="tools_download_selected">Baixar cópias da nuvem</string>
+    <string name="tools_recognize_selected_pdfs">Reconhecer os PDFs selecionados</string>
     <string name="tools_bulk_result">%1$d concluídos · %2$d com falha · %3$d ignorados</string>
     <string name="tools_create_shelf_first">Crie primeiro uma estante em Estantes.</string>
     <string name="tools_tags_hint">Tags separadas por vírgula; as tags existentes são mantidas.</string>

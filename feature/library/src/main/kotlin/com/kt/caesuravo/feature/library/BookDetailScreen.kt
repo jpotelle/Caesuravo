@@ -44,7 +44,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EditNote
@@ -115,7 +114,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material.icons.outlined.PhonelinkErase
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -165,7 +163,6 @@ fun BookDetailRoute(
     val bookFlow = remember(bookId) { viewModel.observeBook(bookId) }
     val observedBook by bookFlow.collectAsStateWithLifecycle(initialValue = null)
     val book = observedBook ?: libraryBooks.firstOrNull { libraryBook -> libraryBook.id == bookId }
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val yearlyBooksGoal by viewModel.yearlyBooksGoal.collectAsStateWithLifecycle()
     val finishByDates by viewModel.finishByDates.collectAsStateWithLifecycle()
     val detailMessage by viewModel.bookDetailMessage.collectAsStateWithLifecycle()
@@ -177,20 +174,9 @@ fun BookDetailRoute(
     val goodreadsImport by viewModel.goodreadsImport.collectAsStateWithLifecycle()
     val highlightCount by remember(bookId) { viewModel.observeAnnotationCount(bookId) }
         .collectAsStateWithLifecycle(initialValue = null)
-    val pendingLaunchProgressChange by viewModel.pendingLaunchProgressChange.collectAsStateWithLifecycle()
-    var syncReadingProgressRunning by remember { mutableStateOf(false) }
-    var progressChangePrompt by remember { mutableStateOf<BookProgressChange?>(null) }
 
     LaunchedEffect(book?.id, book?.hasLocalReadableSource()) {
         onReadableSourceChanged(book?.hasLocalReadableSource() == true)
-    }
-
-    LaunchedEffect(bookId, pendingLaunchProgressChange) {
-        val prompt = pendingLaunchProgressChange ?: return@LaunchedEffect
-        if (prompt.bookId == bookId) {
-            progressChangePrompt = prompt
-            viewModel.acknowledgePendingLaunchProgressChange(bookId)
-        }
     }
 
     BookDetailScreen(
@@ -203,19 +189,6 @@ fun BookDetailRoute(
         physicalTimer = { physicalBook -> PhysicalReadingTimerCard(physicalBook, viewModel) },
         onMarkPhysicalReading = { viewModel.markPhysicalBookReading(bookId) },
         onUpdatePhysicalBookLoan = { ownership, returnAt -> viewModel.updatePhysicalBookLoan(bookId, ownership, returnAt) },
-        showSyncReadingProgress = uiState.githubSyncReady,
-        syncReadingProgressRunning = syncReadingProgressRunning,
-        progressChangePrompt = progressChangePrompt,
-        onKeepSyncedProgress = { prompt ->
-            progressChangePrompt = null
-            onContinueReading(prompt.bookId, prompt.newLocator)
-        },
-        onRevertSyncedProgress = { prompt ->
-            progressChangePrompt = null
-            viewModel.revertReadingProgress(prompt.bookId, prompt.previousLocator, prompt.previousPercent) {
-                onContinueReading(prompt.bookId, prompt.previousLocator)
-            }
-        },
         libraryBooks = libraryBooks,
         yearlyBooksGoal = yearlyBooksGoal,
         finishByDate = book?.syncId?.let(finishByDates::get),
@@ -257,20 +230,6 @@ fun BookDetailRoute(
         },
         onRemoveCover = {
             viewModel.removeCover(bookId)
-        },
-        onRemoveFromDevice = {
-            viewModel.removeBookFromDevice(bookId)
-        },
-        onSyncReadingProgress = sync@{
-            if (syncReadingProgressRunning) return@sync GitHubSyncNowResult.SyncDisabled
-            syncReadingProgressRunning = true
-            try {
-                val outcome = viewModel.syncReadingProgressForBook(bookId)
-                outcome.progressChange?.let { progressChangePrompt = it }
-                outcome.result
-            } finally {
-                syncReadingProgressRunning = false
-            }
         },
         onImportQuotes = { text ->
             viewModel.importQuotes(bookId, text)
@@ -348,11 +307,6 @@ private fun BookDetailScreen(
     onUpdateOfflinePages: (pageCount: Int?, currentPage: Int?) -> Unit,
     physicalTimer: @Composable (Book) -> Unit,
     onUpdatePhysicalBookLoan: (ownership: PhysicalBookOwnership, returnAt: Long?) -> Unit,
-    showSyncReadingProgress: Boolean,
-    syncReadingProgressRunning: Boolean,
-    progressChangePrompt: BookProgressChange?,
-    onKeepSyncedProgress: (BookProgressChange) -> Unit,
-    onRevertSyncedProgress: (BookProgressChange) -> Unit,
     libraryBooks: List<Book>,
     yearlyBooksGoal: Int,
     detailMessage: BookDetailMessage?,
@@ -381,8 +335,6 @@ private fun BookDetailScreen(
     onReplaceCover: (android.content.ContentResolver, Uri) -> Unit,
     onReplaceCoverFromWeb: (CoverImageRequest) -> Unit,
     onRemoveCover: () -> Unit,
-    onRemoveFromDevice: () -> Unit,
-    onSyncReadingProgress: suspend () -> GitHubSyncNowResult,
     onImportQuotes: (String) -> Unit,
     onImportQuotesFile: (Uri) -> Unit,
     onDetailMessageShown: () -> Unit,
@@ -427,7 +379,6 @@ private fun BookDetailScreen(
     var showCoverImageSearch by remember { mutableStateOf(false) }
     var coverImageDownloadStarted by remember { mutableStateOf(false) }
     var showShareBookDialog by remember { mutableStateOf(false) }
-    var showRemoveFromDeviceDialog by remember { mutableStateOf(false) }
     var readNextSeriesBreakWarning by remember { mutableStateOf<ReadNextSeriesBreakWarning?>(null) }
     var actionsExpanded by remember { mutableStateOf(false) }
     var shareImageOptions by remember { mutableStateOf(BookShareImageOptions()) }
@@ -446,13 +397,6 @@ private fun BookDetailScreen(
         if (uri != null) onReplaceCover(context.contentResolver, uri)
     }
     val shareBookTitle = stringResource(R.string.library_share_book)
-    val syncProgressOnlyCompleteMessage = stringResource(R.string.library_sync_progress_only_complete)
-    val syncProgressOnlyConflictsMessage = stringResource(R.string.library_sync_progress_only_conflicts)
-    val syncProgressOnlyFailedMessage = stringResource(R.string.library_sync_progress_only_failed)
-    val syncDisabledMessage = stringResource(R.string.library_sync_disabled)
-    val syncConfigMissingMessage = stringResource(R.string.library_sync_config_missing)
-    val syncStartedMessage = stringResource(R.string.library_sync_started)
-
     LaunchedEffect(detailMessageText) {
         val message = detailMessageText ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message)
@@ -486,47 +430,6 @@ private fun BookDetailScreen(
             onReadFromStart(book.id)
         } else {
             onContinueReading(book.id, null)
-        }
-    }
-
-    fun syncReadingProgress() {
-        if (syncReadingProgressRunning) return
-        coroutineScope.launch {
-            snackbarHostState.currentSnackbarData?.dismiss()
-            val startedSnackbar = launch {
-                snackbarHostState.showSnackbar(syncStartedMessage)
-            }
-            when (val result = onSyncReadingProgress()) {
-                is GitHubSyncNowResult.Complete -> {
-                    startedSnackbar.cancel()
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    val message = when {
-                        result.pullFailed || !result.metadataSynced -> syncProgressOnlyFailedMessage.format(result.failureMessage?.syncFailureHeadline()?.resolve(context.resources).orEmpty())
-                        result.conflicts > 0 -> syncProgressOnlyConflictsMessage.format(
-                            result.progressUpdated,
-                            result.progressUploaded,
-                            result.conflicts,
-                        )
-                        else -> syncProgressOnlyCompleteMessage.format(result.progressUpdated, result.progressUploaded)
-                    }
-                    snackbarHostState.showSnackbar(message)
-                }
-                is GitHubSyncNowResult.InitialSyncConfirmationRequired -> {
-                    startedSnackbar.cancel()
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    snackbarHostState.showSnackbar(syncProgressOnlyFailedMessage.format(result.message?.resolve(context.resources).orEmpty()))
-                }
-                GitHubSyncNowResult.SyncDisabled -> {
-                    startedSnackbar.cancel()
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    snackbarHostState.showSnackbar(syncDisabledMessage)
-                }
-                GitHubSyncNowResult.ConfigIncomplete -> {
-                    startedSnackbar.cancel()
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    snackbarHostState.showSnackbar(syncConfigMissingMessage)
-                }
-            }
         }
     }
 
@@ -692,15 +595,6 @@ private fun BookDetailScreen(
                                 ),
                                 VayanaMenuGroup(
                                     buildList {
-                                        if (book.canRemoveLocalFileFromDevice()) {
-                                            add(
-                                                VayanaMenuItem(
-                                                    label = stringResource(R.string.library_remove_from_device),
-                                                    icon = Icons.Outlined.PhonelinkErase,
-                                                    onClick = { showRemoveFromDeviceDialog = true },
-                                                ),
-                                            )
-                                        }
                                         // A mirrored book goes when Home Library removes it.
                                         if (!book.isHomeLibrary) {
                                             add(
@@ -931,101 +825,26 @@ private fun BookDetailScreen(
                         }
                     }
                 }
-                val readingState = book.readingState()
-                if (!isOwnedPhysicalReading) {
-                    item { FinishByCard(book, finishByDate, onFinishByChange) }
-                }
-                val syncAction: (@Composable () -> Unit)? = if (showSyncReadingProgress) {
-                    { SyncProgressButton(running = syncReadingProgressRunning, onClick = ::syncReadingProgress) }
-                } else {
-                    null
-                }
-                if (readingState == BookReadingState.NOT_STARTED && !book.format.isOffline) {
-                    // Nothing read here yet, but another device may have started it: keep just the sync button.
-                    if (syncAction != null) {
-                        item {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { syncAction() }
-                        }
-                    }
-                } else {
-                    item {
-                        ReadingStatsCard(
-                            book = book,
-                            finished = readingState == BookReadingState.FINISHED,
-                            // Reading-progress sync is about reader positions, which a book read elsewhere has none of.
-                            action = syncAction.takeUnless { book.format.isOffline },
-                            onEditStarted = { editingReadingDate = ReadingDateField.STARTED },
-                            onEditFinished = { editingReadingDate = ReadingDateField.FINISHED },
-                            onChangeFormat = onChangeOfflineFormat,
-                            onEditPages = { showOfflinePagesDialog = true },
-                            onChangeOwnership = { ownership ->
-                                onUpdatePhysicalBookLoan(ownership, book.borrowReturnAt)
-                            },
-                            onEditBorrowReturnDate = { showBorrowReturnDateDialog = true },
-                            plan = if (isOwnedPhysicalReading) {
-                                {
-                                    FinishByCard(
-                                        book = book,
-                                        target = finishByDate,
-                                        onChange = onFinishByChange,
-                                        embedded = true,
-                                    )
+                item { FinishByCard(book, finishByDate, onFinishByChange) }
+                item {
+                    ReadingStatsCard(
+                        book = book,
+                        finished = book.readingState() == BookReadingState.FINISHED,
+                        onEditStarted = { editingReadingDate = ReadingDateField.STARTED },
+                        onEditFinished = { editingReadingDate = ReadingDateField.FINISHED },
+                        onChangeFormat = onChangeOfflineFormat,
+                        onEditPages = { showOfflinePagesDialog = true },
+                        onChangeOwnership = { ownership ->
+                            coroutineScope.launch {
+                                physicalStatusBusy = true
+                                if (runCatching { onUpdatePhysicalBookLoan(ownership, null) }.isFailure) {
+                                    snackbarHostState.showSnackbar(physicalStatusFailed)
                                 }
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                }
-                if (book.format == BookFormat.PHYSICAL) {
-                    item { physicalTimer(book) }
-                }
-                if (book.isHomeLibrary) {
-                    item {
-                        HomeLibraryDetailsSection(
-                            book = book,
-                            onViewInHomeLibrary = {
-                                if (!HomeLibraryLauncher.showBook(context, book.syncUuid.orEmpty())) {
-                                    coroutineScope.launch { snackbarHostState.showSnackbar(homeLibraryOpenFailedMessage) }
-                                }
-                            },
-                        )
-                    }
-                } else item {
-                    BookDetailSection(
-                        icon = Icons.Outlined.Description,
-                        title = stringResource(R.string.library_about_book),
-                        action = {
-                            IconButton(onClick = { showEditDescriptionDialog = true }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Edit,
-                                    contentDescription = stringResource(R.string.library_edit_description),
-                                )
+                                physicalStatusBusy = false
                             }
                         },
-                    ) {
-                        if (!cleanedDescription.isNullOrBlank()) {
-                            ScrollableDescription(text = cleanedDescription)
-                        } else {
-                            Text(
-                                text = stringResource(R.string.library_description_empty),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = SectionDividerAlpha))
-                        val footer = buildList {
-                            add(stringResource(R.string.library_imported_on, book.createdAt.formatDate()))
-                            if (!book.hasStartedReading()) {
-                                book.lastReadAt?.let { add(stringResource(R.string.library_last_read_on, it.formatDate())) }
-                            }
-                        }
-                        Text(
-                            text = footer.joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                        onEditBorrowReturnDate = { showBorrowReturnDateDialog = true },
+                    )
                 }
                 item {
                     BookShelvesSection(
@@ -1116,29 +935,6 @@ private fun BookDetailScreen(
                 readNextSeriesBreakWarning = null
                 onSetReadNext(warning.queuedBook.id, true)
             },
-        )
-    }
-
-    if (showRemoveFromDeviceDialog) {
-        ConfirmActionDialog(
-            onDismissRequest = { showRemoveFromDeviceDialog = false },
-            icon = Icons.Outlined.CloudDownload,
-            title = stringResource(R.string.library_remove_from_device_title),
-            body = stringResource(R.string.library_remove_from_device_body),
-            confirmLabel = stringResource(R.string.library_remove_from_device_confirm),
-            dismissLabel = stringResource(R.string.settings_reset_all_cancel),
-            onConfirm = {
-                showRemoveFromDeviceDialog = false
-                onRemoveFromDevice()
-            },
-        )
-    }
-
-    progressChangePrompt?.let { prompt ->
-        ReadingProgressSyncDialog(
-            prompt = prompt,
-            onKeepSyncedProgress = { onKeepSyncedProgress(prompt) },
-            onRevertSyncedProgress = { onRevertSyncedProgress(prompt) },
         )
     }
 
@@ -1534,33 +1330,6 @@ private fun BookStatusLine(book: Book, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SyncProgressButton(running: Boolean, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        enabled = !running,
-        contentPadding = PaddingValues(horizontal = Spacing.sm, vertical = Spacing.xs),
-    ) {
-        if (running) {
-            VayanaCircularProgressIndicator(
-                modifier = Modifier.size(Sizes.iconSmall),
-                strokeWidth = Spacing.xs,
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Outlined.Sync,
-                contentDescription = null,
-                modifier = Modifier.size(Sizes.iconSmall),
-            )
-        }
-        Text(
-            text = stringResource(R.string.library_sync_progress_button),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(start = Spacing.xs),
-        )
-    }
-}
-
-@Composable
 private fun BookReadingState.readActionLabel(): String = stringResource(
     when (this) {
         BookReadingState.NOT_STARTED -> R.string.library_start_reading
@@ -1916,9 +1685,6 @@ internal fun BookDetailMessage.label(): String = when (this) {
     BookDetailMessage.SOURCE_DUPLICATE -> stringResource(R.string.library_source_duplicate)
     BookDetailMessage.SOURCE_UNSUPPORTED -> stringResource(R.string.library_source_unsupported)
     BookDetailMessage.SOURCE_FAILED -> stringResource(R.string.library_source_failed)
-    BookDetailMessage.LOCAL_FILE_REMOVED -> stringResource(R.string.library_remove_from_device_done)
-    BookDetailMessage.LOCAL_FILE_REMOVE_UNAVAILABLE -> stringResource(R.string.library_remove_from_device_unavailable)
-    BookDetailMessage.LOCAL_FILE_REMOVE_FAILED -> stringResource(R.string.library_remove_from_device_failed)
     is BookDetailMessage.QUOTES_IMPORTED -> stringResource(R.string.library_quotes_imported_message, added, skipped)
     BookDetailMessage.MARKED_FINISHED -> stringResource(R.string.library_marked_finished)
     BookDetailMessage.GOODREADS_APPLIED -> stringResource(R.string.library_goodreads_applied)
@@ -1935,12 +1701,7 @@ internal fun BookDetailMessage.label(): String = when (this) {
 private fun Book.hasReadingStats(): Boolean =
     readingPercent > 0f || startedReadingAt != null || finishedReadingAt != null || totalReadingSeconds > 0L || lastReadAt != null
 
-private fun Book.canRemoveLocalFileFromDevice(): Boolean =
-    hasLocalReadableSource() &&
-        !fileAssetId.isNullOrBlank() &&
-        !fileAssetSha256.isNullOrBlank() &&
-        fileAssetSizeBytes != null &&
-        fileAssetUploadedAt != null
+
 
 private fun Book.goodreadsSearchUrl(): String =
     goodreadsSearchUrl(listOf(title, author.orEmpty()).filter(String::isNotBlank).joinToString(" "))

@@ -2,6 +2,7 @@ package com.kt.caesuravo.app
 
 import android.app.Application
 import android.content.Context
+import androidx.work.WorkManager
 import com.kt.caesuravo.core.common.AppLanguage
 import com.kt.caesuravo.core.common.ApplicationScope
 import com.kt.caesuravo.core.common.runCatchingCancellable
@@ -26,14 +27,10 @@ class VayanaApp : Application() {
     @Inject lateinit var notebookExport: com.kt.caesuravo.feature.notes.AutomaticNotebookExport
     @Inject lateinit var epubContentIndex: com.kt.caesuravo.feature.search.EpubContentIndex
     @Inject lateinit var homeLibrarySync: HomeLibrarySync
-    @Inject lateinit var backgroundFullSync: com.kt.caesuravo.feature.library.BackgroundFullSync
     @Inject lateinit var physicalReadingTimerNotification: PhysicalReadingTimerNotification
     @Inject lateinit var appDataUsageHistory: com.kt.caesuravo.feature.settings.AppDataUsageHistory
     @Inject lateinit var settingsRepository: com.kt.caesuravo.core.datastore.settings.SettingsRepository
     @Inject lateinit var localDeviceName: com.kt.caesuravo.core.database.repository.LocalDeviceName
-    @Inject lateinit var sessionDeviceBackfill: com.kt.caesuravo.core.sync.history.SessionDeviceBackfill
-    // Initializes recovery of pending Desk uploads even when another screen opens first.
-    @Inject lateinit var readingStateSyncScheduler: com.kt.caesuravo.core.sync.progress.ReadingStateSyncScheduler
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     override fun attachBaseContext(base: Context) {
@@ -42,16 +39,16 @@ class VayanaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // Reading sessions are stamped with this device's sync name, for per-device statistics.
+        // Reading sessions keep the local device label used by reading statistics.
         applicationScope.launch {
             settingsRepository.snapshot.collect { localDeviceName.value = it.deviceName.trim().ifBlank { null } }
         }
+        cancelObsoleteGitHubSyncWork()
         crashReporter.install()
         reminderScheduler.start()
         appShortcuts.start()
         physicalReadingTimerNotification.start()
         homeLibrarySync.start()
-        backgroundFullSync.start()
         notebookExport.start()
         applicationScope.launch { delay(StorageMaintenanceDelayMillis); epubContentIndex.start() }
         // Housekeeping waits until launch has settled, so it never competes with the first screen.
@@ -59,19 +56,26 @@ class VayanaApp : Application() {
             delay(StorageMaintenanceDelayMillis)
             runCatchingCancellable { storageMaintenance.runIfDue() }
         }
-        // Once per sync repository: name the devices of reading sessions from before sessions recorded one.
-        applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            delay(SessionDeviceBackfillDelayMillis)
-            runCatchingCancellable { sessionDeviceBackfill.runIfNeeded() }
-        }
         // Saves the app's daily Wi-Fi and mobile use on this device before Android ages its own history out.
         applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             delay(StorageMaintenanceDelayMillis)
             runCatchingCancellable { appDataUsageHistory.update() }
         }
     }
+
+    private fun cancelObsoleteGitHubSyncWork() {
+        val workManager = WorkManager.getInstance(this)
+        workManager.cancelUniqueWork(BackgroundFullSyncWorkName)
+        workManager.cancelUniqueWork(BackgroundFullSyncRetryWorkName)
+        workManager.cancelUniqueWork(ReadingStateSyncWorkName)
+        getSharedPreferences(BackgroundFullSyncPreferences, Context.MODE_PRIVATE).edit().clear().apply()
+        getSharedPreferences(PendingReadingStatePreferences, Context.MODE_PRIVATE).edit().clear().apply()
+    }
 }
 
 private const val StorageMaintenanceDelayMillis = 15_000L
-/** After launch has settled and the launch-time sync has had its turn. */
-private const val SessionDeviceBackfillDelayMillis = 60_000L
+private const val BackgroundFullSyncWorkName = "library.background_full_sync"
+private const val BackgroundFullSyncRetryWorkName = "library.background_full_sync.retry"
+private const val ReadingStateSyncWorkName = "reading-state-upload"
+private const val BackgroundFullSyncPreferences = "background_full_sync"
+private const val PendingReadingStatePreferences = "pending_reading_state_sync"

@@ -3,13 +3,11 @@ package com.kt.caesuravo.feature.library
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -17,6 +15,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkInfo
 import com.kt.caesuravo.core.database.model.Book
+import com.kt.caesuravo.core.database.model.BookFileAvailability
+import com.kt.caesuravo.core.database.model.BookFormat
 import com.kt.caesuravo.core.database.repository.BookRepository
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyColumn
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -50,7 +50,7 @@ internal class OfflinePreparationViewModel @Inject constructor(
             val id = job.tags.firstOrNull { it.startsWith(OfflinePreparation.BookTagPrefix) }
                 ?.removePrefix(OfflinePreparation.BookTagPrefix)?.toLongOrNull()
             val book = byId[id] ?: return@mapNotNull null
-            if ("${OfflinePreparation.SyncTagPrefix}${book.syncId}" !in job.tags) return@mapNotNull null
+            if ("${OfflinePreparation.HashTagPrefix}${book.fileHash}" !in job.tags) return@mapNotNull null
             val hash = job.outputData.getString(OfflinePreparation.KeyOcrHash)
             val legacy = if (hash != null && recognition.none { BookRecognition.bookTag(hash) in it.tags })
                 BookRecognition.jobInfo(context, hash).first() else null
@@ -74,14 +74,14 @@ internal class OfflinePreparationViewModel @Inject constructor(
     val busy = MutableStateFlow(false)
     val error = MutableStateFlow(false)
 
-    fun enqueue(books: List<Book>, model: OcrModel?, wifiOnly: Boolean) = action { preparation.enqueue(books, model, wifiOnly) }
+    fun enqueue(books: List<Book>, model: OcrModel) = action { preparation.enqueue(books, model) }
     fun cancel(row: PreparationRow) = action { preparation.cancel(row.book,
         row.job.outputData.getString(OfflinePreparation.KeyOcrHash)
             ?: row.job.tags.firstOrNull { it.startsWith("prepare-ocr:") }?.removePrefix("prepare-ocr:") ?: row.book.fileHash) }
     fun retry(row: PreparationRow) {
         val model = row.job.tags.firstOrNull { it.startsWith(OfflinePreparation.ModelTagPrefix) }
             ?.removePrefix(OfflinePreparation.ModelTagPrefix)?.let(OcrModel::byId)
-        enqueue(listOf(row.book), model, row.job.constraints.requiredNetworkType == androidx.work.NetworkType.UNMETERED)
+        if (model != null) enqueue(listOf(row.book), model)
     }
     private fun action(block: suspend () -> Unit) { viewModelScope.launch {
         busy.value = true; error.value = false
@@ -96,30 +96,24 @@ internal fun OfflinePreparationDialog(books: List<Book>, selected: Set<Long>, on
     val rows by viewModel.rows.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
-    var recognize by remember { mutableStateOf(false) }
-    var wifi by remember { mutableStateOf(true) }
     var model by remember { mutableStateOf(OcrModel.EnglishFast) }
     var expanded by remember { mutableStateOf(false) }
-    val selectedBooks = books.filter { it.id in selected && !it.format.isOffline }
+    val selectedBooks = books.filter {
+        it.id in selected && it.format == BookFormat.PDF && it.fileAvailability == BookFileAvailability.LOCAL
+    }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.offline_prepare_title)) }, text = {
         PagedLazyColumn(modifier = Modifier.heightIn(max = Sizes.offlinePreparationDialogMaxHeight), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             item {
                 Text(stringResource(R.string.offline_prepare_detail))
                 Text(stringResource(R.string.tools_selected, selectedBooks.size))
-                Row(Modifier.fillMaxWidth().toggleable(wifi, role = Role.Checkbox, onValueChange = { wifi = it }), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(wifi, null); Text(stringResource(R.string.offline_prepare_wifi))
-                }
-                Row(Modifier.fillMaxWidth().toggleable(recognize, role = Role.Checkbox, onValueChange = { recognize = it }), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(recognize, null); Text(stringResource(R.string.offline_prepare_recognize))
-                }
-                if (recognize) Box {
+                Box {
                     TextButton(onClick = { expanded = true }) { Text(preparationModelName(model)) }
                     DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
                         OcrModel.entries.forEach { option -> DropdownMenuItem(text = { Text(preparationModelName(option)) },
                             onClick = { model = option; expanded = false }) }
                     }
                 }
-                Button(enabled = !busy && selectedBooks.isNotEmpty(), onClick = { viewModel.enqueue(selectedBooks, model.takeIf { recognize }, wifi) }) {
+                Button(enabled = !busy && selectedBooks.isNotEmpty(), onClick = { viewModel.enqueue(selectedBooks, model) }) {
                     Text(stringResource(R.string.offline_prepare_start))
                 }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -131,11 +125,8 @@ internal fun OfflinePreparationDialog(books: List<Book>, selected: Set<Long>, on
                     TextButton(onClick = { onOpen(row.book) }) { Text(row.book.title, maxLines = 2) }
                     Text(stringResource(row.state.label()))
                     if (row.state == PreparationState.FAILED) Text(stringResource(when (row.job.outputData.getString(OfflinePreparation.KeyError)) {
-                        "syncOff" -> R.string.sync_detail_sync_off
-                        "config" -> R.string.sync_detail_settings_incomplete
-                        "missingAsset" -> R.string.sync_detail_cloud_book_missing
                         "missingFile" -> R.string.reader_error_file_unavailable
-                        else -> R.string.library_book_cloud_download_failed
+                        else -> R.string.tools_failed
                     }), style = MaterialTheme.typography.bodySmall)
                     if (row.state in setOf(PreparationState.FAILED, PreparationState.CANCELLED)) {
                         TextButton(enabled = !busy, onClick = { viewModel.retry(row) }) { Text(stringResource(R.string.gutenberg_retry)) }
@@ -156,7 +147,6 @@ internal fun OfflinePreparationDialog(books: List<Book>, selected: Set<Long>, on
 
 private fun PreparationState.label(): Int = when (this) {
     PreparationState.WAITING -> R.string.offline_prepare_waiting
-    PreparationState.DOWNLOADING -> R.string.sync_detail_downloading_book
     PreparationState.RECOGNIZING -> R.string.offline_prepare_recognizing
     PreparationState.READY -> R.string.offline_prepare_ready
     PreparationState.FAILED -> R.string.tools_failed

@@ -22,7 +22,6 @@ enum class SettingsGroup(
     READER_PAGE(R.string.settings_group_reader_page, R.string.settings_group_reader_page_subtitle),
     READER_CONTROLS(R.string.settings_group_reader_controls, R.string.settings_group_reader_controls_subtitle),
     GOALS(R.string.settings_group_goals, R.string.settings_group_goals_subtitle),
-    SYNC(R.string.settings_group_sync, R.string.settings_group_sync_subtitle),
 
     /** Holds no registry settings; its page is the backup & restore card. */
     BACKUP(R.string.settings_group_backup, R.string.settings_group_backup_subtitle),
@@ -152,15 +151,7 @@ data class SettingsSnapshot(
     val homeLibrarySyncEnabled: Boolean = true,
     val finishedPercent: Int = 98,
     val landscapeTwoColumnLayout: Boolean = true,
-    val deviceName: String = "My Vayana",
-    val githubSyncEnabled: Boolean = false,
-    val backgroundFullSync: Boolean = true,
-    val githubOwner: String = "",
-    val githubRepository: String = "",
-    val githubBranch: String = "main",
-    val githubToken: String = "",
-    val githubSyncPassphrase: String = "",
-    val readingAutoSyncEveryPages: Int = 3,
+    val deviceName: String = "My Caesuravo",
     val dynamicColor: Boolean = false,
     val dateFormatStyle: DateFormatStyle = DateFormatStyle.SYSTEM,
     val startScreen: StartScreen = StartScreen.READING_DESK,
@@ -557,16 +548,6 @@ object SettingsRegistry {
         range = 90..100,
         step = 1,
     )
-    val ReadingAutoSyncEveryPages: IntSetting = IntSetting(
-        key = "sync.reading_auto_sync_pages",
-        defaultValue = 3,
-        titleRes = R.string.settings_reading_auto_sync_pages_title,
-        subtitleRes = R.string.settings_reading_auto_sync_pages_subtitle,
-        group = SettingsGroup.SYNC,
-        range = 0..30,
-        step = 1,
-    )
-
     val ReadAloudRate: FloatSetting = FloatSetting(
         key = "reader.read_aloud_rate",
         defaultValue = 1f,
@@ -774,68 +755,13 @@ object SettingsRegistry {
     )
     val DeviceName: StringSetting = StringSetting(
         key = "sync.kindle_device_name",
-        defaultValue = "My Vayana",
+        defaultValue = "My Caesuravo",
         titleRes = R.string.settings_device_name_title,
         subtitleRes = R.string.settings_device_name_subtitle,
-        group = SettingsGroup.SYNC,
-    )
-    val GithubSyncEnabled: BooleanSetting = BooleanSetting(
-        key = "sync.github_enabled",
-        defaultValue = false,
-        titleRes = R.string.settings_github_sync_enabled_title,
-        subtitleRes = R.string.settings_github_sync_enabled_subtitle,
-        group = SettingsGroup.SYNC,
-    )
-    val BackgroundFullSync: BooleanSetting = BooleanSetting(
-        key = "sync.background_full_sync",
-        defaultValue = true,
-        titleRes = R.string.settings_background_full_sync_title,
-        subtitleRes = R.string.settings_background_full_sync_subtitle,
-        group = SettingsGroup.SYNC,
-    )
-    val GithubOwner: StringSetting = StringSetting(
-        key = "sync.github_owner",
-        defaultValue = "",
-        titleRes = R.string.settings_github_owner_title,
-        subtitleRes = R.string.settings_github_owner_subtitle,
-        group = SettingsGroup.SYNC,
-        maxLength = 100,
-    )
-    val GithubRepository: StringSetting = StringSetting(
-        key = "sync.github_repository",
-        defaultValue = "",
-        titleRes = R.string.settings_github_repository_title,
-        subtitleRes = R.string.settings_github_repository_subtitle,
-        group = SettingsGroup.SYNC,
-        maxLength = 100,
-    )
-    val GithubBranch: StringSetting = StringSetting(
-        key = "sync.github_branch",
-        defaultValue = "main",
-        titleRes = R.string.settings_github_branch_title,
-        subtitleRes = R.string.settings_github_branch_subtitle,
-        group = SettingsGroup.SYNC,
-        maxLength = 255,
-    )
-    val GithubToken: StringSetting = StringSetting(
-        key = "sync.github_token",
-        defaultValue = "",
-        titleRes = R.string.settings_github_token_title,
-        subtitleRes = R.string.settings_github_token_subtitle,
-        group = SettingsGroup.SYNC,
-        maxLength = 512,
-        secure = true,
-        exportable = false,
-    )
-    val GithubSyncPassphrase: StringSetting = StringSetting(
-        key = "sync.github_passphrase",
-        defaultValue = "",
-        titleRes = R.string.settings_github_passphrase_title,
-        subtitleRes = R.string.settings_github_passphrase_subtitle,
-        group = SettingsGroup.SYNC,
         maxLength = 256,
         secure = true,
         exportable = false,
+        group = SettingsGroup.LIBRARY,
     )
 
     /** Also the on-screen order within each [SettingsGroup]. */
@@ -899,15 +825,7 @@ object SettingsRegistry {
         BorrowReminders,
         YearlyBooksGoal,
         WeekStart,
-        GithubSyncEnabled,
         DeviceName,
-        GithubOwner,
-        GithubRepository,
-        GithubBranch,
-        GithubToken,
-        GithubSyncPassphrase,
-        ReadingAutoSyncEveryPages,
-        BackgroundFullSync,
     )
 
     /** Persisted and backed up, but edited only by purpose-built feature UI. */

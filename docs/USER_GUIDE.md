@@ -2,7 +2,7 @@
 
 **Languages:** English · [Español](USER_GUIDE.es.md) · [Português (Brasil)](USER_GUIDE.pt.md) · [Français](USER_GUIDE.fr.md) · [Deutsch](USER_GUIDE.de.md)
 
-This guide describes the features available in Caesuravo 0.93 and explains the most common reading, library, backup, sync, and support workflows. Caesuravo is a local-first Android reader for EPUB and PDF books. It also tracks physical, borrowed, audiobook, and other offline books without requiring a digital file.
+This guide describes the features available in Caesuravo and explains the most common reading, library, backup, and support workflows. Caesuravo is a local-first Android reader for EPUB and PDF books. It also tracks physical, borrowed, audiobook, and other offline books without requiring a digital file.
 
 
 > Screenshots in this guide were captured from a development device using public-domain Project Gutenberg books. Screen layout can vary with display size, Android version, theme, language, and E-Ink settings.
@@ -23,7 +23,6 @@ This guide describes the features available in Caesuravo 0.93 and explains the m
 - [Statistics and goals](#statistics-and-goals)
 - [App shortcuts](#app-shortcuts)
 - [Backup and restore](#backup-and-restore)
-- [GitHub sync](#github-sync)
 - [E-Ink and accessibility](#e-ink-and-accessibility)
 - [Settings and languages](#settings-and-languages)
 - [Diagnostics and support](#diagnostics-and-support)
@@ -40,7 +39,7 @@ This guide describes the features available in Caesuravo 0.93 and explains the m
 5. Tap a cover to open **Book details**, then choose **Continue reading**.
 6. Tap the middle third of an EPUB page to briefly show reading information. Double-tap blank space there to open reader tools; the controls gesture can be changed in Settings.
 
-Caesuravo stores the library locally by default. An account is not required. Backup, GitHub sync, Goodreads, Project Gutenberg, OPDS, dictionary downloads, Wikimedia lookup, and translation are optional.
+Caesuravo stores the library locally. An account is not required. Goodreads, Project Gutenberg, OPDS, dictionary downloads, Wikimedia lookup, and translation are optional online features.
 
 <table>
   <tr>
@@ -65,10 +64,9 @@ The compact phone layout has three main destinations:
 
 The **Add books** button appears beside the main navigation. The Library toolbar also provides:
 
-- **Sync now** for configured GitHub sync.
 - **Search** across the library and reading data.
 - **More library actions** for views such as Read Next, shelves, offline books, and Recently Deleted.
-- **Settings** for appearance, reader behavior, backup, sync, goals, Help, About, and Diagnostics.
+- **Settings** for appearance, reader behavior, backup, goals, Help, About, and Diagnostics.
 
 On larger screens, Caesuravo uses adaptive layouts, side navigation, and list/detail views where space allows. A two-column reader/notes layout can be enabled for wide landscape screens.
 
@@ -154,8 +152,6 @@ If the developer's Home Library app is installed on the same device and sharing 
 - Enable **Sync with Home Library** in Settings.
 - Mirrored catalog fields are read-only; Home Library remains the owner of that data.
 - Caesuravo keeps its own reading progress, dates, Read Next state, notes, and statistics.
-- With [GitHub sync](#github-sync), these books and their reading progress and time also reach your other devices,
-  even ones without Home Library. There they stay read-only, and a book removed from Home Library stays on them.
 - Shelf location and shared metadata appear in search and Book details.
 - **View in Home Library** returns to the source record.
 
@@ -193,7 +189,7 @@ In **Book details → book options → Clean Up**, choose what to remove from a 
 - **Text artifacts:** invisible characters inside words, soft-hyphen splits, and repeated nonbreaking spaces in plain prose. Poetry and intentional formatting are preserved.
 - **Embedded audio and video:** recordings, videos, and synchronized read-along tracks. Device text-to-speech is kept.
 
-The dialog checks which items are present and estimates compressed resource sizes. Nothing is selected automatically. After cleanup, a completion dialog shows the original size, cleaned size, and file-size change in bytes and percentage. Cleanup installs a separate reading copy and keeps the original on this device, so total device storage can increase. Reading time and notes are preserved; the reading position is restored from nearby text where possible. Note links can shift after content changes. Use **Full Sync** to share the cleaned copy with other devices.
+The dialog checks which items are present and estimates compressed resource sizes. Nothing is selected automatically. After cleanup, a completion dialog shows the original size, cleaned size, and file-size change in bytes and percentage. Cleanup installs a separate reading copy and keeps the original on this device, so total device storage can increase. Reading time and notes are preserved; the reading position is restored from nearby text where possible. Note links can shift after content changes.
 
 ### Reader navigation
 
@@ -255,7 +251,7 @@ The PDF reader supports:
 - Text selection, copy, dictionary lookup, highlights, underlines, notes, and quote cards on PDFs with a text layer
 - First-page cover generation and title/author extraction from PDF metadata when present
 
-Scanned-image PDFs can be viewed, zoomed, panned, and bookmarked. Use **Recognize text** to enable selection, search, and Text view. After recognition finishes, run **Full Sync** to upload the recognized text with the book-sync passphrase. Other devices running an updated build receive the page text, word boxes, text EPUB, and printed-page map during their next Full Sync, without recognizing the book again. Recognition models and unfinished jobs stay on their original device. Reading-progress-only sync does not transfer recognized text. Removing recognized text locally can be undone by a later Full Sync if the cloud copy still exists. Permanently deleting the book also queues its cloud OCR copy for removal.
+Scanned-image PDFs can be viewed, zoomed, panned, and bookmarked. Use **Recognize text** to enable selection, search, and Text view. Recognition runs on this device; recognized text remains local and can be recreated by running recognition again if it is removed. Recognition models and unfinished jobs also stay on this device.
 
 PDF fonts and spacing are printed into the page, so EPUB typography controls apply to Text view rather than the scanned page.
 
@@ -319,7 +315,7 @@ Online lookup sends only the selected query to the chosen provider when you requ
 
 ### Learn and vocabulary
 
-- **Stats → Words you looked up → See all** opens **Learn**: each word you looked up, how often, when, and the sentence it came from. Tap a word to show its meaning, or remove it. Lists and removals sync across devices.
+- **Stats → Words you looked up → See all** opens **Learn**: each word you looked up, how often, when, and the sentence it came from. Tap a word to show its meaning, or remove it. Lists and removals are stored locally.
 - Only deliberate lookups are kept: a definition you leave open for a moment, read online, or save. Selecting a word to start a highlight does not count, and words no installed dictionary knows, such as names and typos, are not saved.
 - Hide words you already know, or save a word to **vocabulary review**.
 - Discover unusual words from the current chapter, and mark familiar terms as known.
@@ -367,30 +363,16 @@ The cards below are grouped:
 - **Notes & words:** a highlight to revisit, notes and highlights, **Words you looked up**, vocabulary growth, and vocabulary review
 - **Library:** library totals, average progress, and storage used by books, covers, notes/quotes, dictionaries, fonts, and cache
 
-**Devices** shows reading time per synced device and the most used one. Each session records the sync device name of the device that read it. With [GitHub sync](#github-sync), older sessions are credited once from the sync repository's history the next time the device is on Wi-Fi; any time that cannot be matched is shown as not included.
+**Devices** groups reading time by the local device label recorded with each session and shows the most-used label.
 
 **Reading records** lists books with saved reading activity, including physical books that are still in progress. Each entry shows its cover, title, author, recorded start and finish dates, and accumulated reading time. Tap an entry to open Book details; use **View all reading records** when more than three books are available. Missing dates appear as **Not recorded**. Recorded time comes from saved sessions; entering a finish date does not estimate time spent reading.
 
-Statistics are based on activity recorded by Caesuravo. Sessions synced from another device can contribute after synchronization. Set the daily minute and yearly book goals in **Settings → Reading goals**.
+Statistics are based on activity recorded by Caesuravo. Set the daily minute and yearly book goals in **Settings → Reading goals**.
 
 <p align="center">
   <img src="assets/user-guide/05-statistics.png" alt="Statistics screen with reading activity, goals, and storage" width="360"><br>
   <sub>Reading activity, goals, library totals, and storage use.</sub>
 </p>
-
-
-
-1. Add a physical book on the phone and mark it as currently reading.
-2. Open Caesuravo on the watch and choose **Sync with phone** to cache your books.
-3. Select a book, check the starting page, and tap **Start timer**. Watch-owned timers, pauses and page edits work offline.
-4. Tap **Stop**, enter your ending page, then **Save**. Cancel leaves a watch-owned timer paused.
-5. Reconnect to send saved sessions to the phone's history and statistics. Pending sessions stay on the watch until acknowledged.
-
-A timer running on the phone can also appear on the watch, where you can pause, resume, stop and update its page. Remote actions wait for the owning device to acknowledge them; an offline timer display is not confirmation that a command was applied. The phone also supports controls for a watch-owned timer.
-
-
-The watch does not open ebook files. Its companion connection uses Google's Data Layer, independently of optional GitHub sync.
-
 ## App shortcuts
 
 When a book is available on this device, a dynamic Continue Reading shortcut opens it.
@@ -413,40 +395,6 @@ Choose a folder, frequency, and retention count. Available schedules include dai
 ### Restore safely
 
 Caesuravo shows a backup summary before restoring, including creation date, app version, book count, annotation count, and size. Restore replaces the current on-device library and settings, then restarts the app. Create a fresh backup first if the current library may still be needed.
-
-Backup is separate from GitHub sync: a backup is a point-in-time portable archive; sync merges supported state across configured devices.
-
-## GitHub sync
-
-GitHub sync uses a repository controlled by you. It can synchronize:
-
-- Books, covers, and library metadata
-- Reading position, sessions, and dates
-- Highlights, notes, shelves, and Read Next
-- Vocabulary, looked-up words, and portable settings
-- Home Library books and their reading data
-- Deletions and restores
-
-Book and cover assets are encrypted with AES-GCM using the sync passphrase before upload. The GitHub token is stored on the device. Lightweight progress sync can run during reading, while full sync reconciles library state and assets. Only changed data is uploaded, so a sync with nothing new takes about a second, and **Settings → Help and about → Data usage** shows what each sync sent and received.
-
-Every device that shares a repository needs the same Caesuravo version. Versions after 0.95 store community quotes in 16 files grouped by book and positions pushed while reading in a small file of their own; a device on 0.95 or older misses what is saved there. After a sync, Caesuravo names any device that last synced with an older version so you can update it, then run one full sync on that device.
-
-**Sync in the background** (**Settings → Sync**, on by default) runs a full sync every few hours on Wi-Fi when the battery isn't low, and once the phone is back online after a sync failed for lack of a connection, even with Caesuravo closed. A full sync started from the app that fails because the connection dropped also tries again by itself once the phone is back online.
-
-While a sync runs, its sheet shows each step, any retries, and failures in plain words; you can hide it and the sync carries on.
-
-**Sync repository history** (**Settings → Sync**) shows the repository's size on GitHub, including its history. Every change to the library is kept in Git history, so the repository grows over time; the size turns red as it nears 1 GB and Caesuravo sends a notification once it passes it. **Clear sync history** replaces the repository's history with a single commit of its current files. Nothing Caesuravo reads changes, and other devices keep syncing normally; GitHub frees the space when it next cleans up the repository, which can take from hours to days, so the size shown may not drop at once.
-
-Important setup rules:
-
-- Use a private repository dedicated to Caesuravo sync.
-- Give the token only the repository access it needs.
-- Use the same repository, branch, and passphrase on every device.
-- Give each device a recognizable name for conflict and history messages and the **Devices** card in Stats.
-- Keep the passphrase somewhere safe; encrypted assets cannot be recovered without it.
-- Use **Test GitHub connection** before the first full sync.
-
-See [Set up GitHub sync](GITHUB_SYNC_SETUP.md) for the complete walkthrough and troubleshooting checklist.
 
 ## E-Ink and accessibility
 
@@ -483,7 +431,6 @@ Settings are grouped and searchable:
 - **Reader page:** page colors, margins, header, footer, and progress presentation
 - **Reader controls:** taps, keys, highlighting, wake behavior, read aloud, and related controls
 - **Reading goals:** daily minutes, yearly books, and week start
-- **Sync:** GitHub repository, credentials, passphrase, device name, health, testing, and transfer
 - **Backup & restore:** manual and scheduled backups
 - **Help and about:** built-in help, Diagnostics, Privacy & data, Data usage, version, source code, release link, sharing, and developer links
 
@@ -496,15 +443,15 @@ Caesuravo's interface can be selected independently of book language. Version 0.
 
 ## Diagnostics and support
 
-Open **Settings → Help and about → Diagnostics** when the app crashes or sync behaves unexpectedly.
+Open **Settings → Help and about → Diagnostics** when the app crashes or behaves unexpectedly.
 
-Diagnostics records recent unhandled crashes and sync issues locally. A sync skipped only because the device is offline is not recorded as an issue. The screen shows counts, newest-first events, and expandable technical details. It also offers:
+Diagnostics records recent unhandled crashes and app issues locally. The screen shows counts, newest-first events, and expandable technical details. It also offers:
 
 - **Share with developer** to open Android's share sheet with a plain-text report
 - **Copy report** to place the report on the clipboard
 - **Clear all logs** to remove stored diagnostic events from the device
 
-The generated report includes app version, Android version, device model, event times, sources, messages, and technical traces. It does not include private book content, notes, or settings. Common authorization values, secret URL parameters, GitHub token patterns, user paths, external-file paths, content URIs, and email addresses are redacted. Always review the report before sharing it.
+The generated report includes app version, Android version, device model, event times, sources, messages, and technical traces. It does not include private book content, notes, or settings. Common authorization values, secret URL parameters, user paths, external-file paths, content URIs, and email addresses are redacted. Always review the report before sharing it.
 
 When reporting a problem, include:
 
@@ -515,13 +462,13 @@ When reporting a problem, include:
 - Book format and whether the issue affects one or all books
 - The diagnostic report, if relevant
 
-Never post a GitHub token or sync passphrase in an issue.
+Never post credentials, private book content or other sensitive information in an issue.
 
 <table>
   <tr>
     <td width="50%" align="center">
       <img src="assets/user-guide/10-diagnostics.png" alt="Diagnostics screen with share and copy actions" width="360"><br>
-      <sub><strong>Diagnostics</strong> — review and share redacted crash or sync information.</sub>
+      <sub><strong>Diagnostics</strong> — review and share redacted crash or app-issue information.</sub>
     </td>
     <td width="50%" align="center">
       <img src="assets/user-guide/09-about.png" alt="Caesuravo About screen showing version, source, releases, support, and other apps" width="360"><br>
@@ -536,7 +483,7 @@ Report reproducible problems through [GitHub Issues](https://github.com/jpotelle
 
 Core reading, local search, notes, installed offline dictionaries, statistics, and local backup work without a Caesuravo account.
 
-**Settings → Help and about → Privacy & data** shows where your data is stored on the device, what leaves it and to whom, and the live status of device encryption, screen lock, and the sync repository's visibility. **Data usage**, beside it, shows Caesuravo's Wi-Fi and mobile data by day and what each sync sent and received; these records stay on the device.
+**Settings → Help and about → Privacy & data** shows where your data is stored on the device, what leaves it and to whom, and the status of device encryption and screen lock. **Data usage**, beside it, summarizes Caesuravo's Wi-Fi and mobile data by day; these records stay on the device.
 
 Network access occurs when you choose or configure an online feature:
 
@@ -548,7 +495,6 @@ Network access occurs when you choose or configure an online feature:
 | Wiktionary/Wikipedia | The selected word or phrase when you request lookup |
 | Dictionary downloads | Downloads from Open English WordNet, GNU (GCIDE), Olam, or FreeDict when you install a dictionary; offline lookups stay on the device |
 | Translation | Selected text passed to the chosen translation app/provider |
-| GitHub sync | Sync metadata plus AES-GCM-encrypted book/cover assets; repository identifiers and token remain in app settings on the device |
 | Cover browsing | Book search metadata needed by the selected source |
 
 Diagnostic logs stay on the device until you explicitly copy/share or clear them. Android's chosen receiving app controls what happens after sharing.
@@ -591,22 +537,11 @@ Diagnostic logs stay on the device until you explicitly copy/share or clear them
 - Review the engine, voice, language, speed, and pitch under reader/audio settings.
 - On E-Ink devices, confirm **Audio features** is enabled.
 
-### GitHub sync fails
-
-- Open **Settings → Sync** and run **Test GitHub connection**.
-- Confirm owner, repository, branch, token, and passphrase.
-- Ensure the token has access to the configured repository.
-- Use the same passphrase on every device.
-- Open Diagnostics and share the redacted sync event if the error remains unclear.
-- If Caesuravo says another device last synced with an older version, update Caesuravo on that device and run a full sync there.
-- If the repository has grown large, use **Clear sync history** in **Settings → Sync**, then allow GitHub time to reclaim the space.
-
 ### Statistics look incomplete
 
 - Only sessions recorded by Caesuravo are counted.
 - Confirm the book is being opened through Caesuravo and the device clock is correct.
-- Run sync if activity was recorded on another configured device.
-- If the **Devices** card is missing a device, give each device its own name in **Settings → Sync** and sync again.
+- Check that the device label is configured in **Settings → Library → Device name**.
 
 ### The app crashed
 
@@ -625,14 +560,11 @@ Diagnostic logs stay on the device until you explicitly copy/share or clear them
 - Password-protected PDFs are unsupported.
 - Physical-book contents and PDF page text are not part of full-book indexing.
 - Vendor-specific E-Ink refresh SDKs are not integrated.
-- Git history may retain encrypted files in older sync commits after a permanent cloud deletion until **Clear sync history** is used and GitHub cleans up the repository.
-- Background sync timing is decided by Android and can be delayed when the phone is idle or saving battery.
-- Online catalog, enrichment, lookup, translation, and sync features depend on third-party service availability.
+- Online catalog, enrichment, lookup, and translation features depend on third-party service availability.
 
 ## Related documentation
 
 - [Feature behavior and implementation details](FEATURES.md)
-- [GitHub sync setup](GITHUB_SYNC_SETUP.md)
 - [Architecture and implementation decisions](DECISIONS.md)
 - [Database changelog](DATABASE_CHANGELOG.md)
 - [Vayana 0.93 release](https://github.com/rjwarrier/Vayana/releases/tag/v0.93)

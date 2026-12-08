@@ -3,8 +3,6 @@ package com.kt.caesuravo.core.database.repository
 import androidx.room.withTransaction
 import com.kt.caesuravo.core.database.VayanaDatabase
 import com.kt.caesuravo.core.database.dao.AnnotationDao
-import com.kt.caesuravo.core.database.dao.BookAliasDao
-import com.kt.caesuravo.core.database.dao.BookDao
 import com.kt.caesuravo.core.database.dao.TombstoneDao
 import com.kt.caesuravo.core.database.entity.AnnotationEntity
 import com.kt.caesuravo.core.database.entity.TombstoneEntity
@@ -20,8 +18,6 @@ import kotlinx.coroutines.flow.map
 class AnnotationRepositoryImpl @Inject constructor(
     private val database: VayanaDatabase,
     private val annotationDao: AnnotationDao,
-    private val bookDao: BookDao,
-    private val bookAliasDao: BookAliasDao,
     private val tombstoneDao: TombstoneDao,
 ) : AnnotationRepository {
 
@@ -139,64 +135,7 @@ class AnnotationRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun mergeCloudAnnotation(record: AnnotationRecord): AnnotationMergeResult = database.withTransaction {
-        val tombstone = tombstoneDao.findBySyncId(record.syncId)
-        val existing = annotationDao.findBySyncId(record.syncId)
-        if (tombstone != null && !record.isDeleted &&
-            tombstoneDao.supersedes(tombstone, record.updatedAt, existing?.updatedAt)
-        ) {
-            return@withTransaction AnnotationMergeResult.NO_CHANGE
-        }
-        if (existing == null) {
-            if (record.isDeleted) return@withTransaction AnnotationMergeResult.NO_CHANGE
-            val bookId = bookDao.findActiveBySyncIdOrAlias(record.bookSyncId, bookAliasDao)?.id
-                ?: return@withTransaction AnnotationMergeResult.NO_LOCAL_BOOK
-            annotationDao.insert(
-                AnnotationEntity(
-                    syncId = record.syncId,
-                    bookId = bookId,
-                    type = record.type.name,
-                    colorKey = record.colorKey,
-                    locator = record.locator,
-                    chapterTitle = record.chapterTitle,
-                    chapterHref = record.chapterHref,
-                    selectedText = record.selectedText,
-                    readerNote = record.readerNote,
-                    reviewQuestion = record.reviewQuestion,
-                    createdAt = record.createdAt,
-                    updatedAt = record.updatedAt,
-                    isDeleted = false,
-                ),
-            )
-            return@withTransaction AnnotationMergeResult.CREATED
-        }
-        // Never let sync silently delete or resurrect data on its own judgement: if the two sides
-        // disagree on whether this annotation is deleted, whichever state is already showing here
-        // keeps winning, and the disagreement is just reported rather than acted on.
-        if (existing.isDeleted != record.isDeleted) {
-            return@withTransaction AnnotationMergeResult.KEPT_LOCAL_OVER_CONFLICT
-        }
-        if (existing.isDeleted) return@withTransaction AnnotationMergeResult.NO_CHANGE
-        if (record.updatedAt <= existing.updatedAt) return@withTransaction AnnotationMergeResult.NO_CHANGE
-        annotationDao.update(
-            existing.copy(
-                type = record.type.name,
-                colorKey = record.colorKey,
-                locator = record.locator,
-                chapterTitle = record.chapterTitle,
-                chapterHref = record.chapterHref,
-                selectedText = record.selectedText,
-                readerNote = record.readerNote,
-                reviewQuestion = record.reviewQuestion,
-                updatedAt = record.updatedAt,
-            ),
-        )
-        if (existing.reviewQuestion != record.reviewQuestion ||
-            (record.reviewQuestion != null && existing.selectedText != record.selectedText)) {
-            database.highlightReviewDao().reset(existing.syncId)
-        }
-        AnnotationMergeResult.UPDATED
-    }
+
 }
 
 internal fun AnnotationEntity.toDomain(): Annotation = Annotation(

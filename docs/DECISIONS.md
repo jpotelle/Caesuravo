@@ -169,7 +169,7 @@ automatic-backup error is stored as resolved words because it outlives the proce
 `description`/`contentDescription`/`supportingText`/`placeholder = "…"`, or `Failed`/`Incompatible`/`recordError("…")`
 fails the build. Deliberately left in English: diagnostics log messages and the shareable diagnostics report (read by
 the developer), protocol and parsing strings (HTTP headers, Goodreads page parsing, PDF metadata keys, SQL, CSS), the
-WordNet attribution, and the default device name `My Vayana` / committer `Vayana Sync` — the device label becomes the
+WordNet attribution, and the default device name `My Caesuravo` / committer `Vayana Sync` — the device label becomes the
 sync snapshot path, so translating the default would move a device's snapshot when its language changes.
 
 ## Compact sync snapshots, rolled out in two steps

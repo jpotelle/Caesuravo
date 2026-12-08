@@ -6,12 +6,4 @@ data class PurgedBook(
     val title: String,
     /** The book file and cover files, root-relative. Still on disk until the caller deletes them. */
     val localFilePaths: List<String>,
-    /** Cloud assets now queued in `pending_cloud_deletions`. */
-    val queuedCloudAssetIds: List<String>,
 )
-
-enum class CloudAssetKind(val value: String) {
-    BOOK_FILE("book_file"),
-    COVER("cover"),
-    RECOGNIZED_TEXT("recognized_text"),
-}

@@ -33,9 +33,6 @@ import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.isMonochrome
 import com.kt.caesuravo.core.designsystem.theme.ThemeMode
 import com.kt.caesuravo.core.filesystem.StorageRoots
-import com.kt.caesuravo.core.sync.progress.ReadingProgressOnlySyncer
-import com.kt.caesuravo.core.sync.progress.ReadingProgressSyncResult
-import com.kt.caesuravo.core.sync.progress.ReadingProgressSyncStatus
 import com.kt.caesuravo.dictionary.api.DictionaryEntry
 import com.kt.caesuravo.dictionary.api.DictionaryPackState
 import com.kt.caesuravo.dictionary.api.DictionaryRepository
@@ -88,22 +85,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
-
-/**
- * Standing state of background reading-progress sync, rendered as a dot beside the reader clock.
- *
- * A state, not a one-shot event: routine auto-sync fires every few page turns, and a transient snackbar for
- * each one interrupts reading (and on E-Ink costs a full-screen refresh). [reason] carries the failure detail
- * that the old snackbar text used to show; the dot itself only signals that something needs attention, and the
- * specifics stay in the diagnostics log.
- */
-sealed interface ReaderSyncStatus {
-    /** Sync is off, or nothing has run yet this session - draw no dot at all. */
-    data object Idle : ReaderSyncStatus
-    data object Syncing : ReaderSyncStatus
-    data object Synced : ReaderSyncStatus
-    data class Failed(val reason: UiText?) : ReaderSyncStatus
-}
 
 sealed interface ReaderUiState {
     data object Loading : ReaderUiState
@@ -222,7 +203,6 @@ class ReaderViewModel @Inject constructor(
     private val wordLookupStatRepository: WordLookupStatRepository,
     private val readingSessionRepository: ReadingSessionRepository,
     private val vocabularyCardRepository: VocabularyCardRepository,
-    private val readingProgressOnlySyncer: ReadingProgressOnlySyncer,
     private val dispatchers: DispatcherProvider,
     @ApplicationScope private val applicationScope: CoroutineScope,
     @param:ApplicationContext private val appContext: Context,
@@ -240,9 +220,6 @@ class ReaderViewModel @Inject constructor(
     private val _dictionaryLookup = MutableStateFlow<DictionaryLookupState>(DictionaryLookupState.Hidden)
     val dictionaryLookup: StateFlow<DictionaryLookupState> = _dictionaryLookup
 
-    private val _readingPositionPrompt = MutableStateFlow<ReadingPositionPrompt?>(null)
-    val readingPositionPrompt: StateFlow<ReadingPositionPrompt?> = _readingPositionPrompt
-    private var readingPositionNavigationJob: Job? = null
 
     val settings: StateFlow<SettingsSnapshot> = settingsRepository.snapshot
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsSnapshot())
@@ -344,15 +321,6 @@ class ReaderViewModel @Inject constructor(
     private var dictionaryPickerActive = false
     private var lastUsedHighlightColor: String = DefaultAnnotationColor
     private var autoMarkedSelectionCfi: String? = null
-    private val pageTurnAutoSyncGate = PageTurnAutoSyncGate { settings.value.readingAutoSyncEveryPages }
-    private val resumeProgressSyncGate = ReaderResumeSyncGate()
-    private var autoProgressSyncJob: Job? = null
-    private var autoProgressSyncRequested = false
-    private var autoProgressSyncForceRequested = false
-    private var autoProgressSyncResumeGeneration: Long? = null
-    private val _syncStatus = MutableStateFlow<ReaderSyncStatus>(ReaderSyncStatus.Idle)
-    val syncStatus: StateFlow<ReaderSyncStatus> = _syncStatus
-
     private val _footnote = MutableStateFlow<Footnote?>(null)
     val footnote: StateFlow<Footnote?> = _footnote
 
@@ -390,14 +358,10 @@ class ReaderViewModel @Inject constructor(
     private val _chapterWords = MutableStateFlow<ChapterWordsState>(ChapterWordsState.Idle)
     val chapterWords: StateFlow<ChapterWordsState> = _chapterWords
     private var chapterWordsJob: Job? = null
-    private var lastReaderWrittenLocator: String? = null
     private var locatorPersistJob: Job? = null
 
     /** The locator the debounced write still owes the database, or null once that write has landed. */
     private var pendingLocatorWrite: PendingLocatorWrite? = null
-    private var locatorDeferredByResumeSync: Locator? = null
-    private var pendingRemoteReadingPosition: SavedReadingPosition? = null
-    private val readingPositionPromptDecider = ReadingPositionPromptDecider()
     private val _activeReadingSessionSeconds = MutableStateFlow(0L)
     val activeReadingSessionSeconds: StateFlow<Long> = _activeReadingSessionSeconds
 
@@ -409,10 +373,6 @@ class ReaderViewModel @Inject constructor(
         boundEngine?.close()
         boundEngine = engine
         bookOpen = false
-        _readingPositionPrompt.value = null
-        pendingRemoteReadingPosition = null
-        locatorDeferredByResumeSync = null
-        lastReaderWrittenLocator = null
 
         engineJobs += viewModelScope.launch {
             val book = bookRepository.getById(bookId)
@@ -440,10 +400,6 @@ class ReaderViewModel @Inject constructor(
             val switchedView = switchingView
             switchingView = false
             val previousReadAt = book.lastReadAt.takeIf { openTarget.isNullOrBlank() && !fromStart && book.readingPercent > 0f && !switchedView }
-            if (book.fileAvailability == BookFileAvailability.CLOUD_ONLY) {
-                _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_cloud_only))
-                return@launch
-            }
             if (book.fileAvailability != BookFileAvailability.LOCAL || book.filePath.isBlank()) {
                 _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_file_unavailable))
                 return@launch
@@ -517,13 +473,6 @@ class ReaderViewModel @Inject constructor(
                     } else if (!fromStart && savedLocator != null && book.readingPercent > 0.001f) {
                         engine.goTo(NavTarget.ToFraction(book.readingPercent.coerceIn(0f, 0.999f)))
                     }
-                    observeRemoteReadingProgress()
-                    // The sync merge/prompt design intends a conflict to "surface... when the
-                    // book opens" - previously this only got checked lazily, once the page-turn
-                    // auto-sync gate happened to fire a few pages in. Check once immediately so a
-                    // conflict that existed before this session started is caught up front,
-                    // instead of reading a stretch of pages on a stale position first.
-                    requestAutoProgressSync()
                 }
                 .onFailure { throwable ->
                     _uiState.value = ReaderUiState.Failed(throwable.uiText(R.string.reader_error_open_failed))
@@ -535,24 +484,9 @@ class ReaderViewModel @Inject constructor(
                 _uiState.update { current ->
                     if (current is ReaderUiState.Loaded) current.copy(currentLocator = shown) else current
                 }
-                // the text view's place is kept as the scan's page, so progress and sync see one book
+                // the text view's place is kept as the scan's page, so local progress stays on the printed page
                 val locator = if (textView) shown.toScanLocator() ?: return@collect else shown
-                refreshReadingPositionPromptCurrentLocation(locator)
-                pendingRemoteReadingPosition?.let { remotePosition ->
-                    pendingRemoteReadingPosition = null
-                    showRemoteReadingPositionPromptIfNeeded(remotePosition, locator)
-                }
-                if (_readingPositionPrompt.value == null) {
-                    if (resumeProgressSyncGate.blocksPositionWrites) {
-                        // Keep only the newest relocation. If the sync finds no remote conflict it
-                        // still needs to be persisted; dropping it can lose a page turn made while
-                        // a slow resume check is running.
-                        locatorDeferredByResumeSync = locator
-                    } else {
-                        locatorDeferredByResumeSync = null
-                        persistReaderLocator(locator)
-                    }
-                }
+                persistReaderLocator(locator)
             }
         }
 
@@ -1563,70 +1497,12 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    private fun observeRemoteReadingProgress() {
-        engineJobs += viewModelScope.launch {
-            bookRepository.remoteReadingProgressApplied.collect { remoteProgress ->
-                if (remoteProgress.bookId != bookId) return@collect
-                // Don't silently swap out a conflict the user hasn't responded to yet - a second
-                // remote update arriving before they've chosen would either overwrite the prompt
-                // they're mid-decision on, or race with whichever they pick. Rare (needs two other
-                // devices pushing in quick succession), but if it still hasn't resolved by the
-                // next auto-sync tick, it'll be re-evaluated fresh then anyway.
-                if (_readingPositionPrompt.value != null) return@collect
-                val remotePosition = SavedReadingPosition(
-                    locator = remoteProgress.locator,
-                    progress = remoteProgress.readingPercent,
-                    version = remoteProgress.version,
-                    syncedDeviceLabel = remoteProgress.syncedDeviceLabel,
-                    syncedAt = remoteProgress.syncedAt,
-                )
-                val currentLocator = (uiState.value as? ReaderUiState.Loaded)?.currentLocator
-                    ?.let { if (textView) it.toScanLocator() else it }
-                if (currentLocator == null) {
-                    pendingRemoteReadingPosition = remotePosition
-                } else {
-                    showRemoteReadingPositionPromptIfNeeded(remotePosition, currentLocator)
-                }
-            }
-        }
-    }
-
-    private fun showRemoteReadingPositionPromptIfNeeded(
-        remotePosition: SavedReadingPosition,
-        currentLocator: Locator,
-    ) {
-        // Sync applies remote-newer progress unconditionally; this only decides whether to
-        // interrupt the user about it. A remote echo of this reader's own last saved locator
-        // (routine solo-reading auto-sync) should stay quiet - only a genuinely different
-        // position, most often from another device, is worth asking about.
-        readingPositionPromptDecider.promptForRemote(
-            remotePosition = remotePosition,
-            currentLocator = currentLocator,
-            lastReaderWrittenLocator = lastReaderWrittenLocator,
-        )?.let { prompt ->
-            locatorDeferredByResumeSync = null
-            _readingPositionPrompt.value = prompt
-        }
-    }
-
-    private fun refreshReadingPositionPromptCurrentLocation(locator: Locator) {
-        _readingPositionPrompt.update { prompt ->
-            prompt?.copy(
-                currentProgress = locator.progression,
-                currentPage = locator.currentPage,
-            )
-        }
-    }
-
     private val readingTimeTracker = ReadingSessionContinuationStore.take(bookId) ?: ReadingTimeTracker(
         idleTimeoutMillis = IdleSessionTimeoutMs,
         continuationGraceMillis = SessionContinuationGraceMs,
     )
     private var readerResumed = false
     private var trackingJob: Job? = null
-
-    /** The last non-transient verdict, so a throttled or skipped run can restore it instead of showing Syncing forever. */
-    private var lastSettledSyncStatus: ReaderSyncStatus = ReaderSyncStatus.Idle
 
     init {
         viewModelScope.launch {
@@ -1677,7 +1553,7 @@ class ReaderViewModel @Inject constructor(
                 if (playing) {
                     startReadingTimeTicker()
                 } else if (!readerResumed) {
-                    persistReadingTime(readingTimeTracker.pause(now), syncAfterSave = true)
+                    persistReadingTime(readingTimeTracker.pause(now))
                     trackingJob?.cancel()
                     trackingJob = null
                 }
@@ -1724,24 +1600,18 @@ class ReaderViewModel @Inject constructor(
         // Time away is not time reading.
         paceTracker.reset()
         persistReadingTime(readingTimeTracker.flush(System.currentTimeMillis()))
-        resumeProgressSyncGate.onResume(bookOpen)?.let { generation ->
-            // A reader kept open in the background has not seen progress made on another device.
-            // Force a pull before this WebView can save its stale locator as the newest position.
-            requestAutoProgressSync(force = true, resumeGeneration = generation)
-        }
     }
 
     fun onPause() {
         readerResumed = false
         paceTracker.reset()
-        persistReadingTime(readingTimeTracker.pause(System.currentTimeMillis()), syncAfterSave = true)
+        persistReadingTime(readingTimeTracker.pause(System.currentTimeMillis()))
         // Read aloud playing on with the screen off is still reading time: its ticker keeps saving it.
         if (!readingTimeTracker.isListening) {
             trackingJob?.cancel()
             trackingJob = null
         }
         flushPendingLocatorWrite()
-        resumeProgressSyncGate.onPause(bookOpen)
     }
 
     /** Guarantees the last-seen position is saved immediately, bypassing the debounce, when the
@@ -1761,54 +1631,8 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    fun acceptReadingPositionPrompt() {
-        val prompt = _readingPositionPrompt.value ?: return
-        _readingPositionPrompt.value = null
-        locatorDeferredByResumeSync = null
-        readingPositionNavigationJob?.cancel()
-        val engine = boundEngine ?: return
-        val readingText = textView
-        readingPositionNavigationJob = viewModelScope.launch {
-            val target = if (readingText) {
-                val (_, sha256) = recognitionBook ?: return@launch
-                if (textViewPages <= 0) return@launch
-                val page = scanPageIndex(prompt.targetLocator)
-                    ?: (prompt.targetProgress * textViewPages).roundToInt().minus(1).coerceIn(0, textViewPages - 1)
-                val chapter = withContext(dispatchers.io) {
-                    BookRecognition.store(appContext).textPageMap(sha256).getOrNull(page)
-                } ?: return@launch
-                "$chapter#page-$page"
-            } else prompt.targetLocator
-            // The reader may have switched views, or kept its current position, while the page map was read.
-            if (boundEngine !== engine || textView != readingText || _readingPositionPrompt.value != null) return@launch
-            lastReaderWrittenLocator = prompt.targetLocator
-            engine.goTo(NavTarget.ToLocator(Locator(cfi = target, href = null, progression = prompt.targetProgress, chapterTitle = null)))
-        }
-    }
-
-    fun dismissReadingPositionPrompt() {
-        _readingPositionPrompt.value = null
-        locatorDeferredByResumeSync = null
-        readingPositionNavigationJob?.cancel()
-        val shown = (uiState.value as? ReaderUiState.Loaded)?.currentLocator ?: return
-        val currentLocator = if (textView) shown.toScanLocator() ?: return else shown
-        val currentCfi = currentLocator.cfi?.takeIf { it.isNotBlank() } ?: return
-        lastReaderWrittenLocator = currentCfi
-        viewModelScope.launch {
-            saveLocator(PendingLocatorWrite(currentCfi, currentLocator.progression, currentLocator.chapterMinutesLeft))
-        }
-    }
-
-    private suspend fun onPageMoved(locator: Locator) {
-        if (!readerResumed || !bookOpen) return
-        if (pageTurnAutoSyncGate.onLocator(locator)) {
-            requestAutoProgressSync()
-        }
-    }
-
     private suspend fun persistReaderLocator(locator: Locator) {
         locator.cfi?.let { cfi ->
-            lastReaderWrittenLocator = cfi
             // The WebView bridge can fire several 'relocate' events for a single page turn in
             // quick succession; debounce so each one doesn't hit Room.
             val write = PendingLocatorWrite(cfi, locator.progression, locator.chapterMinutesLeft)
@@ -1820,7 +1644,6 @@ class ReaderViewModel @Inject constructor(
                 if (pendingLocatorWrite === write) pendingLocatorWrite = null
             }
         }
-        onPageMoved(locator)
     }
 
     private suspend fun saveLocator(write: PendingLocatorWrite) {
@@ -1828,99 +1651,10 @@ class ReaderViewModel @Inject constructor(
         chapterTimeEstimates.record(bookId, write.cfi, write.progression, write.chapterMinutes)
     }
 
-    private suspend fun persistLocatorDeferredByResumeSync() {
-        // Give a remote-progress event emitted by the sync one main-loop turn to install its
-        // prompt before deciding that the retained local relocation is safe to save.
-        yield()
-        if (resumeProgressSyncGate.blocksPositionWrites) return
-        if (_readingPositionPrompt.value != null) {
-            locatorDeferredByResumeSync = null
-            return
-        }
-        val locator = locatorDeferredByResumeSync ?: return
-        locatorDeferredByResumeSync = null
-        persistReaderLocator(locator)
-    }
-
     fun onReaderInteraction() {
         if (!readerResumed || !bookOpen) return
         persistReadingTime(readingTimeTracker.interact(System.currentTimeMillis()))
         startReadingTimeTicker()
-    }
-
-    private fun requestAutoProgressSync(
-        force: Boolean = false,
-        resumeGeneration: Long? = null,
-    ) {
-        autoProgressSyncRequested = true
-        autoProgressSyncForceRequested = autoProgressSyncForceRequested || force
-        if (resumeGeneration != null) autoProgressSyncResumeGeneration = resumeGeneration
-        val runningJob = autoProgressSyncJob
-        if (runningJob?.isActive == true) {
-            return
-        }
-        autoProgressSyncJob = viewModelScope.launch {
-            do {
-                autoProgressSyncRequested = false
-                val forceThisRun = autoProgressSyncForceRequested
-                autoProgressSyncForceRequested = false
-                val resumeGenerationThisRun = autoProgressSyncResumeGeneration
-                autoProgressSyncResumeGeneration = null
-                _syncStatus.value = ReaderSyncStatus.Syncing
-                val result = try {
-                    // Publish the latest durable session, not just a newer per-book total.
-                    persistReadingTimeNow(readingTimeTracker.flush(System.currentTimeMillis()))
-                    readingProgressOnlySyncer.syncReadingProgress(force = forceThisRun)
-                } catch (throwable: Throwable) {
-                    val released = resumeGenerationThisRun?.let(resumeProgressSyncGate::onSyncFinished) == true
-                    if (released) locatorDeferredByResumeSync = null
-                    throw throwable
-                }
-                val released = resumeGenerationThisRun?.let(resumeProgressSyncGate::onSyncFinished) == true
-                if (released) {
-                    if (result.remoteCheckCompleted) {
-                        viewModelScope.launch { persistLocatorDeferredByResumeSync() }
-                    } else {
-                        // This relocation was emitted automatically by the surviving WebView on
-                        // resume. If cloud state was not checked, timestamping it as fresh could
-                        // later overwrite progress made on another device. A real page turn after
-                        // the gate opens will still persist normally.
-                        locatorDeferredByResumeSync = null
-                    }
-                }
-                // Throttled means we didn't actually check anything; looping immediately would
-                // just spin until the window clears. A later page turn will trigger a fresh call.
-                // A queued forced resume check is different: let the loop run it immediately.
-                if (result.status == ReadingProgressSyncStatus.THROTTLED) {
-                    // Nothing ran, so the dot must not keep claiming a sync is in flight. Fall back to
-                    // whatever the last real attempt concluded rather than inventing a fresh verdict.
-                    _syncStatus.value = lastSettledSyncStatus
-                    if (!autoProgressSyncRequested) break
-                    continue
-                }
-                updateSyncStatus(result)
-            } while (autoProgressSyncRequested)
-        }
-    }
-
-    private fun updateSyncStatus(result: ReadingProgressSyncResult) {
-        val status: ReaderSyncStatus = when (result.status) {
-            ReadingProgressSyncStatus.PUSHED,
-            ReadingProgressSyncStatus.PULLED,
-            ReadingProgressSyncStatus.SYNCED,
-            ReadingProgressSyncStatus.NO_CHANGES,
-            -> ReaderSyncStatus.Synced
-            // Config gaps and a missing cloud snapshot are things the user has to go fix, same as a hard
-            // failure; the dot makes no distinction between them beyond the reason it carries.
-            ReadingProgressSyncStatus.CONFIG_INCOMPLETE -> ReaderSyncStatus.Failed(UiText.Res(R.string.reader_sync_config_incomplete))
-            ReadingProgressSyncStatus.CLOUD_MISSING -> ReaderSyncStatus.Failed(UiText.Res(R.string.reader_sync_cloud_missing))
-            ReadingProgressSyncStatus.FAILED -> ReaderSyncStatus.Failed(result.failureMessage?.let(UiText::Raw))
-            // Sync is switched off entirely - show no dot rather than a stale verdict from a previous session.
-            ReadingProgressSyncStatus.SYNC_DISABLED -> ReaderSyncStatus.Idle
-            ReadingProgressSyncStatus.THROTTLED -> return
-        }
-        lastSettledSyncStatus = status
-        _syncStatus.value = status
     }
 
     private fun startReadingTimeTicker() {
@@ -1935,15 +1669,12 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    private fun persistReadingTime(update: ReadingTimeUpdate, syncAfterSave: Boolean = false) {
+    private fun persistReadingTime(update: ReadingTimeUpdate) {
         if (update.checkpoint == null) return
         // A pause can be immediately followed by ViewModel disposal. The captured checkpoint
         // must outlive that ViewModel, including the final seconds before leaving the reader.
         applicationScope.launch {
             persistReadingTimeNow(update)
-            if (syncAfterSave) {
-                runCatchingCancellable { readingProgressOnlySyncer.syncReadingProgress(force = true) }
-            }
         }
     }
 
@@ -1967,7 +1698,7 @@ class ReaderViewModel @Inject constructor(
         val finalUpdate = readingTimeTracker.pause(now)
         ReadingSessionContinuationStore.put(bookId, readingTimeTracker)
         if (finalUpdate.checkpoint != null) {
-            persistReadingTime(finalUpdate, syncAfterSave = true)
+            persistReadingTime(finalUpdate)
         }
         flushPendingLocatorWrite()
         cancelEngineJobs()
@@ -1975,8 +1706,6 @@ class ReaderViewModel @Inject constructor(
         boundEngine = null
         dictionaryLookupJob?.cancel()
         dictionaryInstallJob?.cancel()
-        autoProgressSyncJob?.cancel()
-        autoProgressSyncJob = null
         readAloudPlayer.release()
         ReadAloudForegroundService.stop(appContext)
     }
@@ -2158,7 +1887,7 @@ class ReaderViewModel @Inject constructor(
 }
 
 internal fun SettingsSnapshot.lookupWriterOrigin(): String =
-    deviceName.trim().ifBlank { "Vayana Sync" }
+    deviceName.trim().ifBlank { "Caesuravo" }
 
 private val SettingsSnapshot.selectedImportedFont
     get() = readerCustomFontId?.let { selectedId -> readerImportedFonts.firstOrNull { it.id == selectedId } }

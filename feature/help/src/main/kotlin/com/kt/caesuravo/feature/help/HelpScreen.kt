@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Contrast
@@ -119,12 +118,6 @@ private val helpSections = listOf(
         description = R.string.help_section_search_description,
         bullets = R.array.help_section_search_tips,
         icon = Icons.Outlined.Search,
-    ),
-    HelpSection(
-        title = R.string.help_section_sync_title,
-        description = R.string.help_section_sync_description,
-        bullets = R.array.help_section_sync_tips,
-        icon = Icons.Outlined.Autorenew,
     ),
     HelpSection(
         title = R.string.help_section_trash_title,

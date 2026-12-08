@@ -85,9 +85,9 @@ class CrashReporter @Inject constructor(
 }
 
 private fun Int.toExitMessage(): String = when (this) {
-    ApplicationExitInfo.REASON_ANR -> "Vayana stopped responding"
-    ApplicationExitInfo.REASON_CRASH_NATIVE -> "Vayana encountered a native crash"
-    else -> "Vayana crashed"
+    ApplicationExitInfo.REASON_ANR -> "Caesuravo stopped responding"
+    ApplicationExitInfo.REASON_CRASH_NATIVE -> "Caesuravo encountered a native crash"
+    else -> "Caesuravo crashed"
 }
 
 @RequiresApi(Build.VERSION_CODES.R)

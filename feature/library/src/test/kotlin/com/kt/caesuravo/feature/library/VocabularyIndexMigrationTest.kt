@@ -56,7 +56,7 @@ class VocabularyIndexMigrationTest {
         try {
             // Opening through Room validates the migrated schema against the generated entity schema.
             val sql = db.openHelper.writableDatabase
-            val cards = db.vocabularyCardDao().getAllForSync()
+            val cards = db.vocabularyCardDao().getAllRows()
             assertEquals(if (keepCard) 1 else 0, cards.size)
             if (keepCard) {
                 val card = cards.single()
@@ -82,7 +82,7 @@ class VocabularyIndexMigrationTest {
             assertTrue(plan("SELECT COUNT(*) FROM vocabulary_cards WHERE known=0 AND (dueAt IS NULL OR dueAt<=300)").contains("index_vocabulary_cards_known_dueAt_createdAt"))
             sql.execSQL("INSERT INTO vocabulary_cards (syncId,word,definition,createdAt,known) VALUES ('new','new','new',0,0)")
             sql.query("SELECT id FROM vocabulary_cards WHERE syncId='new'").use { it.moveToFirst(); assertEquals(100L, it.getLong(0)) }
-            sql.query("SELECT required FROM full_sync_state WHERE id=0").use { it.moveToFirst(); assertEquals(1, it.getInt(0)) }
+            sql.query("SELECT required FROM full_sync_state WHERE id=0").use { it.moveToFirst(); assertEquals(0, it.getInt(0)) }
         } finally {
             db.close()
             context.deleteDatabase(name)

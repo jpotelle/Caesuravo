@@ -73,19 +73,8 @@ interface BookDao {
     @Query("UPDATE books SET isDeleted = 1, deletionUpdatedAt = :updatedAt, updatedAt = :updatedAt WHERE id = :id")
     suspend fun softDelete(id: Long, updatedAt: Long)
 
-    /** A delete synced from another device; skipped when the book was deleted or restored here after [deletedAt]. */
-    @Query(
-        "UPDATE books SET isDeleted = 1, deletionUpdatedAt = :deletedAt " +
-            "WHERE syncId = :syncId AND isDeleted = 0 AND COALESCE(deletionUpdatedAt, 0) < :deletedAt",
-    )
-    suspend fun applySyncedDeletion(syncId: String, deletedAt: Long): Int
-
     @Query("UPDATE books SET isDeleted = 0, deletionUpdatedAt = :updatedAt, updatedAt = :updatedAt WHERE id = :id")
     suspend fun restore(id: Long, updatedAt: Long)
-
-    /** A restore synced from another device, which restored the book at [deletionUpdatedAt]. */
-    @Query("UPDATE books SET isDeleted = 0, deletionUpdatedAt = :deletionUpdatedAt WHERE id = :id")
-    suspend fun restoreFromSync(id: Long, deletionUpdatedAt: Long)
 
     /** Deletes a book row in any state; annotations, reading sessions and shelf links cascade. */
     @Query("DELETE FROM books WHERE id = :id")
@@ -163,36 +152,6 @@ interface BookDao {
     suspend fun updateLocator(id: Long, locator: String, readingPercent: Float, finishedThreshold: Float, updatedAt: Long)
 
     @Query(
-        """
-        UPDATE books
-        SET lastLocator = :locator,
-            readingPercent = :readingPercent,
-            startedReadingAt = COALESCE(startedReadingAt, :startedReadingAt),
-            finishedReadingAt = CASE
-                WHEN :finishedReadingAt IS NOT NULL AND (finishedReadingAt IS NULL OR :finishedReadingAt < finishedReadingAt) THEN :finishedReadingAt
-                ELSE finishedReadingAt
-            END,
-            totalReadingSeconds = CASE
-                WHEN :totalReadingSeconds > totalReadingSeconds THEN :totalReadingSeconds
-                ELSE totalReadingSeconds
-            END,
-            updatedAt = :remoteUpdatedAt,
-            lastReadAt = :lastReadAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun applySyncedReadingProgress(
-        id: Long,
-        locator: String,
-        readingPercent: Float,
-        lastReadAt: Long?,
-        remoteUpdatedAt: Long,
-        startedReadingAt: Long?,
-        finishedReadingAt: Long?,
-        totalReadingSeconds: Long,
-    )
-
-    @Query(
         "UPDATE books SET totalReadingSeconds = totalReadingSeconds + :addedSeconds, " +
             "startedReadingAt = CASE WHEN startedReadingAt IS NULL THEN :updatedAt ELSE startedReadingAt END, " +
             "updatedAt = :updatedAt, lastReadAt = :updatedAt WHERE id = :id",
@@ -243,12 +202,6 @@ interface BookDao {
     @Query("UPDATE books SET readNextAddedAt = :readNextAddedAt, readNextUpdatedAt = :updatedAt, readNextPinned = CASE WHEN :readNextAddedAt IS NULL THEN 0 ELSE readNextPinned END, updatedAt = MAX(updatedAt, :updatedAt) WHERE id = :id")
     suspend fun setReadNext(id: Long, readNextAddedAt: Long?, updatedAt: Long)
 
-    @Query(
-        "UPDATE books SET readNextAddedAt = :readNextAddedAt, readNextUpdatedAt = :readNextUpdatedAt, readNextPinned = :pinned, " +
-            "updatedAt = MAX(updatedAt, :readNextUpdatedAt) WHERE id = :id",
-    )
-    suspend fun applySyncedReadNext(id: Long, readNextAddedAt: Long?, readNextUpdatedAt: Long, pinned: Boolean = false)
-
     @Query("SELECT id FROM books WHERE readNextAddedAt IS NOT NULL AND isDeleted = 0 ORDER BY readNextPinned DESC, readNextAddedAt DESC")
     suspend fun getReadNextQueueIdsNewestFirst(): List<Long>
 
@@ -264,10 +217,6 @@ interface BookDao {
 
     @Query("UPDATE books SET readingDisposition = :disposition, dispositionReason = :reason, dispositionUpdatedAt = :now, updatedAt = MAX(updatedAt, :now) WHERE id = :id AND isDeleted = 0")
     suspend fun updateDisposition(id: Long, disposition: String, reason: String?, now: Long)
-
-    /** Doesn't touch updatedAt: trimming the queue after a sync merge isn't a user edit. */
-    @Query("UPDATE books SET readNextAddedAt = NULL, readNextPinned = 0 WHERE id IN (:ids)")
-    suspend fun clearReadNextKeepingUpdatedAt(ids: List<Long>)
 
     @Query("SELECT EXISTS(SELECT 1 FROM books WHERE isDeleted = 0)")
     suspend fun hasAnyBooks(): Boolean
@@ -303,10 +252,6 @@ interface BookDao {
     )
     fun observeSearchIds(match: String, limit: Int, bookId: Long? = null, shelfId: Long? = null): Flow<List<Long>>
 
-    /** Every book, Home Library mirrors included: their reading data must reach devices without Home Library. */
-    @Query("SELECT * FROM books ORDER BY syncId ASC")
-    suspend fun getAllForSync(): List<BookEntity>
-
     @Query("SELECT * FROM books WHERE source = 'home_library'")
     suspend fun getHomeLibraryBooks(): List<BookEntity>
 
@@ -317,7 +262,7 @@ interface BookDao {
     @Query("SELECT * FROM books WHERE syncUuid = :syncUuid LIMIT 1")
     suspend fun findBySyncUuid(syncUuid: String): BookEntity?
 
-    /** Deletes mirrored rows outright: no tombstone, because they never reached the GitHub snapshot. */
+    /** Deletes mirrored rows outright. */
     @Query("DELETE FROM books WHERE source = 'home_library' AND id IN (:ids)")
     suspend fun deleteHomeLibraryBooks(ids: List<Long>)
 
@@ -329,105 +274,5 @@ interface BookDao {
     @Query("UPDATE books SET coverPath = :coverPath WHERE id = :id AND source = 'home_library'")
     suspend fun setHomeLibraryCover(id: Long, coverPath: String?)
 
-    @Query(
-        """
-        UPDATE books
-        SET fileAvailability = 'LOCAL',
-            filePath = :filePath,
-            fileHash = :fileHash,
-            fileAssetId = :assetId,
-            fileAssetSha256 = :assetSha256,
-            fileAssetSizeBytes = :assetSizeBytes,
-            fileAssetUploadedAt = :assetUploadedAt,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun attachDownloadedFile(
-        id: Long,
-        filePath: String,
-        fileHash: String,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-        updatedAt: Long,
-    )
 
-    @Query(
-        """
-        UPDATE books
-        SET fileAvailability = 'CLOUD_ONLY',
-            filePath = '',
-            updatedAt = :updatedAt
-        WHERE id = :id
-            AND fileAssetId IS NOT NULL
-            AND fileAssetSha256 IS NOT NULL
-            AND fileAssetSizeBytes IS NOT NULL
-            AND fileAssetUploadedAt IS NOT NULL
-        """,
-    )
-    suspend fun removeLocalFile(id: Long, updatedAt: Long): Int
-
-    @Query(
-        """
-        UPDATE books
-        SET fileAssetId = :assetId,
-            fileAssetSha256 = :assetSha256,
-            fileAssetSizeBytes = :assetSizeBytes,
-            fileAssetUploadedAt = :assetUploadedAt,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun markFileAssetUploaded(
-        id: Long,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE books
-        SET coverAssetId = :assetId,
-            coverAssetSha256 = :assetSha256,
-            coverAssetSizeBytes = :assetSizeBytes,
-            coverAssetUploadedAt = :assetUploadedAt,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun markCoverAssetUploaded(
-        id: Long,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-        updatedAt: Long,
-    )
-
-    @Query(
-        """
-        UPDATE books
-        SET coverPath = :coverPath,
-            coverAssetId = :assetId,
-            coverAssetSha256 = :assetSha256,
-            coverAssetSizeBytes = :assetSizeBytes,
-            coverAssetUploadedAt = :assetUploadedAt,
-            updatedAt = :updatedAt
-        WHERE id = :id
-        """,
-    )
-    suspend fun attachDownloadedCover(
-        id: Long,
-        coverPath: String,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-        updatedAt: Long,
-    )
 }

@@ -3,9 +3,7 @@
     <string name="ocr_model_malayalam">Malayalam</string>
     <string name="ocr_model_mixed">Malayalam und Englisch</string>
     <string name="offline_prepare_title">Offline vorbereiten</string>
-    <string name="offline_prepare_detail">Downloads laufen weiter, wenn du diese Ansicht verlässt. Die optionale PDF-Texterkennung setzt bei gespeicherten Seiten fort. Sprachmodelle werden über WLAN geladen.</string>
-    <string name="offline_prepare_recognize">Ausgewählte PDFs erkennen</string>
-    <string name="offline_prepare_wifi">Bücher nur über WLAN laden</string>
+    <string name="offline_prepare_detail">Die Texterkennung für gescannte PDFs läuft im Hintergrund und kann bei gespeicherten Seiten fortsetzen. Sprachmodelle werden über WLAN geladen.</string>
     <string name="offline_prepare_start">Ausgewählte Bücher einreihen</string>
     <string name="offline_prepare_waiting">Wartet auf Netzwerk, Speicher oder Hintergrundarbeit</string>
     <string name="offline_prepare_recognizing">Text wird erkannt</string>

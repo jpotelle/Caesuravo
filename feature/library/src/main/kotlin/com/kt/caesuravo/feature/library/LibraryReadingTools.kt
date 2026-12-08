@@ -89,6 +89,5 @@ internal fun finishByPlan(book: Book, target: LocalDate, today: LocalDate = Loca
 internal sealed interface BulkLibraryAction {
     data class AddToShelf(val shelfId: Long) : BulkLibraryAction
     data class AddTags(val tags: String) : BulkLibraryAction
-    data object Download : BulkLibraryAction
 }
 internal data class BulkLibraryResult(val completed: Int, val failed: Int, val skipped: Int)

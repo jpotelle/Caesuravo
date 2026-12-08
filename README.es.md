@@ -15,8 +15,7 @@
     <a href="https://ranjithj.in/vayana/"><strong>Sitio web del proyecto original</strong></a> ·
     <a href="https://github.com/rjwarrier/Vayana/releases/tag/v0.93">Notas de la versión</a> ·
     <a href="docs/USER_GUIDE.es.md">Guía de usuario</a> ·
-    <a href="docs/FEATURES.md">Documentación de funciones</a> ·
-    <a href="docs/GITHUB_SYNC_SETUP.md">Configurar la sincronización con GitHub</a>
+    <a href="docs/FEATURES.md">Documentación de funciones</a>
   </p>
 
   <p>
@@ -35,15 +34,15 @@
 
 ## ¿Por qué Caesuravo?
 
-La mayoría de las aplicaciones de lectura se limitan a mostrar un libro. Caesuravo considera la lectura una práctica conectada: organiza lo que quieres leer, concéntrate en el texto, conserva pasajes significativos, aprende palabras nuevas, vuelve a lo que te importa y lleva tu progreso de forma segura entre dispositivos.
+La mayoría de las aplicaciones de lectura se limitan a mostrar un libro. Caesuravo considera la lectura una práctica conectada: organiza lo que quieres leer, concéntrate en el texto, conserva pasajes significativos, aprende palabras nuevas y vuelve a lo que te importa.
 
-Caesuravo lo hace sin exigir una cuenta de Caesuravo ni mostrar anuncios mientras lees. Tu biblioteca es local de forma predeterminada. Las funciones opcionales en línea, como el [enriquecimiento con Goodreads](docs/USER_GUIDE.es.md#book-details-and-reading-status) y la [sincronización con GitHub administrada por ti](docs/USER_GUIDE.es.md#github-sync), permanecen bajo tu control.
+Caesuravo lo hace sin exigir una cuenta de Caesuravo ni mostrar anuncios mientras lees. Tu biblioteca es local de forma predeterminada. Las funciones opcionales en línea, como el [enriquecimiento con Goodreads](docs/USER_GUIDE.es.md#book-details-and-reading-status), permanecen bajo tu control.
 
 <a id="latest-source-updates"></a>
 
 ## Novedades de 0.93
 
-La versión 0.93 incluye una pantalla de **Estadísticas** rediseñada (semana, mes, año y todo, comparados con el periodo anterior, gráfico de barras o de líneas, cuándo lees, libros más leídos, tiempo de lectura por dispositivo sincronizado y tiempo escuchado frente a leído), **varios diccionarios sin conexión** elegidos según el idioma del libro (Open English WordNet, GCIDE, Olam inglés→malayalam, más de 300 diccionarios bilingües de FreeDict o tus propios archivos StarDict) y una pantalla **Aprender** que solo guarda las consultas intencionadas de palabras reales y muestra sus significados. Consulta los [cambios desde v0.92](docs/releases/v0.93.md).
+La versión 0.93 incluye una pantalla de **Estadísticas** rediseñada (semana, mes, año y todo, comparados con el periodo anterior, gráfico de barras o de líneas, cuándo lees, libros más leídos, tiempo escuchado frente a leído), **varios diccionarios sin conexión** elegidos según el idioma del libro (Open English WordNet, GCIDE, Olam inglés→malayalam, más de 300 diccionarios bilingües de FreeDict o tus propios archivos StarDict) y una pantalla **Aprender** que solo guarda las consultas intencionadas de palabras reales y muestra sus significados. Consulta los [cambios desde v0.92](docs/releases/v0.93.md).
 
 
 
@@ -51,9 +50,7 @@ La versión 0.93 incluye una pantalla de **Estadísticas** rediseñada (semana, 
 
 - **[Un verdadero modo E‑Ink](docs/USER_GUIDE.es.md#e-ink-and-accessibility):** sin animaciones, con teclas físicas de página, pantallas de la aplicación por páginas, refrescos completos periódicos y una paleta monocromática o en color pensada para pantallas E‑Ink.
 - **[Una lectura que se convierte en aprendizaje](docs/USER_GUIDE.es.md#dictionary-translation-and-vocabulary):** toca dos veces una palabra para ver definiciones sin conexión de diccionarios elegidos según el idioma del libro, también con su significado en tu idioma; conserva las palabras que de verdad querías consultar, repásalas con repetición espaciada y expórtalas a Anki.
-- **[Sincronización a tu manera](docs/USER_GUIDE.es.md#github-sync):** sin cuenta de Caesuravo. Posiciones, sesiones, notas, libros y portadas se sincronizan mediante un repositorio de GitHub que es tuyo, con libros y portadas cifrados con tu frase de contraseña.
-
-- **[Estadísticas que dicen algo](docs/USER_GUIDE.es.md#statistics-and-goals):** cómo se compara esta semana, este mes o este año con el anterior, cuándo lees, a qué libros dedicaste tu tiempo, cuánto escuchaste y en qué dispositivo.
+- **[Estadísticas que dicen algo](docs/USER_GUIDE.es.md#statistics-and-goals):** cómo se compara esta semana, este mes o este año con el anterior, cuándo lees, a qué libros dedicaste tu tiempo y cuánto escuchaste.
 - **[Lectura en voz alta que sigue el texto](docs/USER_GUIDE.es.md#read-aloud):** frase por frase con las palabras marcadas, pausas naturales, pronunciaciones por libro y una escucha que sigue contando con la pantalla apagada.
 - **[Libros gratuitos integrados](docs/USER_GUIDE.es.md#adding-books):** descarga desde Project Gutenberg o tus catálogos OPDS (Calibre, Calibre-Web, Standard Ebooks) y completa los libros con datos y citas de Goodreads.
 
@@ -71,10 +68,6 @@ La versión 0.93 incluye una pantalla de **Estadísticas** rediseñada (semana, 
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center">
-      <img src="docs/assets/screenshots/03-book-library.png" alt="Biblioteca de Caesuravo con tarjeta de lectura actual y cuadrícula de portadas" width="100%"><br>
-      <sub><a href="docs/USER_GUIDE.es.md#managing-the-library"><strong>Biblioteca</strong></a>: continúa leyendo, busca y filtra una colección organizada en torno a las portadas.</sub>
-    </td>
     <td width="50%" align="center">
       <img src="docs/assets/screenshots/04-book-details.png" alt="Detalles del libro con metadatos de Goodreads, progreso y estadísticas de lectura" width="100%"><br>
       <sub><a href="docs/USER_GUIDE.es.md#book-details-and-reading-status"><strong>Detalles del libro</strong></a>: metadatos, citas de la comunidad, valoración personal, progreso y estadísticas de lectura en un solo lugar.</sub>
@@ -126,23 +119,6 @@ E‑Ink es un perfil de pantalla propio, no un simple filtro de color:
 - La lectura sigue con la pantalla apagada y cuenta como tiempo de lectura.
 - Usa un temporizador de apagado, gestión del foco de audio, controles de auriculares/Bluetooth, controles en la pantalla de bloqueo y acciones de notificación.
 
-<a id="sync-without-a-proprietary-service"></a>
-
-### [Sincronización sin un servicio propietario](docs/USER_GUIDE.es.md#github-sync)
-
-Usa un repositorio de GitHub bajo tu control para sincronizar:
-
-- Posición de lectura, sesiones y fechas de lectura
-- Libros, portadas y metadatos de la biblioteca
-- Resaltados, notas, estanterías y Próximas lecturas
-- Vocabulario, palabras consultadas y ajustes portables
-- Libros de Home Library y sus datos de lectura
-- Eliminaciones y restauraciones entre dispositivos
-
-Los archivos de libros y portadas se cifran con AES-GCM usando tu frase de contraseña antes de subirse. La sincronización ligera del progreso puede ejecutarse mientras lees, y los mensajes de conflicto identifican la posición más reciente junto con la hora de sincronización y el nombre del dispositivo. La propia configuración de sincronización se puede exportar como un archivo de transferencia cifrado para otro dispositivo. Solo se sube lo que ha cambiado: una sincronización sin novedades tarda alrededor de un segundo, y **Ajustes → Ayuda e información → Uso de datos** muestra lo que envió y recibió cada sincronización.
-
-Sigue la [guía paso a paso de sincronización con GitHub](docs/GITHUB_SYNC_SETUP.md) para crear un repositorio privado, configurar un token con los permisos mínimos, conectar el primer dispositivo y añadir otros de forma segura.
-
 <a id="features"></a>
 
 ## Funciones
@@ -162,12 +138,12 @@ Sigue la [guía paso a paso de sincronización con GitHub](docs/GITHUB_SYNC_SETU
 | [**Diccionario y traducción**](docs/USER_GUIDE.es.md#dictionary-translation-and-vocabulary) | Varios diccionarios sin conexión (WordNet, GCIDE, Olam inglés→malayalam, más de 300 diccionarios bilingües de FreeDict, importación StarDict) elegidos según el idioma del libro, con significados en tu idioma; búsqueda de frases, alternativas Wiktionary/Wikipedia, traducción, vocabulario guardado, palabras de Aprender con significados, palabras del capítulo, repaso espaciado, registro de palabras conocidas y exportación Anki/Markdown |
 | [**Lectura en voz alta**](docs/USER_GUIDE.es.md#read-aloud) | TTS de Android que sigue las frases, avanza de capítulo, comienza desde la selección y ofrece pausas naturales, pronunciaciones por libro, temporizador, controles de voz/velocidad/tono, foco de audio, auriculares/Bluetooth y notificaciones; escuchar cuenta como tiempo de lectura, incluso con la pantalla apagada |
 | [**Búsqueda**](docs/USER_GUIDE.es.md#search) | Búsqueda de texto completo en el texto de los libros, metadatos, resaltados, notas y capítulos; frases exactas entre comillas, resultados por libro o estantería, coincidencia por prefijo y búsquedas recientes |
-| [**Estadísticas**](docs/USER_GUIDE.es.md#statistics-and-goals) | Vistas de semana, mes, año y todo comparadas con el periodo anterior, gráficos de barras o de líneas, cuándo lees (hora del día, día de la semana, duración de sesión), libros más leídos, tiempo de lectura por dispositivo sincronizado, tiempo escuchado frente a leído, rachas, objetivos diarios/anuales, libros terminados, actividad por fecha, historial por libro y almacenamiento usado en el dispositivo |
+| [**Estadísticas**](docs/USER_GUIDE.es.md#statistics-and-goals) | Vistas de semana, mes, año y todo comparadas con el periodo anterior, gráficos de barras o de líneas, cuándo lees (hora del día, día de la semana, duración de sesión), libros más leídos, tiempo escuchado frente a leído, rachas, objetivos diarios/anuales, libros terminados, actividad por fecha, historial por libro y almacenamiento usado en el dispositivo |
 
 | [**Accesos directos**](docs/USER_GUIDE.es.md#app-shortcuts) | Acceso rápido a libros gratuitos y búsqueda, además de un acceso dinámico al libro que estabas leyendo |
 | [**Copias de seguridad**](docs/USER_GUIDE.es.md#backup-and-restore) | Copias/restauración manuales mediante ZIP portable y copias automáticas en una carpeta elegida, con frecuencia diaria, semanal o cada 30 días y controles de conservación |
-| [**Diagnóstico**](docs/USER_GUIDE.es.md#diagnostics-and-support) | Historial local de cierres inesperados y sincronización, detalles del entorno, ocultación de datos sensibles, copiar/compartir y acceso al soporte del desarrollador con un toque |
-| [**Privacidad y datos**](docs/USER_GUIDE.es.md#privacy-and-online-services) | Una pantalla de Privacidad y datos que muestra dónde están tus datos, qué sale del dispositivo y el estado de seguridad del dispositivo; Uso de datos con el tráfico Wi‑Fi/móvil de la aplicación y lo que envió cada sincronización |
+| [**Diagnóstico**](docs/USER_GUIDE.es.md#diagnostics-and-support) | Historial local de cierres inesperados, detalles del entorno, ocultación de datos sensibles, copiar/compartir y acceso al soporte del desarrollador con un toque |
+| [**Privacidad y datos**](docs/USER_GUIDE.es.md#privacy-and-online-services) | Una pantalla de Privacidad y datos que muestra dónde están tus datos, qué sale del dispositivo y el estado de seguridad del dispositivo; Uso de datos con el tráfico Wi‑Fi/móvil de la aplicación |
 | [**Idiomas**](docs/USER_GUIDE.es.md#settings-and-languages) | Selección de idioma dentro de la aplicación: inglés, español, portugués, ruso, alemán, francés, italiano, malayalam y tamil |
 | [**Apariencia**](docs/USER_GUIDE.es.md#settings-and-languages) | Material 3, modos sistema/claro/oscuro, negro puro, color Material You opcional, perfiles Estándar/E‑Ink, controles de movimiento y navegación adaptable a teléfonos/tabletas |
 
@@ -202,9 +178,8 @@ SHA-256 del certificado de la versión
 ## Alcance actual
 
 - **Formatos de libros electrónicos legibles:** [EPUB](docs/USER_GUIDE.es.md#reading-epub-books) y [PDF](docs/USER_GUIDE.es.md#reading-pdf-books). Los PDF escaneados sin capa de texto permiten visualizar, ampliar y añadir marcadores, pero no seleccionar texto. Los [libros físicos](docs/USER_GUIDE.es.md#offline-physical-borrowed-and-other-books) se pueden registrar sin archivo.
-- **Acceso en línea:** La lectura básica, notas, diccionario y estadísticas funcionan localmente. [Project Gutenberg](docs/USER_GUIDE.es.md#download-free-books-from-project-gutenberg), [OPDS](docs/USER_GUIDE.es.md#connect-an-opds-catalog), Goodreads, búsqueda de portadas, traducción, consultas a Wiktionary/Wikipedia, las descargas de diccionarios y la [sincronización con GitHub](docs/USER_GUIDE.es.md#github-sync) necesitan Internet cuando se usan; el texto seleccionado solo se envía al proveedor cuando eliges esa acción. Consulta la [guía de privacidad y servicios en línea](docs/USER_GUIDE.es.md#privacy-and-online-services).
+- **Acceso en línea:** La lectura básica, notas, diccionario y estadísticas funcionan localmente. [Project Gutenberg](docs/USER_GUIDE.es.md#download-free-books-from-project-gutenberg), [OPDS](docs/USER_GUIDE.es.md#connect-an-opds-catalog), Goodreads, búsqueda de portadas, traducción, consultas a Wiktionary/Wikipedia y las descargas de diccionarios necesitan Internet cuando se usan; el texto seleccionado solo se envía al proveedor cuando eliges esa acción. Consulta la [guía de privacidad y servicios en línea](docs/USER_GUIDE.es.md#privacy-and-online-services).
 - **Actualización E‑Ink:** Se ha implementado el [comportamiento E‑Ink portable](docs/USER_GUIDE.es.md#e-ink-display-profile). Aún no se integran modos de actualización específicos del fabricante, como los SDK de Onyx/Boox.
-- **Historial en la nube:** Los archivos cifrados eliminados permanentemente pueden permanecer en commits anteriores del repositorio de sincronización, ya que el historial de Git es inmutable salvo que se reescriba. Consulta las [limitaciones actuales](docs/USER_GUIDE.es.md#current-limitations).
 
 <a id="build-from-source"></a>
 
@@ -234,10 +209,7 @@ En Windows:
 
 El APK de depuración se genera en `app/build/outputs/apk/debug/`.
 
-Para compilar también la aplicación del reloj, ejecuta `./gradlew :app:assembleDebug :wear:assembleDebug`
-(o `.\gradlew.bat :app:assembleDebug :wear:assembleDebug` en Windows).
 
-usar el mismo certificado de firma; consulta [instalación y verificación](docs/WEAR_OS.md#install-and-build).
 
 <a id="release-signing"></a>
 
@@ -268,7 +240,7 @@ Si no se indica una ruta externa, la compilación busca un archivo `keystore.pro
 app/                    Estructura de la aplicación del teléfono y navegación
 
 
-core/                   Base de datos, ajustes, archivos, copias, sincronización, diagnóstico, integración Home Library y sistema de diseño
+core/                   Base de datos, ajustes, archivos, copias, diagnóstico, integración Home Library y sistema de diseño
 feature/                Biblioteca, lector, descubrimiento, notas, recordatorios, búsqueda, estadísticas, ajustes y configuración inicial
 reader/engine-api/      Contrato del motor de lectura
 reader/engine-web/      Motor EPUB basado en Foliate y puente WebView
@@ -291,10 +263,8 @@ La aplicación usa Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, W
 - [Comportamiento de las funciones y reglas invariantes](docs/FEATURES.md)
 
 - [Cambios desde v0.92](docs/releases/v0.93.md)
-- [Configuración de sincronización con GitHub](docs/GITHUB_SYNC_SETUP.md)
 - [Decisiones de arquitectura e implementación](docs/DECISIONS.md)
 - [Registro de cambios de la base de datos](docs/DATABASE_CHANGELOG.md)
-- [Diseño de sincronización con GitHub](docs/GITHUB_SYNC_IMPLEMENTATION_PLAN.md)
 - [Notas de la versión v0.93](https://github.com/rjwarrier/Vayana/releases/tag/v0.93)
 - [Notas de la versión v0.85](docs/releases/v0.85.md)
 
@@ -302,7 +272,7 @@ La aplicación usa Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, W
 
 ## Comentarios y sugerencias
 
-Usa [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues) para errores reproducibles y solicitudes de funciones concretas. Al informar de problemas del lector o de sincronización, incluye la versión de Android, el modelo del dispositivo, el perfil de pantalla y la [exportación de diagnóstico](docs/USER_GUIDE.es.md#diagnostics-and-support), si está disponible; nunca incluyas un token de GitHub ni la frase de contraseña de sincronización.
+Usa [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues) para errores reproducibles y solicitudes de funciones concretas. Al informar de problemas del lector, incluye la versión de Android, el modelo del dispositivo, el perfil de pantalla y la [exportación de diagnóstico](docs/USER_GUIDE.es.md#diagnostics-and-support), si está disponible.
 
 <a id="support"></a>
 

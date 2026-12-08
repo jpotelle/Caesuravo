@@ -4,6 +4,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.execSQL
 import com.kt.caesuravo.core.database.MIGRATION_37_38
+import com.kt.caesuravo.core.database.sync.FullSyncChangeTrackerCallback
 import com.kt.caesuravo.core.database.sync.SyncSliceVersions
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,37 +48,21 @@ class Migration37To38Test {
     }
 
     @Test
-    fun version37SkippedMirroredBooks() {
+    fun openingAfterMigrationRemovesOnlyLegacyTrackingTriggers() {
         val connection = version37Connection()
-
+        MIGRATION_37_38.migrate(connection)
+        connection.execSQL("CREATE TABLE local_events (count INTEGER NOT NULL)")
+        connection.execSQL("INSERT INTO local_events VALUES (0)")
+        connection.execSQL("CREATE TRIGGER local_books_insert AFTER INSERT ON books BEGIN UPDATE local_events SET count = count + 1; END")
+        FullSyncChangeTrackerCallback.onOpen(connection)
         connection.execSQL("INSERT INTO books (id, title, syncUuid, source) VALUES (1, 'Mirrored', 'u1', 'home_library')")
-
         assertFalse(connection.fullSyncRequired())
         assertEquals(0L, connection.readingSessionsSliceVersion())
-    }
-
-    @Test
-    fun mirroredBooksRecommendAFullSyncAndBumpTheirSlicesAfterMigrating() {
-        val connection = version37Connection()
-        MIGRATION_37_38.migrate(connection)
-
-        connection.execSQL("INSERT INTO books (id, title, syncUuid, source) VALUES (1, 'Mirrored', 'u1', 'home_library')")
-        assertTrue(connection.fullSyncRequired())
-        assertEquals(1L, connection.readingSessionsSliceVersion())
-
-        connection.execSQL("UPDATE full_sync_state SET required = 0 WHERE id = 0")
-        connection.execSQL("UPDATE books SET title = 'Retitled by Home Library' WHERE id = 1")
-        assertTrue(connection.fullSyncRequired())
-    }
-
-    @Test
-    fun ownBooksStillRecommendAFullSync() {
-        val connection = version37Connection()
-        MIGRATION_37_38.migrate(connection)
-
-        connection.execSQL("INSERT INTO books (id, title) VALUES (2, 'Own')")
-
-        assertTrue(connection.fullSyncRequired())
+        connection.prepare("SELECT count FROM local_events").use {
+            assertTrue(it.step())
+            assertEquals(1L, it.getLong(0))
+        }
+        connection.close()
     }
 
     private fun SQLiteConnection.fullSyncRequired(): Boolean = prepare(

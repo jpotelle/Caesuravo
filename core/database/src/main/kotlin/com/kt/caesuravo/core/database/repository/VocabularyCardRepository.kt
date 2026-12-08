@@ -3,24 +3,6 @@ package com.kt.caesuravo.core.database.repository
 import com.kt.caesuravo.core.database.model.VocabularyCard
 import kotlinx.coroutines.flow.Flow
 
-data class CloudVocabularyCardRecord(
-    val syncId: String,
-    val word: String,
-    val definition: String,
-    val sentence: String?,
-    val bookSyncId: String?,
-    val bookTitle: String?,
-    val createdAt: Long,
-    val lastReviewedAt: Long?,
-    val known: Boolean,
-    val dueAt: Long? = null,
-    val intervalDays: Int = 0,
-    val easeFactor: Float = VocabularySchedule.DefaultEase,
-    val repetitions: Int = 0,
-)
-
-enum class VocabularyCardMergeResult { CREATED, UPDATED, SKIPPED }
-
 interface VocabularyCardRepository {
     fun observeAll(): Flow<List<VocabularyCard>>
 
@@ -47,5 +29,4 @@ interface VocabularyCardRepository {
 
     suspend fun delete(id: Long)
 
-    suspend fun mergeCloudCard(record: CloudVocabularyCardRecord): VocabularyCardMergeResult
 }

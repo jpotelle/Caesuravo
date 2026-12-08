@@ -159,19 +159,6 @@ class RoomHomeLibraryStoreTest {
     }
 
     @Test
-    fun mirroredBooksReachTheGitHubSnapshotAndRecommendAFullSync() = runBlocking<Unit> {
-        val before = database.fullSyncStateDao().observeRequired().first()
-
-        store.apply(changes(row("u1")))
-
-        assertEquals(false, before)
-        assertEquals(true, database.fullSyncStateDao().observeRequired().first())
-        val synced = database.bookDao().getAllForSync().single()
-        assertEquals(BookSource.homeLibrarySyncId("u1"), synced.syncId)
-        assertEquals("u1", synced.syncUuid)
-    }
-
-    @Test
     fun aFailureMidBatchRollsBackEveryChange() = runBlocking<Unit> {
         // An own book already holds this identity, so inserting the mirrored one violates the unique index.
         database.bookDao().insert(ownEpub(syncUuid = "clash"))

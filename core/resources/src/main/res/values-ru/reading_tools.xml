@@ -27,7 +27,7 @@
     <string name="tools_selected">Выбрано: %1$d</string>
     <string name="tools_add_to_shelf">Добавить на полку</string>
     <string name="tools_add_tags">Добавить теги</string>
-    <string name="tools_download_selected">Скачать копии из облака</string>
+    <string name="tools_recognize_selected_pdfs">Распознать выбранные PDF</string>
     <string name="tools_bulk_result">Готово: %1$d · ошибок: %2$d · пропущено: %3$d</string>
     <string name="tools_create_shelf_first">Сначала создайте полку в разделе «Полки».</string>
     <string name="tools_tags_hint">Теги через запятую; существующие теги сохраняются.</string>

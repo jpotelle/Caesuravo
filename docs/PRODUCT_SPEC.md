@@ -1,5 +1,7 @@
 # Vayana product and engineering specification
 
+> Historical proposal, not current product policy. See `PROJECT_REQUIREMENTS.md` for the supported network integrations and current requirements.
+
 ---
 
 Build **an offline-first Android e-reader**, Jetpack Compose + **Material 3 Expressive**, that also runs well on **E-Ink devices** (Boox, Onyx, Kobo-class Android panels). Everything is local: **no network permission in the manifest at all**, no accounts, no telemetry, no cloud sync, no AI calls. If a feature can't work offline, it doesn't ship.

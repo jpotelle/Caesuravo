@@ -91,4 +91,8 @@ object SyncSliceVersions {
         triggerNames.forEach { name -> connection.execSQL("DROP TRIGGER IF EXISTS `$name`") }
         create(connection)
     }
+
+    fun removeTriggers(connection: SQLiteConnection) {
+        triggerNames.forEach { name -> connection.execSQL("DROP TRIGGER IF EXISTS `$name`") }
+    }
 }

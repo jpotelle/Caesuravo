@@ -53,16 +53,12 @@ fun RecentlyDeletedRoute(
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val deletedBooks by viewModel.recentlyDeletedBooks.collectAsStateWithLifecycle()
-    val deletionNotice by viewModel.permanentDeletionNotice.collectAsStateWithLifecycle()
-
     RecentlyDeletedScreen(
         modifier = modifier,
         deletedBooks = deletedBooks,
         onBack = onBack,
         onRestore = viewModel::restoreBook,
         onPurge = viewModel::deletePermanently,
-        deletionNotice = deletionNotice,
-        onDeletionNoticeShown = viewModel::consumePermanentDeletionNotice,
     )
 }
 
@@ -74,13 +70,9 @@ private fun RecentlyDeletedScreen(
     onBack: () -> Unit,
     onRestore: (Long) -> Unit,
     onPurge: (Long) -> Unit,
-    deletionNotice: PermanentDeletionNotice?,
-    onDeletionNoticeShown: (PermanentDeletionNotice) -> Unit,
 ) {
     var purgingBook by remember { mutableStateOf<Book?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-    PermanentDeletionNoticeEffect(deletionNotice, snackbarHostState, onDeletionNoticeShown)
-
     Scaffold(
         modifier = modifier,
         snackbarHost = { VayanaSnackbarHost(snackbarHostState) },

@@ -96,7 +96,7 @@ data class VocabularyGrowth(
     val weeklyNewCards: List<Int>,
 )
 
-/** Reading time recorded on one synced device (by its sync device name). */
+/** Reading time grouped by the device label saved with each session. */
 data class DeviceStat(
     val name: String,
     val totalSeconds: Long,
@@ -448,7 +448,7 @@ private fun List<Book>.readingSummary(
     )
 }
 
-/** Most reading time first; empty unless sessions name at least two devices (GitHub sync across devices). */
+/** Most reading time first; empty unless sessions include at least two distinct device labels. */
 internal fun deviceStats(sessions: List<ReadingSession>): List<DeviceStat> = sessions
     .filter { it.deviceName != null }
     .groupBy { it.deviceName!! }

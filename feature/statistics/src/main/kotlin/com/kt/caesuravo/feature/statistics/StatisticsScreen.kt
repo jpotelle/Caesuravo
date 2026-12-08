@@ -692,7 +692,7 @@ private fun GenreBreakdownCard(genres: List<GenreStat>) {
     }
 }
 
-/** Reading time per synced device: the most used first, each with its share, sessions and when it was last read on. */
+/** Reading time per device label: the most used first, each with its share, sessions and when it was last read on. */
 @Composable
 private fun DevicesCard(devices: List<DeviceStat>, unattributedSeconds: Long) {
     val totalSeconds = devices.sumOf { it.totalSeconds }.coerceAtLeast(1L)

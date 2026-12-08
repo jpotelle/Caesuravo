@@ -27,7 +27,7 @@
     <string name="tools_selected">%1$d seleccionados</string>
     <string name="tools_add_to_shelf">Añadir a estantería</string>
     <string name="tools_add_tags">Añadir etiquetas</string>
-    <string name="tools_download_selected">Descargar copias de la nube</string>
+    <string name="tools_recognize_selected_pdfs">Reconocer los PDF seleccionados</string>
     <string name="tools_bulk_result">%1$d completados · %2$d fallidos · %3$d omitidos</string>
     <string name="tools_create_shelf_first">Primero crea una estantería en Estanterías.</string>
     <string name="tools_tags_hint">Etiquetas separadas por comas; se conservan las existentes.</string>

@@ -63,20 +63,8 @@
     <string name="onboarding_appearance_body">ഫോണുകൾക്കും ടാബ്‌ലെറ്റുകൾക്കും സാധാരണ രീതി ഉപയോഗിക്കുക; ഉയർന്ന തെളിമയും ശാന്തമായ ചലനവുമുള്ള സ്ക്രീനുകൾക്ക് ഇ-ഇങ്ക് രീതിയും.</string>
     <string name="onboarding_import_title">നിങ്ങളുടെ പുസ്തകങ്ങൾ കൊണ്ടുവരൂ</string>
     <string name="onboarding_import_body">EPUB, PDF ഫയലുകൾ ചേർക്കാനും അച്ചടിച്ച പുസ്തകം ചേർക്കാനും പുസ്തകങ്ങൾ തട്ടുകളിൽ ക്രമീകരിക്കാനും പുസ്തകശാല ബട്ടണിൽ നിന്ന് തുടങ്ങുക.</string>
-    <string name="onboarding_sync_title">വേണ്ടപ്പോൾ സമന്വയിപ്പിക്കാം</string>
     <string name="onboarding_device_title">ഈ ഉപകരണത്തിന് പേരിടുക</string>
-    <string name="onboarding_device_body">ഓരോ വായനാസ്ഥാനത്തിനും അരികിൽ സമന്വയം ഈ പേര് കാണിക്കും, അങ്ങനെ നിങ്ങളുടെ ഉപകരണങ്ങൾ തിരിച്ചറിയാം.</string>
-    <string name="onboarding_sync_setup_body">നിങ്ങളുടെ സ്വകാര്യ GitHub ശേഖരം വഴി പുസ്തകശാലയും കുറിപ്പുകളും പുരോഗതിയും എല്ലാ ഉപകരണങ്ങളിലും ഒരുപോലെ നിലനിർത്തുക. ഇത് പിന്നീട് ക്രമീകരണങ്ങളിലും സജ്ജമാക്കാം.</string>
-    <string name="onboarding_sync_mode_later">ഇപ്പോൾ വേണ്ട</string>
-    <string name="onboarding_sync_mode_fresh">പുതിയ സമന്വയം</string>
-    <string name="onboarding_sync_mode_import">മറ്റൊരു ഉപകരണം</string>
-    <string name="onboarding_sync_fresh_hint">ഒരു സ്വകാര്യ ശേഖരവും അതിലേക്ക് മാത്രം പ്രവേശനമുള്ള ടോക്കണും ഉപയോഗിക്കുക. എല്ലാ ഉപകരണങ്ങൾക്കും ഒരേ രഹസ്യവാക്യം വേണം.</string>
-    <string name="onboarding_sync_import_hint">മറ്റേ ഉപകരണത്തിൽ ക്രമീകരണങ്ങൾ › GitHub സമന്വയം › സമന്വയ ക്രമീകരണം കൈമാറുക തുറന്ന് ഫയൽ എക്സ്പോർട്ട് ചെയ്യുക. അത് ഇവിടെ തിരഞ്ഞെടുത്ത് ആ ഉപകരണത്തിന്റെ രഹസ്യവാക്യം നൽകുക.</string>
-    <string name="onboarding_sync_choose_file">ഫയൽ തിരഞ്ഞെടുക്കുക</string>
-    <string name="onboarding_sync_import_action">ക്രമീകരണം ഇറക്കുമതി ചെയ്യുക</string>
-    <string name="onboarding_sync_working">നടക്കുന്നു…</string>
-    <string name="onboarding_sync_imported">സമന്വയം സജ്ജമായി. പൂർത്തിയാക്കിയ ശേഷം പുസ്തകങ്ങൾ എത്തിക്കാൻ പുസ്തകശാലയിൽ സമന്വയിപ്പിക്കുക തൊടുക.</string>
-    <string name="sync_setup_error_wrong_passphrase">ആ രഹസ്യവാക്യം ഈ ഫയൽ തുറക്കുന്നില്ല. ഇത് എക്സ്പോർട്ട് ചെയ്ത ഉപകരണത്തിന്റെ രഹസ്യവാക്യം ഉപയോഗിക്കുക.</string>
+    <string name="onboarding_device_body">ഈ ഉപകരണത്തിലെ വായനാസെഷനുകളും കണക്കുകളും തിരിച്ചറിയാൻ ഈ പേര് ഉപയോഗിക്കുന്നു.</string>
     <string name="onboarding_done_title">എല്ലാം തയ്യാർ</string>
     <string name="onboarding_done_body">പുസ്തകശാല തുറന്ന് ഒരു പുസ്തകം ചേർക്കൂ; എവിടെ വരെ വായിച്ചു, എന്ത് അടയാളപ്പെടുത്തി, ഏതൊക്കെ വാക്കുകൾ തിരഞ്ഞു എന്നെല്ലാം Caesuravo ഓർത്തുവയ്ക്കും.</string>
     <string name="onboarding_display_standard">സാധാരണ</string>
@@ -156,16 +144,8 @@
     <string name="library_import_status_duplicate">ഇരട്ടിപ്പ് ഒഴിവാക്കി</string>
     <string name="library_import_status_unsupported">പിന്തുണയില്ലാത്ത രൂപം</string>
     <string name="library_import_status_failed">പരാജയപ്പെട്ടു</string>
-    <string name="library_cloud_book_badge">ക്ലൗഡിൽ</string>
-    <string name="library_book_cloud_download_started">GitHub-ൽ നിന്ന് ഇറക്കുന്നു…</string>
-    <string name="library_book_cloud_download_complete">ഇറക്കിക്കഴിഞ്ഞു.</string>
-    <string name="library_book_cloud_sync_disabled">ആദ്യം ക്രമീകരണങ്ങളിൽ GitHub സമന്വയം ഓണാക്കുക.</string>
-    <string name="library_book_cloud_sync_config_missing">ഇറക്കുന്നതിനു മുമ്പ് GitHub സമന്വയ ക്രമീകരണങ്ങൾ പൂർത്തിയാക്കുക.</string>
-    <string name="library_book_cloud_asset_missing">ഈ ക്ലൗഡ് പുസ്തകത്തിന്റെ ഫയലിലേക്കുള്ള സൂചന കാണാനില്ല.</string>
-    <string name="library_book_cloud_download_failed">ഇറക്കൽ പരാജയപ്പെട്ടു. GitHub പ്രവേശനവും സമന്വയ രഹസ്യവാക്യവും പരിശോധിക്കുക.</string>
     <string name="library_book_file_missing">ഈ പുസ്തകത്തിന്റെ ഫയൽ ഈ ഉപകരണത്തിൽ ലഭ്യമല്ല.</string>
     <string name="library_book_upload_pending">മറ്റ് ഉപകരണങ്ങൾക്ക് ഇറക്കാൻ കഴിയുന്നതിനു മുമ്പ് ഈ പുസ്തകം കയറ്റേണ്ടതുണ്ട്.</string>
-    <string name="library_sync_now_content_description">ഇപ്പോൾ സമന്വയിപ്പിക്കുക</string>
     <string name="library_more_content_description">കൂടുതൽ പുസ്തകശാല പ്രവർത്തനങ്ങൾ</string>
     <string name="library_stats_share_action">പുസ്തകശാലയുടെ കണക്കുകൾ പങ്കിടുക</string>
     <string name="library_stats_share_title">നിങ്ങളുടെ പുസ്തകശാല പങ്കിടുക</string>
@@ -192,24 +172,6 @@
     <string name="library_stats_share_percent_read">എന്റെ പുസ്തകശാലയുടെ %1$d%% വായിച്ചു</string>
     <string name="library_stats_share_read_legend">വായിച്ച പുസ്തകങ്ങൾ</string>
     <string name="library_stats_share_footer">Caesuravo ഉപയോഗിച്ച് നിർമ്മിച്ചത്</string>
-    <string name="library_sync_all">പൂർണ്ണ സമന്വയം</string>
-    <string name="library_sync_reading_progress_only">വായനാപുരോഗതി മാത്രം</string>
-    <string name="library_sync_progress_button">സമന്വയിപ്പിക്കുക</string>
-    <string name="library_sync_started">GitHub-മായി സമന്വയിപ്പിക്കുന്നു…</string>
-    <string name="library_sync_progress_only_complete">വായനാപുരോഗതി സമന്വയിപ്പിച്ചു. %1$d വാങ്ങി; %2$d അയച്ചു.</string>
-    <string name="library_sync_progress_only_conflicts">വായനാപുരോഗതി സമന്വയിപ്പിച്ചു. %1$d വാങ്ങി; %2$d അയച്ചു; %3$d പൊരുത്തക്കേടുകളിൽ ഈ ഉപകരണത്തിലെ പുരോഗതി നിലനിർത്തി.</string>
-    <string name="library_sync_progress_only_failed">വായനാപുരോഗതി സമന്വയിപ്പിക്കാനായില്ല. %1$s</string>
-    <string name="library_sync_complete">സമന്വയം പൂർത്തിയായി. %1$d പുസ്തകങ്ങൾ കയറ്റി; %2$d എണ്ണത്തിന്റെ പുരോഗതി പുതുക്കി.</string>
-    <string name="library_sync_complete_with_cloud">സമന്വയം പൂർത്തിയായി. ക്ലൗഡിൽ നിന്ന് %1$d പുസ്തകങ്ങൾ ചേർത്തു; %2$d പുതുക്കി; %3$d കയറ്റി; %4$d എണ്ണത്തിന്റെ പുരോഗതി പുതുക്കി.</string>
-    <string name="library_sync_partial">ചില പ്രശ്നങ്ങളോടെ സമന്വയം തീർന്നു. %1$d പുസ്തകങ്ങൾ കയറ്റി; %2$d പരാജയപ്പെട്ടു; %3$d എണ്ണത്തിന്റെ പുരോഗതി പുതുക്കി.</string>
-    <string name="library_sync_conflicts">സമന്വയം പൂർത്തിയായി. %1$d പുസ്തകങ്ങൾ കയറ്റി; %2$d എണ്ണത്തിന്റെ പുരോഗതി പുതുക്കി; %3$d പൊരുത്തക്കേടുകളിൽ ഈ ഉപകരണത്തിലെ പുരോഗതി നിലനിർത്തി.</string>
-    <string name="library_sync_pull_failed">ക്ലൗഡിലെ പുരോഗതി വായിക്കാനായില്ല; അതിനാൽ കയറ്റുന്നതിനു മുമ്പേ സമന്വയം നിർത്തി. %1$s</string>
-    <string name="library_sync_metadata_failed">പുസ്തകങ്ങൾ കയറ്റിക്കഴിഞ്ഞു, പക്ഷേ വിവരസമന്വയം പരാജയപ്പെട്ടു. %1$d പുസ്തകങ്ങൾ കയറ്റി; %2$d പരാജയപ്പെട്ടു. %3$s</string>
-    <string name="library_sync_disabled">ആദ്യം ക്രമീകരണങ്ങളിൽ GitHub സമന്വയം ഓണാക്കുക.</string>
-    <string name="library_sync_config_missing">സമന്വയിപ്പിക്കുന്നതിനു മുമ്പ് GitHub സമന്വയ ക്രമീകരണങ്ങൾ പൂർത്തിയാക്കുക.</string>
-    <string name="reader_sync_dot_syncing">വായനാപുരോഗതി സമന്വയിപ്പിക്കുന്നു</string>
-    <string name="reader_sync_dot_synced">വായനാപുരോഗതി സമന്വയിപ്പിച്ചു</string>
-    <string name="reader_sync_dot_failed">വായനാപുരോഗതി സമന്വയത്തിന് ശ്രദ്ധ വേണം</string>
     <string name="diagnostics_title">പ്രശ്നനിർണ്ണയം</string>
     <string name="diagnostics_share_title">പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് അയയ്ക്കുക</string>
     <string name="diagnostics_share_description">ആപ്പ്, ഉപകരണം, തകരാറുകൾ എന്നിവയുടെ വിവരങ്ങളോടെ (സ്വകാര്യവിവരങ്ങൾ മറച്ച്) ഒരു പ്രശ്നം പരിശോധിക്കാൻ നിർമ്മാതാവിനെ സഹായിക്കുക.</string>
@@ -235,7 +197,6 @@
     <string name="diagnostics_empty_title">എല്ലാം ശരിയാണ്</string>
     <string name="diagnostics_empty">തകരാറുകളോ സമന്വയ പ്രശ്നങ്ങളോ രേഖപ്പെടുത്തിയിട്ടില്ല. എങ്കിലും ആപ്പിന്റെയും ഉപകരണത്തിന്റെയും വിവരങ്ങളോടെ റിപ്പോർട്ട് പങ്കിടാം.</string>
     <string name="diagnostics_crash_label">ആപ്പ് തകരാർ</string>
-    <string name="diagnostics_sync_log_label">സമന്വയ ലോഗ്</string>
     <string name="diagnostics_sync_issue_label">സമന്വയ പ്രശ്നം</string>
     <string name="diagnostics_source_value">ഉറവിടം: %1$s</string>
     <string name="diagnostics_show_details">സാങ്കേതിക വിശദാംശങ്ങൾ കാണിക്കുക</string>
@@ -245,23 +206,6 @@
     <string name="diagnostics_clear_body">രേഖപ്പെടുത്തിയ എല്ലാ തകരാറുകളും സമന്വയ പ്രശ്നങ്ങളും ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കും. ഇത് തിരുത്താനാവില്ല.</string>
     <string name="diagnostics_clear_confirm">മായ്ക്കുക</string>
     <string name="diagnostics_clear_cancel">റദ്ദാക്കുക</string>
-    <string name="library_sync_initial_confirm_title">ആദ്യ GitHub സമന്വയം തുടങ്ങണോ?</string>
-    <string name="library_sync_initial_confirm_body">ക്ലൗഡിലുള്ള പുരോഗതി Caesuravo-ക്ക് വായിക്കാനായില്ല. ഈ കലവറയുമായി ആദ്യമായാണ് സമന്വയിപ്പിക്കുന്നതെങ്കിൽ, ഈ ഉപകരണത്തിലെ പുസ്തകശാലയും പുസ്തക ഫയലുകളും കയറ്റാൻ തുടരുക. തുടർന്നാൽ വായിക്കാനാകാത്ത ക്ലൗഡ് പുരോഗതിക്കു പകരം ഈ ഉപകരണത്തിലെ ഇപ്പോഴത്തെ നില വന്നേക്കാം.</string>
-    <string name="library_sync_initial_confirm_detail">GitHub പറഞ്ഞത്: %1$s</string>
-    <string name="library_sync_initial_confirm_yes">ശരി, കയറ്റുക</string>
-    <string name="library_sync_initial_confirm_no">റദ്ദാക്കുക</string>
-    <string name="library_sync_progress_title">GitHub സമന്വയം</string>
-    <string name="library_sync_progress_summary">ക്ലൗഡ് +%1$d, പുതുക്കിയത് %2$d · കയറ്റിയത് %3$d ശരി, %4$d പരാജയം · പുരോഗതി %5$d · പുറംചട്ടകൾ കയറ്റിയത് %6$d, ഇറക്കിയത് %7$d</string>
-    <string name="library_sync_progress_prepare">തയ്യാറെടുക്കുന്നു</string>
-    <string name="library_sync_progress_read_cloud">ക്ലൗഡ് പുസ്തകശാല വായിക്കുക</string>
-    <string name="library_sync_progress_add_cloud">ക്ലൗഡ് പുസ്തകങ്ങൾ ചേർക്കുക</string>
-    <string name="library_sync_progress_upload">പുസ്തകങ്ങൾ കയറ്റുക</string>
-    <string name="library_sync_progress_save">സ്ഥിതിപ്പകർപ്പ് സൂക്ഷിക്കുക</string>
-    <string name="library_sync_progress_complete">പൂർത്തിയായി</string>
-    <string name="library_sync_progress_waiting">കാത്തിരിക്കുന്നു</string>
-    <string name="library_sync_progress_running">നടക്കുന്നു</string>
-    <string name="library_sync_progress_done">കഴിഞ്ഞു</string>
-    <string name="library_sync_progress_failed">പരാജയപ്പെട്ടു</string>
     <string name="library_download_progress_title">പുസ്തകം ഇറക്കുന്നു</string>
     <string name="library_download_progress_percent">%1$d%% പൂർത്തിയായി</string>
     <string name="library_settings_content_description">ക്രമീകരണങ്ങൾ തുറക്കുക</string>
@@ -314,7 +258,6 @@
     <string name="library_reading_date_finished_title">എപ്പോഴാണ് വായിച്ചുതീർത്തത്?</string>
     <string name="library_reading_date_save">സൂക്ഷിക്കുക</string>
     <string name="library_stat_days_so_far">വായിക്കാൻ തുടങ്ങിയിട്ട്</string>
-    <string name="library_book_cloud_downloading">ഇറക്കുന്നു</string>
     <string name="library_edit_metadata">വിവരങ്ങൾ തിരുത്തുക</string>
     <string name="library_edit_metadata_title">വിവരങ്ങൾ തിരുത്തുക</string>
     <string name="library_edit_metadata_title_label">തലക്കെട്ട്</string>
@@ -445,52 +388,23 @@
     <string name="library_source_unsupported">രഹസ്യവാക്കില്ലാത്ത EPUB, PDF ഫയലുകൾക്കു മാത്രമേ ഒരു പുസ്തകം മാറ്റിവയ്ക്കാനാകൂ.</string>
     <string name="library_source_failed">മൂലഫയൽ മാറ്റിവയ്ക്കാനായില്ല.</string>
     <string name="library_remove_from_device">ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കുക</string>
-    <string name="library_remove_from_device_title">ഈ ഉപകരണത്തിലെ ഫയൽ നീക്കണോ?</string>
-    <string name="library_remove_from_device_body">ഈ ഉപകരണത്തിൽ നിന്ന് മാത്രം പുസ്തകഫയൽ നീക്കും. പുസ്തകം ക്ലൗഡ് പുസ്തകശാലയിൽ തുടരും, വീണ്ടും ഇറക്കാം.</string>
-    <string name="library_remove_from_device_confirm">ഉപകരണത്തിലെ ഫയൽ നീക്കുക</string>
-    <string name="library_remove_from_device_done">ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കി.</string>
-    <string name="library_remove_from_device_unavailable">ഉപകരണത്തിലെ ഫയൽ നീക്കുന്നതിനു മുമ്പ് ഈ പുസ്തകം ക്ലൗഡുമായി സമന്വയിപ്പിക്കുക.</string>
-    <string name="library_remove_from_device_failed">ഉപകരണത്തിലെ ഫയൽ നീക്കാനായില്ല.</string>
     <string name="library_delete_book">പുസ്തകം ഇല്ലാതാക്കുക</string>
     <string name="library_delete_choice_title">“%1$s” ഇല്ലാതാക്കണോ?</string>
     <string name="library_delete_choice_body">ഈ പുസ്തകം എങ്ങനെ ഇല്ലാതാക്കണമെന്ന് തിരഞ്ഞെടുക്കുക.</string>
     <string name="library_delete_move_to_recent">അടുത്തിടെ ഇല്ലാതാക്കിയവയിലേക്ക് മാറ്റുക</string>
-    <string name="library_delete_move_to_recent_detail">എല്ലാ ഉപകരണങ്ങളിലും പുസ്തകശാലയിൽ നിന്ന് മറയ്ക്കും. പിന്നീട് തിരികെയെടുക്കാം.</string>
-    <string name="library_delete_everywhere">എല്ലായിടത്തുനിന്നും സ്ഥിരമായി ഇല്ലാതാക്കുക</string>
-    <string name="library_delete_everywhere_detail">എല്ലാ ഉപകരണങ്ങളിൽ നിന്നും ക്ലൗഡിൽ നിന്നും നീക്കും. ഇത് തിരുത്താനാവില്ല.</string>
-    <string name="library_delete_everywhere_title">സ്ഥിരമായി ഇല്ലാതാക്കണോ?</string>
-    <string name="library_delete_everywhere_intro">ഈ പുസ്തകശാല സമന്വയിപ്പിക്കുന്ന എല്ലാ ഉപകരണങ്ങളിൽ നിന്നും “%1$s” നീക്കും, ഇവയുൾപ്പെടെ:</string>
-    <string name="library_delete_everywhere_files">ഈ ഉപകരണത്തിലെ പുസ്തകഫയലും പുറംചട്ടകളും</string>
-    <string name="library_delete_everywhere_cloud">നിങ്ങളുടെ GitHub സമന്വയ കലവറയിലെ ക്ലൗഡ് പകർപ്പ്</string>
-    <string name="library_delete_everywhere_notes">അടയാളങ്ങളും കുറിപ്പുകളും (%1$d)</string>
-    <string name="library_delete_everywhere_reading">വായനാചരിത്രം (%1$s), കണക്കുകളിൽ നിന്നും നീക്കും</string>
-    <string name="library_delete_everywhere_shelves">പുസ്തകത്തട്ടുകളിലെയും അടുത്ത വായനയിലെയും ഇതിന്റെ സ്ഥാനങ്ങൾ</string>
-    <string name="library_delete_everywhere_kept">ഈ പുസ്തകത്തിൽ നിന്ന് സൂക്ഷിച്ച പദങ്ങൾ നിലനിൽക്കും.</string>
-    <string name="library_delete_everywhere_history">പഴയ രഹസ്യകോഡ് പകർപ്പുകൾ നിങ്ങളുടെ GitHub കലവറയുടെ ചരിത്രത്തിൽ തുടരും.</string>
-    <string name="library_delete_everywhere_acknowledge">ഇത് തിരുത്താനാവില്ലെന്ന് എനിക്കറിയാം</string>
-    <string name="library_delete_everywhere_confirm">എല്ലായിടത്തുനിന്നും ഇല്ലാതാക്കുക</string>
-    <string name="library_deleted_everywhere">“%1$s” എല്ലായിടത്തുനിന്നും ഇല്ലാതാക്കി.</string>
-    <string name="library_deleted_everywhere_cloud_pending">“%1$s” ഇല്ലാതാക്കി. ക്ലൗഡ് പകർപ്പ് അടുത്ത സമന്വയത്തിൽ നീക്കും.</string>
-    <string name="library_deleted_on_other_device_one">“%1$s” മറ്റൊരു ഉപകരണത്തിൽ ഇല്ലാതാക്കി.</string>
-    <string name="library_deleted_on_other_device_many">%1$d പുസ്തകങ്ങൾ മറ്റൊരു ഉപകരണത്തിൽ ഇല്ലാതാക്കി.</string>
+    <string name="library_delete_move_to_recent_detail">ഈ ഉപകരണത്തിലെ പുസ്തകശാലയിൽ നിന്ന് മറയ്ക്കും. പിന്നീട് തിരികെയെടുക്കാം.</string>
+    <string name="library_delete_permanently">സ്ഥിരമായി ഇല്ലാതാക്കുക</string>
+    <string name="library_delete_permanently_detail">പുസ്തകവും പ്രാദേശിക വിവരങ്ങളും സ്ഥിരമായി നീക്കും. ഇത് തിരുത്താനാവില്ല.</string>
+    <string name="library_delete_permanently_title">സ്ഥിരമായി ഇല്ലാതാക്കണോ?</string>
+    <string name="library_delete_permanently_intro">ഈ ഉപകരണത്തിൽ നിന്ന് “%1$s” നീക്കും, ഇവയുൾപ്പെടെ:</string>
+    <string name="library_delete_permanently_files">ഈ ഉപകരണത്തിലെ പുസ്തകഫയലും പുറംചട്ടകളും</string>
+    <string name="library_delete_permanently_notes">അടയാളങ്ങളും കുറിപ്പുകളും (%1$d)</string>
+    <string name="library_delete_permanently_reading">വായനാചരിത്രം (%1$s), കണക്കുകളിൽ നിന്നും നീക്കും</string>
+    <string name="library_delete_permanently_shelves">പുസ്തകത്തട്ടുകളിലെയും അടുത്ത വായനയിലെയും ഇതിന്റെ സ്ഥാനങ്ങൾ</string>
+    <string name="library_delete_permanently_kept">ഈ പുസ്തകത്തിൽ നിന്ന് സൂക്ഷിച്ച പദങ്ങൾ നിലനിൽക്കും.</string>
+    <string name="library_delete_permanently_acknowledge">ഇത് തിരുത്താനാവില്ലെന്ന് എനിക്കറിയാം</string>
+    <string name="library_delete_permanently_confirm">സ്ഥിരമായി ഇല്ലാതാക്കുക</string>
     <string name="library_delete_confirm">ഇല്ലാതാക്കുക</string>
-    <string name="library_book_progress_sync_prompt_title">വായനാപുരോഗതി മാറി</string>
-    <string name="library_book_progress_sync_prompt_body">സമന്വയം ഈ പുസ്തകത്തെ %1$d%%-ൽ നിന്ന് %2$d%%-ലേക്ക് മാറ്റി. സമന്വയിപ്പിച്ച പുരോഗതി നിലനിർത്തണോ, അതോ നിങ്ങൾ വായിച്ചിരുന്നിടത്തേക്ക് തിരികെ പോകണോ?</string>
-    <string name="library_book_progress_sync_prompt_local">ഈ ഉപകരണം</string>
-    <string name="library_book_progress_sync_prompt_synced">സമന്വയിപ്പിച്ചത്</string>
-    <plurals name="sync_status_minutes_ago">
-        <item quantity="one">%1$d മിനിറ്റ് മുമ്പ് %2$s-ൽ നിന്ന് സമന്വയിപ്പിച്ചു</item>
-        <item quantity="other">%1$d മിനിറ്റ് മുമ്പ് %2$s-ൽ നിന്ന് സമന്വയിപ്പിച്ചു</item>
-    </plurals>
-    <plurals name="sync_status_hours_ago">
-        <item quantity="one">%1$d മണിക്കൂർ മുമ്പ് %2$s-ൽ നിന്ന് സമന്വയിപ്പിച്ചു</item>
-        <item quantity="other">%1$d മണിക്കൂർ മുമ്പ് %2$s-ൽ നിന്ന് സമന്വയിപ്പിച്ചു</item>
-    </plurals>
-    <string name="sync_status_on_date">%1$s-ന് %2$s-ൽ നിന്ന് സമന്വയിപ്പിച്ചു</string>
-    <string name="sync_status_from_device">അവസാനം %1$s-ൽ നിന്ന് സമന്വയിപ്പിച്ചു</string>
-    <string name="sync_status_unknown_device">മറ്റൊരു ഉപകരണം</string>
-    <string name="library_book_progress_sync_prompt_keep">സമന്വയിപ്പിച്ച പുരോഗതി നിലനിർത്തുക</string>
-    <string name="library_book_progress_sync_prompt_revert">%1$d%%-ലേക്ക് തിരികെ പോകുക</string>
     <string name="library_back_to_library_content_description">പുസ്തകശാലയിലേക്ക് തിരികെ</string>
     <string name="library_recently_deleted_title">അടുത്തിടെ ഇല്ലാതാക്കിയവ</string>
     <string name="offline_books_title">ആപ്പിനു പുറത്തുള്ള പുസ്തകങ്ങൾ</string>
@@ -767,7 +681,7 @@
     <string name="statistics_storage_category_fonts">ഫോണ്ടുകൾ</string>
     <string name="statistics_storage_category_cache">താൽക്കാലിക ഫയലുകൾ</string>
     <string name="statistics_storage_category_other">മറ്റുള്ളവ</string>
-    <string name="statistics_storage_outside_note">സമന്വയ സ്ഥിതിപ്പകർപ്പുകളും ബാക്കപ്പുകളും ആപ്പിന് പുറത്താണ് സൂക്ഷിക്കുന്നത്, അതിനാൽ അവ എണ്ണുന്നില്ല.</string>
+    <string name="statistics_storage_outside_note">ആപ്പിന് പുറത്തുള്ള ബാക്കപ്പുകൾ ഈ കണക്കിൽ ഉൾപ്പെടുന്നില്ല.</string>
     <string name="statistics_average_progress_title">ശരാശരി പുരോഗതി</string>
     <string name="statistics_average_progress_value">%1$d%%</string>
     <string name="statistics_average_progress_support">ഈ പുസ്തകശാലയിലെ സജീവ പുസ്തകങ്ങളിലുടനീളം.</string>
@@ -806,9 +720,9 @@
     <string name="statistics_vocabulary_see_all">എല്ലാം കാണുക</string>
     <string name="learn_words_title">പഠിക്കുക</string>
     <string name="learn_words_subtitle">നിങ്ങൾ തിരഞ്ഞ വാക്കുകൾ</string>
-    <string name="learn_words_sync_support">സമന്വയിപ്പിച്ച ഉപകരണങ്ങളിലെല്ലാം നിന്ന് കൂട്ടിയത്</string>
+    <string name="learn_words_library_summary">ഈ പുസ്തകശാലയിലെ എല്ലാ പുസ്തകങ്ങളിലുമായി</string>
     <string name="learn_words_empty_title">ഇതുവരെ വാക്കുകളില്ല</string>
-    <string name="learn_words_empty_body">വായിക്കുമ്പോൾ വാക്കുകൾ തിരഞ്ഞ് സമന്വയിപ്പിക്കൂ; നിങ്ങളുടെ പഠനചിത്രം രൂപപ്പെടും.</string>
+    <string name="learn_words_empty_body">പഠനത്തിന്റെ സംഗ്രഹം രൂപപ്പെടുത്താൻ വായനയ്ക്കിടെ വാക്കുകൾ തിരയുക.</string>
     <string name="learn_words_unique_title">വ്യത്യസ്ത വാക്കുകൾ</string>
     <string name="learn_words_unique_value">%1$d</string>
     <string name="learn_words_total_title">ആകെ തിരച്ചിലുകൾ</string>
@@ -925,7 +839,6 @@
     <string name="help_section_notes_title">കുറിപ്പുകൾ</string>
     <string name="help_section_statistics_title">കണക്കുകൾ</string>
     <string name="help_section_search_title">തിരച്ചിൽ</string>
-    <string name="help_section_sync_title">കരുതൽപ്പകർപ്പും സമന്വയവും</string>
     <string name="help_section_trash_title">അടുത്തിടെ ഇല്ലാതാക്കിയവ</string>
     <string name="help_section_settings_title">ക്രമീകരണങ്ങൾ</string>
 
@@ -940,7 +853,7 @@
     <string name="settings_help_about_card_subtitle">സഹായം, പ്രശ്നനിർണ്ണയം, പതിപ്പ്, സ്രോതസ്സ്, പങ്കിടൽ.</string>
     <string name="settings_about_section_title">വിവരങ്ങൾ</string>
     <string name="settings_open_help_title">സഹായം</string>
-    <string name="settings_open_help_subtitle">സൗകര്യങ്ങളുടെ വിവരണം, വായനാ നുറുങ്ങുകൾ, സമന്വയത്തിന്റെ അടിസ്ഥാനങ്ങൾ, വീണ്ടെടുക്കൽ കുറിപ്പുകൾ.</string>
+    <string name="settings_open_help_subtitle">സൗകര്യങ്ങളുടെ വിവരണം, വായനാ നുറുങ്ങുകൾ, ബാക്കപ്പ് വീണ്ടെടുക്കൽ കുറിപ്പുകൾ.</string>
     <string name="settings_open_diagnostics_title">പ്രശ്നനിർണ്ണയം</string>
     <string name="settings_open_diagnostics_subtitle">ഈ ഉപകരണത്തിൽ രേഖപ്പെടുത്തിയ തകരാർ, സമന്വയ രേഖകൾ തുറക്കുക.</string>
     <string name="settings_reset_one_content_description">ക്രമീകരണം പുനഃസജ്ജമാക്കുക</string>
@@ -952,7 +865,7 @@
     <string name="settings_backup_subtitle">നിങ്ങളുടെ പുസ്തകങ്ങളും കുറിപ്പുകളും ക്രമീകരണങ്ങളും ഒറ്റ ZIP-ൽ സൂക്ഷിക്കുകയോ വീണ്ടെടുക്കുകയോ ചെയ്യുക.</string>
     <string name="settings_backup_manual_title">കരുതൽപ്പകർപ്പ് സ്വയം എടുക്കുക</string>
     <string name="settings_device_name_title">ഉപകരണത്തിന്റെ പേര്</string>
-    <string name="settings_device_name_subtitle">ഉപകരണങ്ങൾ തിരിച്ചറിയാൻ സമന്വയ ചരിത്രത്തിലും പൊരുത്തക്കേടുകളിലും കാണിക്കും.</string>
+    <string name="settings_device_name_subtitle">ഈ ഉപകരണത്തെ തിരിച്ചറിയാൻ വായനാസെഷനുകളിലും കണക്കുകളിലും കാണിക്കും.</string>
     <string name="settings_backup_create">കരുതൽപ്പകർപ്പ് ഉണ്ടാക്കുക</string>
     <string name="settings_backup_restore">വീണ്ടെടുക്കുക</string>
     <string name="settings_backup_creating">കരുതൽപ്പകർപ്പ് ഉണ്ടാക്കുന്നു… Caesuravo തുറന്നുവയ്ക്കുക.</string>
@@ -1003,8 +916,6 @@
     <string name="settings_group_reader_page_subtitle">താളിന്റെ നിറങ്ങൾ, അരികുകൾ, മേൽവരി, കീഴ്‌വരി</string>
     <string name="settings_group_reader_controls">വായനാ നിയന്ത്രണങ്ങൾ</string>
     <string name="settings_group_reader_controls_subtitle">താൾ മറിക്കൽ, അടയാളപ്പെടുത്തൽ, സ്ക്രീൻ ഉണർത്തിനിർത്തൽ</string>
-    <string name="settings_group_sync">സമന്വയം</string>
-    <string name="settings_group_sync_subtitle">GitHub സമന്വയം, ഉപകരണത്തിന്റെ പേര്, രഹസ്യകോഡാക്കൽ</string>
     <string name="settings_group_backup">കരുതൽപ്പകർപ്പും വീണ്ടെടുക്കലും</string>
     <string name="settings_group_backup_subtitle">എല്ലാം ഒരൊറ്റ ഫയലിൽ സൂക്ഷിക്കുകയോ വീണ്ടെടുക്കുകയോ ചെയ്യുക</string>
     <string name="settings_group_goals">വായനാ ലക്ഷ്യങ്ങൾ</string>
@@ -1019,49 +930,6 @@
     <string name="settings_default_cover_source_goodreads">Goodreads</string>
     <string name="settings_landscape_two_column_title">കിടക്കുന്ന നിലയിൽ രണ്ട് നിരകൾ</string>
     <string name="settings_landscape_two_column_subtitle">വീതിയുള്ള സ്ക്രീൻ കിടക്കുന്ന നിലയിലാകുമ്പോൾ, പുസ്തകപ്പട്ടിക പുസ്തക വിവരങ്ങളുടെ അരികിലും വായനാസ്ക്രീൻ കുറിപ്പുകളുടെ അരികിലും കാണിക്കുക</string>
-    <string name="settings_github_sync_enabled_title">GitHub സമന്വയം</string>
-    <string name="settings_github_sync_enabled_subtitle">പുസ്തകങ്ങളും കുറിപ്പുകളും വായനാപുരോഗതിയും നിങ്ങളുടെ സ്വന്തം GitHub കലവറ വഴി സമന്വയിപ്പിക്കുക.</string>
-    <string name="settings_github_owner_title">GitHub ഉടമ</string>
-    <string name="settings_github_owner_subtitle">സമന്വയ കലവറയുടെ ഉടമയായ ഉപയോക്താവ് അല്ലെങ്കിൽ സ്ഥാപനം.</string>
-    <string name="settings_github_repository_title">GitHub കലവറ</string>
-    <string name="settings_github_repository_subtitle">Caesuravo സ്ഥിതിപ്പകർപ്പുകളും രഹസ്യകോഡിലാക്കിയ പുസ്തകഫയലുകളും സൂക്ഷിക്കുന്ന കലവറ.</string>
-    <string name="settings_github_branch_title">GitHub ശാഖ</string>
-    <string name="settings_github_branch_subtitle">സമന്വയ മാറ്റങ്ങൾ രേഖപ്പെടുത്തുന്ന ശാഖ.</string>
-    <string name="settings_github_token_title">GitHub ടോക്കൺ</string>
-    <string name="settings_github_token_subtitle">ഈ ഉപകരണത്തിൽ മാത്രം സൂക്ഷിക്കുന്ന സ്വകാര്യ പ്രവേശന ടോക്കൺ.</string>
-    <string name="settings_github_passphrase_title">സമന്വയ രഹസ്യവാക്യം</string>
-    <string name="settings_github_passphrase_subtitle">സമന്വയിപ്പിച്ച പുസ്തകഫയലുകളും പുറത്തെടുത്ത GitHub ക്രമീകരണവും രഹസ്യകോഡിലാക്കുന്നു. എല്ലാ ഉപകരണങ്ങളിലും ഒരേ രഹസ്യവാക്യം ഉപയോഗിക്കുക.</string>
-    <string name="settings_github_health_title">സമന്വയത്തിന്റെ നില</string>
-    <string name="settings_github_health_off">GitHub സമന്വയം ഓഫാണ്.</string>
-    <string name="settings_github_health_ready">ഈ പുസ്തകശാല സമന്വയിപ്പിക്കാൻ തയ്യാർ.</string>
-    <string name="settings_github_health_needs_setup">സമന്വയിപ്പിക്കുന്നതിനു മുമ്പ് ബാക്കിയുള്ള ക്രമീകരണം പൂർത്തിയാക്കുക.</string>
-    <string name="settings_github_health_repository">കലവറ</string>
-    <string name="settings_github_health_token">ടോക്കൺ</string>
-    <string name="settings_github_health_passphrase">രഹസ്യവാക്യം</string>
-    <string name="settings_github_health_last_check">അവസാന പരിശോധന</string>
-    <string name="settings_github_health_pending_deletions">ഇല്ലാതാക്കാൻ കാത്തിരിക്കുന്ന ക്ലൗഡ് ഫയലുകൾ</string>
-    <string name="settings_github_health_present">ഉണ്ട്</string>
-    <string name="settings_github_health_missing">ഇല്ല</string>
-    <string name="settings_github_health_not_checked">ഇതുവരെ പരിശോധിച്ചിട്ടില്ല</string>
-    <string name="settings_github_connection_test_title">GitHub ബന്ധം പരിശോധിക്കുക</string>
-    <string name="settings_github_connection_test_subtitle">ക്രമീകരിച്ച കലവറയിലേക്കും സമന്വയ ഫയലുകളിലേക്കും ഈ ടോക്കണിന് എത്താനാകുമോ എന്ന് നോക്കുക.</string>
-    <string name="settings_github_connection_test_action">ബന്ധം പരിശോധിക്കുക</string>
-    <string name="settings_github_connection_test_working">GitHub പ്രവേശനം പരിശോധിക്കുന്നു…</string>
-    <string name="settings_github_connection_test_connected">GitHub ബന്ധം പ്രവർത്തിക്കുന്നു. നിലവിലുള്ള സമന്വയ വിവരങ്ങൾ വായിക്കാം.</string>
-    <string name="settings_github_connection_test_ready_initial">GitHub ബന്ധം പ്രവർത്തിക്കുന്നു. ഇതുവരെ സ്ഥിതിപ്പകർപ്പില്ല; ആദ്യ സമന്വയം ഒന്ന് ഉണ്ടാക്കും.</string>
-    <string name="settings_github_connection_test_missing_config">ആദ്യം GitHub ഉടമ, കലവറ, ശാഖ, ടോക്കൺ എന്നിവ നൽകുക.</string>
-    <string name="settings_github_connection_test_failed">GitHub ബന്ധം പരാജയപ്പെട്ടു: %1$s</string>
-    <string name="settings_sync_warning_title">സമന്വയത്തിന് ശ്രദ്ധ വേണം</string>
-    <string name="settings_sync_warning_dismiss">മനസ്സിലായി</string>
-    <string name="settings_github_transfer_title">സമന്വയ ക്രമീകരണം കൈമാറുക</string>
-    <string name="settings_github_transfer_subtitle">ഈ ഉപകരണത്തിലെ GitHub സമന്വയ ക്രമീകരണം രഹസ്യവാക്യം കൊണ്ട് രഹസ്യകോഡിലാക്കി പുറത്തെടുക്കുകയോ അകത്തേക്ക് ചേർക്കുകയോ ചെയ്യുക.</string>
-    <string name="settings_github_transfer_export">പുറത്തെടുക്കുക</string>
-    <string name="settings_github_transfer_import">അകത്തേക്ക് ചേർക്കുക</string>
-    <string name="settings_github_transfer_working">പ്രവർത്തിക്കുന്നു…</string>
-    <string name="settings_github_transfer_export_complete">GitHub സമന്വയ ക്രമീകരണങ്ങൾ പുറത്തെടുത്തു.</string>
-    <string name="settings_github_transfer_import_complete">GitHub സമന്വയ ക്രമീകരണങ്ങൾ ചേർത്തു.</string>
-    <string name="settings_github_transfer_missing_passphrase">പുറത്തെടുക്കുന്നതിനോ ചേർക്കുന്നതിനോ മുമ്പ് സമന്വയ രഹസ്യവാക്യം നൽകുക.</string>
-    <string name="settings_github_transfer_failed">GitHub സമന്വയ ക്രമീകരണ കൈമാറ്റം പരാജയപ്പെട്ടു: %1$s</string>
     <string name="settings_theme_mode_title">രൂപഭാവം</string>
     <string name="settings_theme_mode_subtitle">വെളിച്ചവും ഇരുട്ടും ആപ്പ് എങ്ങനെ കൈകാര്യം ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കുക.</string>
     <string name="settings_theme_mode_system">ഉപകരണത്തിലെ ക്രമീകരണം പിന്തുടരുക</string>
@@ -1189,8 +1057,6 @@
     <string name="settings_eink_refresh_pages_subtitle">ഇ-ഇങ്ക് രീതിയിൽ, നിഴൽചിത്രങ്ങൾ മായ്ക്കാൻ ഓരോ N താളിലും സ്ക്രീൻ മിന്നിക്കുക. നിർത്താൻ 0.</string>
     <string name="settings_finished_percent_title">വായിച്ചുതീർന്നതായി കണക്കാക്കുന്നത്</string>
     <string name="settings_finished_percent_subtitle">പുസ്തകശാലയിലും കണക്കുകളിലും ഒരു പുസ്തകം തീർന്നതായി കണക്കാക്കുന്ന പുരോഗതി ശതമാനം.</string>
-    <string name="settings_reading_auto_sync_pages_title">വായിക്കുമ്പോൾ സമന്വയിപ്പിക്കുക</string>
-    <string name="settings_reading_auto_sync_pages_subtitle">ഓരോ N താൾ മറിക്കുമ്പോഴും വായനാസ്ഥാനം സമന്വയിപ്പിക്കുക. നിർത്താൻ 0.</string>
     <string name="settings_dynamic_color_title">ചുമർചിത്രത്തിലെ നിറങ്ങൾ</string>
     <string name="settings_dynamic_color_subtitle">Android 12-ലും പുതിയവയിലും ചുമർചിത്രത്തിലെ നിറങ്ങൾ ഉപയോഗിക്കുക. ഇ-ഇങ്ക് രീതിയിൽ ഉപയോഗിക്കില്ല.</string>
     <string name="settings_date_format_title">തീയതി രൂപം</string>
@@ -1206,7 +1072,7 @@
     <string name="settings_start_screen_notes">കുറിപ്പുകൾ</string>
     <string name="settings_start_screen_statistics">കണക്കുകൾ</string>
     <string name="settings_recently_deleted_retention_title">അടുത്തിടെ ഇല്ലാതാക്കിയവ ഒഴിവാക്കുക</string>
-    <string name="settings_recently_deleted_retention_subtitle">ഇത്രയും കാലം അടുത്തിടെ ഇല്ലാതാക്കിയവയിൽ കിടന്ന പുസ്തകങ്ങൾ എല്ലാ സമന്വയ ഉപകരണങ്ങളിൽ നിന്നും സ്ഥിരമായി ഇല്ലാതാക്കുക.</string>
+    <string name="settings_recently_deleted_retention_subtitle">അടുത്തിടെ ഇല്ലാതാക്കിയവയിൽ ഇത്രയും കാലം കഴിഞ്ഞാൽ ഈ ഉപകരണത്തിലെ പുസ്തകങ്ങൾ സ്ഥിരമായി ഇല്ലാതാക്കുക.</string>
     <string name="settings_recently_deleted_retention_forever">ഒരിക്കലുമില്ല</string>
     <string name="settings_recently_deleted_retention_7">7 ദിവസത്തിനു ശേഷം</string>
     <string name="settings_recently_deleted_retention_30">30 ദിവസത്തിനു ശേഷം</string>
@@ -1364,7 +1230,6 @@
         <item>പുസ്തകത്തിന്റെ വിവരങ്ങൾ തുറക്കാൻ കവറിൽ തൊടുക, തുടർന്ന് വായന തുടരുക തിരഞ്ഞെടുക്കുക.</item>
         <item>മെറ്റാഡാറ്റ തിരുത്താനും കവർ മാറ്റാനും ഷെൽഫുകളിൽ ചേർക്കാനും നീക്കം ചെയ്യാനും പുസ്തക വിവരങ്ങൾ തുറക്കുക.</item>
         <item>പരമ്പര, വിഭാഗം അല്ലെങ്കിൽ മനോഭാവം അനുസരിച്ച് പുസ്തകങ്ങൾ ഷെൽഫുകളിൽ ഗ്രൂപ്പ് ചെയ്യുക.</item>
-        <item>മറ്റ് ഉപകരണങ്ങളിലെ മാറ്റങ്ങൾ കൊണ്ടുവരാൻ പുസ്തകങ്ങളുടെ ടൂൾബാറിലെ സമന്വയിപ്പിക്കുക തൊടുക.</item>
     </string-array>
     <string name="help_section_reader_description">അടയാളങ്ങളും കുറിപ്പുകളും അച്ചുനിരത്തൽ നിയന്ത്രണങ്ങളുമുള്ള വായനാസ്ക്രീൻ.</string>
     <string-array name="help_section_reader_tips">
@@ -1373,7 +1238,6 @@
         <item>ഫോണ്ട്, വലുപ്പം, വരി അകലം, തീം എന്നിവ മാറ്റാൻ ശൈലി തുറക്കുക. ഓരോ മാറ്റവും പേജിൽ ഉടൻ കാണാം.</item>
         <item>അധ്യായങ്ങൾക്കിടയിൽ ഉടൻ നീങ്ങാൻ ഉള്ളടക്കപ്പട്ടിക ഉപയോഗിക്കുക.</item>
         <item>PDF പുസ്തകങ്ങളിൽ പേജ് നാവിഗേഷൻ, സൂം, പുരോഗതി, ബുക്ക്മാർക്കുകൾ, വായനാ ചരിത്രം എന്നിവയുണ്ട്.</item>
-        <item>വായനാ ഉപകരണങ്ങളിലെ പിന്നോട്ട് അമ്പ് പുസ്തകം അടയ്ക്കും. GitHub സമന്വയത്തോടെ വായിക്കുമ്പോൾ നിങ്ങളുടെ സ്ഥാനം സമന്വയിക്കാം.</item>
     </string-array>
     <string name="help_section_notes_description">എല്ലാ പുസ്തകങ്ങളിലെയും അടയാളങ്ങളും കുറിപ്പുകളും ഒരിടത്ത്.</string>
     <string-array name="help_section_notes_tips">
@@ -1395,13 +1259,6 @@
         <item>കൃത്യമായ പൊരുത്തത്തിന് ഒരു വാക്യം ഉദ്ധരണിചിഹ്നങ്ങളിൽ നൽകുക, അല്ലെങ്കിൽ ഫലങ്ങൾ ഒരു പുസ്തകത്തിലോ ഷെൽഫിലോ ഒതുക്കുക.</item>
         <item>പൊരുത്തപ്പെടുന്ന കൃത്യസ്ഥാനത്ത് തുറക്കാൻ ഒരു ഫലത്തിൽ തൊടുക.</item>
         <item>ഒരു വാക്യത്തിന്റെ മറ്റ് പരാമർശങ്ങളിലേക്ക് പോകാൻ പുസ്തകത്തിനുള്ളിൽ തിരയുക.</item>
-    </string-array>
-    <string name="help_section_sync_description">പുസ്തകശാലയും കുറിപ്പുകളും പുരോഗതിയും സുരക്ഷിതമായി സൂക്ഷിച്ച് ഉപകരണങ്ങൾക്കിടയിൽ സമന്വയിപ്പിക്കുക.</string>
-    <string-array name="help_section_sync_tips">
-        <item>ഡാറ്റ സ്വയം സമന്വയിപ്പിക്കാൻ ഒരു GitHub റിപ്പോസിറ്ററി ബന്ധിപ്പിക്കുക.</item>
-        <item>ക്രമീകരണങ്ങളിൽ നിന്ന് എപ്പോൾ വേണമെങ്കിലും ബാക്കപ്പ് ഫയൽ ഉണ്ടാക്കുക.</item>
-        <item>പുതിയ ഉപകരണത്തിൽ ലൈബ്രറി വീണ്ടെടുക്കാൻ ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക.</item>
-        <item>സമന്വയം നിലച്ചാൽ കണക്ഷൻ പരിശോധിക്കുക. സഹായവും വിവരങ്ങളും → ഡാറ്റ ഉപയോഗം ഓരോ സമന്വയവും എന്ത് അയച്ചുവെന്ന് കാണിക്കും.</item>
     </string-array>
     <string name="help_section_trash_description">അടുത്തിടെ നീക്കിയ പുസ്തകങ്ങൾ സ്ഥിരമായി മായുന്നതിനു മുമ്പ് ഇവിടെയുണ്ടാകും.</string>
     <string-array name="help_section_trash_tips">
@@ -1449,7 +1306,6 @@
     <string name="settings_search_keywords_reader_page_turn_animation">താൾ മറിക്കൽ ചലനം നീങ്ങൽ വിരലോടിക്കൽ</string>
     <string name="settings_search_keywords_eink_refresh_every_pages">ഇ-ഇങ്ക് eink പുതുക്കൽ മിന്നൽ നിഴൽ താളുകൾ</string>
     <string name="settings_search_keywords_finished_percent">തീർന്നു വായിച്ചു പൂർത്തി ശതമാനം പരിധി</string>
-    <string name="settings_search_keywords_reading_auto_sync_every_pages">തനിയെ സമന്വയം വായന താൾ മറിക്കൽ സ്ഥാനം പുരോഗതി സിങ്ക്</string>
     <string name="settings_search_keywords_dynamic_color">നിറം ചുമർചിത്രം material you വാൾപേപ്പർ</string>
     <string name="settings_search_keywords_date_format">തീയതി രൂപം ദിവസം മാസം iso കലണ്ടർ</string>
     <string name="settings_search_keywords_start_screen">തുറക്കുക തുടക്കം സ്ക്രീൻ അവസാന പുസ്തകം തുടരുക ടാബ്</string>
@@ -1462,65 +1318,9 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">വിരലോടിക്കൽ അരിക് തെളിച്ചം ചൂടുള്ള വെളിച്ചം ആംഗ്യം</string>
     <string name="settings_search_keywords_default_cover_source">പുറംചട്ട കവർ ഉറവിടം goodreads നിങ്ങളുടേത് സ്വന്തം പുസ്തകശാല</string>
     <string name="settings_search_keywords_landscape_two_column_layout">കിടക്കുന്ന നില രണ്ട് നിര വിന്യാസം വീതി ടാബ്‌ലെറ്റ്</string>
-    <string name="settings_search_keywords_device_name">ഉപകരണം പേര് ഫോൺ ടാബ്‌ലെറ്റ് സമന്വയം ചരിത്രം പൊരുത്തക്കേട്</string>
-    <string name="settings_search_keywords_github_sync_enabled">github സമന്വയം സിങ്ക് ക്ലൗഡ് ഓൺ കലവറ പുസ്തകങ്ങൾ കുറിപ്പുകൾ</string>
-    <string name="settings_search_keywords_github_owner">github ഉടമ ഉപയോക്താവ് സ്ഥാപനം അക്കൗണ്ട് സമന്വയം കലവറ</string>
-    <string name="settings_search_keywords_github_repository">github കലവറ repo ക്ലൗഡ് സമന്വയം പുസ്തകങ്ങൾ</string>
-    <string name="settings_search_keywords_github_branch">github ശാഖ branch main സമന്വയം കലവറ</string>
-    <string name="settings_search_keywords_github_token">github ടോക്കൺ പ്രവേശനം pat സമന്വയം</string>
-    <string name="settings_search_keywords_github_sync_passphrase">github സമന്വയം രഹസ്യവാക്യം രഹസ്യവാക്ക് രഹസ്യകോഡ് ക്ലൗഡ് പുസ്തകങ്ങൾ</string>
+    <string name="settings_search_keywords_device_name">ഉപകരണം പേര് ഫോൺ ടാബ്‌ലെറ്റ് വായനാ സെഷനുകൾ കണക്കുകൾ</string>
 
-    <!-- Sync and cloud download progress -->
-    <string name="sync_detail_publishing_latest_snapshot">പുതിയ സ്ഥിതിപ്പകർപ്പ് പ്രസിദ്ധീകരിക്കുന്നു</string>
-    <string name="sync_detail_cleaning_old_slices">പഴയ സ്ഥിതിപ്പകർപ്പ് ഭാഗങ്ങൾ വൃത്തിയാക്കുന്നു</string>
-    <string name="sync_detail_checking_settings">GitHub ക്രമീകരണങ്ങൾ പരിശോധിക്കുന്നു</string>
-    <string name="sync_detail_cloud_book_missing">ക്ലൗഡ് പുസ്തകഫയൽ കാണാനില്ല</string>
-    <string name="sync_detail_sync_off">GitHub സമന്വയം ഓഫാണ്</string>
-    <string name="sync_detail_settings_incomplete">GitHub ക്രമീകരണങ്ങൾ പൂർണ്ണമല്ല</string>
-    <string name="sync_detail_settings_invalid">GitHub ക്രമീകരണങ്ങൾ സാധുവല്ല</string>
-    <string name="sync_detail_downloading_book">പുസ്തകഫയൽ ഇറക്കുന്നു</string>
-    <string name="sync_detail_decrypting_book">പുസ്തകഫയലിന്റെ രഹസ്യകോഡ് മാറ്റുന്നു</string>
-    <string name="sync_detail_saving_book">പുസ്തകം ഈ ഉപകരണത്തിൽ സൂക്ഷിക്കുന്നു</string>
-    <string name="sync_detail_checking_cover">ക്ലൗഡിലെ പുറംചട്ട പരിശോധിക്കുന്നു</string>
-    <string name="sync_detail_book_downloaded">പുസ്തകം ഇറക്കി</string>
-    <string name="sync_detail_book_download_failed">പുസ്തകം ഇറക്കാനായില്ല</string>
-    <string name="sync_detail_reading_cloud">ക്ലൗഡ് പുസ്തകശാല വായിക്കുന്നു</string>
-    <string name="sync_detail_progress_unreadable">ക്ലൗഡിലെ പുരോഗതി വായിക്കാനായില്ല</string>
-    <string name="sync_detail_progress_missing">ക്ലൗഡിലെ പുരോഗതി കണ്ടെത്തിയില്ല</string>
-    <string name="sync_detail_progress_needs_confirmation">ക്ലൗഡിലെ പുരോഗതിക്ക് സ്ഥിരീകരണം വേണം</string>
-    <string name="sync_detail_saving_progress">വായനാപുരോഗതി സൂക്ഷിക്കുന്നു</string>
-    <string name="sync_detail_progress_save_failed">വായനാപുരോഗതി സൂക്ഷിക്കാനായില്ല</string>
-    <string name="sync_detail_progress_synced">വായനാപുരോഗതി സമന്വയിപ്പിച്ചു</string>
-    <string name="sync_detail_adding_cloud_books">ക്ലൗഡ് പുസ്തകങ്ങൾ ചേർക്കുന്നു</string>
-    <string name="sync_detail_saving_latest_snapshot">പുതിയ സ്ഥിതിപ്പകർപ്പ് സൂക്ഷിക്കുന്നു</string>
-    <string name="library_sync_newer_build">%1$s-ലെ പുതിയ Caesuravo-യിൽ നിന്നാണ് അവസാനം സമന്വയിപ്പിച്ചത് (v%2$s, ബിൽഡ് %3$s). എല്ലാം സമന്വയത്തിലാക്കാൻ ഈ ആപ്പ് അപ്ഡേറ്റ് ചെയ്യുക.</string>
-    <string name="sync_detail_finished">സമന്വയം പൂർത്തിയായി</string>
-    <string name="sync_detail_snapshot_save_failed">സ്ഥിതിപ്പകർപ്പ് സൂക്ഷിക്കാനായില്ല</string>
-    <string name="sync_error_concurrent_save">ഈ സമന്വയം കയറ്റുന്നതിനിടെ മറ്റൊരു ഉപകരണം മാറ്റങ്ങൾ സൂക്ഷിച്ചു. നിങ്ങൾ കയറ്റിയവ സുരക്ഷിതമാണ് — പൂർത്തിയാക്കാൻ വീണ്ടും സമന്വയിപ്പിക്കുക.</string>
-    <string name="sync_error_request_failed">GitHub അഭ്യർത്ഥന പരാജയപ്പെട്ടു</string>
-    <string name="sync_error_failed">GitHub സമന്വയം പരാജയപ്പെട്ടു</string>
-    <string name="sync_slice_community_quotes">Goodreads ഉദ്ധരണികൾ</string>
-    <string name="sync_slice_annotations">വ്യാഖ്യാനങ്ങൾ</string>
-    <string name="sync_slice_shelves">പുസ്തകത്തട്ടുകൾ</string>
-    <string name="sync_slice_shelf_memberships">തട്ടുകളിലെ പുസ്തകങ്ങൾ</string>
-    <string name="sync_slice_reading_sessions">വായനാവേളകൾ</string>
-    <string name="sync_slice_vocabulary_cards">പദ കാർഡുകൾ</string>
-    <string name="sync_slice_word_lookup_counters">വാക്ക് തിരച്ചിൽ എണ്ണങ്ങൾ</string>
-    <string name="sync_slice_book_aliases">പുസ്തകങ്ങളുടെ മറുപേരുകൾ</string>
-    <string name="sync_slice_deleted_items">ഇല്ലാതാക്കിയവ</string>
-    <string name="sync_slice_library_metadata">പുസ്തകശാല വിവരങ്ങൾ</string>
-    <string name="sync_detail_saving_slice">സ്ഥിതിപ്പകർപ്പിന്റെ %2$d ഭാഗങ്ങളിൽ %1$d-ാമത്തേത് സൂക്ഷിക്കുന്നു: %3$s</string>
-    <string name="sync_detail_uploading">%1$s, %2$s കയറ്റുന്നു</string>
-    <plurals name="sync_detail_book_count">
-        <item quantity="one">%d പുസ്തകം</item>
-        <item quantity="other">%d പുസ്തകങ്ങൾ</item>
-    </plurals>
-    <plurals name="sync_detail_cover_count">
-        <item quantity="one">%d പുറംചട്ട</item>
-        <item quantity="other">%d പുറംചട്ടകൾ</item>
-    </plurals>
-    <string name="sync_detail_uploaded_books">%2$d ഉപകരണപുസ്തകങ്ങളിൽ %1$d കയറ്റി</string>
-    <string name="sync_detail_uploaded_covers">%2$d പുറംചട്ടകളിൽ %1$d കയറ്റി</string>
+    <!-- Download progress -->
 
     <!-- Library: Goodreads quotes, untitled imports, cover search -->
     <plurals name="goodreads_quotes_more">
@@ -1576,19 +1376,16 @@
     <string name="dictionary_import_word_language">വാക്കുകളുടെ ഭാഷ</string>
     <string name="dictionary_import_meaning_language">അർത്ഥങ്ങളുടെ ഭാഷ</string>
 
-    <!-- Reader errors and sync status -->
+    <!-- Reader errors -->
     <string name="reader_error_book_not_found">പുസ്തകം കണ്ടെത്തിയില്ല</string>
-    <string name="reader_error_cloud_only">ഈ പുസ്തകം ക്ലൗഡ് പുസ്തകശാലയിലാണ്. ഇവിടെ വായിക്കാൻ അതിന്റെ വിവരങ്ങളിൽ നിന്ന് ഇറക്കുക.</string>
     <string name="reader_error_file_unavailable">ഈ പുസ്തകത്തിന്റെ ഫയൽ ഈ ഉപകരണത്തിൽ ലഭ്യമല്ല.</string>
     <string name="reader_error_file_missing">ഈ പുസ്തകത്തിന്റെ ഫയൽ ഈ ഉപകരണത്തിൽ കാണാനില്ല.</string>
     <string name="reader_error_open_failed">പുസ്തകം തുറക്കാനായില്ല</string>
     <string name="reader_error_renderer_crashed">വായനാസ്ക്രീൻ പലതവണ നിലച്ചു. പുസ്തകം അടച്ച് വീണ്ടും തുറക്കുക.</string>
     <string name="reader_error_dictionary_install_failed">നിഘണ്ടു സ്ഥാപിക്കാനായില്ല</string>
     <string name="reader_error_dictionary_lookup_failed">നിഘണ്ടുവിൽ നോക്കാനായില്ല</string>
-    <string name="reader_sync_config_incomplete">സമന്വയം പൂർണ്ണമായി ക്രമീകരിച്ചിട്ടില്ല</string>
-    <string name="reader_sync_cloud_missing">ക്ലൗഡിൽ ഇതുവരെ സ്ഥിതിപ്പകർപ്പില്ല</string>
 
-    <!-- Backup, restore, font import and GitHub settings transfer errors -->
+    <!-- Backup, restore and font import errors -->
     <string name="settings_error_could_not_find_app_database">ആപ്പിന്റെ വിവരശേഖരം കണ്ടെത്തിയില്ല</string>
     <string name="settings_error_backup_archive_contains_too_many_entries">കരുതൽപ്പകർപ്പിൽ വളരെയധികം ഇനങ്ങളുണ്ട്</string>
     <string name="settings_error_backup_database_damaged">കരുതൽപ്പകർപ്പിലെ വിവരശേഖരം കേടായിരിക്കുന്നു</string>
@@ -1623,15 +1420,6 @@
     <string name="settings_error_could_not_use_selected_folder">തിരഞ്ഞെടുത്ത ഫോൾഡർ ഉപയോഗിക്കാനായില്ല</string>
     <string name="settings_error_could_not_update_backup_schedule">കരുതൽപ്പകർപ്പിന്റെ സമയക്രമം പുതുക്കാനായില്ല</string>
     <string name="settings_error_could_not_import_font">ഈ അക്ഷരരൂപം ചേർക്കാനായില്ല</string>
-    <string name="settings_error_github_sync_settings_export_too_large">പുറത്തെടുക്കുന്ന GitHub സമന്വയ ക്രമീകരണങ്ങൾ വളരെ വലുതാണ്</string>
-    <string name="settings_error_github_sync_settings_import_too_large">ചേർക്കുന്ന GitHub സമന്വയ ക്രമീകരണങ്ങൾ വളരെ വലുതാണ്</string>
-    <string name="settings_error_not_vayana_github_sync_settings_file">ഇതൊരു Caesuravo GitHub സമന്വയ ക്രമീകരണ ഫയൽ അല്ല</string>
-    <string name="settings_error_unsupported_github_sync_settings_version">പിന്തുണയില്ലാത്ത GitHub സമന്വയ ക്രമീകരണ പതിപ്പ്</string>
-    <string name="settings_error_github_sync_settings_value_too_large">GitHub സമന്വയ ക്രമീകരണത്തിലെ ഒരു മൂല്യം വളരെ വലുതാണ്</string>
-    <string name="settings_error_github_sync_settings_file_too_large">GitHub സമന്വയ ക്രമീകരണ ഫയൽ വളരെ വലുതാണ്</string>
-    <string name="settings_error_github_sync_settings_export_failed">GitHub സമന്വയ ക്രമീകരണങ്ങൾ പുറത്തെടുക്കാനായില്ല</string>
-    <string name="settings_error_github_sync_settings_import_failed">GitHub സമന്വയ ക്രമീകരണങ്ങൾ ചേർക്കാനായില്ല</string>
-    <string name="settings_error_github_connection_test_failed">GitHub ബന്ധ പരിശോധന പരാജയപ്പെട്ടു</string>
 
     <!-- Backup restore details -->
     <string name="settings_error_restore_rolled_back">%1$s നിങ്ങളുടെ പഴയ വിവരങ്ങൾ തിരികെ വച്ചു.</string>
@@ -1641,7 +1429,6 @@
     <string name="settings_reader_imported_font_default_name">ചേർത്ത അക്ഷരരൂപം</string>
 
     <!-- Date patterns (java.time DateTimeFormatter syntax) -->
-    <string name="sync_status_date_time_pattern">dd-MM-yy, HH:mm</string>
     <string name="library_stats_share_date_pattern">d MMM yyyy</string>
 
     <!-- Shared formats: quotation marks, percentages, dictionary senses -->
@@ -1704,7 +1491,6 @@
     <string name="gutenberg_hide_editions">മറ്റ് പതിപ്പുകൾ മറയ്ക്കുക</string>
     <string name="gutenberg_recent">സമീപകാല ഗുട്ടൻബർഗ് പ്രവർത്തനം</string>
     <string name="gutenberg_subject_filter">വിഷയം: %1$s</string>
-    <string name="library_full_sync_recommended_content_description">പൂർണ്ണ സമന്വയം ശുപാർശ ചെയ്യുന്നു: ലൈബ്രറി മാറ്റങ്ങൾ കാത്തിരിക്കുന്നു</string>
     <string name="opds_add">ശേഖരം ചേർക്കുക</string>
     <string name="opds_back">പിന്നിലേക്ക്</string>
     <string name="opds_cancel">റദ്ദാക്കുക</string>
@@ -1932,27 +1718,16 @@
     <string name="privacy_book_files">പുസ്തക ഫയലുകളും പുറംചട്ടകളും</string>
     <string name="privacy_book_files_private">മറ്റ് ആപ്പുകൾക്ക് ഇവ വായിക്കാനാവില്ല (Android 11-ഉം പുതിയതും).</string>
     <string name="privacy_book_files_shared">Android 10-ലും പഴയതിലും സംഭരണം വായിക്കാൻ അനുമതിയുള്ള ആപ്പുകൾക്ക് ഇവ വായിക്കാം.</string>
-    <string name="privacy_sync">GitHub സമന്വയം</string>
-    <string name="privacy_sync_off">ഓഫാണ്. സമന്വയത്തിനായി നിങ്ങളുടെ വായനയെക്കുറിച്ച് ഒന്നും ഈ ഫോണിൽ നിന്ന് പുറത്തുപോകുന്നില്ല.</string>
-    <string name="privacy_sync_on">ഓണാണ്, നിങ്ങളുടെ %1$s റിപ്പോസിറ്ററിയിലേക്ക്.</string>
-    <string name="privacy_repository">സമന്വയ റിപ്പോസിറ്ററി</string>
-    <string name="privacy_repository_private">സ്വകാര്യം. നിങ്ങൾക്കും GitHub-ൽ നിങ്ങൾ ചേർക്കുന്നവർക്കും മാത്രമേ വായിക്കാനാകൂ.</string>
-    <string name="privacy_repository_public">പൊതു. ഇതിലെ നിങ്ങളുടെ കുറിപ്പുകളും അടയാളങ്ങളും വായനാചരിത്രവും ആർക്കും വായിക്കാം. GitHub-ൽ റിപ്പോസിറ്ററി സ്വകാര്യമാക്കുക.</string>
-    <string name="privacy_repository_unknown">ഇപ്പോൾ പരിശോധിക്കാനായില്ല (ഓഫ്‌ലൈനാണ് അല്ലെങ്കിൽ GitHub പ്രതികരിച്ചില്ല).</string>
     <string name="privacy_stored_section">ഈ ഫോണിൽ സൂക്ഷിച്ചവ</string>
     <string name="privacy_stored_library">പുസ്തകശാല, കുറിപ്പുകൾ, അടയാളങ്ങൾ, വായനാ പുരോഗതി, സെഷനുകൾ, വാക്കുകൾ</string>
     <string name="privacy_stored_library_detail">Caesuravo-യുടെ സ്വകാര്യ ഡാറ്റാബേസ്. Caesuravo-യ്ക്ക് മാത്രമേ തുറക്കാനാകൂ; Android-ന്റെ ആപ്പ് സാൻഡ്ബോക്സും ഉപകരണ എൻക്രിപ്ഷനും സംരക്ഷിക്കുന്നു, പ്രത്യേകം എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല.</string>
     <string name="privacy_stored_books">പുസ്തക ഫയലുകൾ, പുറംചട്ടകൾ, ഇറക്കുമതി ചെയ്ത ഫോണ്ടുകൾ</string>
     <string name="privacy_stored_books_detail">Android/data-യിലെ Caesuravo ഫോൾഡർ. USB വഴി കമ്പ്യൂട്ടറിൽ നിന്നും എത്താം.</string>
-    <string name="privacy_stored_secrets">GitHub ടോക്കണും സമന്വയ രഹസ്യവാക്യവും</string>
-    <string name="privacy_stored_secrets_detail">Caesuravo-യുടെ സ്വകാര്യ ക്രമീകരണങ്ങൾ; സ്ക്രീനിൽ മറച്ചിരിക്കുന്നു, ബാക്കപ്പുകളിലോ എക്സ്പോർട്ടുകളിലോ സമന്വയത്തിലോ ഒരിക്കലും ഉൾപ്പെടുത്തില്ല. പ്രത്യേകം എൻക്രിപ്റ്റ് ചെയ്തിട്ടില്ല.</string>
     <string name="privacy_stored_logs">പ്രശ്നനിർണ്ണയ, ഡാറ്റ ഉപയോഗ രേഖകൾ</string>
     <string name="privacy_stored_logs_detail">Caesuravo-യുടെ സ്വകാര്യ സംഭരണം. പ്രശ്നനിർണ്ണയ റിപ്പോർട്ട് പങ്കിടാത്തിടത്തോളം ഇവ ഈ ഫോണിൽ തന്നെ നിൽക്കും.</string>
     <string name="privacy_stored_backups">ബാക്കപ്പുകളും നോട്ടുബുക്ക് എക്സ്പോർട്ടുകളും</string>
     <string name="privacy_stored_backups_detail">നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഫോൾഡർ, എൻക്രിപ്റ്റ് ചെയ്യാത്ത സാധാരണ ഫയലുകളായി. ആ ഫോൾഡറിൽ പ്രവേശനമുള്ള എന്തിനും അവ വായിക്കാം.</string>
     <string name="privacy_leaves_section">ഈ ഫോണിൽ നിന്ന് എന്ത്, ആരിലേക്ക് പോകുന്നു</string>
-    <string name="privacy_leaves_github">GitHub, സമന്വയം ഓണായിരിക്കുമ്പോൾ</string>
-    <string name="privacy_leaves_github_detail">വായനാ പുരോഗതി, കുറിപ്പുകൾ, അടയാളങ്ങൾ, സെഷനുകൾ, പുസ്തകത്തട്ടുകൾ, പുസ്തക വിവരങ്ങൾ എന്നിവ വായിക്കാവുന്ന ഫയലുകളായി നിങ്ങളുടെ റിപ്പോസിറ്ററിയിലേക്ക് പോകുന്നു. പുസ്തക ഫയലുകളും പുറംചട്ടകളും ആദ്യം എൻക്രിപ്റ്റ് ചെയ്യുന്നു (AES-256-GCM, നിങ്ങളുടെ രഹസ്യവാക്യത്തിൽ നിന്നുള്ള കീ), അതിനാൽ GitHub-ന് അവ വായിക്കാനാവില്ല.</string>
     <string name="privacy_leaves_goodreads">Goodreads</string>
     <string name="privacy_leaves_goodreads_detail">ഒരു പുസ്തകം എടുക്കുകയോ ഇറക്കുമതി ചെയ്യുകയോ ചെയ്യുമ്പോൾ മാത്രം: അതിന്റെ ശീർഷകവും രചയിതാവും, അല്ലെങ്കിൽ നിങ്ങൾ തുറക്കുന്ന പേജുകൾ.</string>
     <string name="privacy_leaves_wikimedia">വിക്കിപീഡിയയും വിക്കിനിഘണ്ടുവും</string>
@@ -1963,7 +1738,7 @@
         <string name="privacy_never_section">ഒരിക്കലും ശേഖരിക്കില്ല</string>
     <string name="privacy_never_detail">Caesuravo അക്കൗണ്ടില്ല, പരസ്യങ്ങളില്ല, അനലിറ്റിക്സോ ട്രാക്കിങ്ങോ ഇല്ല. ക്രാഷ് റിപ്പോർട്ടുകൾ ഈ ഫോണിൽ സൂക്ഷിക്കുന്നു; നിങ്ങൾ പങ്കിട്ടാൽ മാത്രമേ പുറത്തുപോകൂ.</string>
     <string name="settings_open_data_usage_title">ഡാറ്റ ഉപയോഗം</string>
-    <string name="settings_open_data_usage_subtitle">Caesuravo-യും ഓരോ സമന്വയവും ഉപയോഗിച്ച Wi-Fi, മൊബൈൽ ഡാറ്റ.</string>
+    <string name="settings_open_data_usage_subtitle">Caesuravo ഉപയോഗിച്ച Wi-Fi, മൊബൈൽ ഡാറ്റ.</string>
     <string name="data_usage_title">ഡാറ്റ ഉപയോഗം</string>
     <string name="data_usage_app_section">ആപ്പ് ഡാറ്റ</string>
     <string name="data_usage_app_note">Android കണക്കാക്കുന്നതുപോലെ Caesuravo അയയ്ക്കുന്നതും സ്വീകരിക്കുന്നതുമായ എല്ലാം. ഇന്നത്തെ കണക്ക് രണ്ട് മണിക്കൂർ വരെ പിന്നിലായേക്കാം.</string>
@@ -1975,28 +1750,15 @@
     <string name="data_usage_total">ആകെ</string>
     <string name="data_usage_not_available">ലഭ്യമല്ല</string>
     <string name="data_usage_not_available_note">ലഭ്യമല്ല: ഫോണിന്റെ നില വായിക്കാൻ അനുമതിയുള്ള ആപ്പുകളുമായി മാത്രമേ ഈ Android പതിപ്പ് മൊബൈൽ ഡാറ്റ പങ്കിടൂ.</string>
-    <string name="data_usage_sync_section">സമന്വയം</string>
     <string name="data_usage_history_section">ആപ്പ് ഡാറ്റ ചരിത്രം</string>
     <string name="data_usage_history_chart">കഴിഞ്ഞ 30 ദിവസം</string>
     <string name="data_usage_history_chart_description">കഴിഞ്ഞ 30 ദിവസത്തെ ദിവസേനയുള്ള ആപ്പ് ഡാറ്റ: ആകെ %1$s, മൊബൈലിൽ %2$s.</string>
-    <string name="data_usage_history_note">ദിവസം ഒരിക്കൽ ഈ ഉപകരണത്തിൽ മാത്രം സംരക്ഷിക്കുന്നു, ഒരിക്കലും സമന്വയിപ്പിക്കില്ല; Android സ്വന്തം ചരിത്രം കളഞ്ഞശേഷവും മാസങ്ങളുടെ കണക്ക് ലഭ്യമാകാൻ. Caesuravo ആദ്യം സംരക്ഷിക്കുന്നതിന് മുമ്പുള്ള ദിവസങ്ങൾ Android അപ്പോഴും സൂക്ഷിച്ചിരുന്നതിൽ നിന്ന് തുടങ്ങുന്നു.</string>
-    <plurals name="data_usage_sync_today">
-        <item quantity="one">ഇന്ന്: %1$d സമന്വയം · %2$s Wi-Fi · %3$s മൊബൈൽ</item>
-        <item quantity="other">ഇന്ന്: %1$d സമന്വയങ്ങൾ · %2$s Wi-Fi · %3$s മൊബൈൽ</item>
-    </plurals>
-    <string name="data_usage_sync_month">കഴിഞ്ഞ 30 ദിവസം: %1$s, അതിൽ %2$s മൊബൈലിൽ</string>
-    <string name="data_usage_sync_chart_title">സമന്വയ ഡാറ്റ, കഴിഞ്ഞ 14 ദിവസം</string>
-    <string name="data_usage_sync_chart_description">കഴിഞ്ഞ 14 ദിവസത്തെ ദിവസേനയുള്ള സമന്വയ ഡാറ്റ: ആകെ %1$s, മൊബൈലിൽ %2$s.</string>
-    <string name="data_usage_sync_recent">സമീപകാല സമന്വയങ്ങൾ</string>
-    <string name="data_usage_sync_empty">ഇതുവരെ സമന്വയങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല. ഈ പതിപ്പ് മുതൽ Caesuravo ഓരോ സമന്വയവും കണക്കാക്കുന്നു.</string>
-    <string name="data_usage_kind_full">പൂർണ്ണ സമന്വയം</string>
-    <string name="data_usage_kind_background">പശ്ചാത്തല സമന്വയം</string>
+    <string name="data_usage_history_note">മാസക്കണക്ക് നിലനിർത്താൻ ദിവസത്തിൽ ഒരിക്കൽ ഈ ഉപകരണത്തിൽ മാത്രം സംരക്ഷിക്കുന്നു; Android സ്വന്തം ഡാറ്റ മായ്ച്ചാലും ഇത് ലഭിക്കും. പഴയ ദിവസങ്ങൾക്ക് Android-ൽ ശേഷിച്ചിരുന്ന വിവരങ്ങളാണ് ഉപയോഗിക്കുന്നത്.</string>
     <string name="data_usage_kind_launch_check">തുറക്കുമ്പോഴുള്ള പരിശോധന</string>
     <string name="data_usage_kind_history">ഉപകരണ ചരിത്രം</string>
     <string name="data_usage_network_other">മറ്റ് നെറ്റ്‌വർക്ക്</string>
     <string name="data_usage_network_none">നെറ്റ്‌വർക്കില്ല</string>
-    <string name="data_usage_sync_row">%1$s · %2$s · ↑ %3$s ↓ %4$s</string>
-    <string name="about_feature_summary">പുസ്തകങ്ങൾ കണ്ടെത്തൽ, കുറിപ്പുകൾ, ഭാഷാ ഉപകരണങ്ങൾ, വായനാ വിശകലനം, വിജറ്റുകൾ, ഓഫ്‌ലൈൻ ശേഖരം രേഖപ്പെടുത്തൽ, ബാക്കപ്പ്, എൻക്രിപ്റ്റ് ചെയ്ത GitHub സമന്വയം എന്നിവയുള്ള സ്വകാര്യ EPUB, PDF റീഡർ.</string>
+    <string name="about_feature_summary">പുസ്തകങ്ങൾ കണ്ടെത്തൽ, കുറിപ്പുകൾ, ഭാഷാ ഉപകരണങ്ങൾ, വായനാ വിശകലനം, ഓഫ്‌ലൈൻ ശേഖരത്തിന്റെ കണക്ക്, പ്രാദേശിക ബാക്കപ്പുകൾ എന്നിവയുള്ള സ്വകാര്യ EPUB, PDF റീഡർ.</string>
     <string name="about_documentation">ഉപയോക്തൃ സഹായി വായിക്കുക</string>
     <string name="settings_eink_palette_title">ഇ-ഇങ്ക് വർണ്ണക്രമം</string>
     <string name="settings_eink_palette_subtitle">“നിറം” Material 3 നിറങ്ങൾ ഉപയോഗിക്കുന്നു, ഓണാണെങ്കിൽ വാൾപേപ്പർ നിറങ്ങളും. ഇ-ഇങ്ക് പുതുക്കൽ രീതി തുടർന്നും പ്രവർത്തിക്കും.</string>

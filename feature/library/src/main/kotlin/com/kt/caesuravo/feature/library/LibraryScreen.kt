@@ -52,7 +52,6 @@ import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.LocalLibrary
@@ -190,11 +189,7 @@ fun LibraryRoute(
     val physicalTimer by viewModel.physicalReadingTimer.session.collectAsStateWithLifecycle()
     val importSummary by viewModel.importSummary.collectAsStateWithLifecycle()
     val importProgress by viewModel.importProgress.collectAsStateWithLifecycle()
-    val syncProgress by viewModel.syncProgress.collectAsStateWithLifecycle()
-    val cloudBookDownloadProgress by viewModel.cloudBookDownloadProgress.collectAsStateWithLifecycle()
     val readNextQueue by viewModel.readNextQueue.collectAsStateWithLifecycle()
-    val deletionNotice by viewModel.permanentDeletionNotice.collectAsStateWithLifecycle()
-    val remoteBookDeletions by viewModel.remoteBookDeletions.collectAsStateWithLifecycle()
     val yearlyBooksGoal by viewModel.yearlyBooksGoal.collectAsStateWithLifecycle()
     val finishedFraction by viewModel.finishedFraction.collectAsStateWithLifecycle()
 
@@ -208,18 +203,10 @@ fun LibraryRoute(
         yearlyBooksGoal = yearlyBooksGoal,
         finishedFraction = finishedFraction,
         readNextQueue = readNextQueue,
-        deletionNotice = deletionNotice,
-        onDeletionNoticeShown = viewModel::consumePermanentDeletionNotice,
-        remoteBookDeletions = remoteBookDeletions,
-        onRemoteBookDeletionsShown = viewModel::consumeRemoteBookDeletions,
         importSummary = importSummary,
         importProgress = importProgress,
-        syncProgress = syncProgress,
-        cloudBookDownloadProgress = cloudBookDownloadProgress,
         onImportSummaryShown = viewModel::onImportSummaryShown,
         onImportProgressDismissed = viewModel::onImportProgressDismissed,
-        onSyncProgressDismissed = viewModel::onSyncProgressDismissed,
-        onCloudBookDownloadProgressDismissed = viewModel::onCloudBookDownloadProgressDismissed,
         onImportFiles = viewModel::importFiles,
         onImportFolder = viewModel::importFolder,
         onFreeBooksClick = onFreeBooksClick,
@@ -229,8 +216,6 @@ fun LibraryRoute(
         onSeriesFolderClick = onSeriesFolderClick,
         onMarkFinished = { bookId -> viewModel.markFinished(bookId, announce = false) },
         onSetReadNext = viewModel::setReadNext,
-        onDownloadCloudBook = viewModel::downloadCloudBook,
-        onSyncNow = viewModel::syncNow,
         onSettingsClick = onSettingsClick,
         showSettingsAction = showSettingsAction,
         selectedBookId = selectedBookId,
@@ -277,18 +262,10 @@ private fun LibraryScreen(
     yearlyBooksGoal: Int,
     finishedFraction: Float = DefaultFinishedFraction,
     readNextQueue: List<Book>,
-    deletionNotice: PermanentDeletionNotice?,
-    onDeletionNoticeShown: (PermanentDeletionNotice) -> Unit,
-    remoteBookDeletions: List<String>,
-    onRemoteBookDeletionsShown: (List<String>) -> Unit,
     importSummary: ImportSummary?,
     importProgress: ImportProgressState?,
-    syncProgress: GitHubSyncProgressState?,
-    cloudBookDownloadProgress: CloudBookDownloadProgressState?,
     onImportSummaryShown: () -> Unit,
     onImportProgressDismissed: () -> Unit,
-    onSyncProgressDismissed: () -> Unit,
-    onCloudBookDownloadProgressDismissed: () -> Unit,
     onImportFiles: (android.content.ContentResolver, List<Uri>) -> Unit,
     onImportFolder: (android.content.ContentResolver, Uri) -> Unit,
     onFreeBooksClick: () -> Unit,
@@ -298,8 +275,6 @@ private fun LibraryScreen(
     onSeriesFolderClick: (String) -> Unit,
     onMarkFinished: (Long) -> Unit,
     onSetReadNext: (Long, Boolean) -> Unit,
-    onDownloadCloudBook: suspend (Book) -> CloudBookDownloadResult,
-    onSyncNow: suspend (Boolean, GitHubSyncMode) -> GitHubSyncNowResult,
     onSettingsClick: () -> Unit,
     showSettingsAction: Boolean,
     selectedBookId: Long?,
@@ -321,8 +296,6 @@ private fun LibraryScreen(
     val physicalShelf: (@Composable () -> Unit)? = null
     val searchFocusRequester = remember { FocusRequester() }
     val snackbarHostState = remember { SnackbarHostState() }
-    PermanentDeletionNoticeEffect(deletionNotice, snackbarHostState, onDeletionNoticeShown)
-    RemoteBookDeletionNoticeEffect(remoteBookDeletions, snackbarHostState, onRemoteBookDeletionsShown)
     val coroutineScope = rememberCoroutineScope()
     val recordedPhysicalSessionMessage = recordedPhysicalSession?.let { session ->
         stringResource(
@@ -364,38 +337,18 @@ private fun LibraryScreen(
     var showStatsShareDialog by remember { mutableStateOf(false) }
     var selectedTool by remember { mutableStateOf<LibraryTool?>(null) }
     val markedFinishedMessage = stringResource(R.string.library_marked_finished)
-    val cloudDownloadStartedMessage = stringResource(R.string.library_book_cloud_download_started)
-    val cloudDownloadCompleteMessage = stringResource(R.string.library_book_cloud_download_complete)
-    val cloudSyncDisabledMessage = stringResource(R.string.library_book_cloud_sync_disabled)
-    val cloudSyncConfigMissingMessage = stringResource(R.string.library_book_cloud_sync_config_missing)
-    val cloudAssetMissingMessage = stringResource(R.string.library_book_cloud_asset_missing)
-    val cloudDownloadFailedMessage = stringResource(R.string.library_book_cloud_download_failed)
     val missingFileMessage = stringResource(R.string.library_book_file_missing)
-    val uploadPendingMessage = stringResource(R.string.library_book_upload_pending)
-    val activeDownloadBookId = cloudBookDownloadProgress?.takeIf { it.isRunning }?.bookId
     // Read Next only shows on the unfiltered library.
     val readNextShelfShown = false
     val activeReadNextQueue = readNextQueue.takeIf { readNextShelfShown }.orEmpty()
     val showReadNextSuggestions = readNextShelfShown && readNextQueue.isEmpty()
     fun handleBookClick(book: Book, transitionSource: BookOpenTransitionSource) {
-        if (activeDownloadBookId != null) return
         when (book.fileAvailability) {
             BookFileAvailability.LOCAL -> onBookClick(book.id, transitionSource)
-            BookFileAvailability.CLOUD_ONLY -> coroutineScope.launch {
-                snackbarHostState.showSnackbar(cloudDownloadStartedMessage)
-                when (onDownloadCloudBook(book)) {
-                    CloudBookDownloadResult.DOWNLOADED -> {
-                        snackbarHostState.showSnackbar(cloudDownloadCompleteMessage)
-                        onBookClick(book.id, transitionSource)
-                    }
-                    CloudBookDownloadResult.SYNC_DISABLED -> snackbarHostState.showSnackbar(cloudSyncDisabledMessage)
-                    CloudBookDownloadResult.CONFIG_INCOMPLETE -> snackbarHostState.showSnackbar(cloudSyncConfigMissingMessage)
-                    CloudBookDownloadResult.ASSET_MISSING -> snackbarHostState.showSnackbar(cloudAssetMissingMessage)
-                    CloudBookDownloadResult.FAILED -> snackbarHostState.showSnackbar(cloudDownloadFailedMessage)
-                }
-            }
-            BookFileAvailability.MISSING -> coroutineScope.launch { snackbarHostState.showSnackbar(missingFileMessage) }
-            BookFileAvailability.UPLOAD_PENDING -> coroutineScope.launch { snackbarHostState.showSnackbar(uploadPendingMessage) }
+            BookFileAvailability.CLOUD_ONLY,
+            BookFileAvailability.MISSING,
+            BookFileAvailability.UPLOAD_PENDING,
+            -> coroutineScope.launch { snackbarHostState.showSnackbar(missingFileMessage) }
         }
     }
 
@@ -435,16 +388,6 @@ private fun LibraryScreen(
                     controls = uiState.controls,
                     searchText = searchText,
                     searchFocusRequester = searchFocusRequester,
-                    syncAction = {
-                        LibrarySyncAction(
-                            fullSyncRecommended = uiState.fullSyncRecommended,
-                            syncProgress = syncProgress,
-                            onSyncProgressDismissed = onSyncProgressDismissed,
-                            onSyncNow = onSyncNow,
-                            snackbarHostState = snackbarHostState,
-                            embedded = true,
-                        )
-                    },
                     showAddAction = LocalFloatingNavigationInset.current == 0.dp,
                     onImportFiles = { filesPicker.launch(arrayOf("*/*")) },
                     onImportFolder = { folderPicker.launch(null) },
@@ -489,8 +432,6 @@ private fun LibraryScreen(
                         (uiState.controls.query.isNotBlank() || uiState.controls.filter != LibraryFilter.ALL)
                     ) LibraryGroupBy.NONE else uiState.controls.groupBy,
                     contentPadding = innerPadding,
-                    downloadingBookId = activeDownloadBookId,
-                    downloadProgress = cloudBookDownloadProgress?.takeIf { it.isRunning }?.fraction,
                     selectedBookId = selectedBookId,
                     onBookClick = ::handleBookClick,
                     onSeriesFolderClick = onSeriesFolderClick,
@@ -509,8 +450,6 @@ private fun LibraryScreen(
                         (uiState.controls.query.isNotBlank() || uiState.controls.filter != LibraryFilter.ALL)
                     ) LibraryGroupBy.NONE else uiState.controls.groupBy,
                     contentPadding = innerPadding,
-                    downloadingBookId = activeDownloadBookId,
-                    downloadProgress = cloudBookDownloadProgress?.takeIf { it.isRunning }?.fraction,
                     selectedBookId = selectedBookId,
                     onBookClick = ::handleBookClick,
                     onSeriesFolderClick = onSeriesFolderClick,
@@ -545,12 +484,6 @@ private fun LibraryScreen(
         )
     }
 
-    if (cloudBookDownloadProgress != null) {
-        CloudBookDownloadProgressSheet(
-            progress = cloudBookDownloadProgress,
-            onDismissRequest = onCloudBookDownloadProgressDismissed,
-        )
-    }
 
     if (showStatsShareDialog) {
         LibraryStatsShareDialog(books = allBooks, yearlyBooksGoal = yearlyBooksGoal, finishedFraction = finishedFraction, onDismiss = { showStatsShareDialog = false })
@@ -580,7 +513,6 @@ private fun LibraryTopBar(
     /** What the search box shows; held apart from [controls], which lag a frame behind typing. */
     searchText: String,
     searchFocusRequester: FocusRequester,
-    syncAction: @Composable () -> Unit,
     showAddAction: Boolean,
     onImportFiles: () -> Unit,
     onImportFolder: () -> Unit,
@@ -636,7 +568,6 @@ private fun LibraryTopBar(
                         .padding(end = Spacing.sm),
                 )
                 VayanaTopBarActions {
-                    syncAction()
                     if (showAddAction) {
                         Box {
                             VayanaTopBarIconButton(onClick = { addExpanded = true }) {
@@ -887,8 +818,6 @@ private fun LibraryGrid(
     showReadNextSuggestions: Boolean,
     groupBy: LibraryGroupBy,
     contentPadding: PaddingValues,
-    downloadingBookId: Long?,
-    downloadProgress: Float?,
     selectedBookId: Long?,
     onBookClick: (Book, BookOpenTransitionSource) -> Unit,
     onSeriesFolderClick: (String) -> Unit,
@@ -928,8 +857,6 @@ private fun LibraryGrid(
             item(key = "hero:${heroBook.id}", contentType = "hero", span = { GridItemSpan(maxLineSpan) }) {
                 LibraryHeroCard(
                     book = heroBook,
-                    isDownloading = heroBook.id == downloadingBookId,
-                    downloadProgress = if (heroBook.id == downloadingBookId) downloadProgress else null,
                     onClick = { onBookClick(heroBook, BookOpenTransitionSource.HERO_CARD) },
                     onMarkFinished = { onMarkFinished(heroBook) },
                     modifier = Modifier.animateItem(placementSpec = placementSpec),
@@ -942,8 +869,6 @@ private fun LibraryGrid(
                 ReadNextShelf(
                     books = readNextBooks,
                     isSuggestion = readNextQueue.isEmpty(),
-                    downloadingBookId = downloadingBookId,
-                    downloadProgress = downloadProgress,
                     onBookClick = { book -> onBookClick(book, BookOpenTransitionSource.READ_NEXT_COVER) },
                     onRemove = onRemoveFromReadNext,
                     onViewAll = onViewAllReadNext,
@@ -960,8 +885,6 @@ private fun LibraryGrid(
                         BookCoverCell(
                             book = book,
                             selected = book.id == selectedBookId,
-                            isDownloading = book.id == downloadingBookId,
-                            downloadProgress = if (book.id == downloadingBookId) downloadProgress else null,
                             onMarkFinished = { onMarkFinished(book) },
                             onClick = { onBookClick(book, BookOpenTransitionSource.COVER) },
                         )
@@ -976,8 +899,6 @@ private fun LibraryGrid(
                 BookCoverCell(
                     book = book,
                     selected = book.id == selectedBookId,
-                    isDownloading = book.id == downloadingBookId,
-                    downloadProgress = if (book.id == downloadingBookId) downloadProgress else null,
                     onMarkFinished = { onMarkFinished(book) },
                     modifier = Modifier.animateItem(placementSpec = placementSpec),
                     onClick = { onBookClick(book, BookOpenTransitionSource.COVER) },
@@ -998,8 +919,6 @@ private fun LibraryGrid(
                     BookCoverCell(
                         book = book,
                         selected = book.id == selectedBookId,
-                        isDownloading = book.id == downloadingBookId,
-                        downloadProgress = if (book.id == downloadingBookId) downloadProgress else null,
                         onMarkFinished = { onMarkFinished(book) },
                         modifier = Modifier.animateItem(placementSpec = placementSpec),
                         onClick = { onBookClick(book, BookOpenTransitionSource.COVER) },
@@ -1020,8 +939,6 @@ private fun LibraryList(
     showReadNextSuggestions: Boolean,
     groupBy: LibraryGroupBy,
     contentPadding: PaddingValues,
-    downloadingBookId: Long?,
-    downloadProgress: Float?,
     selectedBookId: Long?,
     onBookClick: (Book, BookOpenTransitionSource) -> Unit,
     onSeriesFolderClick: (String) -> Unit,
@@ -1059,8 +976,6 @@ private fun LibraryList(
             item(key = "hero:${heroBook.id}") {
                 LibraryHeroCard(
                     book = heroBook,
-                    isDownloading = heroBook.id == downloadingBookId,
-                    downloadProgress = if (heroBook.id == downloadingBookId) downloadProgress else null,
                     onClick = { onBookClick(heroBook, BookOpenTransitionSource.HERO_CARD) },
                     onMarkFinished = { onMarkFinished(heroBook) },
                     modifier = Modifier.animateItem(placementSpec = placementSpec),
@@ -1073,8 +988,6 @@ private fun LibraryList(
                 ReadNextShelf(
                     books = readNextBooks,
                     isSuggestion = readNextQueue.isEmpty(),
-                    downloadingBookId = downloadingBookId,
-                    downloadProgress = downloadProgress,
                     onBookClick = { book -> onBookClick(book, BookOpenTransitionSource.READ_NEXT_COVER) },
                     onRemove = onRemoveFromReadNext,
                     onViewAll = onViewAllReadNext,
@@ -1091,8 +1004,6 @@ private fun LibraryList(
                         LibraryListRow(
                             book = book,
                             selected = book.id == selectedBookId,
-                            isDownloading = book.id == downloadingBookId,
-                            downloadProgress = if (book.id == downloadingBookId) downloadProgress else null,
                             onClick = { onBookClick(book, BookOpenTransitionSource.COVER) },
                             onMarkFinished = { onMarkFinished(book) },
                         )
@@ -1107,8 +1018,6 @@ private fun LibraryList(
                 LibraryListRow(
                     book = book,
                     selected = book.id == selectedBookId,
-                    isDownloading = book.id == downloadingBookId,
-                    downloadProgress = if (book.id == downloadingBookId) downloadProgress else null,
                     onClick = { onBookClick(book, BookOpenTransitionSource.COVER) },
                     onMarkFinished = { onMarkFinished(book) },
                     modifier = Modifier.animateItem(placementSpec = placementSpec),
@@ -1129,8 +1038,6 @@ private fun LibraryList(
                     LibraryListRow(
                         book = book,
                         selected = book.id == selectedBookId,
-                        isDownloading = book.id == downloadingBookId,
-                        downloadProgress = if (book.id == downloadingBookId) downloadProgress else null,
                         onClick = { onBookClick(book, BookOpenTransitionSource.COVER) },
                         onMarkFinished = { onMarkFinished(book) },
                         modifier = Modifier.animateItem(placementSpec = placementSpec),
@@ -1165,8 +1072,6 @@ private fun rememberLazyItemPlacementSpec() = vayanaSpring<IntOffset>(
 private fun LibraryListRow(
     book: Book,
     selected: Boolean,
-    isDownloading: Boolean,
-    downloadProgress: Float?,
     onClick: () -> Unit,
     onMarkFinished: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1181,7 +1086,6 @@ private fun LibraryListRow(
             .fillMaxWidth()
             .vayanaPressScale(interactionSource)
             .clickable(
-                enabled = !isDownloading,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
@@ -1240,8 +1144,6 @@ private fun LibraryListRow(
                 }
                 LibraryListRowStatus(
                     book = book,
-                    isDownloading = isDownloading,
-                    downloadProgress = downloadProgress,
                 )
             }
         }
@@ -1249,66 +1151,32 @@ private fun LibraryListRow(
 }
 
 @Composable
-private fun LibraryListRowStatus(book: Book, isDownloading: Boolean, downloadProgress: Float?) {
+private fun LibraryListRowStatus(book: Book) {
     val importedDate = book.createdAt.formatDate()
-
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        when {
-            isDownloading -> {
-                CircularProgressIndicator(
-                    progress = { downloadProgress ?: 0f },
-                    modifier = Modifier.size(Sizes.iconSmall),
-                    strokeWidth = Spacing.xs,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = stringResource(R.string.library_book_cloud_downloading),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            book.fileAvailability == BookFileAvailability.CLOUD_ONLY -> {
-                Icon(
-                    imageVector = Icons.Outlined.CloudDownload,
-                    contentDescription = null,
-                    modifier = Modifier.size(Sizes.iconSmall),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    text = stringResource(R.string.library_cloud_book_badge),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            book.shownReadingPercent > 0f -> {
-                VayanaLinearProgressIndicator(
-                    progress = { book.shownReadingPercent },
-                    modifier = Modifier.weight(1f),
-                    strokeCap = StrokeCap.Round,
-                )
-                Text(
-                    text = stringResource(R.string.library_progress_value, (book.readingPercent * 100).toInt()),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-            }
-            else -> {
-                Text(
-                    text = stringResource(R.string.library_imported_on, importedDate),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        if (book.shownReadingPercent > 0f) {
+            VayanaLinearProgressIndicator(
+                progress = { book.shownReadingPercent },
+                modifier = Modifier.weight(1f),
+                strokeCap = StrokeCap.Round,
+            )
+            Text(
+                text = stringResource(R.string.library_progress_value, (book.readingPercent * 100).toInt()),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.library_imported_on, importedDate),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.outline,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -1317,8 +1185,6 @@ private fun LibraryListRowStatus(book: Book, isDownloading: Boolean, downloadPro
 @Composable
 private fun LibraryHeroCard(
     book: Book,
-    isDownloading: Boolean,
-    downloadProgress: Float?,
     onClick: () -> Unit,
     onMarkFinished: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1330,7 +1196,6 @@ private fun LibraryHeroCard(
             .fillMaxWidth()
             .vayanaPressScale(interactionSource)
             .clickable(
-                enabled = !isDownloading,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
@@ -1363,43 +1228,21 @@ private fun LibraryHeroCard(
             ) {
                 Surface(
                     shape = RoundedCornerShape(Radii.full),
-                    color = if (book.fileAvailability == BookFileAvailability.CLOUD_ONLY) {
-                        MaterialTheme.colorScheme.tertiaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.primaryContainer
-                    },
-                    contentColor = if (book.fileAvailability == BookFileAvailability.CLOUD_ONLY) {
-                        MaterialTheme.colorScheme.onTertiaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    },
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                     ) {
-                        if (isDownloading) {
-                            CircularProgressIndicator(
-                                progress = { downloadProgress ?: 0f },
-                                modifier = Modifier.size(Sizes.iconSmall),
-                                strokeWidth = Spacing.xs,
-                            )
-                        } else {
-                            Icon(
-                                imageVector = if (book.fileAvailability == BookFileAvailability.CLOUD_ONLY) Icons.Outlined.CloudDownload else Icons.Outlined.AutoStories,
-                                contentDescription = null,
-                                modifier = Modifier.size(Sizes.iconSmall),
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Outlined.AutoStories,
+                            contentDescription = null,
+                            modifier = Modifier.size(Sizes.iconSmall),
+                        )
                         Text(
-                            text = if (isDownloading) {
-                                stringResource(R.string.library_book_cloud_downloading)
-                            } else if (book.fileAvailability == BookFileAvailability.CLOUD_ONLY) {
-                                stringResource(R.string.library_cloud_book_badge)
-                            } else {
-                                stringResource(R.string.library_continue_reading)
-                            },
+                            text = stringResource(R.string.library_continue_reading),
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }
@@ -1493,8 +1336,6 @@ private fun List<Book>.sortedBySeriesNumber(): List<Book> = sortedWith(
 private fun BookCoverCell(
     book: Book,
     selected: Boolean,
-    isDownloading: Boolean,
-    downloadProgress: Float?,
     onMarkFinished: () -> Unit,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -1528,7 +1369,6 @@ private fun BookCoverCell(
             .padding(if (selected) Spacing.sm else 0.dp)
             .vayanaPressScale(interactionSource, pressedScale = 0.975f)
             .clickable(
-                enabled = !isDownloading,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
@@ -1556,55 +1396,13 @@ private fun BookCoverCell(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = Spacing.xs),
         )
-        if (isDownloading) {
-            VayanaLinearProgressIndicator(
-                progress = { downloadProgress ?: 0f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = Spacing.xs),
-                strokeCap = StrokeCap.Round,
-            )
-        } else if (book.shownReadingPercent > 0f) {
+        if (book.shownReadingPercent > 0f) {
             VayanaLinearProgressIndicator(
                 progress = { book.shownReadingPercent },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = Spacing.xs),
             )
-        }
-        if (book.fileAvailability == BookFileAvailability.CLOUD_ONLY) {
-            Row(
-                modifier = Modifier.padding(top = Spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-            ) {
-                if (isDownloading) {
-                    CircularProgressIndicator(
-                        progress = { downloadProgress ?: 0f },
-                        modifier = Modifier.size(Sizes.iconSmall),
-                        strokeWidth = Spacing.xs,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.CloudDownload,
-                        contentDescription = null,
-                        modifier = Modifier.size(Sizes.iconSmall),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Text(
-                    text = if (isDownloading) {
-                        stringResource(R.string.library_book_cloud_downloading)
-                    } else {
-                        stringResource(R.string.library_cloud_book_badge)
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
     }
 }

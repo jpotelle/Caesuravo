@@ -30,7 +30,7 @@ class ReadingFeaturesTest {
     private lateinit var books: BookRepositoryImpl
     @BeforeTest fun setup() {
         db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java).addCallback(EpubPassageIndexCallback).allowMainThreadQueries().build()
-        books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(), db.vocabularyCardDao(), db.pendingCloudDeletionDao())
+        books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(), db.vocabularyCardDao())
     }
     @AfterTest fun close() { db.close() }
 
@@ -70,7 +70,7 @@ class ReadingFeaturesTest {
     @Test fun todayAggregateKeepsStartTimeBoundaryAndReflectsRecordedAndDeletedSessions() = runBlocking {
         val book = books.insertOfflineBook("Paper", null, BookFormat.PHYSICAL, null, null)
         val sessions = com.kt.caesuravo.core.database.repository.ReadingSessionRepositoryImpl(
-            db, db.readingSessionDao(), db.bookDao(), db.bookAliasDao(), db.tombstoneDao())
+            db, db.readingSessionDao(), db.bookDao(), db.tombstoneDao())
         assertEquals(0L, sessions.observeSecondsSince(1000).first())
         sessions.record(book.id, 999, 5000, 200)
         sessions.record(book.id, 1000, 5000, 90)
@@ -294,18 +294,9 @@ class ReadingFeaturesTest {
         assertEquals("Question?", reviews.session(100).annotations.single().reviewQuestion)
         reviews.grade(note.syncId, com.kt.caesuravo.core.database.repository.ReviewGrade.GOOD, 100)
         assertEquals(0, reviews.observeDueCount(100).first())
-        val annotations = com.kt.caesuravo.core.database.repository.AnnotationRepositoryImpl(db, dao, db.bookDao(), db.bookAliasDao(), db.tombstoneDao())
+        val annotations = com.kt.caesuravo.core.database.repository.AnnotationRepositoryImpl(db, dao, db.tombstoneDao())
         annotations.update(annotations.getById(id)!!.copy(reviewQuestion = "Edited question?"))
         assertEquals(1, reviews.observeDueCount(100).first())
-        reviews.grade(note.syncId, com.kt.caesuravo.core.database.repository.ReviewGrade.GOOD, 100)
-        val current = annotations.getById(id)!!
-        annotations.mergeCloudAnnotation(com.kt.caesuravo.core.database.repository.AnnotationRecord(
-            syncId=current.syncId, bookSyncId=book.syncId, type=current.type, colorKey=current.colorKey,
-            locator=current.locator, chapterTitle=current.chapterTitle, chapterHref=current.chapterHref,
-            selectedText=current.selectedText, readerNote=current.readerNote, createdAt=current.createdAt,
-            updatedAt=current.updatedAt + 1, isDeleted=false, reviewQuestion="Question from another device?"))
-        assertEquals(1, reviews.observeDueCount(100).first())
-        assertEquals("Question from another device?", reviews.session(100).annotations.single().reviewQuestion)
     }
 
     @Test fun passageLinksRoundTripStableUnicodeIdsAndRejectOtherUris() {

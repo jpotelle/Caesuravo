@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.core.DataMigration
 import com.kt.caesuravo.core.designsystem.theme.DarkVariant
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.MotionSetting
@@ -27,10 +28,12 @@ import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 
-private val Context.vayanaSettingsDataStore by preferencesDataStore(name = "vayana_settings")
+private val Context.vayanaSettingsDataStore by preferencesDataStore(
+    name = "vayana_settings",
+    produceMigrations = { listOf(RemoveObsoleteGitHubSyncSettingsMigration) },
+)
 private val ReaderImportedFontsKey = stringPreferencesKey("reader.imported_fonts")
 private val ReaderCustomFontIdKey = stringPreferencesKey("reader.custom_font_id")
-private val LaunchReadingProgressCheckMarkerKey = stringPreferencesKey("sync.launch_reading_progress_check_marker")
 private val OnboardingCompletedKey = booleanPreferencesKey("onboarding.completed")
 private val RecentSearchesKey = stringPreferencesKey("search.recent")
 private val RecentGutenbergSearchesKey = stringPreferencesKey("gutenberg.recent_searches")
@@ -52,9 +55,6 @@ class DataStoreSettingsRepository @Inject constructor(
     override val snapshot: Flow<SettingsSnapshot> = dataStore.data
         .map { preferences -> preferences.toSnapshot() }
         .distinctUntilChanged()
-
-    override val launchReadingProgressCheckMarker: Flow<LaunchReadingProgressCheckMarker?> =
-        dataStore.data.map { preferences -> preferences.readLaunchReadingProgressCheckMarker() }
 
     override fun <T : Any> observe(setting: Setting<T>): Flow<T> =
         dataStore.data.map { preferences -> preferences.read(setting) }.distinctUntilChanged()
@@ -88,12 +88,6 @@ class DataStoreSettingsRepository @Inject constructor(
             } else {
                 preferences[ReaderCustomFontIdKey] = fontId
             }
-        }
-    }
-
-    override suspend fun updateLaunchReadingProgressCheckMarker(marker: LaunchReadingProgressCheckMarker) {
-        dataStore.edit { preferences ->
-            preferences[LaunchReadingProgressCheckMarkerKey] = marker.serialize()
         }
     }
 
@@ -176,11 +170,45 @@ class DataStoreSettingsRepository @Inject constructor(
     }
 
     override suspend fun importFromMap(values: Map<String, String>) {
-        dataStore.edit { preferences ->
-            SettingsRegistry.persisted.forEach { setting ->
-                values[setting.key]?.let { encoded -> preferences.writeFromString(setting, encoded) }
-            }
+        dataStore.edit { preferences -> preferences.importSettings(values) }
+    }
+}
+
+internal object RemoveObsoleteGitHubSyncSettingsMigration : DataMigration<Preferences> {
+    private val obsoleteKeyNames = setOf(
+        "sync.github_enabled",
+        "sync.background_full_sync",
+        "sync.github_owner",
+        "sync.github_repository",
+        "sync.github_branch",
+        "sync.github_token",
+        "sync.github_passphrase",
+        "sync.reading_auto_sync_pages",
+        "sync.launch_reading_progress_check_marker",
+    )
+
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        currentData.asMap().keys.any { it.name in obsoleteKeyNames }
+
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().apply {
+            remove(booleanPreferencesKey("sync.github_enabled"))
+            remove(booleanPreferencesKey("sync.background_full_sync"))
+            remove(stringPreferencesKey("sync.github_owner"))
+            remove(stringPreferencesKey("sync.github_repository"))
+            remove(stringPreferencesKey("sync.github_branch"))
+            remove(stringPreferencesKey("sync.github_token"))
+            remove(stringPreferencesKey("sync.github_passphrase"))
+            remove(intPreferencesKey("sync.reading_auto_sync_pages"))
+            remove(stringPreferencesKey("sync.launch_reading_progress_check_marker"))
         }
+
+    override suspend fun cleanUp() = Unit
+}
+
+internal fun MutablePreferences.importSettings(values: Map<String, String>) {
+    SettingsRegistry.persisted.forEach { setting ->
+        values[setting.key]?.let { encoded -> writeFromString(setting, encoded) }
     }
 }
 
@@ -250,14 +278,6 @@ internal fun Preferences.toSnapshot(): SettingsSnapshot {
         finishedPercent = read(SettingsRegistry.FinishedPercent),
         landscapeTwoColumnLayout = read(SettingsRegistry.LandscapeTwoColumnLayout),
         deviceName = read(SettingsRegistry.DeviceName),
-        githubSyncEnabled = read(SettingsRegistry.GithubSyncEnabled),
-        backgroundFullSync = read(SettingsRegistry.BackgroundFullSync),
-        githubOwner = read(SettingsRegistry.GithubOwner),
-        githubRepository = read(SettingsRegistry.GithubRepository),
-        githubBranch = read(SettingsRegistry.GithubBranch),
-        githubToken = read(SettingsRegistry.GithubToken),
-        githubSyncPassphrase = read(SettingsRegistry.GithubSyncPassphrase),
-        readingAutoSyncEveryPages = read(SettingsRegistry.ReadingAutoSyncEveryPages),
         dynamicColor = read(SettingsRegistry.DynamicColor),
         dateFormatStyle = read(SettingsRegistry.DateFormat),
         startScreen = read(SettingsRegistry.StartScreen),
@@ -363,34 +383,6 @@ private fun List<ImportedFont>.serializeImportedFonts(): String {
     }
     return array.toString()
 }
-
-private fun Preferences.readLaunchReadingProgressCheckMarker(): LaunchReadingProgressCheckMarker? {
-    val encoded = this[LaunchReadingProgressCheckMarkerKey].orEmpty()
-    if (encoded.isBlank()) return null
-    return runCatching {
-        val json = JSONObject(encoded)
-        val bookId = json.optLong("bookId", 0L).takeIf { it > 0L } ?: return@runCatching null
-        val syncTarget = json.optString("syncTarget").takeIf { it.isNotBlank() } ?: return@runCatching null
-        val remoteSnapshotSha = json.optString("remoteSnapshotSha").takeIf { it.isNotBlank() } ?: return@runCatching null
-        val checkedAt = json.optLong("checkedAt", 0L).takeIf { it > 0L } ?: return@runCatching null
-        LaunchReadingProgressCheckMarker(
-            bookId = bookId,
-            syncTarget = syncTarget,
-            remoteSnapshotSha = remoteSnapshotSha,
-            checkedAt = checkedAt,
-            outcome = json.optString("outcome"),
-        )
-    }.getOrNull()
-}
-
-private fun LaunchReadingProgressCheckMarker.serialize(): String =
-    JSONObject()
-        .put("bookId", bookId)
-        .put("syncTarget", syncTarget)
-        .put("remoteSnapshotSha", remoteSnapshotSha)
-        .put("checkedAt", checkedAt)
-        .put("outcome", outcome)
-        .toString()
 
 private fun Preferences.readRecentSearches(): List<String> =
     this[RecentSearchesKey]?.split('\n')?.filter { it.isNotBlank() }.orEmpty()

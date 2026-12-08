@@ -13,12 +13,10 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,7 +36,7 @@ import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.resources.R
 
-/** First step of deleting a book: move it to Recently deleted (restorable), or delete it permanently everywhere. */
+/** First step of deleting a book: move it to Recently deleted (restorable), or delete it permanently. */
 @Composable
 internal fun DeleteBookChoiceDialog(
     bookTitle: String,
@@ -63,8 +61,8 @@ internal fun DeleteBookChoiceDialog(
         )
         DeleteChoiceCard(
             icon = Icons.Outlined.DeleteForever,
-            title = stringResource(R.string.library_delete_everywhere),
-            detail = stringResource(R.string.library_delete_everywhere_detail),
+            title = stringResource(R.string.library_delete_permanently),
+            detail = stringResource(R.string.library_delete_permanently_detail),
             destructive = true,
             onClick = onDeletePermanently,
         )
@@ -75,7 +73,7 @@ internal fun DeleteBookChoiceDialog(
 }
 
 /**
- * Confirms a permanent, everywhere deletion and spells out what goes. [highlightCount] is left out when unknown.
+ * Confirms a permanent local deletion and spells out what goes. [highlightCount] is left out when unknown.
  * The delete button stays disabled until the user acknowledges it can't be undone.
  */
 @Composable
@@ -90,9 +88,9 @@ internal fun PermanentDeleteConfirmDialog(
     ConfirmActionDialog(
         onDismissRequest = onDismissRequest,
         icon = Icons.Outlined.DeleteForever,
-        title = stringResource(R.string.library_delete_everywhere_title),
-        body = stringResource(R.string.library_delete_everywhere_intro, book.title),
-        confirmLabel = stringResource(R.string.library_delete_everywhere_confirm),
+        title = stringResource(R.string.library_delete_permanently_title),
+        body = stringResource(R.string.library_delete_permanently_intro, book.title),
+        confirmLabel = stringResource(R.string.library_delete_permanently_confirm),
         dismissLabel = stringResource(R.string.settings_reset_all_cancel),
         onConfirm = onConfirm,
         destructive = true,
@@ -100,30 +98,22 @@ internal fun PermanentDeleteConfirmDialog(
         scrollable = true,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            DeletionItem(stringResource(R.string.library_delete_everywhere_files))
-            if (book.hasCloudCopy()) DeletionItem(stringResource(R.string.library_delete_everywhere_cloud))
+            DeletionItem(stringResource(R.string.library_delete_permanently_files))
             highlightCount?.takeIf { it > 0 }?.let { count ->
-                DeletionItem(stringResource(R.string.library_delete_everywhere_notes, count))
+                DeletionItem(stringResource(R.string.library_delete_permanently_notes, count))
             }
             if (book.totalReadingSeconds > 0L) {
                 DeletionItem(
-                    stringResource(R.string.library_delete_everywhere_reading, formatReadingDuration(book.totalReadingSeconds, context)),
+                    stringResource(R.string.library_delete_permanently_reading, formatReadingDuration(book.totalReadingSeconds, context)),
                 )
             }
-            DeletionItem(stringResource(R.string.library_delete_everywhere_shelves))
+            DeletionItem(stringResource(R.string.library_delete_permanently_shelves))
         }
         Text(
-            text = stringResource(R.string.library_delete_everywhere_kept),
+            text = stringResource(R.string.library_delete_permanently_kept),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (book.hasCloudCopy()) {
-            Text(
-                text = stringResource(R.string.library_delete_everywhere_history),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -133,49 +123,10 @@ internal fun PermanentDeleteConfirmDialog(
         ) {
             Checkbox(checked = acknowledged, onCheckedChange = null)
             Text(
-                text = stringResource(R.string.library_delete_everywhere_acknowledge),
+                text = stringResource(R.string.library_delete_permanently_acknowledge),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-    }
-}
-
-/** Shows a pending [PermanentDeletionNotice] once, then consumes it. */
-@Composable
-internal fun PermanentDeletionNoticeEffect(
-    notice: PermanentDeletionNotice?,
-    snackbarHostState: SnackbarHostState,
-    onShown: (PermanentDeletionNotice) -> Unit,
-) {
-    val message = notice?.let {
-        stringResource(
-            if (it.cloudCopyPending) R.string.library_deleted_everywhere_cloud_pending else R.string.library_deleted_everywhere,
-            it.title,
-        )
-    }
-    LaunchedEffect(notice) {
-        if (notice == null || message == null) return@LaunchedEffect
-        onShown(notice)
-        snackbarHostState.showSnackbar(message)
-    }
-}
-
-/** Tells the user once that sync removed books deleted on another device. */
-@Composable
-internal fun RemoteBookDeletionNoticeEffect(
-    titles: List<String>,
-    snackbarHostState: SnackbarHostState,
-    onShown: (List<String>) -> Unit,
-) {
-    val message = when (titles.size) {
-        0 -> null
-        1 -> stringResource(R.string.library_deleted_on_other_device_one, titles.single())
-        else -> stringResource(R.string.library_deleted_on_other_device_many, titles.size)
-    }
-    LaunchedEffect(titles) {
-        if (message == null) return@LaunchedEffect
-        onShown(titles)
-        snackbarHostState.showSnackbar(message)
     }
 }
 
@@ -223,5 +174,3 @@ private fun DeletionItem(text: String) {
         Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
-
-private fun Book.hasCloudCopy(): Boolean = !fileAssetId.isNullOrBlank() || !coverAssetId.isNullOrBlank()

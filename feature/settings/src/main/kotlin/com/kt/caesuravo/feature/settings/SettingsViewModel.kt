@@ -1,9 +1,5 @@
 package com.kt.caesuravo.feature.settings
 
-import com.kt.caesuravo.core.sync.setup.GitHubConnectionTestOutcome
-import com.kt.caesuravo.core.sync.setup.GitHubConnectionTester
-import com.kt.caesuravo.core.sync.setup.GitHubSyncSettingsTransfer
-import com.kt.caesuravo.core.sync.setup.GitHubSyncSettingsTransferOutcome
 import com.kt.caesuravo.core.resources.uiText
 import com.kt.caesuravo.core.resources.LocalizedException
 import com.kt.caesuravo.core.resources.UiText
@@ -44,7 +40,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.UUID
-import com.kt.caesuravo.core.database.dao.PendingCloudDeletionDao
 
 sealed interface BackupUiState {
     data object Idle : BackupUiState
@@ -61,24 +56,6 @@ data class BackupFolderFilesState(
     val files: List<BackupFolderFile> = emptyList(),
     val error: UiText? = null,
 )
-
-sealed interface GitHubSyncSettingsTransferState {
-    data object Idle : GitHubSyncSettingsTransferState
-    data object Working : GitHubSyncSettingsTransferState
-    data object ExportComplete : GitHubSyncSettingsTransferState
-    data object ImportComplete : GitHubSyncSettingsTransferState
-    data object MissingPassphrase : GitHubSyncSettingsTransferState
-    data class Failed(val message: UiText) : GitHubSyncSettingsTransferState
-}
-
-sealed interface GitHubConnectionTestState {
-    data object Idle : GitHubConnectionTestState
-    data object Working : GitHubConnectionTestState
-    data object Connected : GitHubConnectionTestState
-    data object ReadyForInitialSync : GitHubConnectionTestState
-    data object MissingConfig : GitHubConnectionTestState
-    data class Failed(val message: UiText) : GitHubConnectionTestState
-}
 
 sealed interface RestorePreviewState {
     data object Idle : RestorePreviewState
@@ -100,10 +77,7 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val backupManager: BackupManager,
     private val automaticBackupSettings: AutomaticBackupSettings,
-    private val gitHubSyncSettingsTransfer: GitHubSyncSettingsTransfer,
-    private val gitHubConnectionTester: GitHubConnectionTester,
     private val storageRoots: StorageRoots,
-    pendingCloudDeletionDao: PendingCloudDeletionDao,
 ) : ViewModel() {
     val settings: StateFlow<SettingsSnapshot> = settingsRepository.snapshot
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsSnapshot())
@@ -152,16 +126,6 @@ class SettingsViewModel @Inject constructor(
 
     private val _readerFontImportState = MutableStateFlow<ReaderFontImportState>(ReaderFontImportState.Idle)
     val readerFontImportState: StateFlow<ReaderFontImportState> = _readerFontImportState
-
-    private val _githubSyncSettingsTransferState = MutableStateFlow<GitHubSyncSettingsTransferState>(GitHubSyncSettingsTransferState.Idle)
-    val githubSyncSettingsTransferState: StateFlow<GitHubSyncSettingsTransferState> = _githubSyncSettingsTransferState
-
-    private val _githubConnectionTestState = MutableStateFlow<GitHubConnectionTestState>(GitHubConnectionTestState.Idle)
-    val githubConnectionTestState: StateFlow<GitHubConnectionTestState> = _githubConnectionTestState
-
-    /** Cloud files of permanently deleted books that sync hasn't removed yet. */
-    val pendingCloudDeletions: StateFlow<Int> = pendingCloudDeletionDao.observeCount()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     fun <T : Any> update(setting: Setting<T>, value: T) {
         viewModelScope.launch {
@@ -242,48 +206,6 @@ class SettingsViewModel @Inject constructor(
 
     fun dismissBackupState() {
         _backupState.value = BackupUiState.Idle
-    }
-
-    fun exportGitHubSyncSettings(destination: Uri) {
-        viewModelScope.launch {
-            _githubSyncSettingsTransferState.value = GitHubSyncSettingsTransferState.Working
-            _githubSyncSettingsTransferState.value = when (val outcome = gitHubSyncSettingsTransfer.exportTo(destination)) {
-                GitHubSyncSettingsTransferOutcome.Success -> GitHubSyncSettingsTransferState.ExportComplete
-                GitHubSyncSettingsTransferOutcome.MissingPassphrase -> GitHubSyncSettingsTransferState.MissingPassphrase
-                is GitHubSyncSettingsTransferOutcome.Failed -> GitHubSyncSettingsTransferState.Failed(outcome.message)
-            }
-        }
-    }
-
-    fun importGitHubSyncSettings(source: Uri) {
-        viewModelScope.launch {
-            _githubSyncSettingsTransferState.value = GitHubSyncSettingsTransferState.Working
-            _githubSyncSettingsTransferState.value = when (val outcome = gitHubSyncSettingsTransfer.importFrom(source)) {
-                GitHubSyncSettingsTransferOutcome.Success -> GitHubSyncSettingsTransferState.ImportComplete
-                GitHubSyncSettingsTransferOutcome.MissingPassphrase -> GitHubSyncSettingsTransferState.MissingPassphrase
-                is GitHubSyncSettingsTransferOutcome.Failed -> GitHubSyncSettingsTransferState.Failed(outcome.message)
-            }
-        }
-    }
-
-    fun dismissGitHubSyncSettingsTransferState() {
-        _githubSyncSettingsTransferState.value = GitHubSyncSettingsTransferState.Idle
-    }
-
-    fun testGitHubConnection() {
-        viewModelScope.launch {
-            _githubConnectionTestState.value = GitHubConnectionTestState.Working
-            _githubConnectionTestState.value = when (val outcome = gitHubConnectionTester.test()) {
-                GitHubConnectionTestOutcome.Connected -> GitHubConnectionTestState.Connected
-                GitHubConnectionTestOutcome.ReadyForInitialSync -> GitHubConnectionTestState.ReadyForInitialSync
-                GitHubConnectionTestOutcome.MissingConfig -> GitHubConnectionTestState.MissingConfig
-                is GitHubConnectionTestOutcome.Failed -> GitHubConnectionTestState.Failed(outcome.message)
-            }
-        }
-    }
-
-    fun dismissGitHubConnectionTestState() {
-        _githubConnectionTestState.value = GitHubConnectionTestState.Idle
     }
 
     fun inspectRestoreFile(uri: Uri) {

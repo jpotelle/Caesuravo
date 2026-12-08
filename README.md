@@ -20,8 +20,6 @@
     <a href="docs/USER_GUIDE.md">User guide</a>
     ·
     <a href="docs/FEATURES.md">Feature documentation</a>
-    ·
-    <a href="docs/GITHUB_SYNC_SETUP.md">GitHub sync setup</a>
   </p>
 
   <p>
@@ -42,9 +40,9 @@
 
 ## Why Caesuravo?
 
-Most reading apps stop at displaying a book. Caesuravo treats reading as a connected practice: organize what you want to read, stay immersed in the text, keep meaningful passages, learn unfamiliar words, revisit what mattered, and carry your progress safely between devices.
+Most reading apps stop at displaying a book. Caesuravo treats reading as a connected practice: organize what you want to read, stay immersed in the text, keep meaningful passages, learn unfamiliar words, revisit what mattered, and preserve your progress in local backups.
 
-Caesuravo does this without requiring a Caesuravo account or putting ads in the reading experience. Your library is local by default. Optional online features—such as [Goodreads enrichment](docs/USER_GUIDE.md#book-details-and-reading-status) and [self-managed GitHub sync](docs/USER_GUIDE.md#github-sync)—remain under your control.
+Caesuravo does this without requiring a Caesuravo account or putting ads in the reading experience. Your library is local by default. Optional online features—such as [Goodreads enrichment](docs/USER_GUIDE.md#book-details-and-reading-status)—remain under your control.
 
 ## What's new in 0.95
 
@@ -56,8 +54,6 @@ Version 0.95 adds a **Reading Desk** for your current books, goals, activity and
 
 - **[A real E‑Ink mode](docs/USER_GUIDE.md#e-ink-and-accessibility):** no animation, hardware page keys, paged app screens, timed clean refreshes and a monochrome or colour palette made for E‑Ink panels.
 - **[Reading that becomes learning](docs/USER_GUIDE.md#dictionary-translation-and-vocabulary):** double-tap a word for offline definitions from dictionaries chosen by the book's language, with its meaning in your language too; keep the words you meant to look up, review them with spaced repetition and export them to Anki.
-- **[Sync on your own terms](docs/USER_GUIDE.md#github-sync):** no Caesuravo account. Positions, sessions, notes, books and covers sync through a GitHub repository you own, with books and covers encrypted by your passphrase.
-
 - **[Statistics that tell you something](docs/USER_GUIDE.md#statistics-and-goals):** how this week, month or year compares with the last, when you read, which books took your time, how much you listened, and on which device.
 - **[Read aloud that follows the text](docs/USER_GUIDE.md#read-aloud):** sentence-by-sentence speech with the spoken words marked, natural pauses, per-book pronunciations, and listening that keeps counting with the screen off.
 - **[Free books built in](docs/USER_GUIDE.md#adding-books):** download from Project Gutenberg or your OPDS catalogs (Calibre, Calibre-Web, Standard Ebooks), and enrich books with Goodreads details and quotes.
@@ -123,21 +119,6 @@ E‑Ink is a first-class display profile rather than a colour filter:
 - Listening keeps playing, and counts as reading time, with the screen off.
 - Use a sleep timer, audio-focus handling, headset/Bluetooth controls, lock-screen controls and notification actions.
 
-### [Sync without a proprietary service](docs/USER_GUIDE.md#github-sync)
-
-Use a GitHub repository you control to synchronize:
-
-- Reading position, sessions and reading dates
-- Books, covers and library metadata
-- Highlights, notes, shelves and Read Next
-- Vocabulary, looked-up words and portable settings
-- Home Library books and their reading data
-- Deletions and restores across devices
-
-Book and cover assets are encrypted with AES-GCM using your passphrase before upload. Lightweight progress sync can run while reading, and conflict messages identify the newer position with its sync time and device name. The sync setup itself can be exported as an encrypted transfer file for another device. Only changed data is uploaded, so a sync with nothing new takes about a second, and **Settings → Help & About → Data usage** shows what each sync sent and received. Full syncs can also run in the background every few hours on Wi-Fi and retry by themselves once the phone is back online. **Settings → Sync** shows the repository's size, warns as it nears 1 GB, and can clear its history.
-
-Follow the [step-by-step GitHub sync setup guide](docs/GITHUB_SYNC_SETUP.md) to create a private repository, configure a least-privilege token, connect the first device, and add more devices safely.
-
 ## Features
 
 | Area | Highlights |
@@ -155,12 +136,12 @@ Follow the [step-by-step GitHub sync setup guide](docs/GITHUB_SYNC_SETUP.md) to 
 | [**Dictionary and translation**](docs/USER_GUIDE.md#dictionary-translation-and-vocabulary) | Several offline dictionaries (WordNet, GCIDE, Olam English→Malayalam, FreeDict's 300+ bilingual dictionaries, StarDict import) chosen by the book's language, with meanings in your language; phrase search, Wiktionary/Wikipedia fallback, translation, saved vocabulary, Learn words with meanings, chapter words, spaced review, known-word tracking and Anki/Markdown export |
 | [**Read aloud**](docs/USER_GUIDE.md#read-aloud) | Sentence-following Android TTS with chapter advance, selection start, natural pauses, per-book pronunciations, sleep timer, voice/speed/pitch controls, audio focus, headset/Bluetooth and notification controls; listening counts as reading time, even with the screen off |
 | [**Search**](docs/USER_GUIDE.md#search) | Full-text search across book text, metadata, highlights, notes and chapter names; exact phrases in quotes, results scoped by book or shelf, prefix matching and recent searches |
-| [**Statistics**](docs/USER_GUIDE.md#statistics-and-goals) | Week, month, year and all-time views compared with the previous period, bar or line charts, when you read (time of day, weekday, session length), most-read books, reading time per synced device, listened-versus-read time, streaks, daily/yearly goals, finished books, date-based activity, book-level reading history and storage used on the device |
+| [**Statistics**](docs/USER_GUIDE.md#statistics-and-goals) | Week, month, year and all-time views compared with the previous period, bar or line charts, when you read (time of day, weekday, session length), most-read books, reading time per device, listened-versus-read time, streaks, daily/yearly goals, finished books, date-based activity, book-level reading history and storage used on the device |
 
 | [**App shortcuts**](docs/USER_GUIDE.md#app-shortcuts) | Long-press shortcuts to Free books and Search, plus a dynamic shortcut to the book you were reading |
 | [**Backup**](docs/USER_GUIDE.md#backup-and-restore) | Manual portable ZIP backup/restore and automatic backups to a selected folder with daily, weekly or 30-day schedules and retention controls |
-| [**Diagnostics**](docs/USER_GUIDE.md#diagnostics-and-support) | Local crash and sync history, environment details, sensitive-data sanitization, copy/share actions and a one-tap developer support path |
-| [**Privacy and data**](docs/USER_GUIDE.md#privacy-and-online-services) | A Privacy & data screen showing where your data lives, what leaves the device and the device's security status; Data usage with app Wi-Fi/mobile traffic and what each sync sent |
+| [**Diagnostics**](docs/USER_GUIDE.md#diagnostics-and-support) | Local crash and app issue history, environment details, sensitive-data sanitization, copy/share actions and a one-tap developer support path |
+| [**Privacy and data**](docs/USER_GUIDE.md#privacy-and-online-services) | A Privacy & data screen showing where your data lives and what leaves the device; Data usage summarizes app Wi-Fi/mobile traffic |
 | [**Languages**](docs/USER_GUIDE.md#settings-and-languages) | In-app language selection for English, Spanish, Portuguese, Russian, German, French, Italian, Malayalam and Tamil |
 | [**Appearance**](docs/USER_GUIDE.md#settings-and-languages) | Material 3, system/light/dark modes, true black, optional Material You colour, Standard/E‑Ink profiles, motion controls and adaptive phone/tablet navigation |
 
@@ -191,9 +172,8 @@ Release certificate SHA-256
 ## Current scope
 
 - **Readable ebook formats:** [EPUB](docs/USER_GUIDE.md#reading-epub-books) and [PDF](docs/USER_GUIDE.md#reading-pdf-books). Scanned PDFs without a text layer support viewing, zoom and bookmarks, but not text selection. [Physical books](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) can be tracked without a file.
-- **Online access:** Core reading, notes, dictionary and statistics work locally. [Project Gutenberg](docs/USER_GUIDE.md#download-free-books-from-project-gutenberg), [OPDS](docs/USER_GUIDE.md#connect-an-opds-catalog), Goodreads enrichment, cover browsing, translation, Wiktionary/Wikipedia lookups, dictionary downloads and [GitHub sync](docs/USER_GUIDE.md#github-sync) require internet access when used; selected text is sent to an online provider only when you choose that action. See the [privacy and online-services guide](docs/USER_GUIDE.md#privacy-and-online-services).
+- **Online access:** Core reading, notes, dictionary and statistics work locally. [Project Gutenberg](docs/USER_GUIDE.md#download-free-books-from-project-gutenberg), [OPDS](docs/USER_GUIDE.md#connect-an-opds-catalog), Goodreads enrichment, cover browsing, translation, Wiktionary/Wikipedia lookups and dictionary downloads require internet access when used; selected text is sent to an online provider only when you choose that action. See the [privacy and online-services guide](docs/USER_GUIDE.md#privacy-and-online-services).
 - **E‑Ink refresh:** [Portable E‑Ink behavior](docs/USER_GUIDE.md#e-ink-display-profile) is implemented. Vendor-specific refresh modes such as Onyx/Boox SDK modes are not yet integrated.
-- **Cloud history:** Permanently deleted encrypted files may remain in older commits of the GitHub sync repository until **Clear sync history** is used and GitHub cleans up the repository. See [current limitations](docs/USER_GUIDE.md#current-limitations).
 
 ## Build from source
 
@@ -248,7 +228,7 @@ Chromebooks) and `app-universal-release.apk` (all of them, larger).
 app/                    Phone application shell and navigation
 
 
-core/                   Database, settings, files, backup, sync, diagnostics, Home Library integration and design system
+core/                   Database, settings, files, backup, diagnostics, Home Library integration and design system
 feature/                Library, reader, discovery, notes, reminders, search, statistics, settings and onboarding
 reader/engine-api/      Reader engine contract
 reader/engine-web/      Foliate-based EPUB engine and WebView bridge
@@ -269,16 +249,14 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 - [Feature behavior and invariants](docs/FEATURES.md)
 
 - [Changes since v0.93](docs/releases/v0.95.md)
-- [GitHub sync setup](docs/GITHUB_SYNC_SETUP.md)
 - [Architecture and implementation decisions](docs/DECISIONS.md)
 - [Database changelog](docs/DATABASE_CHANGELOG.md)
-- [GitHub sync design](docs/GITHUB_SYNC_IMPLEMENTATION_PLAN.md)
 - [v0.95 release notes](https://github.com/rjwarrier/Vayana/releases/tag/v0.95)
 - [v0.85 release notes](docs/releases/v0.85.md)
 
 ## Feedback
 
-Use [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues) for reproducible bugs and focused feature requests. When reporting reader or sync problems, include the Android version, device model, display profile, and the [diagnostic export](docs/USER_GUIDE.md#diagnostics-and-support) where available—never include a GitHub token or sync passphrase.
+Use [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues) for reproducible bugs and focused feature requests. When reporting reader problems, include the Android version, device model, display profile, and the [diagnostic export](docs/USER_GUIDE.md#diagnostics-and-support) where available.
 
 ## Support
 

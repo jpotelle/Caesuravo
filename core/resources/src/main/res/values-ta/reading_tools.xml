@@ -27,7 +27,7 @@
     <string name="tools_selected">%1$d தேர்ந்தெடுக்கப்பட்டன</string>
     <string name="tools_add_to_shelf">அடுக்கில் சேர்</string>
     <string name="tools_add_tags">குறிச்சொற்களைச் சேர்</string>
-    <string name="tools_download_selected">மேகக்கணி நகல்களைப் பதிவிறக்கு</string>
+    <string name="tools_recognize_selected_pdfs">தேர்ந்தெடுத்த PDF-களை உணர்</string>
     <string name="tools_bulk_result">%1$d முடிந்தன · %2$d தோல்வி · %3$d தவிர்க்கப்பட்டன</string>
     <string name="tools_create_shelf_first">முதலில் அடுக்குகள் பகுதியில் ஒரு அடுக்கை உருவாக்குங்கள்.</string>
     <string name="tools_tags_hint">காற்புள்ளியால் பிரித்த குறிச்சொற்கள்; ஏற்கனவே உள்ளவை வைக்கப்படும்.</string>

@@ -63,20 +63,8 @@
     <string name="onboarding_appearance_body">Стандартный профиль подходит для телефонов и планшетов, профиль e-ink — для контрастных экранов с более спокойной анимацией.</string>
     <string name="onboarding_import_title">Добавьте свои книги</string>
     <string name="onboarding_import_body">Нажмите кнопку «Библиотека», чтобы импортировать файлы EPUB и PDF, добавить бумажную книгу или разложить книги по полкам.</string>
-    <string name="onboarding_sync_title">Синхронизация — когда захотите</string>
     <string name="onboarding_device_title">Назовите это устройство</string>
-    <string name="onboarding_device_body">Синхронизация показывает это имя рядом с каждой позицией чтения, чтобы вы различали свои устройства.</string>
-    <string name="onboarding_sync_setup_body">Библиотека, заметки и прогресс будут совпадать на всех устройствах через ваш личный закрытый репозиторий GitHub. Это можно настроить и позже в настройках.</string>
-    <string name="onboarding_sync_mode_later">Не сейчас</string>
-    <string name="onboarding_sync_mode_fresh">Новая синхронизация</string>
-    <string name="onboarding_sync_mode_import">Другое устройство</string>
-    <string name="onboarding_sync_fresh_hint">Используйте закрытый репозиторий и токен с доступом только к нему. На всех устройствах нужна одна и та же парольная фраза.</string>
-    <string name="onboarding_sync_import_hint">На другом устройстве откройте Настройки › Синхронизация с GitHub › Перенос настроек и экспортируйте файл. Выберите его здесь и введите парольную фразу того устройства.</string>
-    <string name="onboarding_sync_choose_file">Выбрать файл</string>
-    <string name="onboarding_sync_import_action">Импортировать</string>
-    <string name="onboarding_sync_working">Выполняется…</string>
-    <string name="onboarding_sync_imported">Синхронизация настроена. После завершения нажмите «Синхронизировать» в библиотеке, чтобы загрузить книги.</string>
-    <string name="sync_setup_error_wrong_passphrase">Эта парольная фраза не открывает файл. Введите фразу устройства, с которого он экспортирован.</string>
+    <string name="onboarding_device_body">Это имя обозначает сеансы чтения и статистику на данном устройстве.</string>
     <string name="onboarding_done_title">Всё готово</string>
     <string name="onboarding_done_body">Откройте библиотеку, добавьте книгу — и Caesuravo запомнит, где вы остановились, что отметили и какие слова искали.</string>
     <string name="onboarding_display_standard">Стандартный</string>
@@ -156,16 +144,8 @@
     <string name="library_import_status_duplicate">Дубликат пропущен</string>
     <string name="library_import_status_unsupported">Формат не поддерживается</string>
     <string name="library_import_status_failed">Ошибка</string>
-    <string name="library_cloud_book_badge">В облаке</string>
-    <string name="library_book_cloud_download_started">Загрузка из GitHub…</string>
-    <string name="library_book_cloud_download_complete">Загружено.</string>
-    <string name="library_book_cloud_sync_disabled">Сначала включите синхронизацию с GitHub в настройках.</string>
-    <string name="library_book_cloud_sync_config_missing">Завершите настройку синхронизации с GitHub перед загрузкой.</string>
-    <string name="library_book_cloud_asset_missing">У этой облачной книги нет ссылки на файл.</string>
-    <string name="library_book_cloud_download_failed">Ошибка загрузки. Проверьте доступ к GitHub и кодовую фразу синхронизации.</string>
     <string name="library_book_file_missing">Файл этой книги недоступен на этом устройстве.</string>
     <string name="library_book_upload_pending">Эту книгу нужно выгрузить, прежде чем другие устройства смогут её скачать.</string>
-    <string name="library_sync_now_content_description">Синхронизировать сейчас</string>
     <string name="library_more_content_description">Другие действия с библиотекой</string>
     <string name="library_stats_share_action">Поделиться статистикой библиотеки</string>
     <string name="library_stats_share_title">Поделитесь своей библиотекой</string>
@@ -192,24 +172,6 @@
     <string name="library_stats_share_percent_read">Прочитано %1$d%% моей библиотеки</string>
     <string name="library_stats_share_read_legend">Прочитанные книги</string>
     <string name="library_stats_share_footer">Сделано в Caesuravo</string>
-    <string name="library_sync_all">Полная синхронизация</string>
-    <string name="library_sync_reading_progress_only">Только прогресс чтения</string>
-    <string name="library_sync_progress_button">Синхронизировать</string>
-    <string name="library_sync_started">Синхронизация с GitHub…</string>
-    <string name="library_sync_progress_only_complete">Прогресс чтения синхронизирован. Получено %1$d; отправлено %2$d.</string>
-    <string name="library_sync_progress_only_conflicts">Прогресс чтения синхронизирован. Получено %1$d; отправлено %2$d; при %3$d конфликтах сохранён локальный прогресс.</string>
-    <string name="library_sync_progress_only_failed">Не удалось синхронизировать прогресс чтения. %1$s</string>
-    <string name="library_sync_complete">Синхронизация завершена. Выгружено книг: %1$d; прогресс обновлён: %2$d.</string>
-    <string name="library_sync_complete_with_cloud">Синхронизация завершена. Добавлено из облака: %1$d; обновлено: %2$d; выгружено: %3$d; прогресс обновлён: %4$d.</string>
-    <string name="library_sync_partial">Синхронизация завершена с проблемами. Выгружено книг: %1$d; ошибок: %2$d; прогресс обновлён: %3$d.</string>
-    <string name="library_sync_conflicts">Синхронизация завершена. Выгружено книг: %1$d; прогресс обновлён: %2$d; при %3$d конфликтах сохранён локальный прогресс.</string>
-    <string name="library_sync_pull_failed">Не удалось прочитать прогресс из облака, поэтому синхронизация остановлена до выгрузки. %1$s</string>
-    <string name="library_sync_metadata_failed">Выгрузка книг завершена, но синхронизация метаданных не удалась. Выгружено книг: %1$d; ошибок: %2$d. %3$s</string>
-    <string name="library_sync_disabled">Сначала включите синхронизацию с GitHub в настройках.</string>
-    <string name="library_sync_config_missing">Завершите настройку синхронизации с GitHub перед синхронизацией.</string>
-    <string name="reader_sync_dot_syncing">Синхронизация прогресса чтения</string>
-    <string name="reader_sync_dot_synced">Прогресс чтения синхронизирован</string>
-    <string name="reader_sync_dot_failed">Синхронизация прогресса чтения требует внимания</string>
     <string name="diagnostics_title">Диагностика</string>
     <string name="diagnostics_share_title">Отправить диагностический отчёт</string>
     <string name="diagnostics_share_description">Помогите разработчику разобраться в проблеме: данные о приложении, устройстве и сбоях (личные данные скрыты).</string>
@@ -239,7 +201,6 @@
     <string name="diagnostics_empty_title">Всё в порядке</string>
     <string name="diagnostics_empty">Сбоев и проблем синхронизации не зафиксировано. Вы всё равно можете отправить отчёт со сведениями о приложении и устройстве.</string>
     <string name="diagnostics_crash_label">Сбой приложения</string>
-    <string name="diagnostics_sync_log_label">Журнал синхронизации</string>
     <string name="diagnostics_sync_issue_label">Проблема синхронизации</string>
     <string name="diagnostics_source_value">Источник: %1$s</string>
     <string name="diagnostics_show_details">Показать технические подробности</string>
@@ -249,23 +210,6 @@
     <string name="diagnostics_clear_body">Все записанные сбои и проблемы синхронизации будут удалены с этого устройства. Это действие нельзя отменить.</string>
     <string name="diagnostics_clear_confirm">Очистить</string>
     <string name="diagnostics_clear_cancel">Отмена</string>
-    <string name="library_sync_initial_confirm_title">Начать первую синхронизацию с GitHub?</string>
-    <string name="library_sync_initial_confirm_body">Caesuravo не удалось прочитать существующий прогресс в облаке. Если это ваша первая синхронизация с этим репозиторием, продолжите, чтобы выгрузить библиотеку и файлы книг с этого устройства. Продолжение может заменить нечитаемый облачный прогресс текущим состоянием этого устройства.</string>
-    <string name="library_sync_initial_confirm_detail">Ответ GitHub: %1$s</string>
-    <string name="library_sync_initial_confirm_yes">Да, выгрузить</string>
-    <string name="library_sync_initial_confirm_no">Отмена</string>
-    <string name="library_sync_progress_title">Синхронизация с GitHub</string>
-    <string name="library_sync_progress_summary">Облако +%1$d, обновлено %2$d · выгрузки: успешно %3$d, ошибок %4$d · прогресс %5$d · обложки: выгружено %6$d, загружено %7$d</string>
-    <string name="library_sync_progress_prepare">Подготовка</string>
-    <string name="library_sync_progress_read_cloud">Чтение облачной библиотеки</string>
-    <string name="library_sync_progress_add_cloud">Добавление книг из облака</string>
-    <string name="library_sync_progress_upload">Выгрузка книг</string>
-    <string name="library_sync_progress_save">Сохранение снимка</string>
-    <string name="library_sync_progress_complete">Завершено</string>
-    <string name="library_sync_progress_waiting">Ожидание</string>
-    <string name="library_sync_progress_running">Выполняется</string>
-    <string name="library_sync_progress_done">Готово</string>
-    <string name="library_sync_progress_failed">Ошибка</string>
     <string name="library_download_progress_title">Загрузка книги</string>
     <string name="library_download_progress_percent">Выполнено %1$d%%</string>
     <string name="library_settings_content_description">Открыть настройки</string>
@@ -318,7 +262,6 @@
     <string name="library_reading_date_finished_title">Когда вы закончили?</string>
     <string name="library_reading_date_save">Сохранить</string>
     <string name="library_stat_days_so_far">Читаете уже</string>
-    <string name="library_book_cloud_downloading">Загрузка</string>
     <string name="library_edit_metadata">Изменить метаданные</string>
     <string name="library_edit_metadata_title">Изменить метаданные</string>
     <string name="library_edit_metadata_title_label">Название</string>
@@ -453,56 +396,23 @@
     <string name="library_source_unsupported">Заменить книгу можно только файлом EPUB или PDF (без пароля).</string>
     <string name="library_source_failed">Не удалось заменить исходный файл.</string>
     <string name="library_remove_from_device">Удалить с этого устройства</string>
-    <string name="library_remove_from_device_title">Удалить локальный файл?</string>
-    <string name="library_remove_from_device_body">Файл книги будет удалён только с этого устройства. Книга останется в облачной библиотеке, её можно будет скачать снова.</string>
-    <string name="library_remove_from_device_confirm">Удалить локальный файл</string>
-    <string name="library_remove_from_device_done">Удалено с этого устройства.</string>
-    <string name="library_remove_from_device_unavailable">Синхронизируйте книгу с облаком, прежде чем удалять локальный файл.</string>
-    <string name="library_remove_from_device_failed">Не удалось удалить локальный файл.</string>
     <string name="library_delete_book">Удалить книгу</string>
     <string name="library_delete_choice_title">Удалить «%1$s»?</string>
     <string name="library_delete_choice_body">Выберите способ удаления книги.</string>
     <string name="library_delete_move_to_recent">Переместить в «Недавно удалённые»</string>
-    <string name="library_delete_move_to_recent_detail">Книга скроется из библиотеки на всех устройствах. Позже её можно восстановить.</string>
-    <string name="library_delete_everywhere">Удалить навсегда везде</string>
-    <string name="library_delete_everywhere_detail">Удаляет книгу со всех устройств и из облака. Это действие нельзя отменить.</string>
-    <string name="library_delete_everywhere_title">Удалить навсегда?</string>
-    <string name="library_delete_everywhere_intro">«%1$s» будет удалена со всех устройств, синхронизирующих эту библиотеку, включая:</string>
-    <string name="library_delete_everywhere_files">Файл книги и обложки на этом устройстве</string>
-    <string name="library_delete_everywhere_cloud">Облачную копию в вашем репозитории синхронизации GitHub</string>
-    <string name="library_delete_everywhere_notes">Выделения и заметки (%1$d)</string>
-    <string name="library_delete_everywhere_reading">Историю чтения (%1$s), она также исчезнет из статистики</string>
-    <string name="library_delete_everywhere_shelves">Её записи на полках и в «Читать далее»</string>
-    <string name="library_delete_everywhere_kept">Слова из этой книги, сохранённые в словарь, останутся.</string>
-    <string name="library_delete_everywhere_history">Старые зашифрованные копии останутся в истории вашего репозитория GitHub.</string>
-    <string name="library_delete_everywhere_acknowledge">Я понимаю, что это нельзя отменить</string>
-    <string name="library_delete_everywhere_confirm">Удалить везде</string>
-    <string name="library_deleted_everywhere">«%1$s» удалена везде.</string>
-    <string name="library_deleted_everywhere_cloud_pending">«%1$s» удалена. Облачная копия будет удалена при следующей синхронизации.</string>
-    <string name="library_deleted_on_other_device_one">«%1$s» удалена на другом устройстве.</string>
-    <string name="library_deleted_on_other_device_many">На другом устройстве удалено книг: %1$d.</string>
+    <string name="library_delete_move_to_recent_detail">Книга скроется из библиотеки на этом устройстве. Позже её можно восстановить.</string>
+    <string name="library_delete_permanently">Удалить навсегда</string>
+    <string name="library_delete_permanently_detail">Книга и её локальные данные будут удалены навсегда. Это действие нельзя отменить.</string>
+    <string name="library_delete_permanently_title">Удалить навсегда?</string>
+    <string name="library_delete_permanently_intro">«%1$s» будет удалена с этого устройства, включая:</string>
+    <string name="library_delete_permanently_files">Файл книги и обложки на этом устройстве</string>
+    <string name="library_delete_permanently_notes">Выделения и заметки (%1$d)</string>
+    <string name="library_delete_permanently_reading">Историю чтения (%1$s), она также исчезнет из статистики</string>
+    <string name="library_delete_permanently_shelves">Её записи на полках и в «Читать далее»</string>
+    <string name="library_delete_permanently_kept">Слова из этой книги, сохранённые в словарь, останутся.</string>
+    <string name="library_delete_permanently_acknowledge">Я понимаю, что это нельзя отменить</string>
+    <string name="library_delete_permanently_confirm">Удалить навсегда</string>
     <string name="library_delete_confirm">Удалить</string>
-    <string name="library_book_progress_sync_prompt_title">Прогресс чтения изменился</string>
-    <string name="library_book_progress_sync_prompt_body">Синхронизация переместила эту книгу с %1$d%% на %2$d%%. Оставить синхронизированный прогресс или вернуться туда, где вы были?</string>
-    <string name="library_book_progress_sync_prompt_local">Это устройство</string>
-    <string name="library_book_progress_sync_prompt_synced">Синхронизировано</string>
-    <plurals name="sync_status_minutes_ago">
-        <item quantity="one">Синхронизация %1$d минуту назад с устройства %2$s</item>
-        <item quantity="few">Синхронизация %1$d минуты назад с устройства %2$s</item>
-        <item quantity="many">Синхронизация %1$d минут назад с устройства %2$s</item>
-        <item quantity="other">Синхронизация %1$d минуты назад с устройства %2$s</item>
-    </plurals>
-    <plurals name="sync_status_hours_ago">
-        <item quantity="one">Синхронизация %1$d час назад с устройства %2$s</item>
-        <item quantity="few">Синхронизация %1$d часа назад с устройства %2$s</item>
-        <item quantity="many">Синхронизация %1$d часов назад с устройства %2$s</item>
-        <item quantity="other">Синхронизация %1$d часа назад с устройства %2$s</item>
-    </plurals>
-    <string name="sync_status_on_date">Синхронизация %1$s с устройства %2$s</string>
-    <string name="sync_status_from_device">Последняя синхронизация с устройства %1$s</string>
-    <string name="sync_status_unknown_device">другое устройство</string>
-    <string name="library_book_progress_sync_prompt_keep">Оставить синхронизированный прогресс</string>
-    <string name="library_book_progress_sync_prompt_revert">Вернуться к %1$d%%</string>
     <string name="library_back_to_library_content_description">Назад в библиотеку</string>
     <string name="library_recently_deleted_title">Недавно удалённые</string>
     <string name="offline_books_title">Книги вне приложения</string>
@@ -785,7 +695,7 @@
     <string name="statistics_storage_category_fonts">Шрифты</string>
     <string name="statistics_storage_category_cache">Кэш</string>
     <string name="statistics_storage_category_other">Прочее</string>
-    <string name="statistics_storage_outside_note">Снимки синхронизации и резервные копии хранятся вне приложения и не учитываются.</string>
+    <string name="statistics_storage_outside_note">Резервные копии вне приложения не учитываются в этих итогах.</string>
     <string name="statistics_average_progress_title">Средний прогресс</string>
     <string name="statistics_average_progress_value">%1$d%%</string>
     <string name="statistics_average_progress_support">По активным книгам этой библиотеки.</string>
@@ -824,9 +734,9 @@
     <string name="statistics_vocabulary_see_all">Все</string>
     <string name="learn_words_title">Учить</string>
     <string name="learn_words_subtitle">Слова, которые вы искали</string>
-    <string name="learn_words_sync_support">Сводка по всем синхронизированным устройствам</string>
+    <string name="learn_words_library_summary">По всем книгам этой библиотеки</string>
     <string name="learn_words_empty_title">Слов пока нет</string>
-    <string name="learn_words_empty_body">Ищите слова в читалке и синхронизируйте, чтобы собрать картину своего обучения.</string>
+    <string name="learn_words_empty_body">Ищите слова в читалке, чтобы собрать картину своего обучения.</string>
     <string name="learn_words_unique_title">Уникальных слов</string>
     <string name="learn_words_unique_value">%1$d</string>
     <string name="learn_words_total_title">Всего поисков</string>
@@ -953,7 +863,6 @@
     <string name="help_section_notes_title">Заметки</string>
     <string name="help_section_statistics_title">Статистика</string>
     <string name="help_section_search_title">Поиск</string>
-    <string name="help_section_sync_title">Резервное копирование и синхронизация</string>
     <string name="help_section_trash_title">Недавно удалённые</string>
     <string name="help_section_settings_title">Настройки</string>
 
@@ -968,7 +877,7 @@
     <string name="settings_help_about_card_subtitle">Справка, диагностика, версия, исходный код и возможность поделиться.</string>
     <string name="settings_about_section_title">О приложении</string>
     <string name="settings_open_help_title">Справка</string>
-    <string name="settings_open_help_subtitle">Возможности, советы по чтению, основы синхронизации и восстановления.</string>
+    <string name="settings_open_help_subtitle">Возможности, советы по чтению и восстановление резервных копий.</string>
     <string name="settings_open_diagnostics_title">Диагностика</string>
     <string name="settings_open_diagnostics_subtitle">Журналы сбоев и синхронизации, записанные на этом устройстве.</string>
     <string name="settings_reset_one_content_description">Сбросить настройку</string>
@@ -980,7 +889,7 @@
     <string name="settings_backup_subtitle">Сохраните или восстановите книги, заметки и настройки одним ZIP-файлом.</string>
     <string name="settings_backup_manual_title">Ручное копирование</string>
     <string name="settings_device_name_title">Имя устройства</string>
-    <string name="settings_device_name_subtitle">Отображается в истории синхронизации и конфликтах, чтобы различать ваши устройства.</string>
+    <string name="settings_device_name_subtitle">Отображается в сеансах чтения и статистике, чтобы обозначить это устройство.</string>
     <string name="settings_backup_create">Создать копию</string>
     <string name="settings_backup_restore">Восстановить</string>
     <string name="settings_backup_creating">Создание копии… Не закрывайте Caesuravo.</string>
@@ -1031,8 +940,6 @@
     <string name="settings_group_reader_page_subtitle">Цвета страницы, поля, верхний и нижний колонтитулы</string>
     <string name="settings_group_reader_controls">Управление читалкой</string>
     <string name="settings_group_reader_controls_subtitle">Перелистывание, выделение и экран без отключения</string>
-    <string name="settings_group_sync">Синхронизация</string>
-    <string name="settings_group_sync_subtitle">Синхронизация с GitHub, имя устройства и шифрование</string>
     <string name="settings_group_backup">Резервное копирование</string>
     <string name="settings_group_backup_subtitle">Сохраните или восстановите всё одним файлом</string>
     <string name="settings_group_goals">Цели чтения</string>
@@ -1047,49 +954,6 @@
     <string name="settings_default_cover_source_goodreads">Goodreads</string>
     <string name="settings_landscape_two_column_title">Две колонки в альбомной ориентации</string>
     <string name="settings_landscape_two_column_subtitle">На широком экране в альбомной ориентации список библиотеки показывается рядом с описанием книги, а читалка — рядом с заметками</string>
-    <string name="settings_github_sync_enabled_title">Синхронизация с GitHub</string>
-    <string name="settings_github_sync_enabled_subtitle">Синхронизируйте книги, заметки и прогресс чтения через свой репозиторий GitHub.</string>
-    <string name="settings_github_owner_title">Владелец на GitHub</string>
-    <string name="settings_github_owner_subtitle">Пользователь или организация — владелец репозитория синхронизации.</string>
-    <string name="settings_github_repository_title">Репозиторий GitHub</string>
-    <string name="settings_github_repository_subtitle">Репозиторий, где Caesuravo хранит снимки и зашифрованные файлы книг.</string>
-    <string name="settings_github_branch_title">Ветка GitHub</string>
-    <string name="settings_github_branch_subtitle">Ветка для коммитов синхронизации.</string>
-    <string name="settings_github_token_title">Токен GitHub</string>
-    <string name="settings_github_token_subtitle">Персональный токен доступа хранится только на этом устройстве.</string>
-    <string name="settings_github_passphrase_title">Кодовая фраза синхронизации</string>
-    <string name="settings_github_passphrase_subtitle">Шифрует синхронизируемые файлы книг и экспортированные настройки GitHub. Используйте одну и ту же фразу на всех устройствах.</string>
-    <string name="settings_github_health_title">Состояние синхронизации</string>
-    <string name="settings_github_health_off">Синхронизация с GitHub выключена.</string>
-    <string name="settings_github_health_ready">Готово к синхронизации библиотеки.</string>
-    <string name="settings_github_health_needs_setup">Завершите недостающую настройку перед синхронизацией.</string>
-    <string name="settings_github_health_repository">Репозиторий</string>
-    <string name="settings_github_health_token">Токен</string>
-    <string name="settings_github_health_passphrase">Кодовая фраза</string>
-    <string name="settings_github_health_last_check">Последняя проверка</string>
-    <string name="settings_github_health_pending_deletions">Облачные файлы, ожидающие удаления</string>
-    <string name="settings_github_health_present">Есть</string>
-    <string name="settings_github_health_missing">Нет</string>
-    <string name="settings_github_health_not_checked">Ещё не проверялось</string>
-    <string name="settings_github_connection_test_title">Проверить подключение к GitHub</string>
-    <string name="settings_github_connection_test_subtitle">Проверяет, есть ли у токена доступ к указанному репозиторию и файлам синхронизации.</string>
-    <string name="settings_github_connection_test_action">Проверить подключение</string>
-    <string name="settings_github_connection_test_working">Проверка доступа к GitHub…</string>
-    <string name="settings_github_connection_test_connected">Подключение к GitHub работает. Существующие метаданные синхронизации читаются.</string>
-    <string name="settings_github_connection_test_ready_initial">Подключение к GitHub работает. Снимка синхронизации ещё нет, первая синхронизация его создаст.</string>
-    <string name="settings_github_connection_test_missing_config">Сначала укажите владельца, репозиторий, ветку и токен GitHub.</string>
-    <string name="settings_github_connection_test_failed">Ошибка подключения к GitHub: %1$s</string>
-    <string name="settings_sync_warning_title">Синхронизация требует внимания</string>
-    <string name="settings_sync_warning_dismiss">Понятно</string>
-    <string name="settings_github_transfer_title">Перенос настроек синхронизации</string>
-    <string name="settings_github_transfer_subtitle">Экспорт или импорт настроек синхронизации GitHub этого устройства, зашифрованных кодовой фразой.</string>
-    <string name="settings_github_transfer_export">Экспорт</string>
-    <string name="settings_github_transfer_import">Импорт</string>
-    <string name="settings_github_transfer_working">Выполняется…</string>
-    <string name="settings_github_transfer_export_complete">Настройки синхронизации GitHub экспортированы.</string>
-    <string name="settings_github_transfer_import_complete">Настройки синхронизации GitHub импортированы.</string>
-    <string name="settings_github_transfer_missing_passphrase">Введите кодовую фразу перед экспортом или импортом.</string>
-    <string name="settings_github_transfer_failed">Не удалось перенести настройки синхронизации GitHub: %1$s</string>
     <string name="settings_theme_mode_title">Тема</string>
     <string name="settings_theme_mode_subtitle">Как приложение переключает светлую и тёмную темы.</string>
     <string name="settings_theme_mode_system">Как на устройстве</string>
@@ -1217,8 +1081,6 @@
     <string name="settings_eink_refresh_pages_subtitle">В профиле e-ink экран мигает каждые N страниц, убирая остаточное изображение. 0 — отключить.</string>
     <string name="settings_finished_percent_title">Считать прочитанной при</string>
     <string name="settings_finished_percent_subtitle">Процент прогресса, при котором книга считается прочитанной в библиотеке и статистике.</string>
-    <string name="settings_reading_auto_sync_pages_title">Синхронизация при чтении</string>
-    <string name="settings_reading_auto_sync_pages_subtitle">Синхронизировать позицию чтения каждые N перелистываний. 0 — отключить.</string>
     <string name="settings_dynamic_color_title">Цвета обоев</string>
     <string name="settings_dynamic_color_subtitle">Брать цвета из обоев на Android 12 и новее. Не используется в профиле e-ink.</string>
     <string name="settings_date_format_title">Формат даты</string>
@@ -1234,7 +1096,7 @@
     <string name="settings_start_screen_notes">Заметки</string>
     <string name="settings_start_screen_statistics">Статистику</string>
     <string name="settings_recently_deleted_retention_title">Очистка «Недавно удалённых»</string>
-    <string name="settings_recently_deleted_retention_subtitle">Удалять книги навсегда на всех синхронизированных устройствах после этого срока в «Недавно удалённых».</string>
+    <string name="settings_recently_deleted_retention_subtitle">Удалять книги с этого устройства навсегда после этого срока в «Недавно удалённых».</string>
     <string name="settings_recently_deleted_retention_forever">Никогда</string>
     <string name="settings_recently_deleted_retention_7">Через 7 дней</string>
     <string name="settings_recently_deleted_retention_30">Через 30 дней</string>
@@ -1401,7 +1263,6 @@
         <item>Откройте «Стиль», чтобы изменить шрифт, размер, интервал и тему. Страница сразу показывает каждое изменение.</item>
         <item>Переходите между главами через оглавление.</item>
         <item>В PDF-книгах есть переход по страницам, масштаб, прогресс, закладки и история чтения.</item>
-        <item>Стрелка «Назад» в инструментах чтения закрывает книгу. С синхронизацией через GitHub позиция может синхронизироваться во время чтения.</item>
     </string-array>
     <string name="help_section_notes_description">Все выделения и заметки из всех книг в одном месте.</string>
     <string-array name="help_section_notes_tips">
@@ -1423,13 +1284,6 @@
         <item>Возьмите фразу в кавычки для точного совпадения или ограничьте результаты одной книгой или полкой.</item>
         <item>Нажмите на результат, чтобы открыть его точно в месте совпадения.</item>
         <item>Ищите внутри книги, чтобы перейти к другим упоминаниям фразы.</item>
-    </string-array>
-    <string name="help_section_sync_description">Храните резервные копии библиотеки, заметок и прогресса и синхронизируйте их между устройствами.</string>
-    <string-array name="help_section_sync_tips">
-        <item>Подключите репозиторий GitHub, чтобы данные синхронизировались автоматически.</item>
-        <item>Создавайте резервную копию вручную в любое время в настройках.</item>
-        <item>Восстановите резервную копию, чтобы перенести библиотеку на новое устройство.</item>
-        <item>Проверьте подключение, если синхронизация перестала работать. Справка и о приложении → Использование данных показывает, что отправила каждая синхронизация.</item>
     </string-array>
     <string name="help_section_trash_description">Недавно удалённые книги хранятся здесь, прежде чем исчезнуть навсегда.</string>
     <string-array name="help_section_trash_tips">
@@ -1477,7 +1331,6 @@
     <string name="settings_search_keywords_reader_page_turn_animation">перелистывание анимация сдвиг переход свайп</string>
     <string name="settings_search_keywords_eink_refresh_every_pages">eink e-ink обновление мигание остаточное изображение страницы</string>
     <string name="settings_search_keywords_finished_percent">прочитана завершена процент порог готово</string>
-    <string name="settings_search_keywords_reading_auto_sync_every_pages">автосинхронизация чтение перелистывание позиция прогресс</string>
     <string name="settings_search_keywords_dynamic_color">динамический цвет material you обои акцент палитра</string>
     <string name="settings_search_keywords_date_format">дата формат день месяц iso календарь</string>
     <string name="settings_search_keywords_start_screen">открывать начальный экран запуск продолжить последняя книга вкладка</string>
@@ -1490,69 +1343,9 @@
     <string name="settings_search_keywords_reader_edge_swipe_light">свайп край яркость тёплый свет жест</string>
     <string name="settings_search_keywords_default_cover_source">обложка по умолчанию источник goodreads ваша своя книги библиотека импорт</string>
     <string name="settings_search_keywords_landscape_two_column_layout">альбомная две колонки макет широкий экран планшет складной</string>
-    <string name="settings_search_keywords_device_name">устройство имя метка телефон планшет синхронизация история конфликты</string>
-    <string name="settings_search_keywords_github_sync_enabled">github синхронизация облако включить репозиторий книги заметки настройки</string>
-    <string name="settings_search_keywords_github_owner">github владелец пользователь организация аккаунт синхронизация репозиторий</string>
-    <string name="settings_search_keywords_github_repository">github репозиторий repo облако синхронизация книги заметки настройки</string>
-    <string name="settings_search_keywords_github_branch">github ветка main облако синхронизация репозиторий</string>
-    <string name="settings_search_keywords_github_token">github токен персональный доступ pat учётные данные синхронизация</string>
-    <string name="settings_search_keywords_github_sync_passphrase">github синхронизация кодовая фраза пароль шифрование облако файлы книги</string>
+    <string name="settings_search_keywords_device_name">устройство имя метка телефон планшет сеансы чтения статистика</string>
 
-    <!-- Sync and cloud download progress -->
-    <string name="sync_detail_publishing_latest_snapshot">Публикация последнего снимка</string>
-    <string name="sync_detail_cleaning_old_slices">Очистка старых частей снимков</string>
-    <string name="sync_detail_checking_settings">Проверка настроек GitHub</string>
-    <string name="sync_detail_cloud_book_missing">Файл облачной книги отсутствует</string>
-    <string name="sync_detail_sync_off">Синхронизация с GitHub выключена</string>
-    <string name="sync_detail_settings_incomplete">Настройки GitHub не заполнены</string>
-    <string name="sync_detail_settings_invalid">Настройки GitHub некорректны</string>
-    <string name="sync_detail_downloading_book">Загрузка файла книги</string>
-    <string name="sync_detail_decrypting_book">Расшифровка файла книги</string>
-    <string name="sync_detail_saving_book">Сохранение книги на это устройство</string>
-    <string name="sync_detail_checking_cover">Проверка облачной обложки</string>
-    <string name="sync_detail_book_downloaded">Книга загружена</string>
-    <string name="sync_detail_book_download_failed">Не удалось загрузить книгу</string>
-    <string name="sync_detail_reading_cloud">Чтение облачной библиотеки</string>
-    <string name="sync_detail_progress_unreadable">Не удалось прочитать прогресс из облака</string>
-    <string name="sync_detail_progress_missing">Прогресс в облаке не найден</string>
-    <string name="sync_detail_progress_needs_confirmation">Прогресс в облаке требует подтверждения</string>
-    <string name="sync_detail_saving_progress">Сохранение прогресса чтения</string>
-    <string name="sync_detail_progress_save_failed">Не удалось сохранить прогресс чтения</string>
-    <string name="sync_detail_progress_synced">Прогресс чтения синхронизирован</string>
-    <string name="sync_detail_adding_cloud_books">Добавление книг из облака</string>
-    <string name="sync_detail_saving_latest_snapshot">Сохранение последнего снимка</string>
-    <string name="library_sync_newer_build">Последняя синхронизация из более новой версии Caesuravo на %1$s (v%2$s, сборка %3$s). Обновите это приложение, чтобы всё оставалось синхронизированным.</string>
-    <string name="sync_detail_finished">Синхронизация завершена</string>
-    <string name="sync_detail_snapshot_save_failed">Не удалось сохранить снимок</string>
-    <string name="sync_error_concurrent_save">Другое устройство сохранило изменения, пока шла выгрузка. Ваши выгрузки в сохранности — синхронизируйте ещё раз, чтобы завершить.</string>
-    <string name="sync_error_request_failed">Ошибка запроса к GitHub</string>
-    <string name="sync_error_failed">Ошибка синхронизации с GitHub</string>
-    <string name="sync_slice_community_quotes">цитаты Goodreads</string>
-    <string name="sync_slice_annotations">аннотации</string>
-    <string name="sync_slice_shelves">полки</string>
-    <string name="sync_slice_shelf_memberships">книги на полках</string>
-    <string name="sync_slice_reading_sessions">сеансы чтения</string>
-    <string name="sync_slice_vocabulary_cards">карточки слов</string>
-    <string name="sync_slice_word_lookup_counters">счётчики поиска слов</string>
-    <string name="sync_slice_book_aliases">псевдонимы книг</string>
-    <string name="sync_slice_deleted_items">удалённые элементы</string>
-    <string name="sync_slice_library_metadata">метаданные библиотеки</string>
-    <string name="sync_detail_saving_slice">Сохранение части снимка %1$d из %2$d: %3$s</string>
-    <string name="sync_detail_uploading">Выгрузка: %1$s и %2$s</string>
-    <plurals name="sync_detail_book_count">
-        <item quantity="one">%d книга</item>
-        <item quantity="few">%d книги</item>
-        <item quantity="many">%d книг</item>
-        <item quantity="other">%d книги</item>
-    </plurals>
-    <plurals name="sync_detail_cover_count">
-        <item quantity="one">%d обложка</item>
-        <item quantity="few">%d обложки</item>
-        <item quantity="many">%d обложек</item>
-        <item quantity="other">%d обложки</item>
-    </plurals>
-    <string name="sync_detail_uploaded_books">Выгружено локальных книг: %1$d из %2$d</string>
-    <string name="sync_detail_uploaded_covers">Выгружено обложек: %1$d из %2$d</string>
+    <!-- Download progress -->
 
     <!-- Library: Goodreads quotes, untitled imports, cover search -->
     <plurals name="goodreads_quotes_more">
@@ -1610,19 +1403,16 @@
     <string name="dictionary_import_word_language">Язык слов</string>
     <string name="dictionary_import_meaning_language">Язык значений</string>
 
-    <!-- Reader errors and sync status -->
+    <!-- Reader errors -->
     <string name="reader_error_book_not_found">Книга не найдена</string>
-    <string name="reader_error_cloud_only">Эта книга в облачной библиотеке. Скачайте её со страницы книги, чтобы читать здесь.</string>
     <string name="reader_error_file_unavailable">Файл этой книги недоступен на этом устройстве.</string>
     <string name="reader_error_file_missing">Файл этой книги отсутствует на этом устройстве.</string>
     <string name="reader_error_open_failed">Не удалось открыть книгу</string>
     <string name="reader_error_renderer_crashed">Читалка несколько раз перестала работать. Закройте книгу и откройте снова.</string>
     <string name="reader_error_dictionary_install_failed">Не удалось установить словарь</string>
     <string name="reader_error_dictionary_lookup_failed">Не удалось найти слово в словаре</string>
-    <string name="reader_sync_config_incomplete">Синхронизация настроена не полностью</string>
-    <string name="reader_sync_cloud_missing">В облаке пока нет снимка</string>
 
-    <!-- Backup, restore, font import and GitHub settings transfer errors -->
+    <!-- Backup, restore and font import errors -->
     <string name="settings_error_could_not_find_app_database">Не найдена база данных приложения</string>
     <string name="settings_error_backup_archive_contains_too_many_entries">В копии слишком много записей</string>
     <string name="settings_error_backup_database_damaged">База данных копии повреждена</string>
@@ -1657,15 +1447,6 @@
     <string name="settings_error_could_not_use_selected_folder">Не удалось использовать выбранную папку</string>
     <string name="settings_error_could_not_update_backup_schedule">Не удалось обновить расписание копирования</string>
     <string name="settings_error_could_not_import_font">Не удалось импортировать этот шрифт</string>
-    <string name="settings_error_github_sync_settings_export_too_large">Экспорт настроек синхронизации GitHub слишком большой</string>
-    <string name="settings_error_github_sync_settings_import_too_large">Импорт настроек синхронизации GitHub слишком большой</string>
-    <string name="settings_error_not_vayana_github_sync_settings_file">Это не файл настроек синхронизации GitHub от Caesuravo</string>
-    <string name="settings_error_unsupported_github_sync_settings_version">Неподдерживаемая версия настроек синхронизации GitHub</string>
-    <string name="settings_error_github_sync_settings_value_too_large">Значение настроек синхронизации GitHub слишком большое</string>
-    <string name="settings_error_github_sync_settings_file_too_large">Файл настроек синхронизации GitHub слишком большой</string>
-    <string name="settings_error_github_sync_settings_export_failed">Не удалось экспортировать настройки синхронизации GitHub</string>
-    <string name="settings_error_github_sync_settings_import_failed">Не удалось импортировать настройки синхронизации GitHub</string>
-    <string name="settings_error_github_connection_test_failed">Проверка подключения к GitHub не удалась</string>
 
     <!-- Backup restore details -->
     <string name="settings_error_restore_rolled_back">%1$s Прежние данные восстановлены.</string>
@@ -1675,7 +1456,6 @@
     <string name="settings_reader_imported_font_default_name">Импортированный шрифт</string>
 
     <!-- Date patterns (java.time DateTimeFormatter syntax) -->
-    <string name="sync_status_date_time_pattern">dd.MM.yy HH:mm</string>
     <string name="library_stats_share_date_pattern">d MMM yyyy</string>
 
     <!-- Shared formats: quotation marks, percentages, dictionary senses -->
@@ -1746,7 +1526,6 @@
     <string name="gutenberg_hide_editions">Скрыть другие издания</string>
     <string name="gutenberg_recent">Недавняя активность Gutenberg</string>
     <string name="gutenberg_subject_filter">Тема: %1$s</string>
-    <string name="library_full_sync_recommended_content_description">Рекомендуется полная синхронизация: есть неотправленные изменения библиотеки</string>
     <string name="opds_add">Добавить каталог</string>
     <string name="opds_back">Назад</string>
     <string name="opds_cancel">Отмена</string>
@@ -1978,27 +1757,16 @@
     <string name="privacy_book_files">Файлы книг и обложки</string>
     <string name="privacy_book_files_private">Другие приложения не могут их прочитать (Android 11 и новее).</string>
     <string name="privacy_book_files_shared">В Android 10 и старше их могут прочитать приложения с доступом к памяти.</string>
-    <string name="privacy_sync">Синхронизация с GitHub</string>
-    <string name="privacy_sync_off">Выключена. Никакие данные о чтении не покидают телефон для синхронизации.</string>
-    <string name="privacy_sync_on">Включена, с вашим репозиторием %1$s.</string>
-    <string name="privacy_repository">Репозиторий синхронизации</string>
-    <string name="privacy_repository_private">Закрытый. Его можете читать только вы и люди, которых вы добавили на GitHub.</string>
-    <string name="privacy_repository_public">ПУБЛИЧНЫЙ. Любой может прочитать в нём ваши заметки, выделения и историю чтения. Сделайте репозиторий закрытым на GitHub.</string>
-    <string name="privacy_repository_unknown">Сейчас не удалось проверить (нет сети или GitHub не ответил).</string>
     <string name="privacy_stored_section">Хранится на этом телефоне</string>
     <string name="privacy_stored_library">Библиотека, заметки, выделения, прогресс чтения, сессии и слова</string>
     <string name="privacy_stored_library_detail">Закрытая база данных Caesuravo. Открыть её может только Caesuravo; защищена песочницей приложений Android и шифрованием устройства, отдельно не шифруется.</string>
     <string name="privacy_stored_books">Файлы книг, обложки и импортированные шрифты</string>
     <string name="privacy_stored_books_detail">Папка Caesuravo в Android/data. Доступна и с компьютера по USB.</string>
-    <string name="privacy_stored_secrets">Токен GitHub и кодовая фраза синхронизации</string>
-    <string name="privacy_stored_secrets_detail">Закрытые настройки Caesuravo: скрыты на экране и никогда не попадают в резервные копии, экспорт или синхронизацию. Отдельно не шифруются.</string>
     <string name="privacy_stored_logs">Диагностика и записи об использовании данных</string>
     <string name="privacy_stored_logs_detail">Закрытое хранилище Caesuravo. Остаются на этом телефоне, если вы не поделитесь отчётом диагностики.</string>
     <string name="privacy_stored_backups">Резервные копии и экспорт блокнотов</string>
     <string name="privacy_stored_backups_detail">Выбранная вами папка, в виде обычных незашифрованных файлов. Их может прочитать всё, что имеет доступ к этой папке.</string>
     <string name="privacy_leaves_section">Что покидает телефон и куда</string>
-    <string name="privacy_leaves_github">GitHub, если включена синхронизация</string>
-    <string name="privacy_leaves_github_detail">Прогресс чтения, заметки, выделения, сессии, полки и сведения о книгах отправляются в ваш репозиторий в виде читаемых файлов. Файлы книг и обложки сначала шифруются (AES-256-GCM, ключ из вашей кодовой фразы), поэтому GitHub не может их прочитать.</string>
     <string name="privacy_leaves_goodreads">Goodreads</string>
     <string name="privacy_leaves_goodreads_detail">Только когда вы загружаете или импортируете книгу: её название и автор либо открываемые вами страницы.</string>
     <string name="privacy_leaves_wikimedia">Википедия и Викисловарь</string>
@@ -2009,7 +1777,7 @@
         <string name="privacy_never_section">Никогда не собирается</string>
     <string name="privacy_never_detail">Нет аккаунта Caesuravo, рекламы, аналитики или отслеживания. Отчёты о сбоях хранятся на этом телефоне и покидают его, только если вы ими поделитесь.</string>
     <string name="settings_open_data_usage_title">Использование данных</string>
-    <string name="settings_open_data_usage_subtitle">Wi-Fi и мобильный трафик Caesuravo и каждой синхронизации.</string>
+    <string name="settings_open_data_usage_subtitle">Wi-Fi и мобильный трафик Caesuravo.</string>
     <string name="data_usage_title">Использование данных</string>
     <string name="data_usage_app_section">Трафик приложения</string>
     <string name="data_usage_app_note">Всё, что Caesuravo отправляет и получает, по подсчёту Android. Данные за сегодня могут отставать до двух часов.</string>
@@ -2021,30 +1789,15 @@
     <string name="data_usage_total">Всего</string>
     <string name="data_usage_not_available">н/д</string>
     <string name="data_usage_not_available_note">н/д: эта версия Android сообщает мобильный трафик только приложениям с доступом к состоянию телефона.</string>
-    <string name="data_usage_sync_section">Синхронизация</string>
     <string name="data_usage_history_section">История трафика приложения</string>
     <string name="data_usage_history_chart">Последние 30 дней</string>
     <string name="data_usage_history_chart_description">Трафик приложения по дням за последние 30 дней: всего %1$s, из них %2$s через мобильную сеть.</string>
-    <string name="data_usage_history_note">Сохраняется раз в день только на этом устройстве и никогда не синхронизируется, чтобы данные за месяцы оставались доступными после того, как Android удалит свою историю. Дни до первого сохранения в Caesuravo начинаются с того, что ещё хранил Android.</string>
-    <plurals name="data_usage_sync_today">
-        <item quantity="one">Сегодня: %1$d синхронизация · %2$s Wi-Fi · %3$s моб.</item>
-        <item quantity="few">Сегодня: %1$d синхронизации · %2$s Wi-Fi · %3$s моб.</item>
-        <item quantity="many">Сегодня: %1$d синхронизаций · %2$s Wi-Fi · %3$s моб.</item>
-        <item quantity="other">Сегодня: %1$d синхронизации · %2$s Wi-Fi · %3$s моб.</item>
-    </plurals>
-    <string name="data_usage_sync_month">Последние 30 дней: %1$s, из них %2$s через мобильную сеть</string>
-    <string name="data_usage_sync_chart_title">Трафик синхронизации за 14 дней</string>
-    <string name="data_usage_sync_chart_description">Трафик синхронизации по дням за последние 14 дней: всего %1$s, из них %2$s через мобильную сеть.</string>
-    <string name="data_usage_sync_recent">Недавние синхронизации</string>
-    <string name="data_usage_sync_empty">Синхронизаций пока нет. Caesuravo учитывает каждую синхронизацию начиная с этой версии.</string>
-    <string name="data_usage_kind_full">Полная синхронизация</string>
-    <string name="data_usage_kind_background">Фоновая синхронизация</string>
+    <string name="data_usage_history_note">Сохраняется раз в день только на этом устройстве, чтобы месячная история оставалась доступной после удаления данных Android. Для более ранних дней используются данные, которые ещё есть у Android.</string>
     <string name="data_usage_kind_launch_check">Проверка при запуске</string>
     <string name="data_usage_kind_history">История устройств</string>
     <string name="data_usage_network_other">Другая сеть</string>
     <string name="data_usage_network_none">Нет сети</string>
-    <string name="data_usage_sync_row">%1$s · %2$s · ↑ %3$s ↓ %4$s</string>
-    <string name="about_feature_summary">Приватная читалка EPUB и PDF с поиском книг, заметками, языковыми инструментами, статистикой чтения, виджетами, учётом офлайн-коллекции, резервным копированием и зашифрованной синхронизацией через GitHub.</string>
+    <string name="about_feature_summary">Приватная читалка EPUB и PDF с поиском книг, заметками, языковыми инструментами, статистикой чтения, учётом офлайн-коллекции и локальными резервными копиями.</string>
     <string name="about_documentation">Прочитать руководство</string>
     <string name="settings_eink_palette_title">Палитра E-ink</string>
     <string name="settings_eink_palette_subtitle">«Цвет» использует цвета Material 3, включая цвета обоев, если они включены. Режим обновления E-ink остаётся активным.</string>

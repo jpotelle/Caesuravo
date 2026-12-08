@@ -15,7 +15,6 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(project(":core:datastore"))
     implementation(project(":core:filesystem"))
-    implementation(project(":core:sync"))
     implementation(project(":dictionary:api"))
     implementation(project(":dictionary:stardict"))
     implementation(project(":dictionary:online"))

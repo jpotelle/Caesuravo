@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 /**
  * One spine document of an indexed EPUB, its plain text Deflate-compressed ([com.kt.caesuravo.core.database.search.EpubPassageIndex]).
  * The text is kept only to show result excerpts and to remove the chapter's words from the full-text index exactly.
- * A disposable, device-local index: never included in backups or cloud snapshots.
+ * A disposable, device-local index: never included in backups.
  *
  * No foreign key to `books`: a cascade would delete the text the index needs to forget those words. Chapters of a book
  * that is gone or whose file changed are removed by `EpubPassageDao.discardUnavailable`.

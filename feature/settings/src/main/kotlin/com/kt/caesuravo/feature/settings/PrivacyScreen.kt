@@ -184,20 +184,6 @@ private fun StatusCard(state: PrivacyState) {
             stringResource(R.string.privacy_book_files),
             if (state.bookFilesPrivate) Verdict.GOOD to R.string.privacy_book_files_private else Verdict.WARN to R.string.privacy_book_files_shared,
         )
-        val repository = state.syncRepository
-        if (repository == null) {
-            StatusRow(stringResource(R.string.privacy_sync), Verdict.GOOD, stringResource(R.string.privacy_sync_off))
-        } else {
-            StatusRow(stringResource(R.string.privacy_sync), Verdict.GOOD, stringResource(R.string.privacy_sync_on, repository))
-            StatusRow(
-                stringResource(R.string.privacy_repository),
-                when (state.repositoryPrivate) {
-                    true -> Verdict.GOOD to R.string.privacy_repository_private
-                    false -> Verdict.WARN to R.string.privacy_repository_public
-                    null -> Verdict.UNKNOWN to R.string.privacy_repository_unknown
-                },
-            )
-        }
     }
 }
 
@@ -226,7 +212,6 @@ private fun StoredCard(state: PrivacyState, onRemoveRecognizedText: () -> Unit) 
         Fact(R.string.privacy_stored_library, R.string.privacy_stored_library_detail)
         Fact(R.string.privacy_stored_books, R.string.privacy_stored_books_detail)
         RecognizedTextFact(state, onRemoveRecognizedText)
-        Fact(R.string.privacy_stored_secrets, R.string.privacy_stored_secrets_detail)
         Fact(R.string.privacy_stored_logs, R.string.privacy_stored_logs_detail)
         Fact(R.string.privacy_stored_backups, R.string.privacy_stored_backups_detail)
     }
@@ -235,7 +220,6 @@ private fun StoredCard(state: PrivacyState, onRemoveRecognizedText: () -> Unit) 
 @Composable
 private fun LeavesCard() {
     PrivacyCard(Icons.Outlined.CloudUpload, stringResource(R.string.privacy_leaves_section)) {
-        Fact(R.string.privacy_leaves_github, R.string.privacy_leaves_github_detail)
         Fact(R.string.privacy_leaves_goodreads, R.string.privacy_leaves_goodreads_detail)
         Fact(R.string.privacy_leaves_wikimedia, R.string.privacy_leaves_wikimedia_detail)
         Fact(R.string.privacy_leaves_catalogs, R.string.privacy_leaves_catalogs_detail)

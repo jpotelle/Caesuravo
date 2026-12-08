@@ -5,8 +5,6 @@ import android.app.usage.NetworkStatsManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.Process
-import com.kt.caesuravo.core.sync.usage.DayUsage
-import com.kt.caesuravo.core.sync.usage.NetworkSplit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.time.LocalDate
@@ -16,8 +14,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import org.json.JSONObject
 
+internal data class NetworkSplit(val wifiBytes: Long = 0, val mobileBytes: Long = 0) {
+    val totalBytes: Long get() = wifiBytes + mobileBytes
+}
+
+internal data class DayUsage(val date: LocalDate, val split: NetworkSplit)
+
 /**
- * The app's Wi-Fi and mobile bytes per day, kept on this device only (never synced) so Data usage can show months
+ * The app's Wi-Fi and mobile bytes per day, kept on this device so Data usage can show months
  * of history after Android has dropped its own. Each [update] re-reads the last [RefreshDays] days from Android in
  * one query per network, which settles the still-open days and backfills any missed while the app wasn't opened.
  */
@@ -64,7 +68,7 @@ class AppDataUsageHistory internal constructor(
     }
 
     /** Every stored day, oldest first. */
-    fun read(): List<DayUsage> = synchronized(lock) { readLocked().toSortedMap().map { (date, split) -> DayUsage(date, split) } }
+    internal fun read(): List<DayUsage> = synchronized(lock) { readLocked().toSortedMap().map { (date, split) -> DayUsage(date, split) } }
 
     private fun readLocked(): Map<LocalDate, NetworkSplit> {
         if (!file.isFile) return emptyMap()
@@ -101,7 +105,7 @@ internal fun List<DayUsage>.lastDays(count: Int, today: LocalDate): List<DayUsag
 }
 
 /** The app's bytes per local day as Android reports them. */
-class AndroidDays(val days: Map<LocalDate, NetworkSplit>, val mobileReported: Boolean)
+internal class AndroidDays(val days: Map<LocalDate, NetworkSplit>, val mobileReported: Boolean)
 
 /** Null when Android can't say for Wi-Fi; mobile it can't report (Android 8–9) counts as 0. */
 @Suppress("DEPRECATION") // NetworkStatsManager still takes the ConnectivityManager network types.

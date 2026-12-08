@@ -27,7 +27,7 @@
     <string name="tools_selected">%1$d തിരഞ്ഞെടുത്തു</string>
     <string name="tools_add_to_shelf">പുസ്തകത്തട്ടിൽ ചേർക്കുക</string>
     <string name="tools_add_tags">ടാഗുകൾ ചേർക്കുക</string>
-    <string name="tools_download_selected">ക്ലൗഡ് പകർപ്പുകൾ ഡൗൺലോഡ് ചെയ്യുക</string>
+    <string name="tools_recognize_selected_pdfs">തിരഞ്ഞെടുത്ത PDF-കൾ തിരിച്ചറിയുക</string>
     <string name="tools_bulk_result">%1$d പൂർത്തിയായി · %2$d പരാജയപ്പെട്ടു · %3$d ഒഴിവാക്കി</string>
     <string name="tools_create_shelf_first">ആദ്യം പുസ്തകത്തട്ടുകളിൽ ഒരു തട്ട് ഉണ്ടാക്കുക.</string>
     <string name="tools_tags_hint">കോമ ഇട്ട് വേർതിരിച്ച ടാഗുകൾ; നിലവിലുള്ള ടാഗുകൾ നിലനിൽക്കും.</string>

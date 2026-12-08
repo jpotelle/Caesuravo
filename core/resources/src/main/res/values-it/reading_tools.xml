@@ -27,7 +27,7 @@
     <string name="tools_selected">%1$d selezionati</string>
     <string name="tools_add_to_shelf">Aggiungi a scaffale</string>
     <string name="tools_add_tags">Aggiungi tag</string>
-    <string name="tools_download_selected">Scarica le copie dal cloud</string>
+    <string name="tools_recognize_selected_pdfs">Riconosci i PDF selezionati</string>
     <string name="tools_bulk_result">%1$d completati · %2$d non riusciti · %3$d saltati</string>
     <string name="tools_create_shelf_first">Crea prima uno scaffale in Scaffali.</string>
     <string name="tools_tags_hint">Tag separati da virgole; i tag esistenti vengono mantenuti.</string>

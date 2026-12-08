@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -98,8 +97,6 @@ internal fun suggestedReadNext(books: List<Book>, currentBook: Book?): List<Book
 internal fun ReadNextShelf(
     books: List<Book>,
     isSuggestion: Boolean,
-    downloadingBookId: Long?,
-    downloadProgress: Float?,
     onBookClick: (Book) -> Unit,
     onRemove: (Book) -> Unit,
     onViewAll: () -> Unit,
@@ -143,8 +140,6 @@ internal fun ReadNextShelf(
                 ReadNextBookCard(
                     book = book,
                     isSuggestion = isSuggestion,
-                    isDownloading = book.id == downloadingBookId,
-                    downloadProgress = if (book.id == downloadingBookId) downloadProgress else null,
                     onClick = { onBookClick(book) },
                     onRemove = { onRemove(book) },
                     modifier = Modifier.width(Sizes.libraryGridCoverWidthMin * 2),
@@ -158,15 +153,13 @@ internal fun ReadNextShelf(
 private fun ReadNextBookCard(
     book: Book,
     isSuggestion: Boolean,
-    isDownloading: Boolean,
-    downloadProgress: Float?,
     onClick: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     Surface(
         modifier = modifier
-            .clickable(enabled = !isDownloading, onClick = onClick),
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(Radii.medium),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = Elevations.none,
@@ -185,15 +178,6 @@ private fun ReadNextBookCard(
                         .aspectRatio(Sizes.coverAspectRatio)
                         .clip(RoundedCornerShape(Radii.small)),
                 )
-                if (isDownloading) {
-                    CircularProgressIndicator(
-                        progress = { downloadProgress ?: 0f },
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(Sizes.iconLarge),
-                        strokeWidth = Spacing.xs,
-                    )
-                }
             }
             Column(
                 modifier = Modifier.weight(1f),

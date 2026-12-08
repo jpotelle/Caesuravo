@@ -7,110 +7,6 @@ import com.kt.caesuravo.core.database.model.PhysicalBookOwnership
 import com.kt.caesuravo.core.database.model.normalizedBookTagsCsv
 import kotlinx.coroutines.flow.Flow
 
-sealed interface ReadingProgressMergeResult {
-    data object AppliedRemote : ReadingProgressMergeResult
-    data object LocalNewer : ReadingProgressMergeResult
-    data object NoLocalMatch : ReadingProgressMergeResult
-    data object InvalidRemote : ReadingProgressMergeResult
-    data class ConflictLocalKept(
-        val local: ReadingProgressVersion,
-        val remote: ReadingProgressVersion,
-        val reason: ReadingProgressConflictReason,
-    ) : ReadingProgressMergeResult
-}
-
-data class ReadingProgressVersion(
-    val syncId: String,
-    val fileHash: String,
-    val locator: String?,
-    val readingPercent: Float,
-    val lastReadAt: Long?,
-    val updatedAt: Long,
-)
-
-data class RemoteReadingProgressApplied(
-    val bookId: Long,
-    val locator: String,
-    val readingPercent: Float,
-    val version: Long,
-    val syncedDeviceLabel: String? = null,
-    val syncedAt: Long? = null,
-)
-
-enum class ReadingProgressConflictReason {
-    SAME_TIMESTAMP_DIFFERENT_LOCATOR,
-    INCOMPATIBLE_FILE_REVISION,
-}
-
-data class CloudBookRecord(
-    val syncId: String,
-    val title: String,
-    val author: String?,
-    val series: String?,
-    val seriesNumber: String?,
-    val description: String?,
-    val tagsCsv: String?,
-    val format: BookFormat,
-    val fileHash: String,
-    /** The file asset; all null for a book read outside the app ([BookFormat.isOffline]). */
-    val assetId: String?,
-    val assetSha256: String?,
-    val assetSizeBytes: Long?,
-    val assetUploadedAt: Long?,
-    val coverAssetId: String?,
-    val coverAssetSha256: String?,
-    val coverAssetSizeBytes: Long?,
-    val coverAssetUploadedAt: Long?,
-    val lastLocator: String?,
-    val readingPercent: Float,
-    val rating: Float,
-    val wordCount: Int?,
-    val pageEstimate: Int?,
-    val createdAt: Long,
-    val updatedAt: Long,
-    val lastReadAt: Long?,
-    val startedReadingAt: Long?,
-    val finishedReadingAt: Long?,
-    val totalReadingSeconds: Long,
-    val customFontSizePercent: Int?,
-    val customLineHeight: Float?,
-    val customFontFamily: String?,
-    val customSideMarginPercent: Int?,
-    val readNextAddedAt: Long?,
-    val readNextUpdatedAt: Long?,
-    val goodreadsUrl: String?,
-    val goodreadsRating: Float?,
-    val goodreadsRatingsCount: Int?,
-    val originalPublicationYear: Int?,
-    /** Optional physical-book loan metadata; null for older clients and non-physical formats. */
-    val physicalOwnership: PhysicalBookOwnership? = null,
-    val borrowReturnAt: Long? = null,
-    /** Optional source identity; absent in snapshots written before database version 27. */
-    val gutenbergId: Long? = null,
-    /** When the book was last deleted or restored on the device that exported it; null from older app versions. */
-    val deletionUpdatedAt: Long? = null,
-    val readNextPinned: Boolean = false,
-    val readingDisposition: String = "ACTIVE",
-    val dispositionReason: String? = null,
-    val dispositionUpdatedAt: Long? = null,
-    /** Set for a book mirrored from Home Library on some device: Home Library owns its catalog fields. */
-    val homeLibrary: CloudHomeLibraryOrigin? = null,
-)
-
-/** A Home Library book's provenance; [sourceUpdatedAt] versions the catalog fields Home Library owns. */
-data class CloudHomeLibraryOrigin(
-    val syncUuid: String,
-    val sourceUpdatedAt: Long?,
-    val sourceHasCover: Boolean,
-    val sourceMetadata: String?,
-)
-
-enum class CloudBookMergeResult {
-    CREATED,
-    UPDATED,
-    SKIPPED,
-}
-
 interface BookRepository {
     fun observeAll(): Flow<List<Book>>
 
@@ -139,8 +35,6 @@ interface BookRepository {
     /** Ids of books whose text matches every word of [text] (as word prefixes), most recently read first. */
     fun observeSearchIds(text: String, limit: Int, bookId: Long? = null, shelfId: Long? = null): Flow<List<Long>>
 
-    val remoteReadingProgressApplied: Flow<RemoteReadingProgressApplied>
-
     /** Soft-deleted books, newest deletion first - backs the "Recently deleted" restore screen. */
     fun observeDeleted(): Flow<List<Book>>
 
@@ -153,32 +47,6 @@ interface BookRepository {
 
     /** Saves the reading position; the first time [readingPercent] reaches [finishedThreshold], stamps the finish date. */
     suspend fun updateLocator(id: Long, locator: String, readingPercent: Float, finishedThreshold: Float)
-
-    suspend fun applySyncedReadingProgress(
-        syncId: String,
-        fileHash: String,
-        locator: String,
-        readingPercent: Float,
-        lastReadAt: Long?,
-        remoteUpdatedAt: Long,
-        startedReadingAt: Long?,
-        finishedReadingAt: Long?,
-        totalReadingSeconds: Long,
-        syncedDeviceLabel: String? = null,
-        syncedAt: Long? = null,
-    ): ReadingProgressMergeResult
-
-    /** Applies a newer remote Read Next change without letting ordinary reading timestamps override it. */
-    suspend fun applySyncedReadNext(
-        syncId: String,
-        fileHash: String,
-        addedAt: Long?,
-        remoteUpdatedAt: Long,
-        pinned: Boolean = false,
-    ): Boolean
-
-    /** Applies an explicit Desk status independently of reading-position timestamps. */
-    suspend fun applySyncedReadingDisposition(state: CloudReadingDisposition): Boolean
 
     suspend fun addReadingTime(id: Long, addedSeconds: Long)
 
@@ -286,36 +154,20 @@ interface BookRepository {
     suspend fun restore(id: Long)
 
     /**
-     * Deletes a book permanently, everywhere: writes a `book` tombstone (older app versions soft-delete it) and a
-     * [TombstoneEntityType.BOOK_PURGE] one, queues its cloud assets for deletion, detaches its vocabulary words and
+     * Permanently deletes a book, records tombstones, detaches its vocabulary words and
      * removes the row with its highlights, notes, reading sessions and shelf links. Deleting the local files in
      * [PurgedBook.localFilePaths] is the caller's job once this returns. Null when there is no such book.
      */
     suspend fun purgeEverywhere(id: Long): PurgedBook?
 
-    /** Applies a synced [TombstoneEntityType.BOOK_PURGE] for [bookSyncId]; on this device, the same as [purgeEverywhere]. */
-    suspend fun applyPurgeTombstone(bookSyncId: String, deletedAt: Long): PurgedBook?
-
-    /**
-     * Applies a book delete synced from another device: moves the book to Recently deleted unless it was deleted or
-     * restored here after [deletedAt]. Reading doesn't count. Returns the book's title when it was moved, else null.
-     */
-    suspend fun applyBookTombstone(bookSyncId: String, deletedAt: Long): String?
-
     suspend fun markFinished(id: Long)
 
     /**
      * Puts the book back to unread: progress, reading position, started/finished dates, reading time, last-read time
-     * and its reading sessions all go. Highlights, notes, rating and metadata stay. Tombstones keep sync from
-     * restoring what was cleared - the sessions, and any progress recorded before the reset.
+     * and its reading sessions all go. Highlights, notes, rating and metadata stay. Tombstones prevent
+     * late session checkpoints from restoring cleared progress.
      */
     suspend fun resetReadingStats(id: Long)
-
-    /**
-     * Applies a reading-stats reset made on another device at [resetAt]: clears the book's stats and its sessions from
-     * before that moment, unless this device has read the book since. Returns 1 if anything was reset, else 0.
-     */
-    suspend fun applyReadingStatsReset(bookSyncId: String, resetAt: Long): Int
 
     /** Null clears that field back to the global reader setting; non-null overrides it for this book only. */
     suspend fun updateReaderPrefs(id: Long, fontSizePercent: Int?, lineHeight: Float?, fontFamily: String?, sideMarginPercent: Int?)
@@ -329,48 +181,8 @@ interface BookRepository {
     suspend fun updateDisposition(id: Long, disposition: String, reason: String?)
 
 
-    suspend fun attachDownloadedFile(
-        id: Long,
-        filePath: String,
-        fileHash: String,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-    )
-
-    /** Marks a cloud-backed book as file-less on this device. Returns false if no cloud asset is attached. */
-    suspend fun removeLocalFile(id: Long): Boolean
-
-    suspend fun markFileAssetUploaded(
-        id: Long,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-    )
-
-    suspend fun markCoverAssetUploaded(
-        id: Long,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-    )
-
-    suspend fun attachDownloadedCover(
-        id: Long,
-        coverPath: String,
-        assetId: String,
-        assetSha256: String,
-        assetSizeBytes: Long,
-        assetUploadedAt: Long,
-    )
-
     /** Installs a cleaned copy only if the source has not changed while it was being processed. */
     suspend fun attachCleanedSource(id: Long, expectedHash: String, filePath: String, fileHash: String, restoredLocator: String? = null): Boolean
-
-    suspend fun mergeCloudBook(record: CloudBookRecord): CloudBookMergeResult
 }
 
 /** Adding a new queue entry never removes another book to make room. */

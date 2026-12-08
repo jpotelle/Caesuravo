@@ -26,8 +26,8 @@ class ViewAnnotationsTest {
     @BeforeTest fun setup() = runBlocking {
         db = DatabaseModule.provideVayanaDatabase(RuntimeEnvironment.getApplication())
         val books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(),
-            db.readingSessionDao(), db.vocabularyCardDao(), db.pendingCloudDeletionDao())
-        stored = AnnotationRepositoryImpl(db, db.annotationDao(), db.bookDao(), db.bookAliasDao(), db.tombstoneDao())
+            db.readingSessionDao(), db.vocabularyCardDao())
+        stored = AnnotationRepositoryImpl(db, db.annotationDao(), db.tombstoneDao())
         bookId = books.insertOfflineBook("Scanned", "Author", BookFormat.PHYSICAL, null, null).id
         view = ViewAnnotations(stored) { textView }
     }

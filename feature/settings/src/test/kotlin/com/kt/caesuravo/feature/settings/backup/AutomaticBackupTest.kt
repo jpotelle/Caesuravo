@@ -18,17 +18,23 @@ class AutomaticBackupTest {
 
     @Test
     fun rotationRecognizesOnlyTimestampedAutomaticArchives() {
+        assertTrue(isAutomaticBackupFile("Caesuravo-auto-1790060400000.zip"))
         assertTrue(isAutomaticBackupFile("vayana-auto-1790060400000.zip"))
         assertFalse(isAutomaticBackupFile("vayana-backup-2026-09-22.zip"))
+        assertFalse(isAutomaticBackupFile("Caesuravo-auto-.zip"))
+        assertFalse(isAutomaticBackupFile("Caesuravo-auto-1790060400000.txt"))
+        assertFalse(isAutomaticBackupFile("Caesuravo-auto-1790060400000.zip.old"))
+        assertFalse(isAutomaticBackupFile("Caesuravo-auto-1790060400000.zip.pending"))
         assertFalse(isAutomaticBackupFile("vayana-auto-.zip"))
         assertFalse(isAutomaticBackupFile("vayana-auto-1790060400000.txt"))
         assertFalse(isAutomaticBackupFile("vayana-auto-1790060400000.zip.old"))
-        assertFalse(isAutomaticBackupFile("vayana-auto-1790060400000.zip.pending"))
         assertTrue(isAutomaticBackupPendingFile("vayana-auto-1790060400000.zip.pending"))
+        assertTrue(isAutomaticBackupPendingFile("Caesuravo-auto-1790060400000.zip.pending"))
     }
 
     @Test
     fun fileDateUsesProviderTimestampThenAutomaticFilenameAsFallback() {
+        assertEquals(1_790_060_400_000L, backupFileTimestamp("Caesuravo-auto-1790060400000.zip", 0L))
         assertEquals(1_790_060_500_000L, backupFileTimestamp("vayana-auto-1790060400000.zip", 1_790_060_500_000L))
         assertEquals(1_790_060_400_000L, backupFileTimestamp("vayana-auto-1790060400000.zip", 0L))
         assertEquals(0L, backupFileTimestamp("other.zip", 0L))
@@ -36,6 +42,7 @@ class AutomaticBackupTest {
 
     @Test
     fun folderListIncludesCompletedZipFilesAndExcludesPendingWrites() {
+        assertTrue(isBackupFolderDisplayFile("Caesuravo-auto-1790060400000.zip"))
         assertTrue(isBackupFolderDisplayFile("vayana-auto-1790060400000.zip"))
         assertTrue(isBackupFolderDisplayFile("my-manual-backup.ZIP"))
         assertFalse(isBackupFolderDisplayFile("vayana-auto-1790060400000.zip.pending"))

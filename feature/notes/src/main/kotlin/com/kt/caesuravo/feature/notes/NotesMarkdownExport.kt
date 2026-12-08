@@ -82,11 +82,15 @@ internal fun notebookFileName(book: Book): String {
 /** Shares one ZIP containing one Markdown notebook per selected book. */
 suspend fun Context.shareMarkdownNotebooks(items: List<BookNotesItem>) {
     require(items.isNotEmpty()) { "Select at least one notebook" }
-    val fileName = "vayana-notebooks-${UUID.randomUUID()}.zip"
+    val fileName = "Caesuravo-notebooks-${UUID.randomUUID()}.zip"
     val uri = withContext(Dispatchers.IO) {
         val directory = File(cacheDir, "shared_files").apply { check(isDirectory || mkdirs()) }
         val cutoff = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
-        directory.listFiles()?.filter { it.name.startsWith("vayana-notebooks-") && it.extension == "zip" && it.lastModified() < cutoff }
+        directory.listFiles()?.filter {
+            it.extension == "zip" &&
+                (it.name.startsWith("Caesuravo-notebooks-") || it.name.startsWith("vayana-notebooks-")) &&
+                it.lastModified() < cutoff
+        }
             ?.forEach { it.delete() }
         val file = File(directory, fileName)
         try {

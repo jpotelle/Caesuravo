@@ -40,7 +40,7 @@ class PhysicalTimerMigrationTest {
         val db = Room.databaseBuilder(context, VayanaDatabase::class.java, name).addMigrations(*ALL_MIGRATIONS)
             .allowMainThreadQueries().build()
         try {
-            val log = db.readingSessionDao().getAllForSync().single()
+            val log = db.readingSessionDao().getAllRows().single()
             assertEquals(7L, log.id)
             assertEquals(60L, log.durationSeconds)
             assertNull(log.startPage)

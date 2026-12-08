@@ -19,7 +19,6 @@ dependencies {
     implementation(project(":core:diagnostics"))
     implementation(project(":core:filesystem"))
     implementation(project(":core:homelibrary"))
-    implementation(project(":core:sync"))
     implementation(project(":format:ocr"))
     implementation(project(":dictionary:api"))
     implementation(libs.room.runtime)

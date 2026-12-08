@@ -27,7 +27,7 @@
     <string name="tools_selected">%1$d selected</string>
     <string name="tools_add_to_shelf">Add to shelf</string>
     <string name="tools_add_tags">Add tags</string>
-    <string name="tools_download_selected">Download cloud copies</string>
+    <string name="tools_recognize_selected_pdfs">Recognize selected PDFs</string>
     <string name="tools_bulk_result">%1$d completed · %2$d failed · %3$d skipped</string>
     <string name="tools_create_shelf_first">Create a shelf in Shelves first.</string>
     <string name="tools_tags_hint">Comma-separated tags; existing tags are kept.</string>

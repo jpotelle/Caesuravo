@@ -169,7 +169,7 @@ class AutomaticBackupWorker(context: Context, params: WorkerParameters) : Corout
                 ?.takeIf { it.isDirectory && it.canWrite() }
                 ?: throw LocalizedException(R.string.settings_error_selected_backup_folder_unavailable_choose_again)
             folder.listFiles().filter { isAutomaticBackupPendingFile(it.name) }.forEach { it.delete() }
-            val fileName = "vayana-auto-${System.currentTimeMillis()}.zip"
+            val fileName = "Caesuravo-auto-${System.currentTimeMillis()}.zip"
             val file = folder.createFile("application/octet-stream", "$fileName.pending")
                 ?: throw LocalizedException(R.string.settings_error_could_not_create_file_backup_folder)
             when (val outcome = dependencies.backupManager().createBackup(file.uri)) {
@@ -222,11 +222,20 @@ internal fun isAutomaticBackupPendingFile(name: String?): Boolean =
 internal fun backupFileTimestamp(name: String, lastModified: Long): Long =
     lastModified.takeIf { it > 0L }
         ?: name.takeIf(::isAutomaticBackupFile)
-            ?.removePrefix("vayana-auto-")?.removeSuffix(".zip")?.toLongOrNull()
+            ?.let(::automaticBackupTimestamp)
         ?: 0L
 
 private fun isAutomaticBackupName(name: String?, extension: String): Boolean =
-    name != null && name.startsWith("vayana-auto-") && name.endsWith(extension) &&
-        name.removePrefix("vayana-auto-").removeSuffix(extension).let { timestamp ->
-            timestamp.length == 13 && timestamp.all(Char::isDigit)
-        }
+    name != null && BackupPrefixes.any { prefix ->
+        name.startsWith(prefix) && name.endsWith(extension) &&
+            name.removePrefix(prefix).removeSuffix(extension).let { timestamp ->
+                timestamp.length == 13 && timestamp.all(Char::isDigit)
+            }
+    }
+
+private fun automaticBackupTimestamp(name: String): Long =
+    BackupPrefixes.firstNotNullOfOrNull { prefix ->
+        name.removePrefix(prefix).removeSuffix(".zip").toLongOrNull()
+    } ?: 0L
+
+private val BackupPrefixes = listOf("Caesuravo-auto-", "vayana-auto-")

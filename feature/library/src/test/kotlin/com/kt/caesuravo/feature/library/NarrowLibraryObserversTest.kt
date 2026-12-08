@@ -28,8 +28,8 @@ class NarrowLibraryObserversTest {
         db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java)
             .allowMainThreadQueries().build()
         books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(),
-            db.vocabularyCardDao(), db.pendingCloudDeletionDao())
-        sessions = ReadingSessionRepositoryImpl(db, db.readingSessionDao(), db.bookDao(), db.bookAliasDao(), db.tombstoneDao())
+            db.vocabularyCardDao())
+        sessions = ReadingSessionRepositoryImpl(db, db.readingSessionDao(), db.bookDao(), db.tombstoneDao())
     }
     @AfterTest fun close() = db.close()
 

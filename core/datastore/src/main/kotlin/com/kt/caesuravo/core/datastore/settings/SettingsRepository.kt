@@ -6,8 +6,6 @@ import kotlinx.coroutines.flow.first
 interface SettingsRepository {
     val snapshot: Flow<SettingsSnapshot>
 
-    val launchReadingProgressCheckMarker: Flow<LaunchReadingProgressCheckMarker?>
-
     fun <T : Any> observe(setting: Setting<T>): Flow<T>
 
     suspend fun <T : Any> update(setting: Setting<T>, value: T)
@@ -20,8 +18,6 @@ interface SettingsRepository {
     suspend fun updateReaderImportedFonts(fonts: List<ImportedFont>)
 
     suspend fun updateReaderCustomFontId(fontId: String?)
-
-    suspend fun updateLaunchReadingProgressCheckMarker(marker: LaunchReadingProgressCheckMarker)
 
     suspend fun updateOnboardingCompleted(completed: Boolean)
 
@@ -54,12 +50,4 @@ data class GutenbergRecentBook(
     val id: Long,
     val title: String,
     val author: String?,
-)
-
-data class LaunchReadingProgressCheckMarker(
-    val bookId: Long,
-    val syncTarget: String,
-    val remoteSnapshotSha: String,
-    val checkedAt: Long,
-    val outcome: String = "",
 )

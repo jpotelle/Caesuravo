@@ -68,7 +68,6 @@ class ReadingDashboardViewModel @Inject constructor(
     highlights: HighlightReviewRepository,
     words: VocabularyCardRepository,
     private val books: BookRepository,
-    private val syncScheduler: com.kt.caesuravo.core.sync.progress.ReadingStateSyncScheduler,
     dispatchers: DispatcherProvider,
 ) : ViewModel() {
     val enabled = settings.observe(SettingsRegistry.TodayCardEnabled)
@@ -129,20 +128,16 @@ class ReadingDashboardViewModel @Inject constructor(
         if (from >= 0 && to in current.indices) {
             current.add(to, current.removeAt(from))
             books.reorderReadNext(current)
-            syncScheduler.requestPublish()
         }
     }
     fun pin(book: Book) = mutate {
         books.pinReadNext(book.id, !book.readNextPinned)
-        syncScheduler.requestPublish()
     }
     fun remove(id: Long) = mutate {
         books.setReadNext(id, false)
-        syncScheduler.requestPublish()
     }
     suspend fun disposition(id: Long, status: String, reason: String?) {
         books.updateDisposition(id, status, reason)
-        syncScheduler.requestPublish()
     }
 }
 

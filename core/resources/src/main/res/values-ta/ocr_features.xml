@@ -3,9 +3,7 @@
     <string name="ocr_model_malayalam">மலையாளம்</string>
     <string name="ocr_model_mixed">மலையாளம் மற்றும் ஆங்கிலம்</string>
     <string name="offline_prepare_title">ஆஃப்லைனில் தயார்செய்</string>
-    <string name="offline_prepare_detail">இந்தத் திரையை விட்டு வெளியேறினாலும் பதிவிறக்கங்கள் தொடரும். PDF எழுத்துணர்வு சேமித்த பக்கங்களிலிருந்து தொடரும். மொழி மாதிரிகள் Wi-Fi வழியாகப் பதிவிறக்கப்படும்.</string>
-    <string name="offline_prepare_recognize">தேர்ந்தெடுத்த PDF-களின் எழுத்துகளை உணர்</string>
-    <string name="offline_prepare_wifi">Wi-Fi வழியாக மட்டும் புத்தகங்களைப் பதிவிறக்கு</string>
+    <string name="offline_prepare_detail">ஸ்கேன் செய்யப்பட்ட PDF-களின் எழுத்துணர்வு பின்னணியில் இயங்கும்; சேமித்த பக்கங்களிலிருந்து தொடரலாம். மொழி மாதிரிகள் Wi-Fi வழியாகப் பதிவிறக்கப்படும்.</string>
     <string name="offline_prepare_start">தேர்ந்தெடுத்த புத்தகங்களை வரிசையில் சேர்</string>
     <string name="offline_prepare_waiting">பிணையம், சேமிப்பிடம் அல்லது பின்னணிப் பணிக்காகக் காத்திருக்கிறது</string>
     <string name="offline_prepare_recognizing">எழுத்துகளை உணர்கிறது</string>

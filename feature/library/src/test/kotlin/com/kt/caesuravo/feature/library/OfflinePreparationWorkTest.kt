@@ -3,13 +3,9 @@ package com.kt.caesuravo.feature.library
 import android.content.Context
 import androidx.work.*
 import androidx.work.testing.WorkManagerTestInitHelper
-import com.kt.caesuravo.core.common.DefaultDispatcherProvider
 import com.kt.caesuravo.core.database.model.*
 import com.kt.caesuravo.core.database.repository.BookRepository
-import com.kt.caesuravo.core.datastore.settings.SettingsRepository
 import com.kt.caesuravo.core.filesystem.StorageRoots
-import com.kt.caesuravo.core.sync.asset.CloudAssetStager
-import com.kt.caesuravo.core.sync.asset.CloudBookAssetTransfer
 import com.kt.caesuravo.format.ocr.*
 import java.io.File
 import java.io.RandomAccessFile
@@ -40,16 +36,17 @@ class OfflinePreparationWorkTest {
     }
 
     @Test fun duplicateRequestsAreKeptAndRequestsSurviveControllerRecreationWithCancelAndRetry() = runBlocking {
-        val book = book()
+        val book = book().copy(fileAvailability = BookFileAvailability.LOCAL, filePath = "books/book.pdf")
+        File(StorageRoots(context).booksDir, "book.pdf").writeText("local PDF")
         val first = controller()
-        first.enqueue(listOf(book), null, true)
+        first.enqueue(listOf(book), OcrModel.EnglishFast)
         val job = first.jobs.first().single()
-        first.enqueue(listOf(book), null, true)
+        first.enqueue(listOf(book), OcrModel.EnglishFast)
         val restoredController = controller()
         assertEquals(job.id, restoredController.jobs.first().single().id)
         restoredController.cancel(book)
         withTimeout(10000) { restoredController.jobs.first { it.single().state == WorkInfo.State.CANCELLED } }
-        restoredController.enqueue(listOf(book), null, true)
+        restoredController.enqueue(listOf(book), OcrModel.EnglishFast)
         val retried = restoredController.jobs.first().single()
         assertNotEquals(job.id, retried.id)
         assertFalse(retried.state.isFinished)
@@ -66,7 +63,7 @@ class OfflinePreparationWorkTest {
         RandomAccessFile(modelFile, "rw").use { it.setLength(model.sizeBytes) }
         val store = BookRecognition.store(context)
         store.save(book.fileHash, 0, RecognizedPage(emptyList()), model.id)
-        controller().enqueue(listOf(book), model, true)
+        controller().enqueue(listOf(book), model)
         assertFalse(BookRecognition.removeModel(context, model))
         assertTrue(modelFile.isFile)
         assertEquals(setOf(0), store.savedPages(book.fileHash))
@@ -79,10 +76,7 @@ class OfflinePreparationWorkTest {
 
     private fun controller(): OfflinePreparation {
         val roots = StorageRoots(context)
-        val books = proxy(BookRepository::class.java)
-        val dispatchers = DefaultDispatcherProvider()
-        return OfflinePreparation(context, books, proxy(SettingsRepository::class.java), roots,
-            CloudBookAssetTransfer(books, roots, CloudAssetStager(books, roots, dispatchers), dispatchers, context))
+        return OfflinePreparation(context, proxy(BookRepository::class.java), roots)
     }
     private fun <T : Any> proxy(type: Class<T>): T = requireNotNull(type.cast(Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ -> error("Unexpected dependency: ${method.name}") }))
     private fun book() = Book(id = 7, syncId = "stable-book", title = "Book", author = null, series = null,

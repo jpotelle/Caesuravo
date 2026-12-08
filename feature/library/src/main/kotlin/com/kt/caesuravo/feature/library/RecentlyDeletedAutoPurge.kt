@@ -6,12 +6,12 @@ import com.kt.caesuravo.core.filesystem.BookFileCleaner
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-/** Deletes books permanently, everywhere: on request, or once they've been in Recently deleted longer than allowed. */
+/** Deletes books permanently from the local library, on request or after their retention period. */
 class RecentlyDeletedAutoPurge @Inject constructor(
     private val bookRepository: BookRepository,
     private val bookFileCleaner: BookFileCleaner,
 ) {
-    /** Deletes one book permanently, everywhere, its files on this device included; null when the book is gone already. */
+    /** Deletes one book and its local files; null when the book is gone already. */
     suspend fun purgeBook(id: Long): PurgedBook? =
         bookRepository.purgeEverywhere(id)?.also { purged -> bookFileCleaner.delete(purged.localFilePaths) }
 

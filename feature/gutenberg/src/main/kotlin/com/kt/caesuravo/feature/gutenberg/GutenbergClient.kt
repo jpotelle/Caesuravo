@@ -378,7 +378,7 @@ class GutenbergClient @Inject constructor(
         private const val KeyLength = 32
         private const val TrimSlack = 20
         private const val BookPageMaxAgeMillis = 30L * 24 * 60 * 60 * 1000
-        private const val UserAgent = "Vayana/1.0 (https://github.com/rjwarrier/Vayana)"
+        private const val UserAgent = "Caesuravo/1.0 (https://github.com/jpotelle/Caesuravo)"
         private const val TimeoutMillis = 20_000
         private const val MaxRedirects = 3
         private val RedirectCodes = setOf(301, 302, 303, 307, 308)

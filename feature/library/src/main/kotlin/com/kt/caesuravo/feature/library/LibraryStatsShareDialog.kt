@@ -433,7 +433,7 @@ internal fun yearInBooksShareText(snapshot: YearInBooksSnapshot, copy: YearInBoo
         appendLine()
     }
     appendLine()
-    append("Vayana · ${copy.tagline}")
+    append("Caesuravo · ${copy.tagline}")
 }
 
 private val ThumbnailWidth = 72.dp

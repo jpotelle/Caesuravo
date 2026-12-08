@@ -73,6 +73,10 @@ object FullSyncChangeTracker {
         create(connection)
     }
 
+    fun removeTriggers(connection: SQLiteConnection) {
+        triggerNames.forEach { name -> connection.execSQL("DROP TRIGGER IF EXISTS `$name`") }
+    }
+
     private val triggerNames = buildList {
         add("full_sync_books_insert")
         add("full_sync_books_metadata_update")
@@ -88,14 +92,10 @@ object FullSyncChangeTracker {
             "ON `$table` BEGIN $MarkRequired END"
 }
 
-/** Room creates tables on a fresh install, while this callback installs their non-Room triggers. */
+/** Remove legacy tracking triggers after opening existing databases or running old migrations. */
 object FullSyncChangeTrackerCallback : RoomDatabase.Callback() {
     override fun onOpen(connection: SQLiteConnection) {
-        SyncSliceVersions.create(connection)
-    }
-
-    override fun onCreate(connection: SQLiteConnection) {
-        FullSyncChangeTracker.create(connection)
-        SyncSliceVersions.create(connection)
+        FullSyncChangeTracker.removeTriggers(connection)
+        SyncSliceVersions.removeTriggers(connection)
     }
 }

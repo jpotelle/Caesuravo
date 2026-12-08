@@ -4,7 +4,7 @@
 
 [English](USER_GUIDE.md) · [Español](USER_GUIDE.es.md) · [Português (Brasil)](USER_GUIDE.pt.md) · [Français](USER_GUIDE.fr.md) · **Deutsch** · [README auf Deutsch](../README.de.md)
 
-Dieses Handbuch beschreibt die Funktionen von Caesuravo 0.93 und erklärt die häufigsten Abläufe für Lesen, Bibliothek, Sicherung, Synchronisierung und Support. Caesuravo ist ein Android-Reader für EPUB- und PDF-Bücher mit bevorzugter lokaler Speicherung. Die App erfasst außerdem gedruckte und ausgeliehene Bücher, Hörbücher und weitere Bücher ohne digitale Datei.
+Dieses Handbuch beschreibt die Funktionen von Caesuravo 0.93 und erklärt die häufigsten Abläufe für Lesen, Bibliothek, Sicherung und Support. Caesuravo ist ein Android-Reader für EPUB- und PDF-Bücher mit bevorzugter lokaler Speicherung. Die App erfasst außerdem gedruckte und ausgeliehene Bücher, Hörbücher und weitere Bücher ohne digitale Datei.
 
 
 > Die Bildschirmfotos in diesem Handbuch wurden auf einem Entwicklungsgerät mit gemeinfreien Büchern von Project Gutenberg aufgenommen. Das Layout kann je nach Bildschirmgröße, Android-Version, Thema, Sprache und E-Ink-Einstellungen abweichen.
@@ -27,7 +27,6 @@ Dieses Handbuch beschreibt die Funktionen von Caesuravo 0.93 und erklärt die h�
 - [Statistiken und Ziele](#statistics-and-goals)
 - [App-Verknüpfungen](#app-shortcuts)
 - [Sicherung und Wiederherstellung](#backup-and-restore)
-- [GitHub-Synchronisierung](#github-sync)
 - [E-Ink und Barrierefreiheit](#e-ink-and-accessibility)
 - [Einstellungen und Sprachen](#settings-and-languages)
 - [Diagnose und Support](#diagnostics-and-support)
@@ -46,14 +45,10 @@ Dieses Handbuch beschreibt die Funktionen von Caesuravo 0.93 und erklärt die h�
 5. Tippe auf ein Cover, um die **Buchdetails** zu öffnen, und wähle **Weiterlesen**.
 6. Tippe in die Mitte einer EPUB-Seite, um die Reader-Werkzeuge und Darstellungseinstellungen anzuzeigen.
 
-Caesuravo speichert die Bibliothek standardmäßig lokal. Ein Konto ist nicht erforderlich. Sicherung, GitHub-Synchronisierung, Goodreads, Project Gutenberg, OPDS, Wörterbuch-Downloads, Wikimedia-Nachschlagen und Übersetzung sind optional.
+Caesuravo speichert die Bibliothek standardmäßig lokal. Ein Konto ist nicht erforderlich. Sicherung, Goodreads, Project Gutenberg, OPDS, Wörterbuch-Downloads, Wikimedia-Nachschlagen und Übersetzung sind optional.
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="assets/user-guide/01-library.png" alt="Caesuravo-Bibliothek mit Heute, Weiterlesen, Vorschlägen und einem Raster gemeinfreier Bücher" width="360"><br>
-      <sub><strong>Bibliothek</strong>: Lesestatus, Weiterlesen, Vorschläge, Filter und Buchcover.</sub>
-    </td>
     <td width="50%" align="center">
       <img src="assets/user-guide/02-free-books.png" alt="Project-Gutenberg-Browser mit Suche und Filtern für Sprache, Thema und Beliebtheit" width="360"><br>
       <sub><strong>Kostenlose Bücher</strong>: gemeinfreie Titel nach Beliebtheit, Thema oder Sprache durchsuchen.</sub>
@@ -73,10 +68,9 @@ Das kompakte Smartphone-Layout bietet drei Hauptbereiche:
 
 Die Schaltfläche **Bücher hinzufügen** erscheint neben der Hauptnavigation. Die Bibliotheksleiste bietet außerdem:
 
-- **Jetzt synchronisieren** für die konfigurierte GitHub-Synchronisierung.
 - **Suchen** in Bibliothek und Lesedaten.
 - **Weitere Bibliotheksaktionen** für Ansichten wie Als Nächstes lesen, Regale, Bücher ohne digitale Datei und Kürzlich gelöscht.
-- **Einstellungen** für Darstellung, Reader-Verhalten, Sicherung, Synchronisierung, Ziele, Hilfe, Über und Diagnose.
+- **Einstellungen** für Darstellung, Reader-Verhalten, Sicherung, Ziele, Hilfe, Über und Diagnose.
 
 Auf größeren Bildschirmen verwendet Caesuravo adaptive Layouts, seitliche Navigation und Listen-/Detailansichten, soweit Platz vorhanden ist. Für breite Bildschirme im Querformat lässt sich eine zweispaltige Reader-/Notizansicht aktivieren.
 
@@ -349,7 +343,7 @@ Online-Nachschlagen sendet nur die ausgewählte Anfrage an den gewählten Anbiet
 
 ### Lernen und Vokabeln
 
-- **Statistiken → Nachgeschlagene Wörter → Alle ansehen** öffnet **Lernen**: jedes nachgeschlagene Wort, wie oft, wann und der Satz, aus dem es stammt. Tippe auf ein Wort, um seine Bedeutung zu sehen, oder entferne es. Liste und Entfernungen werden zwischen Geräten synchronisiert.
+- **Statistiken → Nachgeschlagene Wörter → Alle ansehen** öffnet **Lernen**: jedes nachgeschlagene Wort, wie oft, wann und der Satz, aus dem es stammt. Tippe auf ein Wort, um seine Bedeutung zu sehen, oder entferne es.
 - Behalten werden nur bewusste Abfragen: eine Definition, die du einen Moment offen lässt, online liest oder speicherst. Ein Wort auszuwählen, um eine Markierung zu beginnen, zählt nicht, und Wörter, die kein installiertes Wörterbuch kennt, etwa Namen und Tippfehler, werden nicht gespeichert.
 - Blende bekannte Wörter aus oder speichere ein Wort für die **Vokabelwiederholung**.
 - Entdecke ungewöhnliche Wörter aus dem aktuellen Kapitel und markiere vertraute Begriffe als bekannt.
@@ -398,16 +392,15 @@ Wähle oben in der Statistik **Woche**, **Monat**, **Jahr** oder **Gesamt**. Die
 
 Die Karten darunter sind gruppiert:
 
-- **Lesen:** Serie und Tagesziel, **Wann du liest** (Tageszeit, Wochentag, durchschnittliche und längste Sitzung), **Gehört und gelesen**, **Meistgelesen**, **Geräte**, Leseaktivität und das Tempo bis zum Ende des aktuellen Buches
+- **Lesen:** Serie und Tagesziel, **Wann du liest** (Tageszeit, Wochentag, durchschnittliche und längste Sitzung), **Gehört und gelesen**, **Meistgelesen**, Leseaktivität und das Tempo bis zum Ende des aktuellen Buches
 - **Bücher:** **Das Jahr in Büchern** mit **Dein Jahr ansehen**, einer teilbaren Jahresübersicht; Leseprotokolle; Lesegewohnheiten; Autoren und Reihen; Tags nach Lesezeit
 - **Notizen & Wörter:** eine Markierung zum Wiederentdecken, Notizen und Markierungen, **Nachgeschlagene Wörter**, Wortschatzwachstum und Vokabelwiederholung
 - **Bibliothek:** Bibliothekssummen, durchschnittlicher Fortschritt und Speicher für Bücher, Cover, Notizen/Zitate, Wörterbücher, Schriften und Cache
 
-**Geräte** zeigt die Lesezeit pro synchronisiertem Gerät und das meistgenutzte. Jede Sitzung speichert den Synchronisierungsnamen des Geräts, auf dem gelesen wurde. Mit [GitHub-Synchronisierung](#github-sync) werden ältere Sitzungen einmalig aus dem Verlauf des Repositorys zugeordnet, sobald das Gerät im WLAN ist; Zeit, die sich nicht zuordnen lässt, wird als nicht enthalten angezeigt.
 
 **Leseprotokolle** zeigt Bücher mit gespeicherter Leseaktivität, auch gedruckte Bücher, die noch gelesen werden. Jeder Eintrag enthält Cover, Titel, Autor, gespeicherte Start- und Abschlussdaten sowie die gesamte erfasste Lesezeit. Tippe auf einen Eintrag, um die Buchdetails zu öffnen; **Alle Leseprotokolle ansehen** zeigt bei mehr als drei Büchern die vollständige Liste. Unbekannte Daten erscheinen als **Nicht erfasst**. Die Zeit stammt aus gespeicherten Sitzungen; ein Abschlussdatum allein schätzt keine Lesezeit.
 
-Statistiken basieren auf von Caesuravo erfasster Aktivität. Von einem anderen Gerät synchronisierte Sitzungen können nach der Synchronisierung beitragen. Tägliche Minuten- und jährliche Buchziele legst du in den Einstellungen unter den Lesezielen fest.
+Statistiken basieren auf von Caesuravo erfasster Aktivität. Tägliche Minuten- und jährliche Buchziele legst du in den Einstellungen unter den Lesezielen fest.
 
 <p align="center">
   <img src="assets/user-guide/05-statistics.png" alt="Statistikbildschirm mit Leseaktivität, Zielen und Speicherverbrauch" width="360"><br>
@@ -416,17 +409,6 @@ Statistiken basieren auf von Caesuravo erfasster Aktivität. Von einem anderen G
 
 
 
-1. Füge auf dem Smartphone ein gedrucktes Buch hinzu und markiere es als aktuelle Lektüre.
-2. Öffne Caesuravo auf der Uhr und wähle **Mit Smartphone synchronisieren** (Sync with phone), um deine Bücher zwischenzuspeichern.
-3. Wähle ein Buch, prüfe die Startseite und tippe auf **Zeitmessung starten** (Start timer). Auf der Uhr gestartete Zeitmesser, Pausen und Seitenänderungen funktionieren offline.
-4. Tippe auf **Stoppen** (Stop), gib die Endseite ein und wähle **Speichern** (Save). Abbrechen lässt einen auf der Uhr gestarteten Zeitmesser pausiert.
-5. Verbinde die Geräte wieder, um gespeicherte Sitzungen an Verlauf und Statistiken des Smartphones zu senden. Ausstehende Sitzungen bleiben bis zur Bestätigung auf der Uhr.
-
-Ein laufender Zeitmesser auf dem Smartphone kann auch auf der Uhr erscheinen. Dort kannst du ihn pausieren, fortsetzen, stoppen und seine Seite ändern. Fernaktionen warten auf die Bestätigung des zuständigen Geräts; eine Offline-Anzeige bestätigt nicht, dass ein Befehl angewendet wurde. Das Smartphone bietet ebenfalls Steuerelemente für einen auf der Uhr gestarteten Zeitmesser.
-
-Nutze **Leseziele** (Reading goals) für ein Tagesziel oder eine Sitzungserinnerung und **Vibration** für haptische Rückmeldung. Die Begleit-App enthält eine Ambient-Anzeige, eine Lesekachel und eine Zifferblatt-Komplikation. Informationen zu Seitenkonflikten, überlappenden Sitzungen, Wiederherstellung nach Neustart und Verbindungsanzeigen findest du in der [vollständigen Begleit-App-Anleitung](WEAR_OS.md).
-
-Die Uhr öffnet keine E-Book-Dateien. Ihre Begleitverbindung nutzt Googles Data Layer unabhängig von der optionalen GitHub-Synchronisierung.
 
 <a id="app-shortcuts"></a>
 
@@ -461,35 +443,6 @@ Wähle einen Ordner, eine Häufigkeit und die Anzahl aufzubewahrender Sicherunge
 
 Caesuravo zeigt vor der Wiederherstellung eine Zusammenfassung mit Erstellungsdatum, App-Version, Buchanzahl, Anmerkungsanzahl und Größe. Die Wiederherstellung ersetzt die aktuelle Bibliothek und Einstellungen auf dem Gerät und startet die App neu. Erstelle vorher eine neue Sicherung, wenn du die aktuelle Bibliothek noch benötigen könntest.
 
-Sicherung ist von GitHub-Synchronisierung getrennt: Eine Sicherung ist ein übertragbares Archiv eines bestimmten Zeitpunkts; Synchronisierung führt unterstützte Daten zwischen konfigurierten Geräten zusammen.
-
-<a id="github-sync"></a>
-
-## GitHub-Synchronisierung
-
-Die GitHub-Synchronisierung nutzt ein Repository unter deiner Kontrolle. Sie kann Folgendes synchronisieren:
-
-- Bücher, Cover und Bibliotheksmetadaten
-- Leseposition, Sitzungen und Daten
-- Markierungen, Notizen, Regale und Als Nächstes lesen
-- Vokabeln, nachgeschlagene Wörter und übertragbare Einstellungen
-- Home-Library-Bücher und ihre Lesedaten
-- Löschungen und Wiederherstellungen
-
-Buch- und Coverdateien werden vor dem Hochladen mit AES-GCM und der Synchronisierungs-Passphrase verschlüsselt. Das GitHub-Token wird auf dem Gerät gespeichert. Leichte Fortschrittssynchronisierung kann während des Lesens laufen, während die vollständige Synchronisierung Bibliothekszustand und Dateien abgleicht. Hochgeladen wird nur, was sich geändert hat; eine Synchronisierung ohne Neues dauert etwa eine Sekunde, und **Einstellungen → Hilfe und Info → Datennutzung** zeigt, was jede Synchronisierung gesendet und empfangen hat.
-
-Jedes Gerät, das ein Repository nutzt, braucht Caesuravo 0.93 oder neuer: Ältere Versionen können das kompakte Synchronisierungsformat nicht lesen.
-
-Wichtige Einrichtungsregeln:
-
-- Nutze ein privates Repository nur für die Caesuravo-Synchronisierung.
-- Gib dem Token nur den benötigten Repository-Zugriff.
-- Nutze auf allen Geräten dasselbe Repository, denselben Branch und dieselbe Passphrase.
-- Gib jedem Gerät einen erkennbaren Namen für Konflikt- und Verlaufsmeldungen und die Karte **Geräte** in der Statistik.
-- Bewahre die Passphrase sicher auf; verschlüsselte Dateien lassen sich ohne sie nicht wiederherstellen.
-- Nutze **GitHub-Verbindung testen** vor der ersten vollständigen Synchronisierung.
-
-Siehe [GitHub-Synchronisierung einrichten](GITHUB_SYNC_SETUP.md) für die vollständige Anleitung und Prüfliste zur Fehlerbehebung.
 
 <a id="e-ink-and-accessibility"></a>
 
@@ -534,30 +487,24 @@ Die Einstellungen sind gruppiert und durchsuchbar:
 - **Reader-Seite:** Seitenfarben, Ränder, Kopfzeile, Fußzeile und Fortschrittsanzeige
 - **Reader-Steuerung:** Tippen, Tasten, Markierungen, Wachhalten, Vorlesen und zugehörige Steuerung
 - **Leseziele:** tägliche Minuten, jährliche Bücher und Wochenbeginn
-- **Synchronisierung:** GitHub-Repository, Zugangsdaten, Passphrase, Gerätename, Zustand, Tests und Übertragung
 - **Sicherung und Wiederherstellung:** manuelle und geplante Sicherungen
 - **Hilfe und Info:** integrierte Hilfe, Diagnose, Datenschutz & Daten, Datennutzung, Version, Quellcode, Versionslink, Teilen und Entwicklerlinks
 
 Caesuravos Oberflächensprache kann unabhängig von der Buchsprache gewählt werden. Version 0.93 enthält Englisch, Spanisch, Portugiesisch, Russisch, Deutsch, Französisch, Italienisch, Malayalam und Tamil. Suche in den Einstellungen nach **Sprache**, um die App-Sprache zu ändern; Bücher behalten ihre eigenen Sprachmetadaten.
 
-<p align="center">
-  <img src="assets/user-guide/11-settings.png" alt="Durchsuchbare Einstellungskategorien" width="360"><br>
-  <sub>Durchsuchbare Einstellungsgruppen trennen globale und readerspezifische Optionen.</sub>
-</p>
-
 <a id="diagnostics-and-support"></a>
 
 ## Diagnose und Support
 
-Öffne **Einstellungen → Hilfe und Info → Diagnose**, wenn die App abstürzt oder die Synchronisierung unerwartet reagiert.
+Öffne **Einstellungen → Hilfe und Info → Diagnose**, wenn die App abstürzt.
 
-Diagnose zeichnet jüngste unbehandelte Abstürze und Synchronisierungsprobleme lokal auf. Eine Synchronisierung, die nur ausfällt, weil das Gerät offline ist, gilt nicht als Problem. Der Bildschirm zeigt Anzahlen, neueste Ereignisse zuerst und ausklappbare technische Details. Außerdem bietet er:
+Diagnose zeichnet jüngste unbehandelte Abstürze lokal auf. Der Bildschirm zeigt Anzahlen, neueste Ereignisse zuerst und ausklappbare technische Details. Außerdem bietet er:
 
 - **Mit Entwickler teilen**, um das Android-Teilen-Menü mit einem Klartextbericht zu öffnen
 - **Bericht kopieren**, um den Bericht in die Zwischenablage zu legen
 - **Alle Protokolle löschen**, um gespeicherte Diagnoseereignisse vom Gerät zu entfernen
 
-Der erzeugte Bericht enthält App-Version, Android-Version, Gerätemodell, Ereigniszeiten, Quellen, Meldungen und technische Ablaufspuren. Er enthält keine privaten Buchinhalte, Notizen oder Einstellungen. Übliche Autorisierungswerte, geheime URL-Parameter, GitHub-Token-Muster, Benutzerpfade, externe Dateipfade, Content-URIs und E-Mail-Adressen werden geschwärzt. Prüfe den Bericht immer vor dem Teilen.
+Der erzeugte Bericht enthält App-Version, Android-Version, Gerätemodell, Ereigniszeiten, Quellen, Meldungen und technische Ablaufspuren. Er enthält keine privaten Buchinhalte, Notizen oder Einstellungen. Übliche Autorisierungswerte, geheime URL-Parameter, Benutzerpfade, externe Dateipfade, Content-URIs und E-Mail-Adressen werden geschwärzt. Prüfe den Bericht immer vor dem Teilen.
 
 Gib bei einem Problembericht Folgendes an:
 
@@ -568,14 +515,9 @@ Gib bei einem Problembericht Folgendes an:
 - Buchformat und ob ein oder alle Bücher betroffen sind
 - Den Diagnosebericht, falls relevant
 
-Veröffentliche niemals ein GitHub-Token oder die Synchronisierungs-Passphrase in einem Issue.
 
 <table>
   <tr>
-    <td width="50%" align="center">
-      <img src="assets/user-guide/10-diagnostics.png" alt="Diagnosebildschirm mit Teilen- und Kopieraktionen" width="360"><br>
-      <sub><strong>Diagnose</strong>: bereinigte Absturz- oder Synchronisierungsinformationen prüfen und teilen.</sub>
-    </td>
     <td width="50%" align="center">
       <img src="assets/user-guide/09-about.png" alt="Caesuravo-Über-Bildschirm mit Version, Quellcode, Veröffentlichungen, Support und weiteren Apps" width="360"><br>
       <sub><strong>Über</strong>: Version, Quellcode, Veröffentlichungen, Unterstützung, Teilen und Entwicklerlinks.</sub>
@@ -591,7 +533,7 @@ Melde reproduzierbare Probleme über [GitHub Issues](https://github.com/jpotelle
 
 Grundlegendes Lesen, lokale Suche, Notizen, installierte Offline-Wörterbücher, Statistiken und lokale Sicherung funktionieren ohne Caesuravo-Konto.
 
-**Einstellungen → Hilfe und Info → Datenschutz & Daten** zeigt, wo deine Daten auf dem Gerät liegen, was es verlässt und an wen, sowie den aktuellen Stand von Geräteverschlüsselung, Displaysperre und Sichtbarkeit des Synchronisierungs-Repositorys. **Datennutzung** daneben zeigt Caesuravos WLAN- und Mobildaten pro Tag und was jede Synchronisierung gesendet und empfangen hat; diese Aufzeichnungen bleiben auf dem Gerät.
+**Einstellungen → Hilfe und Info → Datenschutz & Daten** zeigt, wo deine Daten auf dem Gerät liegen, was es verlässt und an wen, sowie den Stand von Geräteverschlüsselung und Displaysperre. **Datennutzung** zeigt Caesuravos WLAN- und Mobildaten pro Tag; diese Aufzeichnungen bleiben auf dem Gerät.
 
 Netzwerkzugriff erfolgt, wenn du eine Online-Funktion auswählst oder einrichtest:
 
@@ -603,7 +545,6 @@ Netzwerkzugriff erfolgt, wenn du eine Online-Funktion auswählst oder einrichtes
 | Wiktionary/Wikipedia | Ausgewähltes Wort oder Wendung beim angeforderten Nachschlagen |
 | Wörterbuch-Downloads | Downloads von Open English WordNet, GNU (GCIDE), Olam oder FreeDict, wenn du ein Wörterbuch installierst; Offline-Nachschlagen bleibt auf dem Gerät |
 | Übersetzung | Ausgewählter Text an die gewählte Übersetzungs-App bzw. den Anbieter |
-| GitHub-Synchronisierung | Synchronisierungsmetadaten sowie AES-GCM-verschlüsselte Buch-/Coverdateien; Repository-Kennungen und Token bleiben in den App-Einstellungen auf dem Gerät |
 | Coversuche | Die für die ausgewählte Quelle benötigten Buchsuchmetadaten |
 
 Diagnoseprotokolle bleiben auf dem Gerät, bis du sie ausdrücklich kopierst, teilst oder löschst. Die ausgewählte empfangende Android-App bestimmt, was nach dem Teilen passiert.
@@ -658,24 +599,12 @@ Diagnoseprotokolle bleiben auf dem Gerät, bis du sie ausdrücklich kopierst, te
 - Prüfe Engine, Stimme, Sprache, Geschwindigkeit und Tonhöhe in den Reader-/Audioeinstellungen.
 - Vergewissere dich auf E-Ink-Geräten, dass **Audiofunktionen** aktiviert sind.
 
-<a id="github-sync-fails"></a>
-
-### GitHub-Synchronisierung schlägt fehl
-
-- Öffne **Einstellungen → Synchronisierung** und führe **GitHub-Verbindung testen** aus.
-- Prüfe Eigentümer, Repository, Branch, Token und Passphrase.
-- Stelle sicher, dass das Token Zugriff auf das konfigurierte Repository hat.
-- Nutze dieselbe Passphrase auf allen Geräten.
-- Öffne Diagnose und teile das bereinigte Synchronisierungsereignis, wenn der Fehler unklar bleibt.
-
 <a id="statistics-look-incomplete"></a>
 
 ### Statistiken wirken unvollständig
 
 - Nur von Caesuravo erfasste Sitzungen werden gezählt.
 - Prüfe, ob das Buch über Caesuravo geöffnet wird und die Geräteuhr korrekt ist.
-- Synchronisiere, wenn die Aktivität auf einem anderen konfigurierten Gerät erfasst wurde.
-- Fehlt auf der Karte **Geräte** ein Gerät, gib jedem Gerät unter **Einstellungen → Synchronisierung** einen eigenen Namen und synchronisiere erneut.
 
 <a id="the-app-crashed"></a>
 
@@ -698,15 +627,13 @@ Diagnoseprotokolle bleiben auf dem Gerät, bis du sie ausdrücklich kopierst, te
 - Passwortgeschützte PDFs werden nicht unterstützt.
 - Inhalte gedruckter Bücher und PDF-Seitentext gehören nicht zur vollständigen Buchindexierung.
 - Herstellerspezifische E-Ink-Aktualisierungs-SDKs sind nicht integriert.
-- Der Git-Verlauf kann nach einer dauerhaften Cloud-Löschung verschlüsselte Dateien in älteren Synchronisierungs-Commits behalten, solange der Repository-Verlauf nicht neu geschrieben wird.
-- Online-Kataloge, Anreicherung, Nachschlagen, Übersetzung und Synchronisierung hängen von der Verfügbarkeit externer Dienste ab.
+- Online-Kataloge, Anreicherung, Nachschlagen und Übersetzung hängen von der Verfügbarkeit externer Dienste ab.
 
 <a id="related-documentation"></a>
 
 ## Weiterführende Dokumentation
 
 - [Funktionsverhalten und Implementierungsdetails](FEATURES.md)
-- [GitHub-Synchronisierung einrichten](GITHUB_SYNC_SETUP.md)
 - [Architektur- und Implementierungsentscheidungen](DECISIONS.md)
 - [Datenbank-Änderungsverlauf](DATABASE_CHANGELOG.md)
 - [Vayana-Version 0.93](https://github.com/rjwarrier/Vayana/releases/tag/v0.93)

@@ -21,7 +21,7 @@ import kotlinx.coroutines.CancellationException
 
 class NotesMarkdownExportTest {
     @Test fun streamingComparisonKeepsOwnershipChecksAndHandlesBufferBoundaries() {
-        val marker = "<!-- Vayana generated notebook: test -->"
+        val marker = "<!-- Caesuravo generated notebook: test -->"
         val content = "$marker\n" + "Café 雪 passage\n".repeat(2000)
         assertTrue(notebookIsUnchanged(content.reader(), content, marker))
         assertFalse(notebookIsUnchanged((content + "extra").reader(), content, marker))

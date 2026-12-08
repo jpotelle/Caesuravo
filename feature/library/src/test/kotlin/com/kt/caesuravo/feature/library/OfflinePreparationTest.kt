@@ -5,19 +5,14 @@ import androidx.work.*
 import com.kt.caesuravo.core.common.DefaultDispatcherProvider
 import com.kt.caesuravo.core.database.model.*
 import com.kt.caesuravo.core.database.repository.BookRepository
-import com.kt.caesuravo.core.datastore.settings.SettingsRepository
-import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
 import com.kt.caesuravo.core.filesystem.StorageRoots
 import com.kt.caesuravo.core.resources.LocalizedException
-import com.kt.caesuravo.core.sync.asset.CloudAssetStager
-import com.kt.caesuravo.core.sync.asset.CloudBookAssetTransfer
 import com.kt.caesuravo.format.ocr.BookRecognition
 import com.kt.caesuravo.format.ocr.OcrModel
 import java.io.File
 import java.lang.reflect.Proxy
 import java.util.UUID
 import kotlin.test.*
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,50 +22,37 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class OfflinePreparationTest {
-    @Test fun localBookPreparationDoesNotNeedSyncOrChangeItsPosition() = runBlocking {
+    @Test fun localPdfPreparationDoesNotChangeItsReadingPosition(): Unit = runBlocking {
         val context: Context = RuntimeEnvironment.getApplication()
         val roots = StorageRoots(context)
-        val book = book()
-        File(roots.booksDir, "book.epub").writeText("local file")
-        var settingsReads = 0
+        val book = book().copy(format = BookFormat.PDF, filePath = "books/book.pdf")
+        File(roots.booksDir, "book.pdf").writeText("local file")
         val repository = proxy(BookRepository::class.java) { name ->
             when (name) { "findActiveBySyncIdOrHash" -> book; else -> error("Unexpected book mutation: $name") }
         }
-        val settings = proxy(SettingsRepository::class.java) { name ->
-            when (name) { "getSnapshot" -> { settingsReads++; flowOf(SettingsSnapshot()) }; else -> error(name) }
-        }
-        val dispatchers = DefaultDispatcherProvider()
-        val transfer = CloudBookAssetTransfer(repository, roots, CloudAssetStager(repository, roots, dispatchers), dispatchers, context)
-        val preparation = OfflinePreparation(context, repository, settings, roots, transfer)
-        assertNull(preparation.prepare(book.id, book.syncId, book.fileHash, null, false))
-        assertEquals(0, settingsReads)
+        val preparation = OfflinePreparation(context, repository, roots)
+        assertNull(preparation.prepare(book.id, book.syncId, book.fileHash, null))
         assertEquals("epubcfi(/6/8)", book.lastLocator)
         assertEquals(0.4f, book.readingPercent)
         assertFailsWith<LocalizedException> { preparation.prepare(book.id, "restored-different-book", book.fileHash, null) }
         assertFailsWith<LocalizedException> { preparation.prepare(book.id, book.syncId, "replacement-hash", null) }
-        File(roots.booksDir, "book.epub").delete()
-        assertFailsWith<LocalizedException> { preparation.prepare(book.id, book.syncId, book.fileHash, null, false) }
-        assertEquals(0, settingsReads)
+        File(roots.booksDir, "book.pdf").delete()
+        assertFailsWith<LocalizedException> { preparation.prepare(book.id, book.syncId, book.fileHash, null) }
     }
 
-    @Test fun requestsContainStableBookIdentityOptionsAndConstraintsWithoutCredentials() {
+    @Test fun requestsContainStableBookIdentityAndOcrOptionsWithoutNetworkConstraints() {
         val pdf = book().copy(format = BookFormat.PDF)
-        val request = OfflinePreparation.request(pdf, OcrModel.EnglishFast, true)
+        val request = OfflinePreparation.request(pdf, OcrModel.EnglishFast)
         val data = request.workSpec.input
         assertEquals(pdf.id, data.getLong(OfflinePreparation.KeyId, -1))
         assertEquals(pdf.syncId, data.getString(OfflinePreparation.KeySync))
         assertEquals(pdf.fileHash, data.getString(OfflinePreparation.KeyHash))
         assertEquals(OcrModel.EnglishFast.id, data.getString(OfflinePreparation.KeyModel))
-        assertEquals(setOf("bookId", "syncId", "hash", "model", "allowDownload"), data.keyValueMap.keys)
-        assertEquals(NetworkType.UNMETERED, request.workSpec.constraints.requiredNetworkType)
+        assertEquals(setOf("bookId", "syncId", "hash", "model"), data.keyValueMap.keys)
+        assertEquals(NetworkType.NOT_REQUIRED, request.workSpec.constraints.requiredNetworkType)
         assertTrue(request.workSpec.constraints.requiresStorageNotLow())
         assertTrue(BookRecognition.preparationTag(pdf.fileHash) in request.tags)
         assertTrue(BookRecognition.modelTag(OcrModel.EnglishFast) in request.tags)
-        val local = OfflinePreparation.request(book(), OcrModel.EnglishFast, true, needsDownload = false)
-        assertEquals(NetworkType.NOT_REQUIRED, local.workSpec.constraints.requiredNetworkType)
-        assertNull(local.workSpec.input.getString(OfflinePreparation.KeyModel))
-        val mobile = OfflinePreparation.request(pdf, null, false)
-        assertEquals(NetworkType.CONNECTED, mobile.workSpec.constraints.requiredNetworkType)
     }
 
     @Test fun readinessTracksTheRecognitionJobInsteadOfOnlyTheFinishedDownload() {

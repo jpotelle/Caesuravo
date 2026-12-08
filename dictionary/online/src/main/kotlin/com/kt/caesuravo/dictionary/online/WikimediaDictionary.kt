@@ -135,7 +135,7 @@ internal class WikimediaDictionary @Inject constructor(
     private companion object {
         const val WiktionaryHost = "https://en.wiktionary.org"
         const val EnglishLanguage = "en"
-        const val UserAgent = "Vayana/1.0 (https://github.com/rjwarrier/Vayana)"
+        const val UserAgent = "Caesuravo/1.0 (https://github.com/jpotelle/Caesuravo)"
         const val TimeoutMillis = 10_000
         const val MaxResponseBytes = 1024 * 1024
         const val CacheSize = 32

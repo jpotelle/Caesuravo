@@ -2,7 +2,6 @@ package com.kt.caesuravo.core.database.repository
 
 import androidx.room.withTransaction
 import com.kt.caesuravo.core.database.VayanaDatabase
-import com.kt.caesuravo.core.database.dao.BookAliasDao
 import com.kt.caesuravo.core.database.dao.BookDao
 import com.kt.caesuravo.core.database.dao.ReadingSessionDao
 import com.kt.caesuravo.core.database.dao.TombstoneDao
@@ -19,7 +18,6 @@ class ReadingSessionRepositoryImpl @Inject constructor(
     private val database: VayanaDatabase,
     private val readingSessionDao: ReadingSessionDao,
     private val bookDao: BookDao,
-    private val bookAliasDao: BookAliasDao,
     private val tombstoneDao: TombstoneDao,
     private val localDeviceName: LocalDeviceName = LocalDeviceName(),
 ) : ReadingSessionRepository {
@@ -136,70 +134,7 @@ class ReadingSessionRepositoryImpl @Inject constructor(
         deleted
     }
 
-    override suspend fun fillDeviceNames(deviceNamesBySyncId: Map<String, String>): Int = database.withTransaction {
-        deviceNamesBySyncId.entries.sumOf { (syncId, name) -> readingSessionDao.fillDeviceName(syncId, name) }
-    }
 
-    override suspend fun mergeCloudSession(record: CloudReadingSessionRecord): ReadingSessionMergeResult {
-        if (record.syncId.isBlank() || record.bookSyncId.isBlank()) return ReadingSessionMergeResult.SKIPPED
-        if (record.startedAt <= 0L || record.endedAt < record.startedAt || (record.durationSeconds < 0L || (record.durationSeconds == 0L && record.activeIntervals != ""))) {
-            return ReadingSessionMergeResult.SKIPPED
-        }
-        if (record.activeIntervals != null && !runCatching {
-            val intervals = com.kt.caesuravo.core.common.ReadingIntervals.decode(record.activeIntervals)
-            intervals.all { it.start >= record.startedAt && it.end <= record.endedAt } &&
-                (if (intervals.isEmpty()) record.durationSeconds == 0L || record.durationSeconds == 1L
-                else (com.kt.caesuravo.core.common.ReadingIntervals.millis(intervals) / 1000).coerceAtLeast(1) == record.durationSeconds)
-        }.getOrDefault(false)) return ReadingSessionMergeResult.SKIPPED
-        return database.withTransaction {
-            // Cleared by a reading-stats reset: the cloud copy mustn't bring it back.
-            if (tombstoneDao.findBySyncId(record.syncId) != null) return@withTransaction ReadingSessionMergeResult.SKIPPED
-            val book = bookDao.findActiveBySyncIdOrAlias(record.bookSyncId, bookAliasDao)
-                ?: record.bookFileHash?.takeIf { it.isNotBlank() }?.let { bookDao.findByHash(it) }
-                ?: return@withTransaction ReadingSessionMergeResult.SKIPPED
-            val resetAt = tombstoneDao.findBySyncId(readingProgressResetTombstoneId(book.syncId))?.deletedAt
-            if (resetAt != null && record.startedAt <= resetAt) return@withTransaction ReadingSessionMergeResult.SKIPPED
-            val existing = readingSessionDao.findBySyncId(record.syncId)
-            val incoming = ReadingSessionEntity(
-                syncId = record.syncId,
-                bookId = book.id,
-                startedAt = record.startedAt,
-                endedAt = record.endedAt,
-                durationSeconds = record.durationSeconds,
-                startPage = record.startPage?.takeIf { it >= 0 },
-                endPage = record.endPage?.takeIf { it >= 0 },
-                activeIntervals = record.activeIntervals,
-                deviceName = record.deviceName ?: existing?.deviceName,
-                listenedSeconds = record.listenedSeconds.coerceIn(0L, record.durationSeconds.coerceAtLeast(0L)),
-            )
-            val result = when {
-                existing == null -> {
-                    readingSessionDao.insert(incoming)
-                    ReadingSessionMergeResult.CREATED
-                }
-                existing.bookId == book.id && existing.startedAt == record.startedAt &&
-                    record.durationSeconds > existing.durationSeconds && record.endedAt >= existing.endedAt -> {
-                    readingSessionDao.update(incoming.copy(id = existing.id))
-                    ReadingSessionMergeResult.UPDATED
-                }
-                existing.bookId == book.id && existing.startedAt == record.startedAt &&
-                    existing.durationSeconds == record.durationSeconds && existing.endedAt == record.endedAt &&
-                    existing.activeIntervals == null && record.activeIntervals != null -> {
-                    readingSessionDao.update(existing.copy(activeIntervals = record.activeIntervals))
-                    ReadingSessionMergeResult.UPDATED
-                }
-                // Another device learned which device recorded an older session (history backfill).
-                existing.deviceName == null && record.deviceName != null &&
-                    readingSessionDao.fillDeviceName(existing.syncId, record.deviceName) == 1 -> ReadingSessionMergeResult.UPDATED
-                else -> ReadingSessionMergeResult.SKIPPED
-            }
-            // A max of per-device book totals loses independent offline reading. The merged session
-            // ledger is additive; retain a larger legacy total when old history has no session rows.
-            val total = maxOf(book.totalReadingSeconds, readingSessionDao.totalSecondsForBook(book.id))
-            if (total != book.totalReadingSeconds) bookDao.update(book.copy(totalReadingSeconds = total))
-            result
-        }
-    }
 }
 
 private fun ReadingSessionEntity.toDomain(): ReadingSession = ReadingSession(
