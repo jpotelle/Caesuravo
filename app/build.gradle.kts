@@ -25,12 +25,10 @@ val releaseSigningConfigured = releaseKeystorePropertiesFile.exists()
 android {
     namespace = "com.kt.caesuravo.app"
 
-    // Lists the translated languages (values-*) for Android 13+ per-app language settings.
+    // Keep shared library resources from adding translated UI locales to the English-only app.
     androidResources {
-        generateLocaleConfig = true
-        // Only the languages Caesuravo is translated into (keep in step with AppLanguage.Supported); the libraries'
-        // translations into dozens more would otherwise ship in resources.arsc for nothing.
-        localeFilters += listOf("en", "es", "pt", "ru", "de", "fr", "it", "ml", "ta")
+        // Keep shared library resources from adding their own translated UI; book-content languages are data-driven.
+        localeFilters += listOf("en")
     }
 
     defaultConfig {

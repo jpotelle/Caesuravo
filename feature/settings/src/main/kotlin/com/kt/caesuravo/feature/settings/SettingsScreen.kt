@@ -731,11 +731,6 @@ private fun SettingsGroupDetail(
                 SettingsContentContainer { HomeLibraryCard() }
             }
         }
-        if (group == SettingsGroup.APPEARANCE) {
-            item {
-                SettingsContentContainer { AppLanguageCard() }
-            }
-        }
         if (groupSettings.isNotEmpty()) {
             item {
                 SettingsContentContainer {

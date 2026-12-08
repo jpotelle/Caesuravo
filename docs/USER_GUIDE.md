@@ -24,7 +24,7 @@ This guide describes the features available in Caesuravo and explains the most c
 - [App shortcuts](#app-shortcuts)
 - [Backup and restore](#backup-and-restore)
 - [E-Ink and accessibility](#e-ink-and-accessibility)
-- [Settings and languages](#settings-and-languages)
+- [Settings](#settings)
 - [Diagnostics and support](#diagnostics-and-support)
 - [Privacy and online services](#privacy-and-online-services)
 - [Troubleshooting](#troubleshooting)
@@ -421,11 +421,11 @@ Vendor-specific refresh APIs are not currently integrated, so behavior depends o
 - Phone and tablet layouts adapt navigation and content width.
 - Reader text, margins, contrast, and line spacing can be adjusted independently.
 
-## Settings and languages
+## Settings
 
 Settings are grouped and searchable:
 
-- **Appearance:** theme, colors, E-Ink, motion, navigation, dates, and app language
+- **Appearance:** theme, colors, E-Ink, motion, navigation, and dates
 - **Library:** start screen, covers, finishing behavior, offline books, Home Library, due dates, and Recently Deleted
 - **Reader text:** font, size, spacing, book styles, custom fonts, and offline dictionaries
 - **Reader page:** page colors, margins, header, footer, and progress presentation
@@ -434,7 +434,7 @@ Settings are grouped and searchable:
 - **Backup & restore:** manual and scheduled backups
 - **Help and about:** built-in help, Diagnostics, Privacy & data, Data usage, version, source code, release link, sharing, and developer links
 
-Caesuravo's interface can be selected independently of book language. Version 0.93 includes English, Spanish, Portuguese, Russian, German, French, Italian, Malayalam, and Tamil. Search Settings for **Language** to change the app language; books retain their own language metadata.
+Caesuravo's application interface is English-only, regardless of the Android system language. Book content, metadata, dictionaries, OCR, text translation and narration continue to use their own languages.
 
 <p align="center">
   <img src="assets/user-guide/11-settings.png" alt="Searchable Settings categories" width="360"><br>

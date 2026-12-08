@@ -1661,10 +1661,6 @@
     <string name="dictionary_part_of_speech_adjective">adj.</string>
     <string name="dictionary_part_of_speech_adverb">adv.</string>
 
-    <!-- App language -->
-    <string name="settings_app_language_title">Language</string>
-    <string name="settings_app_language_subtitle">Language of Caesuravo\'s menus and messages. Books keep their own language.</string>
-    <string name="settings_app_language_system">Phone language</string>
 <string name="shortcut_continue_long">Continue “%1$s”</string>
     <string name="shortcut_free_books_long">Free books from Project Gutenberg</string>
     <string name="shortcut_search">Search</string>

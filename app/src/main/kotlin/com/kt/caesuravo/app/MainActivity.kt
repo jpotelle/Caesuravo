@@ -15,7 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.kt.caesuravo.core.common.AppLanguage
+import com.kt.caesuravo.core.common.EnglishAppContext
 import com.kt.caesuravo.core.designsystem.theme.EinkPageKeys
 import com.kt.caesuravo.core.homelibrary.HomeLibrarySync
 import com.kt.caesuravo.core.designsystem.theme.pageKeyDirection
@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLanguage.wrap(newBase))
+        super.attachBaseContext(EnglishAppContext.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

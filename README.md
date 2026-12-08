@@ -34,7 +34,7 @@
   </p>
 </div>
 
-**Languages:** English · [Español](README.es.md) · [Português (Brasil)](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
+**Application interface:** English only. Book content, dictionaries, OCR and narration retain their own languages.
 
 **User guides:** [English](docs/USER_GUIDE.md) · [Español](docs/USER_GUIDE.es.md) · [Português (Brasil)](docs/USER_GUIDE.pt.md) · [Français](docs/USER_GUIDE.fr.md) · [Deutsch](docs/USER_GUIDE.de.md)
 
@@ -142,7 +142,7 @@ E‑Ink is a first-class display profile rather than a colour filter:
 | [**Backup**](docs/USER_GUIDE.md#backup-and-restore) | Manual portable ZIP backup/restore and automatic backups to a selected folder with daily, weekly or 30-day schedules and retention controls |
 | [**Diagnostics**](docs/USER_GUIDE.md#diagnostics-and-support) | Local crash and app issue history, environment details, sensitive-data sanitization, copy/share actions and a one-tap developer support path |
 | [**Privacy and data**](docs/USER_GUIDE.md#privacy-and-online-services) | A Privacy & data screen showing where your data lives and what leaves the device; Data usage summarizes app Wi-Fi/mobile traffic |
-| [**Languages**](docs/USER_GUIDE.md#settings-and-languages) | In-app language selection for English, Spanish, Portuguese, Russian, German, French, Italian, Malayalam and Tamil |
+| [**Languages**](docs/USER_GUIDE.md#settings) | English-only application interface; multilingual book content, dictionaries, OCR and narration remain supported |
 | [**Appearance**](docs/USER_GUIDE.md#settings-and-languages) | Material 3, system/light/dark modes, true black, optional Material You colour, Standard/E‑Ink profiles, motion controls and adaptive phone/tablet navigation |
 
 Caesuravo can also [track physical and borrowed books](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) without a digital file, including progress, dates, ratings, notes and statistics.

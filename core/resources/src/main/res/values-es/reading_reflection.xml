@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="reader_finished_reflection_label">Reflexión (opcional)</string>
-    <string name="reader_finished_reflection_hint">¿Qué se quedó contigo?</string>
-    <string name="reader_finished_reflection_saved">Se guarda en tu diario de lectura.</string>
-</resources>

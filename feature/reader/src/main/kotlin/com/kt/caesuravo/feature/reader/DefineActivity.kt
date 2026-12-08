@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kt.caesuravo.core.common.AppLanguage
+import com.kt.caesuravo.core.common.EnglishAppContext
 import com.kt.caesuravo.core.designsystem.theme.VayanaTheme
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -52,7 +52,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class DefineActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLanguage.wrap(newBase))
+        super.attachBaseContext(EnglishAppContext.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

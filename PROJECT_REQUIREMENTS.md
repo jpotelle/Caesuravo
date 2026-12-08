@@ -319,7 +319,7 @@ Remove the following inherited features in controlled, independently tested chan
 - Automatic online dictionary fallback or background dictionary requests. Explicitly
   user-initiated online dictionary lookup remains permitted; retain offline dictionary support.
 - Reading and borrowed-book reminder notifications and their scheduling.
-- Non-English application UI translations (retain foreign-language book content and narration).
+- Non-English application UI translations (the application interface is English-only regardless of the Android system language; retain foreign-language book content, metadata, dictionaries, OCR, translation and narration).
 - 32-bit ARM support, subject to verification of the supported device and native library architecture matrix.
 
 Retain notes, annotations, bookmarks, reading statistics, local backups, Project Gutenberg, OPDS, embedded book metadata, all existing book-format conversion capabilities, PDF and OCR. Do not remove shared code or dependencies merely because an excluded feature uses them.
@@ -338,7 +338,7 @@ Retain notes, annotations, bookmarks, reading statistics, local backups, Project
 | Target SDK | API 36 proposed; verify against actual platform and build requirements. |
 | Compile SDK | Retain existing API 37 initially, subject to verification. |
 | Native architectures | ARM64 (`arm64-v8a`) and x86-64 (`x86_64`) for physical devices and emulator testing respectively. |
-| UI language | English. |
+| UI language | English-only, independent of the Android system language; do not expose an application-language selector. |
 | Development | Android Studio, GitHub Copilot, GitHub Desktop, local Git repository. |
 | Build baseline | Gradle 9.7.1, AGP 9.4.0, Java 25 Gradle daemon, Java 17 production target and unit-test workers, Robolectric 4.13; these describe the established baseline, not permanent version constraints. |
 | Current test baseline | 1,095 passing unit tests after namespace refactoring, before feature removal. |

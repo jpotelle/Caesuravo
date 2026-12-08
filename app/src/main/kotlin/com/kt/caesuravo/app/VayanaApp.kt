@@ -3,7 +3,7 @@ package com.kt.caesuravo.app
 import android.app.Application
 import android.content.Context
 import androidx.work.WorkManager
-import com.kt.caesuravo.core.common.AppLanguage
+import com.kt.caesuravo.core.common.EnglishAppContext
 import com.kt.caesuravo.core.common.ApplicationScope
 import com.kt.caesuravo.core.common.runCatchingCancellable
 import com.kt.caesuravo.core.diagnostics.CrashReporter
@@ -33,7 +33,7 @@ class VayanaApp : Application() {
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(AppLanguage.wrap(base))
+        super.attachBaseContext(EnglishAppContext.wrap(base))
     }
 
     override fun onCreate() {

@@ -1,6 +1,6 @@
 package com.kt.caesuravo.feature.reader
 
-import com.kt.caesuravo.core.common.AppLanguage
+import com.kt.caesuravo.core.common.EnglishAppContext
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -29,7 +29,7 @@ class ReadAloudForegroundService : Service() {
 
     // Notification text in the language chosen in Settings (before Android 13 the system does not apply it).
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(AppLanguage.wrap(base))
+        super.attachBaseContext(EnglishAppContext.wrap(base))
     }
 
     override fun onCreate() {

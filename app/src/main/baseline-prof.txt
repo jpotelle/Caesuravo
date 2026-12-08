@@ -23766,12 +23766,6 @@ SPLcom/vayana/app/navigation/VocabularyReviewRoute;->serializer()Lkotlinx/serial
 Lcom/vayana/app/navigation/VocabularyReviewRoute$$ExternalSyntheticLambda0;
 SPLcom/vayana/app/navigation/VocabularyReviewRoute$$ExternalSyntheticLambda0;-><init>()V
 SPLcom/vayana/app/navigation/VocabularyReviewRoute$$ExternalSyntheticLambda0;->invoke()Ljava/lang/Object;
-Lcom/vayana/core/common/AppLanguage;
-SPLcom/vayana/core/common/AppLanguage;-><clinit>()V
-SPLcom/vayana/core/common/AppLanguage;-><init>()V
-SPLcom/vayana/core/common/AppLanguage;->wrap(Landroid/content/Context;)Landroid/content/Context;
-Lcom/vayana/core/common/AppLanguage$$ExternalSyntheticLambda0;
-SPLcom/vayana/core/common/AppLanguage$$ExternalSyntheticLambda0;-><init>()V
 Lcom/vayana/core/common/DefaultDispatcherProvider;
 SPLcom/vayana/core/common/DefaultDispatcherProvider;-><init>()V
 SPLcom/vayana/core/common/DefaultDispatcherProvider;->getDefault()Lkotlinx/coroutines/CoroutineDispatcher;
