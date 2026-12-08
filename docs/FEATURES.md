@@ -185,8 +185,9 @@ queues the chosen one.
   read in another app or device), `filePath = ""` and a unique `fileHash` (`<format>:<uuid>`).
 - Library menu (three dots) → **Offline books** lists them; they are kept off the Books list, series folders and
   Read Next, but appear in Search, Shelves, Notes and Statistics.
-- Adding one asks for title, author, type, optional start/finish dates, and "Fetch details from Goodreads" (on by
-  default), which opens the new book's details straight into the Goodreads picker (`BookDetailRoute.openGoodreads`).
+- Adding one asks for title, author, type, optional start/finish dates, and offers an explicit "Fetch details from
+  Goodreads" action. Goodreads lookup does not run merely because an offline book is created; opening the picker is
+  required (`BookDetailRoute.openGoodreads`).
 - The finish date drives progress (`BookRepositoryImpl.updateReadingDates` sets `readingPercent` to 1, or back to 0 when the finish is cleared), so
   finished offline books count towards the yearly goal like any other.
 - **Pages:** total pages live in the existing `pageEstimate` column (`Book.pageCount`); the current page is

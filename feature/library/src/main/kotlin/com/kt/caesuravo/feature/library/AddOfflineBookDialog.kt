@@ -84,7 +84,7 @@ internal fun AddOfflineBookDialog(
     var physicalOwnership by rememberSaveable { mutableStateOf(PhysicalBookOwnership.OWNED) }
     var borrowReturnAt by rememberSaveable { mutableStateOf<Long?>(null) }
     val pages = offlinePagesInput(totalPagesText, currentPageText)
-    var fetchGoodreads by rememberSaveable { mutableStateOf(true) }
+    var fetchGoodreads by rememberSaveable { mutableStateOf(DefaultFetchGoodreads) }
     var editingDate by rememberSaveable { mutableStateOf<ReadingDateField?>(null) }
     var editingReturnDate by rememberSaveable { mutableStateOf(false) }
     val textFieldColors = expressiveTextFieldColors()
@@ -284,6 +284,8 @@ internal fun AddOfflineBookDialog(
         )
     }
 }
+
+internal const val DefaultFetchGoodreads = false
 
 @Composable
 internal fun PhysicalBookOwnership.displayLabel(): String = stringResource(

@@ -231,7 +231,7 @@ DRM removal, recovery of previously purchased DRM-locked books, and commercial e
 | Book metadata | Retain embedded/local metadata. |
 | Library search and organization | Retain. |
 | Multiple books and independent reading histories | Essential. |
-| Online cover and metadata searches | Remove; this must not disable embedded metadata extraction or intended catalog browsing. |
+| Online cover and metadata searches | Retain only as explicitly user-initiated actions, including manual Goodreads import and cover-image search. Do not start unsolicited third-party metadata or cover requests during startup, local import, book opening, library display, missing-metadata/cover handling, or background work. Requests directly associated with a catalog the user has explicitly opened remain permitted. |
 
 The depth of Calibre integration beyond OPDS and ordinary import is an open decision. Network sources may require connectivity and source-specific authentication, but the core application must not require a commercial account or Internet service.
 
@@ -262,7 +262,7 @@ Required:
 - Ability to transfer supported data between devices using backups.
 - Preserve existing local backup and restoration functionality during scope reduction.
 - No mandatory cloud synchronization or remote speech synthesis.
-- Optional network access for Calibre, OPDS, Project Gutenberg and acquisition of compatible voice resources is consistent with the local-first goal.
+- Optional network access for explicitly opened Calibre/OPDS/Project Gutenberg or Home Library catalogs, explicitly initiated Goodreads and cover-image searches, and acquisition of compatible voice resources is consistent with the local-first goal. The application must not perform unsolicited third-party metadata or cover searches.
 
 The exact backup payload (book files, covers, settings, annotations, bookmarks, history, OCR data, and other content) and migration behavior remain to be finalized. Reading and narration position restoration must be verified. Prefer user-controlled backup locations and document what is and is not included.
 
@@ -292,7 +292,7 @@ Remove the following inherited features in controlled, independently tested chan
 - BatteryWidget integration.
 - Home-screen widgets.
 - GitHub-based cloud synchronization (retain GitHub as the development repository).
-- Online cover and metadata searches.
+- Unsolicited online cover and metadata enrichment or retrieval. Explicitly user-initiated Goodreads and cover-image searches, and metadata or covers returned by an explicitly opened supported catalog, remain permitted.
 - Online dictionary services (retain offline dictionary support).
 - Reading reminders.
 - Non-English application UI translations (retain foreign-language book content and narration).

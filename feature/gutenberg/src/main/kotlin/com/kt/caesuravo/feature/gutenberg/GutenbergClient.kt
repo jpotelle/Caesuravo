@@ -29,8 +29,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 /**
- * Talks to gutenberg.org only for what the reader opens, plus one launch-time refresh of the first Popular page: no
- * catalogue crawling. Pages seen in the last few minutes are served from memory. Every page and cover fetched is also
+ * Talks to gutenberg.org only for explicit catalogue browsing and book actions: no catalogue crawling. Pages seen in
+ * the last few minutes are served from memory. Every page and cover fetched is also
  * kept on disk (in the cache, which Android may clear), so a list opened before shows at once while it's refreshed,
  * and still shows offline; the Popular list ships with the app for the very first open.
  */
@@ -52,7 +52,6 @@ class GutenbergClient @Inject constructor(
 
     // A tile and the details sheet can ask for the same cover together. Let them share one disk decode/download.
     private val coverLoads = ConcurrentHashMap<String, CompletableDeferred<ImageBitmap?>>()
-    // The launch warm-up and the catalogue screen can overlap. Share the parse/fetch instead of doing both twice.
     private val listingLoads = ConcurrentHashMap<String, CompletableDeferred<GutenbergListing>>()
 
     /** A cover already in memory, so a tile scrolled back into view draws it at once. */
@@ -77,9 +76,6 @@ class GutenbergClient @Inject constructor(
         pages.get(url)?.let { return now - it.fetchedAt < PageCacheMillis }
         return withContext(dispatchers.io) { pageFile(url).lastModified().let { it > 0 && now - it < PageCacheMillis } }
     }
-
-    /** Loads the first screen into parsed memory, refreshing its saved copy only when stale. */
-    suspend fun warmDefaultListing() = listing(GutenbergFeeds.listUrl(GutenbergQuery()))
 
     // Parsed off the main thread too: a list page is some 50 KB of XML. A fresh in-memory page keeps its parsed form,
     // avoiding another DOM build when the same list is revisited.

@@ -166,9 +166,9 @@ Book details brings metadata and reading activity together. Depending on the boo
 - Time spent reading and current progress
 - Notes, highlights, quotes, and chapter counts
 - File actions, source replacement, sharing, and cover editing
-- Optional Goodreads metadata, rating, genres, series data, and community quotes
+- Optional Goodreads metadata, rating, genres, series data, and community quotes, retrieved only when you explicitly open the Goodreads picker/import action
 
-Metadata and cover changes affect Caesuravo's local record unless the book is a read-only Home Library mirror.
+Metadata and cover changes affect Caesuravo's local record unless the book is a read-only Home Library mirror. Caesuravo does not search third-party metadata or cover services automatically when importing local books, opening books, displaying the library, or encountering missing metadata or covers. Use the explicit Goodreads or cover-image actions when you want an online lookup; catalog metadata and covers may load while you browse a catalog you explicitly opened.
 
 <p align="center">
   <img src="assets/user-guide/04-book-details.png" alt="Book details for The Hound of the Baskervilles" width="360"><br>
@@ -485,17 +485,17 @@ Core reading, local search, notes, installed offline dictionaries, statistics, a
 
 **Settings → Help and about → Privacy & data** shows where your data is stored on the device, what leaves it and to whom, and the status of device encryption and screen lock. **Data usage**, beside it, summarizes Caesuravo's Wi-Fi and mobile data by day; these records stay on the device.
 
-Network access occurs when you choose or configure an online feature:
+Network access occurs only when you choose or configure an online feature. Local import, startup, book opening, library display, and missing metadata or cover handling do not trigger third-party metadata or cover searches:
 
 | Feature | Data involved |
 | --- | --- |
 | Project Gutenberg | Search/filter requests and book downloads |
 | OPDS | Catalog address, navigation/search requests, optional server authentication, and downloads |
-| Goodreads | Book metadata/cover lookup and browser fallback |
+| Goodreads | Metadata/cover lookup and browser fallback after you explicitly open the Goodreads picker/import action |
 | Wiktionary/Wikipedia | The selected word or phrase when you request lookup |
 | Dictionary downloads | Downloads from Open English WordNet, GNU (GCIDE), Olam, or FreeDict when you install a dictionary; offline lookups stay on the device |
 | Translation | Selected text passed to the chosen translation app/provider |
-| Cover browsing | Book search metadata needed by the selected source |
+| Cover browsing | Search metadata and the selected image only after you explicitly open cover-image search and choose an image |
 
 Diagnostic logs stay on the device until you explicitly copy/share or clear them. Android's chosen receiving app controls what happens after sharing.
 

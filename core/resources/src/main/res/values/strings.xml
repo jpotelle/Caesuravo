@@ -450,8 +450,8 @@
     <string name="offline_book_finished_label">Finished</string>
     <string name="offline_book_date_not_set">Not set</string>
     <string name="offline_book_clear_date">Clear date</string>
-    <string name="offline_book_goodreads_label">Fetch details from Goodreads</string>
-    <string name="offline_book_goodreads_body">Pick the book on Goodreads next to fill in its cover, description, genres and rating.</string>
+    <string name="offline_book_goodreads_label">Fetch details from Goodreads manually</string>
+    <string name="offline_book_goodreads_body">After creating the offline book, open Goodreads yourself to fill in its cover, description, genres and rating.</string>
     <string name="offline_book_save">Add book</string>
     <string name="offline_book_status_reading">Reading</string>
     <string name="offline_book_started_on">Started %1$s</string>
@@ -1102,7 +1102,7 @@
     <string name="settings_yearly_books_goal_title">Yearly books goal</string>
     <string name="settings_yearly_books_goal_subtitle">Books per year, 0 to turn off</string>
     <string name="settings_default_cover_source_title">Preferred cover</string>
-    <string name="settings_default_cover_source_subtitle">Which cover to show after importing or refreshing Goodreads data.</string>
+    <string name="settings_default_cover_source_subtitle">Which cover to show after you manually import or refresh Goodreads data.</string>
     <string name="settings_default_cover_source_yours">Yours</string>
     <string name="settings_default_cover_source_goodreads">Goodreads</string>
     <string name="settings_landscape_two_column_title">Two columns in landscape</string>
@@ -1421,6 +1421,7 @@
     <string-array name="help_section_library_tips">
         <item>Tap a book’s cover to open its details, then choose Continue reading.</item>
         <item>Open a book’s details to edit metadata, change covers, add shelves, or remove it.</item>
+        <item>Goodreads metadata and online cover searches start only when you choose those actions; local imports and library browsing do not search automatically.</item>
         <item>Use shelves to group books by series, genre, or mood.</item>
     </string-array>
     <string name="help_section_reader_description">Read EPUB and PDF books with progress, navigation, and focused display controls.</string>

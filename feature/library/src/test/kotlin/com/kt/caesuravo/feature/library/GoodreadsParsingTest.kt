@@ -28,6 +28,30 @@ class GoodreadsParsingTest {
     }
 
     @Test
+    fun decliningEveryGoodreadsPreviewChangeLeavesNothingToApply() {
+        val declined = GoodreadsImportOptions(
+            series = false,
+            description = false,
+            genres = false,
+            cover = false,
+            goodreadsInfo = false,
+            quotes = false,
+        )
+
+        assertFalse(declined.hasAnySelection)
+    }
+
+    @Test
+    fun approvingOnlyMetadataDoesNotRequireCoverOrQuotes() {
+        val metadataOnly = GoodreadsImportOptions(
+            cover = false,
+            quotes = false,
+        )
+
+        assertTrue(metadataOnly.hasAnySelection)
+    }
+
+    @Test
     fun bookIdComesFromEveryShapeOfLinkPeoplePaste() {
         val id = "16046748"
         assertEquals(id, goodreadsBookIdOf("https://www.goodreads.com/book/show/16046748-countdown-city"))

@@ -21,7 +21,6 @@ import com.kt.caesuravo.core.homelibrary.HomeLibrarySync
 import com.kt.caesuravo.core.designsystem.theme.pageKeyDirection
 import com.kt.caesuravo.core.common.IncomingBookFiles
 import com.kt.caesuravo.core.common.incomingBookUris
-import com.kt.caesuravo.feature.gutenberg.GutenbergCacheWarmer
 import com.kt.caesuravo.feature.library.PhysicalReadingTimerNotification
 import com.kt.caesuravo.feature.library.PhysicalReadingTimerController
 import com.kt.caesuravo.feature.library.PhysicalReadingTimerService
@@ -35,7 +34,6 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var incomingBookFiles: IncomingBookFiles
     @Inject lateinit var openBookRequests: OpenBookRequests
     @Inject lateinit var shortcutRequests: ShortcutRequests
-    @Inject lateinit var gutenbergCacheWarmer: GutenbergCacheWarmer
     @Inject lateinit var homeLibrarySync: HomeLibrarySync
     @Inject lateinit var physicalReadingTimer: PhysicalReadingTimerController
     @Inject lateinit var physicalReadingTimerNotification: PhysicalReadingTimerNotification
@@ -58,7 +56,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             VayanaAppRoot()
         }
-        gutenbergCacheWarmer.start()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 physicalReadingTimer.session.collect { timer ->

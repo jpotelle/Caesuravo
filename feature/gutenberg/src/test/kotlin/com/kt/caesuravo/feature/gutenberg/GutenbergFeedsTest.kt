@@ -86,6 +86,18 @@ class GutenbergFeedsTest {
     }
 
     @Test
+    fun explicitCatalogActionsStillBuildSupportedQueries() {
+        assertEquals(
+            "https://www.gutenberg.org/ebooks/search.opds/?sort_order=downloads",
+            GutenbergFeeds.listUrl(GutenbergQuery()),
+        )
+        assertEquals(
+            "https://www.gutenberg.org/ebooks/search.opds/?query=pride&sort_order=downloads",
+            GutenbergFeeds.listUrl(GutenbergQuery(text = "pride")),
+        )
+    }
+
+    @Test
     fun feedsWithADtdAreRefused() {
         val xml = "<?xml version=\"1.0\"?><!DOCTYPE feed [<!ENTITY x \"y\">]><feed xmlns=\"http://www.w3.org/2005/Atom\"/>"
         assertFailsWith<IllegalArgumentException> { GutenbergFeeds.parseListing(xml) }
