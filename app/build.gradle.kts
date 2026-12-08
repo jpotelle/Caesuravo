@@ -158,7 +158,6 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:search"))
     implementation(project(":feature:help"))
-    implementation(project(":feature:reminders"))
     implementation(project(":feature:gutenberg"))
     implementation(project(":feature:opds"))
 

@@ -3,11 +3,6 @@ package com.kt.caesuravo.feature.settings
 import com.kt.caesuravo.core.designsystem.sharecard.ShareProfileNameCard
 import com.kt.caesuravo.core.designsystem.sharecard.ShareSealCard
 import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.core.content.ContextCompat
-import androidx.compose.runtime.LaunchedEffect
-import android.os.Build
-import android.content.pm.PackageManager
-import android.Manifest
 import com.kt.caesuravo.core.designsystem.component.asString
 import androidx.compose.ui.platform.LocalContext
 import android.content.res.Resources
@@ -152,8 +147,6 @@ fun SettingsRoute(
     val backupFolderFiles by viewModel.backupFolderFiles.collectAsStateWithLifecycle()
     val restorePreview by viewModel.restorePreview.collectAsStateWithLifecycle()
     val readerFontImportState by viewModel.readerFontImportState.collectAsStateWithLifecycle()
-    RequestNotificationPermissionFor(settings.readingReminderEnabled)
-
     SettingsScreen(
         modifier = modifier,
         settings = settings,
@@ -1281,9 +1274,6 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.ReaderWarmLight -> readerWarmLightPercent
     SettingsRegistry.ReaderEdgeSwipeLight -> readerEdgeSwipeLight
     SettingsRegistry.DailyReadingGoalMinutes -> dailyReadingGoalMinutes
-    SettingsRegistry.ReadingReminderEnabled -> readingReminderEnabled
-    SettingsRegistry.ReadingReminderHour -> readingReminderHour
-    SettingsRegistry.BorrowReminders -> borrowRemindersEnabled
     SettingsRegistry.YearlyBooksGoal -> yearlyBooksGoal
     SettingsRegistry.DefaultCoverSource -> defaultCoverSource
     SettingsRegistry.HomeLibrarySync -> homeLibrarySyncEnabled
@@ -1372,20 +1362,4 @@ internal fun SettingsGroup.icon(): ImageVector = when (this) {
     SettingsGroup.GOALS -> Icons.Outlined.Flag
     SettingsGroup.BACKUP -> Icons.Outlined.Backup
     SettingsGroup.PROFILE -> Icons.Outlined.AccountCircle
-}
-
-/**
- * Turning the reading reminder on needs Android 13's notification permission; asked for then, when it matters, and
- * once per turn-on. (Borrowed-book reminders ride on the same permission once granted.)
- */
-@Composable
-private fun RequestNotificationPermissionFor(enabled: Boolean) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-    val context = LocalContext.current
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    LaunchedEffect(enabled) {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        if (enabled && !granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-    }
 }

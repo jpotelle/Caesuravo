@@ -9,9 +9,9 @@ import com.kt.caesuravo.core.common.runCatchingCancellable
 import com.kt.caesuravo.core.diagnostics.CrashReporter
 import com.kt.caesuravo.core.filesystem.StorageMaintenance
 import com.kt.caesuravo.core.homelibrary.HomeLibrarySync
-import com.kt.caesuravo.feature.reminders.ReminderScheduler
 import com.kt.caesuravo.feature.library.PhysicalReadingTimerNotification
 import dagger.hilt.android.HiltAndroidApp
+import android.app.NotificationManager
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -22,7 +22,6 @@ class VayanaApp : Application() {
 
     @Inject lateinit var crashReporter: CrashReporter
     @Inject lateinit var storageMaintenance: StorageMaintenance
-    @Inject lateinit var reminderScheduler: ReminderScheduler
     @Inject lateinit var appShortcuts: AppShortcuts
     @Inject lateinit var notebookExport: com.kt.caesuravo.feature.notes.AutomaticNotebookExport
     @Inject lateinit var epubContentIndex: com.kt.caesuravo.feature.search.EpubContentIndex
@@ -44,8 +43,8 @@ class VayanaApp : Application() {
             settingsRepository.snapshot.collect { localDeviceName.value = it.deviceName.trim().ifBlank { null } }
         }
         cancelObsoleteGitHubSyncWork()
+        cancelObsoleteReadingReminderWork()
         crashReporter.install()
-        reminderScheduler.start()
         appShortcuts.start()
         physicalReadingTimerNotification.start()
         homeLibrarySync.start()
@@ -71,6 +70,13 @@ class VayanaApp : Application() {
         getSharedPreferences(BackgroundFullSyncPreferences, Context.MODE_PRIVATE).edit().clear().apply()
         getSharedPreferences(PendingReadingStatePreferences, Context.MODE_PRIVATE).edit().clear().apply()
     }
+
+    private fun cancelObsoleteReadingReminderWork() {
+        val workManager = WorkManager.getInstance(this)
+        workManager.cancelUniqueWork(ReadingReminderWorkName)
+        workManager.cancelUniqueWork(BorrowReminderWorkName)
+        getSystemService(NotificationManager::class.java)?.deleteNotificationChannel(ReminderChannelId)
+    }
 }
 
 private const val StorageMaintenanceDelayMillis = 15_000L
@@ -79,3 +85,6 @@ private const val BackgroundFullSyncRetryWorkName = "library.background_full_syn
 private const val ReadingStateSyncWorkName = "reading-state-upload"
 private const val BackgroundFullSyncPreferences = "background_full_sync"
 private const val PendingReadingStatePreferences = "pending_reading_state_sync"
+private const val ReadingReminderWorkName = "reminders.reading"
+private const val BorrowReminderWorkName = "reminders.borrowed"
+private const val ReminderChannelId = "reminders"

@@ -318,7 +318,7 @@ Remove the following inherited features in controlled, independently tested chan
 - Unsolicited online cover and metadata enrichment or retrieval. Explicitly user-initiated Goodreads and cover-image searches, and metadata or covers returned by an explicitly opened supported catalog, remain permitted.
 - Automatic online dictionary fallback or background dictionary requests. Explicitly
   user-initiated online dictionary lookup remains permitted; retain offline dictionary support.
-- Reading reminders.
+- Reading and borrowed-book reminder notifications and their scheduling.
 - Non-English application UI translations (retain foreign-language book content and narration).
 - 32-bit ARM support, subject to verification of the supported device and native library architecture matrix.
 

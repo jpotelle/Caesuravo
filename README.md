@@ -124,7 +124,7 @@ E‑Ink is a first-class display profile rather than a colour filter:
 | Area | Highlights |
 | --- | --- |
 | [**Library**](docs/USER_GUIDE.md#managing-the-library) | EPUB/PDF import, folder scanning, Android **Open with**, duplicate detection, grid/list views, filters, sorting, Currently Reading, Read Next, shelves, series folders and Recently Deleted |
-| [**Offline and physical books**](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) | Track books without a local file, reading progress and timers, owned/borrowed status, return dates and reminders; optionally mirror the catalog shared by Home Library |
+| [**Offline and physical books**](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) | Track books without a local file, reading progress and timers, owned/borrowed status and return dates; optionally mirror the catalog shared by Home Library |
 | [**Book details**](docs/USER_GUIDE.md#book-details-and-reading-status) | Editable metadata, series and tags, ratings, reading dates, time spent, custom covers, source-file replacement, file sharing and visual reading cards |
 | [**Goodreads**](docs/USER_GUIDE.md#book-details-and-reading-status) | Preview and import series details, genres, description, cover, publication year, rating and popular quotes; browser fallback when direct fetching is blocked |
 | [**Book discovery**](docs/USER_GUIDE.md#adding-books) | Browse and download from Project Gutenberg by topic or language, and connect OPDS catalogs including Calibre, Calibre-Web and Standard Ebooks |
@@ -229,7 +229,7 @@ app/                    Phone application shell and navigation
 
 
 core/                   Database, settings, files, backup, diagnostics, Home Library integration and design system
-feature/                Library, reader, discovery, notes, reminders, search, statistics, settings and onboarding
+feature/                Library, reader, discovery, notes, search, statistics, settings and onboarding
 reader/engine-api/      Reader engine contract
 reader/engine-web/      Foliate-based EPUB engine and WebView bridge
 format/epub/            EPUB metadata and import support

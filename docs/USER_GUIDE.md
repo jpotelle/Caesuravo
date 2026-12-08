@@ -143,7 +143,7 @@ Offline book records do not require an EPUB or PDF. Use them for paper books, au
 - **Owned** or **Borrowed** status
 - A return date for borrowed books
 
-Borrow reminders can notify three days before, one day before, and on the due date when enabled.
+Borrowed-book due dates remain available for tracking, but Caesuravo no longer sends reading or due-date reminder notifications.
 
 ### Home Library mirror
 
@@ -426,7 +426,7 @@ Vendor-specific refresh APIs are not currently integrated, so behavior depends o
 Settings are grouped and searchable:
 
 - **Appearance:** theme, colors, E-Ink, motion, navigation, dates, and app language
-- **Library:** start screen, covers, finishing behavior, offline books, Home Library, reminders, and Recently Deleted
+- **Library:** start screen, covers, finishing behavior, offline books, Home Library, due dates, and Recently Deleted
 - **Reader text:** font, size, spacing, book styles, custom fonts, and offline dictionaries
 - **Reader page:** page colors, margins, header, footer, and progress presentation
 - **Reader controls:** taps, keys, highlighting, wake behavior, read aloud, and related controls
