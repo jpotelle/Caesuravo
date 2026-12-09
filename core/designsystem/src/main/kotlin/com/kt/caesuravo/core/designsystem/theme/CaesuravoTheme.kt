@@ -49,7 +49,7 @@ private val VayanaShapes = Shapes(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun VayanaTheme(
+fun CaesuravoTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     displayProfile: DisplayProfile = LocalDisplayProfile.current,
     einkPalette: EinkPalette = LocalEinkPalette.current,

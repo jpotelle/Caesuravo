@@ -98,8 +98,8 @@ private val SettingsAboutBadgeSize = Sizes.badgeLarge
 private val SettingsAboutMarkSize = (Sizes.iconLarge + Spacing.sm) * 1.265f
 private val SupportButtonYellow = Color(0xFFFFDD00)
 private enum class SharePromoTheme(@param:DrawableRes val imageRes: Int) {
-    LIGHT(R.drawable.vayana_share_light),
-    DARK(R.drawable.vayana_share_dark_reader),
+    LIGHT(R.drawable.caesuravo_share_light),
+    DARK(R.drawable.caesuravo_share_dark_reader),
 }
 
 @Composable
@@ -203,7 +203,7 @@ internal fun HelpAndAboutDetail(
 private fun SettingsAboutSection() {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    val documentationUrl = stringResource(R.string.vayana_documentation_url)
+    val documentationUrl = stringResource(R.string.caesuravo_documentation_url)
     val coroutineScope = rememberCoroutineScope()
     var showShareDialog by rememberSaveable { mutableStateOf(false) }
     val build = remember(context) { context.appBuild() }

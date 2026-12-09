@@ -1,8 +1,8 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="core/resources/src/main/res/drawable-nodpi/vayana_share_dark_reader.webp">
-    <source media="(prefers-color-scheme: light)" srcset="core/resources/src/main/res/drawable-nodpi/vayana_share_light.webp">
-    <img alt="Caesuravo: ein E-Book-Reader für Android. Ungestört lesen." src="core/resources/src/main/res/drawable-nodpi/vayana_share_light.webp" width="820">
+    <source media="(prefers-color-scheme: dark)" srcset="core/resources/src/main/res/drawable-nodpi/caesuravo_share_dark_reader.webp">
+    <source media="(prefers-color-scheme: light)" srcset="core/resources/src/main/res/drawable-nodpi/caesuravo_share_light.webp">
+    <img alt="Caesuravo: ein E-Book-Reader für Android. Ungestört lesen." src="core/resources/src/main/res/drawable-nodpi/caesuravo_share_light.webp" width="820">
   </picture>
 
   <h1>Caesuravo</h1>
@@ -12,8 +12,8 @@
 
   <p>
     <a href="https://github.com/jpotelle/Caesuravo/releases/latest"><strong>Neueste Version herunterladen</strong></a> ·
-    <a href="https://ranjithj.in/vayana/"><strong>Website des ursprünglichen Projekts</strong></a> ·
-    <a href="https://github.com/rjwarrier/Vayana/releases/tag/v0.93">Versionshinweise</a> ·
+    <a href="https://github.com/jpotelle/Caesuravo"><strong>Website des ursprünglichen Projekts</strong></a> ·
+    <a href="https://github.com/jpotelle/Caesuravo/releases/latest">Versionshinweise</a> ·
     <a href="docs/USER_GUIDE.de.md">Benutzerhandbuch</a> ·
     <a href="docs/FEATURES.md">Funktionsdokumentation</a>
   </p>
@@ -158,7 +158,7 @@ Caesuravo unterstützt **Android 8.0 (API 26) und neuer**.
 Eine Einführung in die erste Nutzung findest du im [Schnellstart](docs/USER_GUIDE.de.md#quick-start).
 
 1. Öffne die [neueste GitHub-Veröffentlichung](https://github.com/jpotelle/Caesuravo/releases/latest).
-2. Lade `Vayana-v0.93.apk` herunter.
+2. Lade `app-*-release.apk` herunter.
 3. Erlaube bei Nachfrage die Installation aus deinem Browser oder Dateimanager und öffne die APK.
 
 Android kann warnen, dass die App nicht aus Google Play stammt. Die Versionsdateien enthalten eine `.sha256`-Datei, mit der sich der Download vor der Installation prüfen lässt.
@@ -257,7 +257,7 @@ Die App verwendet Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, Wo
 
 ## Dokumentation
 
-- [Website des ursprünglichen Projekts](https://ranjithj.in/vayana/)
+- [Website des ursprünglichen Projekts](https://github.com/jpotelle/Caesuravo)
 - [Benutzerhandbuch und ausführliche Funktionshilfe](docs/USER_GUIDE.de.md)
 - [Dokumentationsübersicht](docs/README.md)
 - [Funktionsverhalten und Invarianten](docs/FEATURES.md)
@@ -265,7 +265,7 @@ Die App verwendet Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, Wo
 - [Änderungen seit v0.92](docs/releases/v0.93.md)
 - [Architektur- und Implementierungsentscheidungen](docs/DECISIONS.md)
 - [Datenbank-Änderungsverlauf](docs/DATABASE_CHANGELOG.md)
-- [Versionshinweise v0.93](https://github.com/rjwarrier/Vayana/releases/tag/v0.93)
+- [Versionshinweise v0.93](https://github.com/jpotelle/Caesuravo/releases/latest)
 - [Versionshinweise v0.85](docs/releases/v0.85.md)
 
 <a id="feedback"></a>

@@ -139,7 +139,7 @@ class BackupManager @Inject constructor(
                     }
                 }
                 val finalManifest = manifest
-                    ?: return@withContext InspectOutcome.Failed(UiText.Res(R.string.settings_error_not_a_vayana_backup))
+                    ?: return@withContext InspectOutcome.Failed(UiText.Res(R.string.settings_error_not_a_caesuravo_backup))
                 if (!sawDatabase) {
                     return@withContext InspectOutcome.Failed(UiText.Res(R.string.settings_error_backup_has_no_database))
                 }
@@ -225,7 +225,7 @@ class BackupManager @Inject constructor(
                 ZipInputStream(BufferedInputStream(input)).use { zip -> extractAll(zip, stagingDir) }
 
                 val manifest = readManifest(File(stagingDir, "manifest.json"))
-                    ?: return@withContext RestoreOutcome.Failed(UiText.Res(R.string.settings_error_not_a_vayana_backup))
+                    ?: return@withContext RestoreOutcome.Failed(UiText.Res(R.string.settings_error_not_a_caesuravo_backup))
                 if (manifest.backupFormatVersion > CurrentBackupFormatVersion) {
                     return@withContext RestoreOutcome.Incompatible(UiText.Res(R.string.settings_error_backup_format_too_new))
                 }

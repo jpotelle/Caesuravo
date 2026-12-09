@@ -1,8 +1,8 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="core/resources/src/main/res/drawable-nodpi/vayana_share_dark_reader.webp">
-    <source media="(prefers-color-scheme: light)" srcset="core/resources/src/main/res/drawable-nodpi/vayana_share_light.webp">
-    <img alt="Caesuravo — an Android e-reader. Read, undisturbed." src="core/resources/src/main/res/drawable-nodpi/vayana_share_light.webp" width="820">
+    <source media="(prefers-color-scheme: dark)" srcset="core/resources/src/main/res/drawable-nodpi/caesuravo_share_dark_reader.webp">
+    <source media="(prefers-color-scheme: light)" srcset="core/resources/src/main/res/drawable-nodpi/caesuravo_share_light.webp">
+    <img alt="Caesuravo — an Android e-reader. Read, undisturbed." src="core/resources/src/main/res/drawable-nodpi/caesuravo_share_light.webp" width="820">
   </picture>
 
   <h1>Caesuravo</h1>
@@ -13,9 +13,9 @@
   <p>
     <a href="https://github.com/jpotelle/Caesuravo/releases/latest"><strong>Download the latest release</strong></a>
     ·
-    <a href="https://ranjithj.in/vayana/"><strong>Original project website</strong></a>
+    <a href="https://github.com/jpotelle/Caesuravo"><strong>Caesuravo repository</strong></a>
     ·
-    <a href="https://github.com/rjwarrier/Vayana/releases/tag/v0.95">Release notes</a>
+    <a href="https://github.com/jpotelle/Caesuravo/releases/latest">Latest release</a>
     ·
     <a href="docs/USER_GUIDE.md">User guide</a>
     ·
@@ -154,7 +154,7 @@ Caesuravo supports **Android 8.0 (API 26) and newer**.
 For a first-run walkthrough, see the [Quick start guide](docs/USER_GUIDE.md#quick-start).
 
 1. Open the [latest GitHub release](https://github.com/jpotelle/Caesuravo/releases/latest).
-2. Download `Vayana-v0.93.apk`.
+2. Download the appropriate `app-*-release.apk` for the device architecture.
 3. Allow installation from your browser or file manager if Android asks, then open the APK.
 
 Android may warn that the app came from outside Google Play. Release assets include a `.sha256` file so the download can be checked before installation.
@@ -251,7 +251,7 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 - [Changes since v0.93](docs/releases/v0.95.md)
 - [Architecture and implementation decisions](docs/DECISIONS.md)
 - [Database changelog](docs/DATABASE_CHANGELOG.md)
-- [v0.95 release notes](https://github.com/rjwarrier/Vayana/releases/tag/v0.95)
+- [Latest release](https://github.com/jpotelle/Caesuravo/releases/latest)
 - [v0.85 release notes](docs/releases/v0.85.md)
 
 ## Feedback

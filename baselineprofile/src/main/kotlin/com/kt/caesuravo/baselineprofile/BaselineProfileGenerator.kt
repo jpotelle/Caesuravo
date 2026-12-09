@@ -45,7 +45,7 @@ class BaselineProfileGenerator {
         if (findSampleBook() != null) return
         val context = InstrumentationRegistry.getInstrumentation().context
         val intent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(Uri.parse("content://com.vayana.baselineprofile.books/profile-sample.epub"), "application/epub+zip")
+            .setDataAndType(Uri.parse("content://com.kt.caesuravo.baselineprofile.books/profile-sample.epub"), "application/epub+zip")
             .setClassName(targetPackage, "com.kt.caesuravo.app.MainActivity")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         context.startActivity(intent)

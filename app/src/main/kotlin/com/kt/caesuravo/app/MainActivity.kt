@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
         // A recreated activity (rotation, process restore) still holds the original intent; it was handled already.
         if (savedInstanceState == null) handleIncoming(intent)
         setContent {
-            VayanaAppRoot()
+            CaesuravoAppRoot()
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

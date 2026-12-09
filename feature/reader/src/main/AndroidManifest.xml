@@ -13,7 +13,7 @@
             android:excludeFromRecents="true"
             android:label="@string/define_action_label"
             android:taskAffinity=""
-            android:theme="@style/Theme.VayanaDefine">
+            android:theme="@style/Theme.CaesuravoDefine">
             <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />

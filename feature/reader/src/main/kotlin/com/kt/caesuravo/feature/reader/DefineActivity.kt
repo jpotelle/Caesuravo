@@ -36,7 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kt.caesuravo.core.common.EnglishAppContext
-import com.kt.caesuravo.core.designsystem.theme.VayanaTheme
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoTheme
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -64,7 +64,7 @@ class DefineActivity : ComponentActivity() {
             LaunchedEffect(viewModel, text) { viewModel.define(text) }
             val settings = viewModel.settings.collectAsStateWithLifecycle().value ?: return@setContent
             val lookup by viewModel.lookup.collectAsStateWithLifecycle()
-            VayanaTheme(
+            CaesuravoTheme(
                 themeMode = settings.themeMode,
                 displayProfile = settings.displayProfile,
                 einkPalette = settings.einkPalette,

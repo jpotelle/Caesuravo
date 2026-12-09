@@ -946,7 +946,7 @@
     <string name="help_heading">Getting the most out of Caesuravo</string>
     <string name="help_documentation_title">Complete user guide</string>
     <string name="help_documentation_description">Open the illustrated Caesuravo documentation on GitHub.</string>
-    <string name="vayana_documentation_url" translatable="false">https://github.com/jpotelle/Caesuravo/blob/caesuravo-dev/docs/USER_GUIDE.md</string>
+    <string name="caesuravo_documentation_url" translatable="false">https://github.com/jpotelle/Caesuravo/blob/caesuravo-dev/docs/USER_GUIDE.md</string>
     <string name="help_section_expand_content_description">Show tips for %1$s</string>
     <string name="help_section_collapse_content_description">Hide tips for %1$s</string>
     <string name="help_section_discover_title">Add &amp; discover books</string>
@@ -1621,7 +1621,7 @@
     <string name="settings_error_restore_failed">Restore failed</string>
     <string name="settings_error_could_not_open_selected_location">Could not open the selected location</string>
     <string name="settings_error_could_not_open_selected_file">Could not open the selected file</string>
-    <string name="settings_error_not_a_vayana_backup">This doesn\'t look like a Caesuravo backup</string>
+    <string name="settings_error_not_a_caesuravo_backup">This doesn\'t look like a Caesuravo backup</string>
     <string name="settings_error_backup_has_no_database">This backup doesn\'t contain a database - nothing to restore</string>
     <string name="settings_error_backup_format_too_new">This backup was made by a newer version of Caesuravo. Update the app first.</string>
     <string name="settings_error_backup_data_too_new">This backup\'s data is newer than this version of Caesuravo supports. Update the app first.</string>

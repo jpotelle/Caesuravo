@@ -49,9 +49,9 @@ import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.resources.R
 import com.kt.caesuravo.core.designsystem.theme.asAppDateTime
-import com.kt.caesuravo.core.designsystem.component.VayanaDropdownMenu
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuItem
+import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.feature.settings.backup.AutomaticBackupFrequency
 import com.kt.caesuravo.feature.settings.backup.AutomaticBackupState
 import java.text.SimpleDateFormat
@@ -212,11 +212,11 @@ internal fun BackupRestoreCard(
                             Text(stringResource(automaticBackup.frequency.labelResource()), maxLines = 1)
                             Icon(imageVector = Icons.Outlined.ArrowDropDown, contentDescription = null)
                         }
-                        VayanaDropdownMenu(
+                        CaesuravoDropdownMenu(
                             expanded = frequencyMenuExpanded,
                             onDismissRequest = { frequencyMenuExpanded = false },
-                            groups = listOf(VayanaMenuGroup(AutomaticBackupFrequency.entries.map { frequency ->
-                                VayanaMenuItem(
+                            groups = listOf(CaesuravoMenuGroup(AutomaticBackupFrequency.entries.map { frequency ->
+                                CaesuravoMenuItem(
                                     label = stringResource(frequency.labelResource()),
                                     selected = automaticBackup.frequency == frequency,
                                     onClick = { onSetAutomaticBackupFrequency(frequency) },

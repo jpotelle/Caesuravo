@@ -81,10 +81,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kt.caesuravo.core.common.LibraryIndex
-import com.kt.caesuravo.core.designsystem.component.VayanaDropdownMenu
+import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
 import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuItem
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.component.morphingButtonShapes
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
@@ -404,20 +404,20 @@ private fun LanguageChip(language: String?, onLanguage: (String?) -> Unit) {
             leadingIcon = { Icon(Icons.Outlined.Language, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall)) },
             trailingIcon = { Icon(Icons.Outlined.ArrowDropDown, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall)) },
         )
-        VayanaDropdownMenu(
+        CaesuravoDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             groups = listOf(
-                VayanaMenuGroup(
+                CaesuravoMenuGroup(
                     label = stringResource(R.string.gutenberg_language),
                     items = listOf(
-                        VayanaMenuItem(
+                        CaesuravoMenuItem(
                             label = stringResource(R.string.gutenberg_language_all),
                             selected = language == null,
                             onClick = { if (language != null) onLanguage(null) },
                         ),
                     ) + GutenbergLanguages.map { code ->
-                        VayanaMenuItem(label = name(code), selected = language == code, onClick = { if (language != code) onLanguage(code) })
+                        CaesuravoMenuItem(label = name(code), selected = language == code, onClick = { if (language != code) onLanguage(code) })
                     },
                 ),
             ),

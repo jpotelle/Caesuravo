@@ -59,7 +59,7 @@ These tools do not require another database schema change.
 ## Automatic Markdown notebooks
 
 Notes → overflow → Automatic notebook export selects a writable folder through Android's folder picker.
-Caesuravo keeps generated files in the legacy `Vayana` subfolder and refreshes after library/annotation changes,
+Caesuravo keeps generated files in its application storage and refreshes after library/annotation changes,
 with a 15-minute background retry and Export now. File names use stable book identities, so renaming a book
 updates its existing notebook. Removing the final highlight refreshes the notebook to remove that passage.
 Notebooks for books removed from the library remain as archives. Disabling export keeps existing files.
@@ -91,13 +91,13 @@ ZIP reads, XML steps and chapters, so a canceled indexing run does not finish de
 
 ## Onboarding
 
-**Code:** `feature/onboarding/` (`OnboardingScreen.kt`, `OnboardingViewModel.kt`), `app/.../VayanaAppRoot.kt`,
+**Code:** `feature/onboarding/` (`OnboardingScreen.kt`, `OnboardingViewModel.kt`), `app/.../CaesuravoAppRoot.kt`,
 `app/.../AppSettingsViewModel.kt`.
 
 - Four pages: Welcome → Appearance → Import → Done, with Skip / Next / Finish and page dots.
 - The Appearance page writes `SettingsRegistry.DisplayProfile` (Standard or E-Ink) straight away.
 - Finishing or skipping sets the DataStore flag `onboarding.completed`.
-- **Gate:** `VayanaAppRoot` shows `OnboardingRoute` instead of the app while the flag is false.
+- **Gate:** `CaesuravoAppRoot` shows `OnboardingRoute` instead of the app while the flag is false.
 - **No first-frame flash:** `AppSettingsViewModel.settings` is `null` until DataStore's first read, and the root
   draws nothing until then. Rendering default settings first would briefly show onboarding and the wrong theme.
 - **Existing installs skip it:** if the flag is false but the library already has books
@@ -299,7 +299,7 @@ imported into the library like any picked file.
   be read on modern Android.
 - `Intent.incomingBookUris()` (feature/library `IncomingBookFiles.kt`) reads the URIs; the activity hands them to the
   singleton `IncomingBookFiles`, skipping a recreated activity's old intent (`savedInstanceState != null`).
-- `VayanaAppRoot` navigates to Library while files are waiting; `LibraryViewModel` drains them into `importFiles`, so
+- `CaesuravoAppRoot` navigates to Library while files are waiting; `LibraryViewModel` drains them into `importFiles`, so
   the usual import progress and summary appear. Nothing is lost while onboarding or the reader is on screen: files wait
   until a `LibraryViewModel` exists.
 - A file whose display name has no extension is still accepted when its MIME type is `application/epub+zip`.

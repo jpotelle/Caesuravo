@@ -56,9 +56,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.kt.caesuravo.core.database.model.normalizedBookTag
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
-import com.kt.caesuravo.core.designsystem.component.VayanaDropdownMenu
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuItem
+import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Palette
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -429,11 +429,11 @@ private fun GoodreadsLanguageDropdown(
                 Text(labels[selectedTag].orEmpty())
                 Icon(Icons.Outlined.ArrowDropDown, contentDescription = null)
             }
-            VayanaDropdownMenu(
+            CaesuravoDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                groups = listOf(VayanaMenuGroup(labels.entries.sortedBy { it.value }.map { (tag, label) ->
-                    VayanaMenuItem(label = label, selected = tag == selectedTag, onClick = { onSelect(tag) })
+                groups = listOf(CaesuravoMenuGroup(labels.entries.sortedBy { it.value }.map { (tag, label) ->
+                    CaesuravoMenuItem(label = label, selected = tag == selectedTag, onClick = { onSelect(tag) })
                 })),
             )
         }

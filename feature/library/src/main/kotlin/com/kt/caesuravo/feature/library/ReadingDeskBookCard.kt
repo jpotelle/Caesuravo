@@ -83,16 +83,16 @@ internal fun ReadingDeskBookCard(book: Book, primaryLabel: String, busy: Boolean
                                     Icon(Icons.Outlined.MoreVert, stringResource(R.string.desk_more_for, book.title))
                                 }
                             }
-                            VayanaDropdownMenu(expanded = menu, onDismissRequest = { menu = false }, groups = listOf(
-                                VayanaMenuGroup(buildList {
-                                    add(VayanaMenuItem(stringResource(R.string.desk_details), onDetails, Icons.Outlined.Info))
-                                    onHistory?.let { add(VayanaMenuItem(stringResource(R.string.desk_history), it, Icons.Outlined.History)) }
-                                    onLog?.let { add(VayanaMenuItem(stringResource(R.string.desk_log), it, Icons.Outlined.Edit)) }
+                            CaesuravoDropdownMenu(expanded = menu, onDismissRequest = { menu = false }, groups = listOf(
+                                CaesuravoMenuGroup(buildList {
+                                    add(CaesuravoMenuItem(stringResource(R.string.desk_details), onDetails, Icons.Outlined.Info))
+                                    onHistory?.let { add(CaesuravoMenuItem(stringResource(R.string.desk_history), it, Icons.Outlined.History)) }
+                                    onLog?.let { add(CaesuravoMenuItem(stringResource(R.string.desk_log), it, Icons.Outlined.Edit)) }
                                 }),
-                                VayanaMenuGroup(listOf(
-                                    VayanaMenuItem(stringResource(R.string.desk_not_reading), onNotReading, Icons.Outlined.RemoveCircleOutline, enabled = !busy),
-                                    VayanaMenuItem(stringResource(R.string.desk_pause), onPause, Icons.Outlined.Pause, enabled = !busy),
-                                    VayanaMenuItem(stringResource(R.string.desk_finish), onFinish, Icons.Outlined.CheckCircle, enabled = !busy),
+                                CaesuravoMenuGroup(listOf(
+                                    CaesuravoMenuItem(stringResource(R.string.desk_not_reading), onNotReading, Icons.Outlined.RemoveCircleOutline, enabled = !busy),
+                                    CaesuravoMenuItem(stringResource(R.string.desk_pause), onPause, Icons.Outlined.Pause, enabled = !busy),
+                                    CaesuravoMenuItem(stringResource(R.string.desk_finish), onFinish, Icons.Outlined.CheckCircle, enabled = !busy),
                                 ), label = stringResource(R.string.reading_disposition)),
                             ))
                         }

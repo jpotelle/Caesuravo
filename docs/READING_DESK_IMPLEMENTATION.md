@@ -54,7 +54,7 @@ Follow-up validation passed: 309 Library tests and 48 backup tests, plus debug A
 
 ## Expressive Desk styling
 
-The Desk now follows Statistics' extra-large surface shapes, stronger section/value typography and tonal icon treatment. Format selection uses the same M3 Expressive connected-toggle shapes as Statistics, with a static outlined chip alternative for E-Ink. Book cards retain compact inline actions, add tonal format badges and role-based progress accents, and reuse the app's grouped VayanaDropdownMenu for actions and reading states. Today uses a stronger value hierarchy, a tappable goal badge and the same grouped menu pattern. Dialogs reuse the tonal icon treatment from Settings and book details.
+The Desk now follows Statistics' extra-large surface shapes, stronger section/value typography and tonal icon treatment. Format selection uses the same M3 Expressive connected-toggle shapes as Statistics, with a static outlined chip alternative for E-Ink. Book cards retain compact inline actions, add tonal format badges and role-based progress accents, and reuse the app's grouped CaesuravoDropdownMenu for actions and reading states. Today uses a stronger value hierarchy, a tappable goal badge and the same grouped menu pattern. Dialogs reuse the tonal icon treatment from Settings and book details.
 
 Card placement/fades and cover press feedback use the shared motion helpers. Reduced motion removes placement travel, while Motion Off and E-Ink omit these animations. No decorative background loops or new polling were added.
 

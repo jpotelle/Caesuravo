@@ -45,9 +45,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kt.caesuravo.core.database.model.VocabularyCard
-import com.kt.caesuravo.core.designsystem.component.VayanaDropdownMenu
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuItem
+import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
@@ -87,13 +87,13 @@ fun VocabularyReviewRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     IconButton(onClick = { exportMenuOpen = true }) {
                         Icon(Icons.Outlined.Share, contentDescription = chooserTitle)
                     }
-                    VayanaDropdownMenu(
+                    CaesuravoDropdownMenu(
                         expanded = exportMenuOpen,
                         onDismissRequest = { exportMenuOpen = false },
                         groups = listOf(
-                            VayanaMenuGroup(
+                            CaesuravoMenuGroup(
                                 VocabularyExportFormat.entries.map { format ->
-                                    VayanaMenuItem(
+                                    CaesuravoMenuItem(
                                         label = stringResource(format.labelRes),
                                         onClick = {
                                             viewModel.export(format, markdownTitle, otherWordsHeading) { content ->

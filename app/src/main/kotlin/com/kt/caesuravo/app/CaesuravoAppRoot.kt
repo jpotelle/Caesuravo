@@ -41,19 +41,19 @@ import com.kt.caesuravo.app.navigation.VayanaNavigationRail
 import com.kt.caesuravo.app.navigation.navigateToTopLevel
 import com.kt.caesuravo.app.navigation.resolveNavigationPresentation
 import com.kt.caesuravo.core.datastore.settings.StartScreen
-import com.kt.caesuravo.core.designsystem.theme.VayanaTheme
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoTheme
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.feature.onboarding.OnboardingRoute
 
 @Composable
-fun VayanaAppRoot() {
+fun CaesuravoAppRoot() {
     val settingsViewModel: AppSettingsViewModel = hiltViewModel()
     // Null until DataStore's first read: drawing defaults first would flash onboarding and the wrong theme.
     val settings = settingsViewModel.settings.collectAsStateWithLifecycle().value ?: return
 
-    VayanaTheme(
+    CaesuravoTheme(
         themeMode = settings.themeMode,
         displayProfile = settings.displayProfile,
         einkPalette = settings.einkPalette,
@@ -64,7 +64,7 @@ fun VayanaAppRoot() {
     ) {
         if (!settings.onboardingCompleted) {
             OnboardingRoute(modifier = Modifier.fillMaxSize())
-            return@VayanaTheme
+            return@CaesuravoTheme
         }
 
         val navController = rememberNavController()

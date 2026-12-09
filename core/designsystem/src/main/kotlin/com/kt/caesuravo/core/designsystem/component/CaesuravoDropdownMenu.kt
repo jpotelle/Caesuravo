@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 
-/** One entry of a [VayanaDropdownMenu]. */
-class VayanaMenuItem(
+/** One entry of a [CaesuravoDropdownMenu]. */
+class CaesuravoMenuItem(
     val label: String,
     val onClick: () -> Unit,
     val icon: ImageVector? = null,
@@ -34,7 +34,7 @@ class VayanaMenuItem(
 )
 
 /** Items that belong together, optionally under a [label] (e.g. "Group by"). */
-class VayanaMenuGroup(val items: List<VayanaMenuItem>, val label: String? = null)
+class CaesuravoMenuGroup(val items: List<CaesuravoMenuItem>, val label: String? = null)
 
 /**
  * The app's overflow and action menus, as Material 3 Expressive grouped menus: each group is its own rounded
@@ -44,10 +44,10 @@ class VayanaMenuGroup(val items: List<VayanaMenuItem>, val label: String? = null
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun VayanaDropdownMenu(
+fun CaesuravoDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
-    groups: List<VayanaMenuGroup>,
+    groups: List<CaesuravoMenuGroup>,
     modifier: Modifier = Modifier,
 ) {
     val shown = groups.filter { it.items.isNotEmpty() }
@@ -57,7 +57,7 @@ fun VayanaDropdownMenu(
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(groupIndex, shown.size)) {
                 group.label?.let { label -> MenuDefaults.DropdownMenuGroupLabel { Text(label) } }
                 group.items.forEachIndexed { index, item ->
-                    VayanaMenuEntry(
+                    CaesuravoMenuEntry(
                         item = item,
                         index = index,
                         count = group.items.size,
@@ -71,7 +71,7 @@ fun VayanaDropdownMenu(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun VayanaMenuEntry(item: VayanaMenuItem, index: Int, count: Int, onDismissRequest: () -> Unit) {
+private fun CaesuravoMenuEntry(item: CaesuravoMenuItem, index: Int, count: Int, onDismissRequest: () -> Unit) {
     val shapes = MenuDefaults.itemShape(index, count)
     // This Material 3 release hides its selectable menu item, so the chosen entry of a pick-one group is drawn the
     // way the Expressive spec shows it: on a tertiary container, in the rounder selected shape, led by a check.

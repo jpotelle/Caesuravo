@@ -69,9 +69,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kt.caesuravo.core.common.shareFile
-import com.kt.caesuravo.core.designsystem.component.VayanaDropdownMenu
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuItem
+import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyColumn
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
@@ -146,13 +146,13 @@ private fun DiagnosticsScreen(
                                     contentDescription = stringResource(R.string.diagnostics_more_options),
                                 )
                             }
-                            VayanaDropdownMenu(
+                            CaesuravoDropdownMenu(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false },
                                 groups = listOf(
-                                    VayanaMenuGroup(
+                                    CaesuravoMenuGroup(
                                         listOf(
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = stringResource(R.string.diagnostics_clear_all),
                                                 icon = Icons.Outlined.DeleteOutline,
                                                 destructive = true,

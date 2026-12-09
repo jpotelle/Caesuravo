@@ -149,7 +149,7 @@ private val helpSections = listOf(
 @Composable
 fun HelpRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    val documentationUrl = stringResource(R.string.vayana_documentation_url)
+    val documentationUrl = stringResource(R.string.caesuravo_documentation_url)
     var expandedSectionTitle by rememberSaveable {
         mutableIntStateOf(helpSections.first().title)
     }

@@ -10,7 +10,7 @@ This document describes the implementation at commit `536759aa` and provides a f
 |---|---|
 | Capsule, tab animations, indicator, companion buttons | [VayanaFloatingBar.kt](../app/src/main/kotlin/com/vayana/app/navigation/VayanaFloatingBar.kt) |
 | Spring definitions and motion preferences | [MotionSchemes.kt](../core/designsystem/src/main/kotlin/com/vayana/core/designsystem/theme/MotionSchemes.kt) |
-| Overlay placement and adaptive layout | [VayanaAppRoot.kt](../app/src/main/kotlin/com/vayana/app/VayanaAppRoot.kt) |
+| Overlay placement and adaptive layout | [CaesuravoAppRoot.kt](../app/src/main/kotlin/com/kt/caesuravo/app/CaesuravoAppRoot.kt) |
 | Destinations and owning-tab selection | [TopLevelDestination.kt](../app/src/main/kotlin/com/vayana/app/navigation/TopLevelDestination.kt) |
 | Navigation state restoration | [VayanaBottomBar.kt](../app/src/main/kotlin/com/vayana/app/navigation/VayanaBottomBar.kt) |
 | Navigation presentation selection | [NavigationPresentation.kt](../app/src/main/kotlin/com/vayana/app/navigation/NavigationPresentation.kt) |

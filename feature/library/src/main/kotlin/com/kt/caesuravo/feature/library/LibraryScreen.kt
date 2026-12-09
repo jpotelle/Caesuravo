@@ -137,11 +137,11 @@ import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Palette
-import com.kt.caesuravo.core.designsystem.component.VayanaDropdownMenu
+import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
 import com.kt.caesuravo.core.designsystem.component.VayanaTopBarActions
 import com.kt.caesuravo.core.designsystem.component.VayanaTopBarIconButton
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuItem
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -577,23 +577,23 @@ private fun LibraryTopBar(
                                     modifier = Modifier.size(Sizes.icon),
                                 )
                             }
-                            VayanaDropdownMenu(
+                            CaesuravoDropdownMenu(
                                 expanded = addExpanded,
                                 onDismissRequest = { addExpanded = false },
                                 groups = listOf(
-                                    VayanaMenuGroup(
+                                    CaesuravoMenuGroup(
                                         listOf(
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = stringResource(R.string.library_import_files),
                                                 icon = Icons.Outlined.AutoStories,
                                                 onClick = onImportFiles,
                                             ),
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = stringResource(R.string.library_import_folder),
                                                 icon = Icons.Outlined.CreateNewFolder,
                                                 onClick = onImportFolder,
                                             ),
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = stringResource(R.string.library_free_books),
                                                 icon = Icons.Outlined.LocalLibrary,
                                                 onClick = onFreeBooksClick,
@@ -619,7 +619,7 @@ private fun LibraryTopBar(
                                 modifier = Modifier.size(Sizes.icon),
                             )
                         }
-                        VayanaDropdownMenu(
+                        CaesuravoDropdownMenu(
                             expanded = filterExpanded,
                             onDismissRequest = { filterExpanded = false },
                             groups = listOf(librarySortMenuGroup(controls, onSortChange)),
@@ -651,21 +651,21 @@ private fun LibraryTopBar(
                                 modifier = Modifier.size(Sizes.icon),
                             )
                         }
-                        VayanaDropdownMenu(
+                        CaesuravoDropdownMenu(
                             expanded = moreExpanded,
                             onDismissRequest = { moreExpanded = false },
                             groups = buildList {
-                                add(VayanaMenuGroup(listOf(
-                                    VayanaMenuItem(label = stringResource(R.string.tools_smart_shelves), icon = Icons.Outlined.CollectionsBookmark, onClick = onSmartShelvesClick),
-                                    VayanaMenuItem(label = stringResource(R.string.tools_select_books), icon = Icons.Outlined.Check, onClick = onSelectBooksClick),
+                                add(CaesuravoMenuGroup(listOf(
+                                    CaesuravoMenuItem(label = stringResource(R.string.tools_smart_shelves), icon = Icons.Outlined.CollectionsBookmark, onClick = onSmartShelvesClick),
+                                    CaesuravoMenuItem(label = stringResource(R.string.tools_select_books), icon = Icons.Outlined.Check, onClick = onSelectBooksClick),
                                 )))
                                 // Narrow layouts have no room for the sort and view buttons, so they move in here.
                                 if (useCompactActions) {
                                     add(librarySortMenuGroup(controls, onSortChange))
                                     add(
-                                        VayanaMenuGroup(
+                                        CaesuravoMenuGroup(
                                             listOf(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(controls.viewMode.toggleLabelRes()),
                                                     icon = controls.viewMode.toggleIcon(),
                                                     onClick = { onViewModeChange(controls.viewMode.toggled()) },
@@ -675,10 +675,10 @@ private fun LibraryTopBar(
                                     )
                                 }
                                 add(
-                                    VayanaMenuGroup(
+                                    CaesuravoMenuGroup(
                                         label = stringResource(R.string.library_group_content_description),
                                         items = LibraryGroupBy.entries.map { groupBy ->
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = groupBy.label(),
                                                 selected = controls.groupBy == groupBy,
                                                 onClick = { onGroupByChange(groupBy) },
@@ -686,17 +686,17 @@ private fun LibraryTopBar(
                                         },
                                     ),
                                 )
-                                add(VayanaMenuGroup(listOf(
-                                    VayanaMenuItem(
+                                add(CaesuravoMenuGroup(listOf(
+                                    CaesuravoMenuItem(
                                         label = stringResource(R.string.library_stats_share_action),
                                         icon = Icons.Outlined.Share,
                                         onClick = onStatsShareClick,
                                     ),
                                 )))
                                 add(
-                                    VayanaMenuGroup(
+                                    CaesuravoMenuGroup(
                                         listOf(
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = stringResource(R.string.offline_books_title),
                                                 icon = Icons.Outlined.Headphones,
                                                 onClick = onOfflineBooksClick,
@@ -706,14 +706,14 @@ private fun LibraryTopBar(
                                 )
                                 if (showSettingsAction) {
                                     add(
-                                        VayanaMenuGroup(
+                                        CaesuravoMenuGroup(
                                             listOf(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_shelves_title),
                                                     icon = Icons.Outlined.CollectionsBookmark,
                                                     onClick = onShelvesClick,
                                                 ),
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_recently_deleted_title),
                                                     icon = Icons.Outlined.RestoreFromTrash,
                                                     onClick = onRecentlyDeletedClick,
@@ -1616,12 +1616,12 @@ internal fun Book.hasLocalReadableSource(): Boolean =
 
 /** The library's sort orders as a pick-one menu group; the current one also shows its direction. */
 @Composable
-private fun librarySortMenuGroup(controls: LibraryControls, onSortChange: (LibrarySort) -> Unit): VayanaMenuGroup =
-    VayanaMenuGroup(
+private fun librarySortMenuGroup(controls: LibraryControls, onSortChange: (LibrarySort) -> Unit): CaesuravoMenuGroup =
+    CaesuravoMenuGroup(
         label = stringResource(R.string.library_filter_content_description),
         items = LibrarySort.entries.map { sort ->
             val selected = controls.sort == sort
-            VayanaMenuItem(
+            CaesuravoMenuItem(
                 label = sort.label(),
                 selected = selected,
                 trailingIcon = if (selected) controls.sortDirection.icon() else null,

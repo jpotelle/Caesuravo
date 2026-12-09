@@ -207,16 +207,16 @@ internal fun TodayCard(showContinue: Boolean = true, onGoal: (() -> Unit)? = nul
                             Icon(Icons.Outlined.MoreVert, stringResource(R.string.today_options))
                         }
                     }
-                    VayanaDropdownMenu(expanded = optionsExpanded, onDismissRequest = { optionsExpanded = false }, groups = listOf(
-                        VayanaMenuGroup(buildList {
-                            add(VayanaMenuItem(stringResource(R.string.desk_edit_hero), { editingHero = true }, Icons.Outlined.Edit))
-                            onGoal?.let { add(VayanaMenuItem(stringResource(R.string.desk_goal), it, Icons.Outlined.Flag)) }
-                            onDetails?.let { add(VayanaMenuItem(stringResource(R.string.desk_details), it, Icons.Outlined.AutoStories)) }
+                    CaesuravoDropdownMenu(expanded = optionsExpanded, onDismissRequest = { optionsExpanded = false }, groups = listOf(
+                        CaesuravoMenuGroup(buildList {
+                            add(CaesuravoMenuItem(stringResource(R.string.desk_edit_hero), { editingHero = true }, Icons.Outlined.Edit))
+                            onGoal?.let { add(CaesuravoMenuItem(stringResource(R.string.desk_goal), it, Icons.Outlined.Flag)) }
+                            onDetails?.let { add(CaesuravoMenuItem(stringResource(R.string.desk_details), it, Icons.Outlined.AutoStories)) }
                         }),
-                        VayanaMenuGroup(buildList {
-                            if (state.highlights > 0) add(VayanaMenuItem(pluralStringResource(R.plurals.today_highlights_due, state.highlights, state.highlights), onHighlights, Icons.Outlined.FormatQuote))
+                        CaesuravoMenuGroup(buildList {
+                            if (state.highlights > 0) add(CaesuravoMenuItem(pluralStringResource(R.plurals.today_highlights_due, state.highlights, state.highlights), onHighlights, Icons.Outlined.FormatQuote))
                         }),
-                        VayanaMenuGroup(listOf(VayanaMenuItem(stringResource(R.string.today_hide), { viewModel.showToday(false) }, Icons.Outlined.VisibilityOff))),
+                        CaesuravoMenuGroup(listOf(CaesuravoMenuItem(stringResource(R.string.today_hide), { viewModel.showToday(false) }, Icons.Outlined.VisibilityOff))),
                     ))
                 }
             }

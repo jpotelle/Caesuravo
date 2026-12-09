@@ -128,9 +128,9 @@ import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Palette
-import com.kt.caesuravo.core.designsystem.component.VayanaDropdownMenu
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaMenuItem
+import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -486,15 +486,15 @@ private fun BookDetailScreen(
                                 contentDescription = stringResource(R.string.library_book_actions_content_description),
                             )
                         }
-                        VayanaDropdownMenu(
+                        CaesuravoDropdownMenu(
                             expanded = actionsExpanded,
                             onDismissRequest = { actionsExpanded = false },
                             groups = listOf(
-                                VayanaMenuGroup(
+                                CaesuravoMenuGroup(
                                     buildList {
                                         if (book.isHomeLibrary) {
                                             add(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.home_library_view_book),
                                                     icon = Icons.Outlined.LocalLibrary,
                                                     onClick = {
@@ -506,7 +506,7 @@ private fun BookDetailScreen(
                                             )
                                         }
                                         add(
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = stringResource(R.string.library_goodreads_import),
                                                 icon = Icons.Outlined.Link,
                                                 onClick = {
@@ -517,7 +517,7 @@ private fun BookDetailScreen(
                                         )
                                         book.goodreadsUrl?.takeIf { it.isNotBlank() }?.let { goodreadsUrl ->
                                             add(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_goodreads_refresh),
                                                     icon = Icons.Outlined.Sync,
                                                     onClick = {
@@ -530,10 +530,10 @@ private fun BookDetailScreen(
                                         }
                                     },
                                 ),
-                                VayanaMenuGroup(
+                                CaesuravoMenuGroup(
                                     buildList {
                                         add(
-                                            VayanaMenuItem(
+                                            CaesuravoMenuItem(
                                                 label = stringResource(R.string.library_import_quotes),
                                                 icon = Icons.Outlined.EditNote,
                                                 onClick = { showImportQuotesDialog = true },
@@ -541,7 +541,7 @@ private fun BookDetailScreen(
                                         )
                                         if (book.hasLocalReadableSource()) {
                                             add(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_share_file),
                                                     icon = Icons.Outlined.Share,
                                                     onClick = { coroutineScope.launch { context.shareBookFile(book) } },
@@ -549,7 +549,7 @@ private fun BookDetailScreen(
                                             )
                                         }
                                         if (book.format == BookFormat.EPUB && book.hasLocalReadableSource()) {
-                                            add(VayanaMenuItem(
+                                            add(CaesuravoMenuItem(
                                                 label = stringResource(R.string.library_clean_up),
                                                 icon = Icons.Outlined.AutoStories,
                                                 onClick = { showCleanUpDialog = true },
@@ -558,7 +558,7 @@ private fun BookDetailScreen(
                                         }
                                         if (!book.format.isOffline) {
                                             add(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_replace_source_file),
                                                     icon = Icons.Outlined.AutoStories,
                                                     onClick = {
@@ -571,11 +571,11 @@ private fun BookDetailScreen(
                                 ),
                                 // Reading state. While reading, finishing is a quick action under the title; here it
                                 // covers books read elsewhere. An empty group (finished, no stats) is left out.
-                                VayanaMenuGroup(
+                                CaesuravoMenuGroup(
                                     buildList {
                                         if (book.readingState() == BookReadingState.NOT_STARTED) {
                                             add(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_mark_finished),
                                                     icon = Icons.Outlined.Check,
                                                     onClick = onMarkFinished,
@@ -584,7 +584,7 @@ private fun BookDetailScreen(
                                         }
                                         if (book.hasReadingStats()) {
                                             add(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_reset_reading_stats),
                                                     icon = Icons.Outlined.RestartAlt,
                                                     onClick = { showResetStatsDialog = true },
@@ -593,12 +593,12 @@ private fun BookDetailScreen(
                                         }
                                     },
                                 ),
-                                VayanaMenuGroup(
+                                CaesuravoMenuGroup(
                                     buildList {
                                         // A mirrored book goes when Home Library removes it.
                                         if (!book.isHomeLibrary) {
                                             add(
-                                                VayanaMenuItem(
+                                                CaesuravoMenuItem(
                                                     label = stringResource(R.string.library_delete_book),
                                                     icon = Icons.Outlined.Delete,
                                                     destructive = true,
