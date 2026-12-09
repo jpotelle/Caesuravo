@@ -251,7 +251,7 @@ The PDF reader supports:
 - Text selection, copy, dictionary lookup, highlights, underlines, notes, and quote cards on PDFs with a text layer
 - First-page cover generation and title/author extraction from PDF metadata when present
 
-Scanned-image PDFs can be viewed, zoomed, panned, and bookmarked. Use **Recognize text** to enable selection, search, and Text view. Recognition runs on this device; recognized text remains local and can be recreated by running recognition again if it is removed. Recognition models and unfinished jobs also stay on this device.
+Scanned-image PDFs can be viewed, zoomed, panned, and bookmarked. Use **Recognize text** to enable selection, search, and Text view. English recognition runs on this device; recognized text remains local and can be recreated by running recognition again if it is removed. Existing recognized text remains available, including text created with an older language model. The English model and unfinished jobs also stay on this device.
 
 PDF fonts and spacing are printed into the page, so EPUB typography controls apply to Text view rather than the scanned page.
 

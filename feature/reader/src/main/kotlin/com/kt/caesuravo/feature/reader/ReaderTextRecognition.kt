@@ -136,20 +136,13 @@ internal fun TextRecognitionDialog(
                     return@Column
                 }
                 Text(stringResource(R.string.reader_ocr_dialog_body, minutes))
-                // Malayalam's two models first, then every other language by name
-                val malayalam = mapOf(
-                    OcrModel.MalayalamFast to (R.string.reader_ocr_model_malayalam to R.string.reader_ocr_model_malayalam_subtitle),
-                    OcrModel.MalayalamScript to (R.string.reader_ocr_model_mixed to R.string.reader_ocr_model_mixed_subtitle),
-                )
-                val others = (OcrModel.entries - malayalam.keys).sortedBy { languageName(it) }
                 Column(
                     Modifier
                         .selectableGroup()
                         .heightIn(max = ModelListMaxHeight)
                         .verticalScroll(rememberScrollState()),
                 ) {
-                    for (option in malayalam.keys + others) {
-                        val labels = malayalam[option]
+                    for (option in OcrModel.selectableForNewRecognition) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -158,9 +151,9 @@ internal fun TextRecognitionDialog(
                         ) {
                             RadioButton(selected = model == option, onClick = null)
                             Column(Modifier.weight(1f)) {
-                                Text(labels?.first?.let { stringResource(it) } ?: languageName(option), style = MaterialTheme.typography.bodyLarge)
+                                Text(languageName(option), style = MaterialTheme.typography.bodyLarge)
                                 Text(
-                                    text = (labels?.second?.let { stringResource(it) + " " } ?: "") + if (option in state.installedModels) {
+                                    text = if (option in state.installedModels) {
                                         stringResource(R.string.reader_ocr_installed)
                                     } else {
                                         stringResource(R.string.reader_ocr_download, Formatter.formatShortFileSize(context, option.sizeBytes))

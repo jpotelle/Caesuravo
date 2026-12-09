@@ -3,7 +3,7 @@
     <string name="ocr_model_malayalam">Malayalam</string>
     <string name="ocr_model_mixed">Malayalam and English</string>
     <string name="offline_prepare_title">Prepare offline</string>
-    <string name="offline_prepare_detail">Optional text recognition for scanned PDFs runs in the background and can resume from saved pages. Language models download over Wi-Fi.</string>
+    <string name="offline_prepare_detail">Optional English text recognition for scanned PDFs runs in the background and can resume from saved pages. The English model downloads over Wi-Fi.</string>
     <string name="offline_prepare_start">Queue selected books</string>
     <string name="offline_prepare_waiting">Waiting for network, storage or background work</string>
     <string name="offline_prepare_recognizing">Recognizing text</string>

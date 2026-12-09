@@ -236,7 +236,7 @@ Do not remove inherited book-format support, conversion modules, PDF support, or
 
 The narration architecture should be format-independent wherever feasible: format adapters or conversion paths should expose text, meaningful segment boundaries and stable navigation locations to a common narration layer. Avoid duplicating playback and progress logic for individual formats.
 
-OCR is necessary for image-only content without a suitable text layer. Preserve the existing OCR functionality while evaluating recognition quality, reading order, resource use, and maintenance costs. Preferred: cache recognized text locally to avoid reprocessing unchanged pages. OCR accuracy, multi-column reading order, headings, headers/footers and page numbers may affect narration quality. The eventual OCR engine and caching strategy remain open.
+OCR is necessary for image-only content without a suitable text layer. Restrict new OCR recognition to English, regardless of the book language or Android system language, while preserving previously recognized text and multilingual non-OCR processing. Keep the existing ML Kit and Tesseract engines while evaluating recognition quality, reading order, resource use, and maintenance costs; do not remove either engine without separate approval. Preferred: cache recognized text locally to avoid reprocessing unchanged pages. OCR accuracy, multi-column reading order, headings, headers/footers and page numbers may affect narration quality. The OCR engine and caching strategy remain open.
 
 DRM removal, recovery of previously purchased DRM-locked books, and commercial ebook account integration are outside this project's scope.
 

@@ -55,6 +55,16 @@ class LineJoinsTest {
     }
 
     @Test
+    fun `new recognition is English-only while legacy model ids remain readable`() {
+        assertEquals(listOf(OcrModel.EnglishFast), OcrModel.selectableForNewRecognition)
+        assertTrue(OcrModel.supportsNewRecognition(OcrModel.EnglishFast))
+        assertFalse(OcrModel.supportsNewRecognition(OcrModel.MalayalamFast))
+        assertEquals(OcrModel.MalayalamFast, OcrModel.byId("mal-fast"))
+        assertEquals(OcrModel.EnglishFast, OcrModel.forNewRecognition("mal-fast"))
+        assertEquals(OcrModel.EnglishFast, OcrModel.forNewRecognition(null))
+    }
+
+    @Test
     fun `joins are found per page from the whole book's words`() {
         fun line(vararg words: String) = words.map { RecognizedWord(it, 0f, 0f, 1f, 1f, 90f) }
         val pages = mapOf(

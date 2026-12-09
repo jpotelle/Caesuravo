@@ -149,8 +149,8 @@ data class TextRecognitionUi(
     val totalPages: Int,
     val running: Boolean,
     val installedModels: Set<OcrModel>,
-    /** The model to offer first: the book's language, else the one last used. */
-    val suggestedModel: OcrModel = OcrModel.MalayalamFast,
+    /** The sole model offered for new recognition. */
+    val suggestedModel: OcrModel = OcrModel.EnglishFast,
 )
 
 data class PdfBookPreferences(
@@ -1271,15 +1271,13 @@ class ReaderViewModel @Inject constructor(
                             loaded?.bookTitle.orEmpty(), loaded?.bookAuthor) }
                     }
                     _readingView.value = ReadingViewUi(textActive = textView, textAvailable = store.textEpub(sha256) != null)
-                    Triple(saved, OcrModel.entries.filter(models::isInstalled).toSet(), store.hasLineJoins(sha256))
+                    Triple(saved, OcrModel.selectableForNewRecognition.filter(models::isInstalled).toSet(), store.hasLineJoins(sha256))
                 }
                 if (textView && _readingView.value?.textAvailable == false) {
                     showTextView(false)
                     return@collect
                 }
-                // the book's own language when there's a model for it, else the last one used, else Malayalam
-                val suggested = OcrModel.forLanguage((uiState.value as? ReaderUiState.Loaded)?.bookLanguage)
-                    ?: BookRecognition.lastModel(appContext) ?: OcrModel.MalayalamFast
+                val suggested = OcrModel.EnglishFast
                 _textRecognition.value = TextRecognitionUi(recognized, totalPages, progress?.running == true, installed, suggested)
                 // Pages on screen pick up their new text; at most every couple of seconds while the job runs.
                 if (refresh.update(recognized, joinsReady)) engine.refreshRecognizedText()

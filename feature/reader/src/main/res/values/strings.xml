@@ -22,10 +22,6 @@
     <string name="reader_ocr_chip_hide">Hide</string>
     <string name="reader_ocr_dialog_title">Recognize this book’s text?</string>
     <string name="reader_ocr_dialog_body">Caesuravo reads the scanned pages on this phone, in the background, so you can search, select, look up and listen to them. It takes about %1$d min.</string>
-    <string name="reader_ocr_model_malayalam">Malayalam</string>
-    <string name="reader_ocr_model_malayalam_subtitle">Fastest, for books only in Malayalam.</string>
-    <string name="reader_ocr_model_mixed">Malayalam and English</string>
-    <string name="reader_ocr_model_mixed_subtitle">For books with English words or numbers in them.</string>
     <string name="reader_ocr_download">Downloads %1$s the first time, over Wi-Fi.</string>
     <string name="reader_ocr_installed">Already downloaded.</string>
     <string name="reader_ocr_dialog_start">Start</string>

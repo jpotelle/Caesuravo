@@ -34,7 +34,7 @@
   </p>
 </div>
 
-**Application interface:** English only. Book content, dictionaries, OCR and narration retain their own languages.
+**Application interface:** English only. Scanned-PDF OCR recognizes English only; book content, dictionaries, and narration retain their own languages.
 
 **User guides:** [English](docs/USER_GUIDE.md) · [Español](docs/USER_GUIDE.es.md) · [Português (Brasil)](docs/USER_GUIDE.pt.md) · [Français](docs/USER_GUIDE.fr.md) · [Deutsch](docs/USER_GUIDE.de.md)
 

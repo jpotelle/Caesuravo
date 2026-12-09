@@ -62,9 +62,9 @@ object BookRecognition {
             OcrSyncArchives.restore(store(context), book, archive, checkCancelled)
         }
 
-    /** The model last started, offered first for a book whose language has no model of its own. */
+    /** The stored model for compatibility, falling back to English for new recognition. */
     fun lastModel(context: Context): OcrModel? =
-        OcrModel.byId(runCatching { File(context.filesDir, LastModelFile).readText().trim() }.getOrNull())
+        OcrModel.forNewRecognition(runCatching { File(context.filesDir, LastModelFile).readText().trim() }.getOrNull())
 
     /**
      * Starts recognising [pages] (every page when null) of [pdf], saved under [book] (its file's SHA-256), from
@@ -80,6 +80,9 @@ object BookRecognition {
         pages: IntArray? = null,
         title: String? = null,
     ) = RecognitionAccess.models.withLock {
+        require(OcrModel.supportsNewRecognition(model)) {
+            "Unsupported OCR model for new recognition: ${model.id}"
+        }
         val constraints = Constraints.Builder()
             .setRequiresBatteryNotLow(true)
             .setRequiresStorageNotLow(true)
@@ -196,6 +199,7 @@ class BookRecognitionWorker(context: Context, parameters: WorkerParameters) : Co
         val pdf = inputData.getString(BookRecognition.KeyPdf)?.let(::File)?.takeIf { it.isFile } ?: return@withContext Result.failure()
         val book = inputData.getString(BookRecognition.KeyBook) ?: return@withContext Result.failure()
         val model = OcrModel.byId(inputData.getString(BookRecognition.KeyModel)) ?: return@withContext Result.failure()
+        if (!OcrModel.supportsNewRecognition(model)) return@withContext Result.failure()
         if (!RecognitionAccess.engines.tryAcquire()) return@withContext Result.retry()
         try { RecognitionAccess.book(book) { RecognitionAccess.model(model) { recognize(pdf, book, model) } } }
         finally { RecognitionAccess.engines.release() }

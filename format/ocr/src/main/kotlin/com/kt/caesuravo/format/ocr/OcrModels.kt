@@ -49,6 +49,15 @@ enum class OcrModel(
     val url: String get() = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TessdataCommit/$path"
 
     companion object {
+        /** Models available for new recognition. Historical entries remain readable for stored OCR records. */
+        val selectableForNewRecognition: List<OcrModel> = listOf(EnglishFast)
+
+        fun supportsNewRecognition(model: OcrModel): Boolean =
+            model in selectableForNewRecognition
+
+        fun forNewRecognition(storedId: String?): OcrModel =
+            byId(storedId)?.takeIf(::supportsNewRecognition) ?: EnglishFast
+
         fun byId(id: String?): OcrModel? = entries.firstOrNull { it.id == id }
 
         /** The model for books in [language] (a BCP 47 tag, `ta` or `ta-IN`), or null. */
@@ -84,6 +93,9 @@ class OcrModelFiles(val dataPath: File) {
 
     /** Downloads [model] unless it is already installed. Throws on a network error or a file that doesn't match. */
     fun download(model: OcrModel) {
+        require(OcrModel.supportsNewRecognition(model)) {
+            "Unsupported OCR model for download: ${model.id}"
+        }
         if (isInstalled(model)) return
         val connection = URL(model.url).openConnection() as HttpURLConnection
         connection.connectTimeout = TimeoutMillis
