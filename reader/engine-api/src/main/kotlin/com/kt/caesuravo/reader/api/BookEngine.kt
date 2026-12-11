@@ -35,7 +35,7 @@ interface BookEngine {
      */
     suspend fun startSpeech(fromCfi: String? = null, furthestCfi: String? = null): SpeechChunk
 
-    /** Moves to the next chapter and returns all of its sentences. */
+    /** Moves to the next speech section; reports navigation errors separately from a genuine end of book. */
     suspend fun nextSpeechChunk(): SpeechChunk
 
     /** Highlights [start, end) within sentence [id] and turns the page once that range is past the one on screen. */

@@ -1398,6 +1398,101 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun replayUsesOriginalDurationBoundaryAfterSpeedChangeAcrossSections() {
+        var now = 0L
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("First."), listOf("Second."), listOf("Third.")))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { now })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.DURATION, durationSeconds = 3))
+
+        output.sendRawStart(output.rawQueued.last())
+        now = 2_000
+        output.sendRawDone(output.rawQueued.last())
+        output.sendRawStart(output.rawQueued.last())
+        now = 4_000
+        output.sendRawDone(output.rawQueued.last())
+
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals("Second.", output.spoken.last())
+        player.setRate(2f)
+        player.repeatSegment()
+        output.sendRawStart(output.rawQueued.last())
+        now = 5_000
+        output.sendRawDone(output.rawQueued.last())
+        assertFalse(player.state.value.awaitingContinuation)
+        assertEquals("Second.", output.spoken.last())
+
+        output.sendRawStart(output.rawQueued.last())
+        now = 6_000
+        output.sendRawDone(output.rawQueued.last())
+
+        assertTrue(player.state.value.awaitingContinuation)
+        assertFalse(output.spoken.contains("Third."))
+        assertEquals(2, output.cues)
+
+        player.nextSegment()
+        output.sendRawStart(output.rawQueued.last())
+        now = 10_000
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        player.setRate(0.5f)
+        player.previousSegment()
+        output.sendRawStart(output.rawQueued.last())
+        now = 11_000
+        output.sendRawDone(output.rawQueued.last())
+        output.sendRawStart(output.rawQueued.last())
+        now = 12_000
+        output.sendRawDone(output.rawQueued.last())
+
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("First.", "Second."), output.spoken.takeLast(2))
+        assertEquals(4, output.cues)
+    }
+
+    @Test
+    fun navigationFailurePreservesProgressAndPlayRetriesWithoutFalseCompletionCue() {
+        val output = FakeOutput()
+        val completed = mutableListOf<String>()
+        var nextCalls = 0
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(
+                listOf(SpeechSentence("0:0", "First.", resumeCfi = "cfi:1")),
+                endOfBook = false,
+            )
+
+            override suspend fun nextSpeechChunk(): SpeechChunk {
+                nextCalls++
+                return if (nextCalls == 1) {
+                    SpeechChunk(emptyList(), endOfBook = false, navigationFailed = true)
+                } else {
+                    SpeechChunk(listOf(SpeechSentence("1:0", "Next.", resumeCfi = "cfi:2")), endOfBook = false)
+                }
+            }
+        }
+        val player = ReadAloudPlayer(
+            output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() },
+        )
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CONTINUOUS))
+        output.sendRawDone(output.rawQueued.last())
+
+        assertTrue(player.state.value.navigationFailed)
+        assertTrue(player.state.value.active)
+        assertFalse(player.state.value.playing)
+        assertEquals(listOf("cfi:1"), completed)
+        assertEquals(0, output.cues)
+
+        player.play()
+
+        assertFalse(player.state.value.navigationFailed)
+        assertTrue(player.state.value.playing)
+        assertEquals(2, nextCalls)
+        assertEquals("Next.", output.spoken.last())
+        assertEquals(0, output.cues)
+    }
+
+    @Test
     fun previousAndRepeatRestoreSegmentStartsAcrossChapters() {
         var now = 0L
         val output = FakeOutput()

@@ -335,6 +335,23 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
             },
         )
     }
+    if (readAloud.navigationFailed) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissReadAloudNavigationFailed,
+            title = { Text(stringResource(R.string.reader_read_aloud_navigation_failed_title)) },
+            text = { Text(stringResource(R.string.reader_read_aloud_navigation_failed_body)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::toggleReadAloud) {
+                    Text(stringResource(R.string.reader_read_aloud_retry_navigation))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissReadAloudNavigationFailed) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
     val readingTimeSaveFailed by viewModel.readingTimeSaveFailed.collectAsStateWithLifecycle()
     if (readingTimeSaveFailed) {
         AlertDialog(

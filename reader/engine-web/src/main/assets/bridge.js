@@ -2314,24 +2314,40 @@ async function startSpeech(requestId, fromCfi, furthestCfi = null) {
 
 async function nextSpeechChunk(requestId) {
     clearSpeechMark()
-    const sections = view?.book?.sections ?? []
+    const sections = view?.book?.sections
+    if (!Array.isArray(sections)) {
+        post('reply', { requestId, sentences: [], endOfBook: false, navigationFailed: true })
+        return
+    }
     let next = speech.index + 1
     while (next < sections.length && sections[next].linear === 'no') next++
     if (next >= sections.length) {
         post('reply', { requestId, sentences: [], endOfBook: true })
         return
     }
+    const previousIndex = speech.index
+    const previousChapterStartProgress = speech.chapterStartProgress
+    const previousSentences = new Map(speech.sentences)
     try {
         speechNavigationDepth++
-        await view.goTo(next)
-        const content = view.renderer.getContents().find(c => c.index === next)
-        if (fixedLayout) await whenFixedPageRendered(content?.doc)
-        const sentences = content?.doc ? speechSentencesFor(content.doc, next, null) : []
+        const location = await view.goTo(next)
+        if (location?.index !== next) throw new Error(`Unable to navigate to speech section ${next}`)
+        const contents = view.renderer.getContents()
+        const content = contents.find(c => c.index === next)
+        if (!content?.doc) throw new Error(`Speech section ${next} did not load`)
+        if (fixedLayout) await whenFixedPageRendered(content.doc)
+        if (!view.book.sections[next] || !view.renderer.getContents().some(c => c.index === next && c.doc === content.doc))
+            throw new Error(`Speech section ${next} was replaced while loading`)
+        const sentences = speechSentencesFor(content.doc, next, null)
         speech.index = next
         post('reply', { requestId, sentences, chapterStartProgress: speech.chapterStartProgress, endOfBook: false })
     } catch (error) {
+        speech.index = previousIndex
+        speech.chapterStartProgress = previousChapterStartProgress
+        speech.sentences.clear()
+        for (const [id, sentence] of previousSentences) speech.sentences.set(id, sentence)
         post('log', { step: 'nextSpeechChunk', message: String(error) })
-        post('reply', { requestId, sentences: [], endOfBook: true })
+        post('reply', { requestId, sentences: [], endOfBook: false, navigationFailed: true })
     } finally {
         speechNavigationDepth--
     }

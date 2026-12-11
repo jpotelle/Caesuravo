@@ -34,4 +34,6 @@ data class SpeechChunk(
     /** The requested start location could not be resolved; callers must not advance to another section. */
     val resumeFailed: Boolean = false,
     val invalidFurthest: Boolean = false,
+    /** A requested speech-section navigation failed; unlike [endOfBook], it may be retried. */
+    val navigationFailed: Boolean = false,
 )

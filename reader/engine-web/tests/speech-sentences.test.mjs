@@ -388,6 +388,41 @@ function resumeHarness({ fixedLayout = false, initial = 0 } = {}) {
     return { context, docs, calls, replies, reader }
 }
 
+function speechNavigationHarness() {
+    const h = resumeHarness()
+    h.context.clearSpeechMark = () => {}
+    const start = bridge.indexOf('async function nextSpeechChunk')
+    const end = bridge.indexOf('\nasync function markSpeech', start)
+    vm.runInContext(bridge.slice(start, end), h.context)
+    return h
+}
+
+test('a failed section navigation is distinct from end-of-book and preserves speech position', async () => {
+    const h = speechNavigationHarness()
+    vm.runInContext('speech.index = 0', h.context)
+    h.reader.goTo = async () => undefined
+
+    await h.context.nextSpeechChunk(9)
+
+    const reply = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(reply.endOfBook, false)
+    assert.equal(reply.navigationFailed, true)
+    assert.equal(reply.sentences.length, 0)
+    assert.equal(vm.runInContext('speech.index', h.context), 0)
+})
+
+test('only exhausting the section list reports end-of-book', async () => {
+    const h = speechNavigationHarness()
+    vm.runInContext('speech.index = 1', h.context)
+
+    await h.context.nextSpeechChunk(10)
+
+    const reply = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(reply.endOfBook, true)
+    assert.equal(reply.navigationFailed, undefined)
+    assert.deepEqual(h.calls, [])
+})
+
 for (const fixedLayout of [false, true]) {
     test(`${fixedLayout ? 'PDF page' : 'EPUB chapter'} locators resolve in their requested section`, async () => {
         const h = resumeHarness({ fixedLayout })

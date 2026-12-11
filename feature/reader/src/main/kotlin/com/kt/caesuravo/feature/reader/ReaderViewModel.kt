@@ -1119,6 +1119,8 @@ class ReaderViewModel @Inject constructor(
 
     fun dismissReadAloudSpeechFailed() = readAloudPlayer.dismissSpeechFailed()
 
+    fun dismissReadAloudNavigationFailed() = readAloudPlayer.dismissNavigationFailed()
+
     fun startReadAloudFromVisiblePage() {
         readAloudPlayer.dismissResumeFailed()
         startReadAloud(fromVisiblePage = true)

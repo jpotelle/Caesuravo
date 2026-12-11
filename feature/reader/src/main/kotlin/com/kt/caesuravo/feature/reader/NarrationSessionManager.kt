@@ -277,6 +277,7 @@ class NarrationSessionManager internal constructor(
         fun dismissResumeFailed() = ifOwner { dismissResumeFailed() }
         fun dismissCheckpointFailed() = ifOwner { dismissCheckpointFailed() }
         fun dismissSpeechFailed() = ifOwner { dismissSpeechFailed() }
+        fun dismissNavigationFailed() = ifOwner { dismissNavigationFailed() }
         fun setRate(rate: Float) = ifOwner { setRate(rate) }
         fun setPitch(pitch: Float) = ifOwner { setPitch(pitch) }
         fun setVoice(name: String) = ifOwner { setVoice(name) }

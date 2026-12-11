@@ -1346,6 +1346,9 @@
     <string name="reader_read_aloud_start_visible_page">Start from displayed page</string>
     <string name="reader_read_aloud_save_failed_title">Unable to save narration progress</string>
     <string name="reader_read_aloud_save_failed_body">A narration position could not be saved. Check available storage before continuing.</string>
+    <string name="reader_read_aloud_navigation_failed_title">Unable to continue narration</string>
+    <string name="reader_read_aloud_navigation_failed_body">The next book section could not be opened. Your saved narration position remains at the last completed sentence. Retry to try opening the section again.</string>
+    <string name="reader_read_aloud_retry_navigation">Retry</string>
     <string name="reader_time_save_failed_title">Unable to save reading time</string>
     <string name="reader_time_save_failed_body">Some reading time could not be saved. Check available storage.</string>
     <string name="reader_error_narration_text_missing">The recognized-text view for the saved narration position is unavailable. The saved position has not been changed.</string>

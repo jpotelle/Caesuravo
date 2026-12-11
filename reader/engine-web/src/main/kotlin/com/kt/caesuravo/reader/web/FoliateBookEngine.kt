@@ -506,7 +506,8 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
             furthestCfi?.let(JSONObject::quote) ?: "null")?.toSpeechChunk()
             ?: SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
 
-    override suspend fun nextSpeechChunk(): SpeechChunk = requestBridge("nextSpeechChunk")?.toSpeechChunk() ?: EndOfBookChunk
+    override suspend fun nextSpeechChunk(): SpeechChunk =
+        requestBridge("nextSpeechChunk")?.toSpeechChunk() ?: NavigationFailedChunk
 
     override suspend fun markSpeech(id: String, start: Int, end: Int) {
         webView.evaluateJavascript("window.CaesuravoReader.markSpeech(${JSONObject.quote(id)}, $start, $end)", null)
@@ -939,11 +940,12 @@ private fun JSONObject.toSpeechChunk(): SpeechChunk {
     }
     return SpeechChunk(sentences, endOfBook = optBoolean("endOfBook"), resumeFailed = optBoolean("resumeFailed"),
         invalidFurthest = optBoolean("invalidFurthest"),
+        navigationFailed = optBoolean("navigationFailed"),
         chapterStartProgress = optDouble("chapterStartProgress", 0.0).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f)
 }
 
 private const val BridgeRequestTimeoutMillis = 15_000L
-private val EndOfBookChunk = SpeechChunk(emptyList(), endOfBook = true)
+private val NavigationFailedChunk = SpeechChunk(emptyList(), endOfBook = false, navigationFailed = true)
 
 private fun JSONObject.optDoubleOrNull(name: String): Double? =
     if (has(name) && !isNull(name)) optDouble(name).takeIf(Double::isFinite) else null
