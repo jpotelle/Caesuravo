@@ -59,8 +59,8 @@ import com.kt.caesuravo.core.designsystem.theme.rememberCoverColorFilter
 import com.kt.caesuravo.core.database.model.Annotation
 import com.kt.caesuravo.core.database.model.AnnotationType
 import com.kt.caesuravo.core.database.model.Book
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
-import com.kt.caesuravo.core.designsystem.theme.vayanaPressScale
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
+import com.kt.caesuravo.core.designsystem.theme.caesuravoPressScale
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Palette
@@ -212,7 +212,7 @@ private fun SearchScreen(
     ) { innerPadding ->
         AnimatedContent(
             targetState = uiState.contentState(),
-            transitionSpec = vayanaContentTransform(),
+            transitionSpec = caesuravoContentTransform(),
             label = "GlobalSearchContent",
         ) { state ->
             when (state) {
@@ -401,7 +401,7 @@ private fun SearchResultSurface(onClick: () -> Unit, content: @Composable () -> 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .vayanaPressScale(interactionSource)
+            .caesuravoPressScale(interactionSource)
             .clip(RoundedCornerShape(Radii.large))
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         shape = RoundedCornerShape(Radii.large),

@@ -71,6 +71,31 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun completedSentencesAreReportedButTtsErrorsAreNot() {
+        val output = FakeOutput()
+        val completed = mutableListOf<String>()
+        val base = FakeEngine(listOf(listOf("First sentence.", "Second sentence.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+                listOf(
+                    SpeechSentence("0:0", "First sentence.", resumeCfi = "cfi:1", progressOrder = 1),
+                    SpeechSentence("0:1", "Second sentence.", resumeCfi = "cfi:2", progressOrder = 2),
+                ),
+                endOfBook = true,
+            )
+        }
+        val player = ReadAloudPlayer(
+            output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() },
+        )
+        player.start(rate = 1f, pitch = 1f, voiceName = "")
+        output.listener!!.onDone("0:0")
+        output.listener!!.onError("0:1")
+
+        assertEquals(listOf("cfi:1"), completed)
+    }
+
+    @Test
     fun repeatedPronunciationRangesDoNotRedrawTheSameOriginalWord() {
         val output = FakeOutput()
         val engine = FakeEngine(listOf(listOf("Hermione smiled.")))
@@ -712,6 +737,7 @@ class ReadAloudPlayerTest {
                 object : SpeechOutput.Listener {
                     override fun onStart(utteranceId: String) = target.onStart(runtimeId(utteranceId))
                     override fun onDone(utteranceId: String) = target.onDone(runtimeId(utteranceId))
+                    override fun onError(utteranceId: String) = target.onError(runtimeId(utteranceId))
                     override fun onRangeStart(utteranceId: String, start: Int, end: Int) =
                         target.onRangeStart(runtimeId(utteranceId), start, end)
                 }

@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.*
 import com.kt.caesuravo.core.designsystem.theme.*
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -39,7 +39,7 @@ import com.kt.caesuravo.core.database.model.*
 import com.kt.caesuravo.core.database.repository.*
 import com.kt.caesuravo.core.datastore.settings.*
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
 import com.kt.caesuravo.core.designsystem.tokens.*
 import com.kt.caesuravo.core.filesystem.ResolvedBooks
 import com.kt.caesuravo.core.resources.R
@@ -209,7 +209,7 @@ fun ReadingDeskRoute(onLibrary: () -> Unit, onBook: (Long) -> Unit, onRead: (Lon
         topBar = {
             ReadingDeskTopBar(onSearch = onSearch, onSettings = onSettings)
         },
-        snackbarHost = { VayanaSnackbarHost(snackbarHostState) },
+        snackbarHost = { CaesuravoSnackbarHost(snackbarHostState) },
     ) { padding ->
         LazyVerticalGrid(columns = GridCells.Adaptive(320.dp), state = gridState, modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(
             start = Paddings.screenHorizontal, end = Paddings.screenHorizontal, top = Spacing.sm,
@@ -238,7 +238,7 @@ fun ReadingDeskRoute(onLibrary: () -> Unit, onBook: (Long) -> Unit, onRead: (Lon
             if (visibleFormats.isNotEmpty()) deskSection("formats", revealedItems, 4) {
                 DeskFormatSelector(activeFilter, formatCounts, visibleFormats) { filter = it }
             }
-            if (state.loading) deskSection("loading", revealedItems, 4) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) { VayanaLoadingIndicator(Modifier.size(28.dp)); Text(stringResource(R.string.desk_loading)) } }
+            if (state.loading) deskSection("loading", revealedItems, 4) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) { CaesuravoLoadingIndicator(Modifier.size(28.dp)); Text(stringResource(R.string.desk_loading)) } }
             else if (state.failed) deskSection("load-error", revealedItems, 4) { Text(stringResource(R.string.desk_load_failed)); TextButton(onClick = vm::retry) { Text(stringResource(R.string.desk_retry)) } }
             else if (filtered.isEmpty()) deskSection("empty-$filter", revealedItems, 4) {
                 DeskEmptyCard(stringResource(if (current.isEmpty()) R.string.desk_empty else R.string.desk_no_filter), onLibrary)

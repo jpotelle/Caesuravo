@@ -2,7 +2,7 @@ package com.kt.caesuravo.feature.library
 
 import androidx.room.Room
 import com.kt.caesuravo.core.database.DatabaseMaintenance
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.EpubChapterText
 import com.kt.caesuravo.core.database.entity.BookEntity
 import com.kt.caesuravo.core.database.search.EpubPassageIndexCallback
@@ -17,9 +17,9 @@ import kotlin.test.*
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class DatabaseMaintenanceTest {
-    private lateinit var db: VayanaDatabase
+    private lateinit var db: CaesuravoDatabase
     @BeforeTest fun setup() {
-        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java)
+        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), CaesuravoDatabase::class.java)
             .addCallback(EpubPassageIndexCallback).allowMainThreadQueries().build()
     }
     @AfterTest fun close() = db.close()

@@ -1,5 +1,5 @@
 plugins {
-    id("vayana.android.feature")
+    id("caesuravo.android.feature")
 }
 
 android {
@@ -7,9 +7,9 @@ android {
 }
 
 tasks.withType<Test>().configureEach {
-    val schemas = rootProject.file("core/database/schemas/com.kt.caesuravo.core.database.VayanaDatabase")
+    val schemas = rootProject.file("core/database/schemas/com.kt.caesuravo.core.database.CaesuravoDatabase")
     inputs.dir(schemas)
-    systemProperty("vayana.test.schemas", schemas.absolutePath)
+    systemProperty("caesuravo.test.schemas", schemas.absolutePath)
 }
 
 dependencies {

@@ -39,7 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.resources.R
@@ -102,7 +102,7 @@ internal fun CoverImageSearchBrowser(
                     }
                 }
                 if (loadingProgress in 1..99) {
-                    VayanaLinearProgressIndicator(
+                    CaesuravoLinearProgressIndicator(
                         progress = { loadingProgress / 100f },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -179,7 +179,7 @@ internal fun CoverImageSearchBrowser(
             text = {
                 Column {
                     Text(stringResource(R.string.library_cover_search_downloading_body))
-                    VayanaLinearProgressIndicator(
+                    CaesuravoLinearProgressIndicator(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = Spacing.md),

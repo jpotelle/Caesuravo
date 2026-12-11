@@ -55,7 +55,7 @@ import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.EinkPalette
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalEinkPalette
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -109,7 +109,7 @@ private fun OnboardingScreen(
             ) {
                 AnimatedContent(
                     targetState = page,
-                    transitionSpec = vayanaContentTransform(),
+                    transitionSpec = caesuravoContentTransform(),
                     label = "OnboardingPage",
                 ) { targetPage ->
                     OnboardingPageContent(
@@ -190,7 +190,7 @@ private fun OnboardingPageContent(
         ) {
             if (page == OnboardingPage.WELCOME) {
                 Image(
-                    painter = painterResource(R.drawable.ic_vayana_app),
+                    painter = painterResource(R.drawable.ic_caesuravo_app),
                     contentDescription = null,
                     modifier = Modifier.size(OnboardingHeroIconSize),
                 )

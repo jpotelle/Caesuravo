@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Raw color ramp, ported 1:1 from the UI reference's CSS custom properties
- * (`Design/ui_reference/vayana_ui_design.html`, section 01 Foundations).
+ * (`Design/ui_reference/caesuravo_ui_design.html`, section 01 Foundations).
  * Nothing outside this file (and [ColorSchemes]) may reference a literal hex value — see
  * the Konsist test in this module's `src/test`, which enforces §0.2 of docs/PRODUCT_SPEC.md.
  */

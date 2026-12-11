@@ -238,4 +238,4 @@ private fun automaticBackupTimestamp(name: String): Long =
         name.removePrefix(prefix).removeSuffix(".zip").toLongOrNull()
     } ?: 0L
 
-private val BackupPrefixes = listOf("Caesuravo-auto-", "vayana-auto-")
+private val BackupPrefixes = listOf("Caesuravo-auto-", "caesuravo-auto-")

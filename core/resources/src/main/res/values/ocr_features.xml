@@ -1,7 +1,5 @@
 <resources>
     <string name="ocr_storage_in_use">Used by active or queued recognition</string>
-    <string name="ocr_model_malayalam">Malayalam</string>
-    <string name="ocr_model_mixed">Malayalam and English</string>
     <string name="offline_prepare_title">Prepare offline</string>
     <string name="offline_prepare_detail">Optional English text recognition for scanned PDFs runs in the background and can resume from saved pages. The English model downloads over Wi-Fi.</string>
     <string name="offline_prepare_start">Queue selected books</string>

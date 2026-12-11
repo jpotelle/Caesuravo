@@ -12,7 +12,7 @@ import android.net.Uri
 import com.kt.caesuravo.core.common.DispatcherProvider
 import com.kt.caesuravo.core.common.runCatchingCancellable
 import com.kt.caesuravo.core.database.DATABASE_VERSION
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.datastore.settings.SettingsRepository
 import com.kt.caesuravo.core.filesystem.StorageRoots
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -49,7 +49,7 @@ import org.json.JSONObject
 @Singleton
 class BackupManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
     private val settingsRepository: SettingsRepository,
     private val storageRoots: StorageRoots,
     private val dispatchers: DispatcherProvider,
@@ -143,7 +143,7 @@ class BackupManager @Inject constructor(
                 if (!sawDatabase) {
                     return@withContext InspectOutcome.Failed(UiText.Res(R.string.settings_error_backup_has_no_database))
                 }
-                failUnless(finalManifest.backupFormatVersion < 2 || readerCustomizations != null,
+                failUnless(finalManifest.backupFormatVersion == CurrentBackupFormatVersion && readerCustomizations != null,
                     R.string.settings_error_backup_missing_file, "", ReaderCustomizationsEntry)
                 val (bookCount, annotationCount) = countRows(tempDb, fileBookCount)
                 InspectOutcome.Success(
@@ -153,7 +153,7 @@ class BackupManager @Inject constructor(
                         annotationCount = annotationCount,
                         settingsCount = settingsCount,
                         totalBytes = totalBytes,
-                        isNewerFormat = finalManifest.backupFormatVersion > CurrentBackupFormatVersion,
+                        isNewerFormat = finalManifest.backupFormatVersion != CurrentBackupFormatVersion,
                         isNewerDatabase = finalManifest.databaseVersion > DATABASE_VERSION,
                         importedFontCount = readerCustomizations?.fonts?.size,
                         pronunciationBookCount = readerCustomizations?.pronunciations?.size ?: 0,
@@ -226,7 +226,7 @@ class BackupManager @Inject constructor(
 
                 val manifest = readManifest(File(stagingDir, "manifest.json"))
                     ?: return@withContext RestoreOutcome.Failed(UiText.Res(R.string.settings_error_not_a_caesuravo_backup))
-                if (manifest.backupFormatVersion > CurrentBackupFormatVersion) {
+                if (manifest.backupFormatVersion != CurrentBackupFormatVersion) {
                     return@withContext RestoreOutcome.Incompatible(UiText.Res(R.string.settings_error_backup_format_too_new))
                 }
                 if (manifest.databaseVersion > DATABASE_VERSION) {
@@ -241,7 +241,7 @@ class BackupManager @Inject constructor(
                 val settingsFile = File(stagingDir, "settings.json")
                 val settingsMap = if (settingsFile.isFile) readSettingsMap(settingsFile) else emptyMap()
                 val customizationsFile = File(stagingDir, ReaderCustomizationsEntry)
-                failUnless(manifest.backupFormatVersion < 2 || customizationsFile.isFile,
+                failUnless(manifest.backupFormatVersion == CurrentBackupFormatVersion && customizationsFile.isFile,
                     R.string.settings_error_backup_missing_file, "", ReaderCustomizationsEntry)
                 val customizations = customizationsFile.takeIf { it.isFile }?.let {
                     ReaderCustomizationsBackup.parse(it.readText()).also { data -> data.validateFonts(File(stagingDir, "fonts")) }
@@ -431,14 +431,14 @@ class BackupManager @Inject constructor(
     private fun parseManifestJson(text: String): BackupManifest {
         val json = JSONObject(text)
         failUnless(
-            json.optInt("backupFormatVersion", 1) > 0 && json.optInt("databaseVersion", 0) > 0,
+            json.getInt("backupFormatVersion") == CurrentBackupFormatVersion && json.optInt("databaseVersion", 0) == DATABASE_VERSION,
             R.string.settings_error_backup_manifest_has_invalid_version_information,
         )
         return BackupManifest(
             appVersion = json.optString("appVersion", ""),
-            backupFormatVersion = json.optInt("backupFormatVersion", 1),
+            backupFormatVersion = json.getInt("backupFormatVersion"),
             databaseVersion = json.optInt("databaseVersion", 0),
-            createdAt = json.optLong("createdAt", 0L),
+            createdAt = json.getLong("createdAt"),
         )
     }
 
@@ -459,8 +459,8 @@ class BackupManager @Inject constructor(
     }
 
     private companion object {
-        const val DatabaseFileName = "vayana.db"
-        const val CurrentBackupFormatVersion = 2
+        const val DatabaseFileName = "caesuravo.db"
+        const val CurrentBackupFormatVersion = 3
         const val MaxBackupEntries = 200_000
         const val MaxRestoreTotalBytes = 20L * 1024L * 1024L * 1024L
         const val MaxMetadataBytes = 1024 * 1024

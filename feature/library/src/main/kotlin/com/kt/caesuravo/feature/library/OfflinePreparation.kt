@@ -65,7 +65,7 @@ class OfflinePreparation @Inject constructor(
             ?: throw LocalizedException(R.string.reader_error_file_unavailable)
 
     companion object {
-        internal const val PreparationTag = "vayana-offline-preparation"
+        internal const val PreparationTag = "caesuravo-offline-preparation"
         internal const val BookTagPrefix = "prepare-book:"
         internal const val HashTagPrefix = "prepare-hash:"
         internal const val ModelTagPrefix = "prepare-model:"
@@ -75,7 +75,7 @@ class OfflinePreparation @Inject constructor(
         internal const val KeyModel = "model"
         internal const val KeyOcrHash = "ocrHash"
         internal const val KeyError = "errorResource"
-        private fun workName(id: Long) = "vayana-prepare-$id"
+        private fun workName(id: Long) = "caesuravo-prepare-$id"
 
         internal fun request(book: Book, model: OcrModel): OneTimeWorkRequest {
             val ocr = model.takeIf { book.format == BookFormat.PDF }

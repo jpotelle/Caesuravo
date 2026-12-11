@@ -71,7 +71,7 @@ internal fun YearReviewDialog(review: YearReview, onDismiss: () -> Unit) {
         chooserTitle = stringResource(R.string.share_card_image_chooser_title),
         shareTextLabel = stringResource(R.string.share_card_share_text),
         shareImageLabel = stringResource(R.string.share_card_share_image),
-        shareImageFileName = "vayana-year-${review.year}-${slide.name.lowercase(Locale.ROOT)}",
+        shareImageFileName = "caesuravo-year-${review.year}-${slide.name.lowercase(Locale.ROOT)}",
         title = shareTitle,
         options = {
             FlowRow(

@@ -19,12 +19,12 @@ import com.kt.caesuravo.core.designsystem.tokens.Durations
 /**
  * Drop-in replacement for [CircularProgressIndicator]'s indeterminate spinner. An indeterminate
  * spinner animates continuously by design - the one motion an E-Ink panel can least afford
- * (docs/PRODUCT_SPEC.md §6: same reasoning as [vayanaSpring] etc collapsing to snap there). A
+ * (docs/PRODUCT_SPEC.md §6: same reasoning as [caesuravoSpring] etc collapsing to snap there). A
  * fixed-angle determinate ring still reads as "busy" without ever asking the panel to refresh
  * on its own.
  */
 @Composable
-fun VayanaCircularProgressIndicator(
+fun CaesuravoCircularProgressIndicator(
     modifier: Modifier = Modifier,
     color: Color = ProgressIndicatorDefaults.circularColor,
     strokeWidth: Dp = ProgressIndicatorDefaults.CircularStrokeWidth,
@@ -41,9 +41,9 @@ fun VayanaCircularProgressIndicator(
     }
 }
 
-/** Same reasoning as [VayanaCircularProgressIndicator], for the sliding indeterminate bar. */
+/** Same reasoning as [CaesuravoCircularProgressIndicator], for the sliding indeterminate bar. */
 @Composable
-fun VayanaLinearProgressIndicator(
+fun CaesuravoLinearProgressIndicator(
     modifier: Modifier = Modifier,
     color: Color = ProgressIndicatorDefaults.linearColor,
     trackColor: Color = ProgressIndicatorDefaults.linearTrackColor,
@@ -62,7 +62,7 @@ fun VayanaLinearProgressIndicator(
 
 /** Determinate progress that eases between state updates and snaps for E-Ink or Motion Off. */
 @Composable
-fun VayanaLinearProgressIndicator(
+fun CaesuravoLinearProgressIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     color: Color = ProgressIndicatorDefaults.linearColor,
@@ -71,8 +71,8 @@ fun VayanaLinearProgressIndicator(
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress().coerceIn(0f, 1f),
-        animationSpec = vayanaTween(durationMillis = Durations.medium),
-        label = "VayanaLinearProgress",
+        animationSpec = caesuravoTween(durationMillis = Durations.medium),
+        label = "CaesuravoLinearProgress",
     )
     LinearProgressIndicator(
         progress = { animatedProgress },
@@ -86,14 +86,14 @@ fun VayanaLinearProgressIndicator(
 /** Determinate M3 wavy progress that remains a static squiggle on E-Ink displays. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun VayanaLinearWavyProgressIndicator(
+fun CaesuravoLinearWavyProgressIndicator(
     progress: () -> Float,
     modifier: Modifier = Modifier,
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress().coerceIn(0f, 1f),
-        animationSpec = vayanaTween(durationMillis = Durations.medium),
-        label = "VayanaWavyProgress",
+        animationSpec = caesuravoTween(durationMillis = Durations.medium),
+        label = "CaesuravoWavyProgress",
     )
     val clampedProgress = { animatedProgress }
     if (LocalDisplayProfile.current == DisplayProfile.E_INK || LocalMotionSetting.current != MotionSetting.FULL) {

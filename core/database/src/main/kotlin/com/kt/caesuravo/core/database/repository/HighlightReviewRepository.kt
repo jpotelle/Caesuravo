@@ -1,7 +1,7 @@
 package com.kt.caesuravo.core.database.repository
 
 import androidx.room.withTransaction
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.HighlightReviewDao
 import com.kt.caesuravo.core.database.entity.HighlightReviewEntity
 import com.kt.caesuravo.core.database.model.Annotation
@@ -45,7 +45,7 @@ interface HighlightReviewRepository {
 
 class HighlightReviewRepositoryImpl @Inject constructor(
     private val dao: HighlightReviewDao,
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
 ) : HighlightReviewRepository {
     override fun observeDueCount(now: Long): Flow<Int> = dao.observeDueCount(now, ReviewWhitespace)
     override suspend fun reset(syncId: String) = dao.reset(syncId)

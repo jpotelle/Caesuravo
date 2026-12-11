@@ -2,8 +2,7 @@ package com.kt.caesuravo.core.database.di
 
 import android.content.Context
 import androidx.room.Room
-import com.kt.caesuravo.core.database.ALL_MIGRATIONS
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.AnnotationDao
 import com.kt.caesuravo.core.database.dao.BookAliasDao
 import com.kt.caesuravo.core.database.dao.BookDao
@@ -28,42 +27,42 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideVayanaDatabase(@ApplicationContext context: Context): VayanaDatabase =
-        Room.databaseBuilder(context, VayanaDatabase::class.java, "vayana.db")
-            .addMigrations(*ALL_MIGRATIONS)
+    fun provideCaesuravoDatabase(@ApplicationContext context: Context): CaesuravoDatabase =
+        Room.databaseBuilder(context, CaesuravoDatabase::class.java, "caesuravo.db")
+
             .addCallback(BookSearchIndexCallback)
             .addCallback(com.kt.caesuravo.core.database.search.EpubPassageIndexCallback)
             .addCallback(FullSyncChangeTrackerCallback)
             .build()
 
     @Provides
-    fun provideEpubPassageDao(database: VayanaDatabase): com.kt.caesuravo.core.database.dao.EpubPassageDao = database.epubPassageDao()
+    fun provideEpubPassageDao(database: CaesuravoDatabase): com.kt.caesuravo.core.database.dao.EpubPassageDao = database.epubPassageDao()
 
     @Provides
-    fun provideBookDao(database: VayanaDatabase): BookDao = database.bookDao()
+    fun provideBookDao(database: CaesuravoDatabase): BookDao = database.bookDao()
 
     @Provides
-    fun provideAnnotationDao(database: VayanaDatabase): AnnotationDao = database.annotationDao()
+    fun provideAnnotationDao(database: CaesuravoDatabase): AnnotationDao = database.annotationDao()
 
     @Provides
-    fun provideWordLookupStatDao(database: VayanaDatabase): WordLookupStatDao = database.wordLookupStatDao()
+    fun provideWordLookupStatDao(database: CaesuravoDatabase): WordLookupStatDao = database.wordLookupStatDao()
 
     @Provides
-    fun provideReadingSessionDao(database: VayanaDatabase): ReadingSessionDao = database.readingSessionDao()
+    fun provideReadingSessionDao(database: CaesuravoDatabase): ReadingSessionDao = database.readingSessionDao()
 
     @Provides
-    fun provideShelfDao(database: VayanaDatabase): ShelfDao = database.shelfDao()
+    fun provideShelfDao(database: CaesuravoDatabase): ShelfDao = database.shelfDao()
 
     @Provides
-    fun provideVocabularyCardDao(database: VayanaDatabase): VocabularyCardDao = database.vocabularyCardDao()
+    fun provideVocabularyCardDao(database: CaesuravoDatabase): VocabularyCardDao = database.vocabularyCardDao()
 
     @Provides
-    fun provideBookAliasDao(database: VayanaDatabase): BookAliasDao = database.bookAliasDao()
+    fun provideBookAliasDao(database: CaesuravoDatabase): BookAliasDao = database.bookAliasDao()
 
     @Provides
-    fun provideTombstoneDao(database: VayanaDatabase): TombstoneDao = database.tombstoneDao()
+    fun provideTombstoneDao(database: CaesuravoDatabase): TombstoneDao = database.tombstoneDao()
 
     @Provides
-    fun provideHighlightReviewDao(database: VayanaDatabase): HighlightReviewDao = database.highlightReviewDao()
+    fun provideHighlightReviewDao(database: CaesuravoDatabase): HighlightReviewDao = database.highlightReviewDao()
 
 }

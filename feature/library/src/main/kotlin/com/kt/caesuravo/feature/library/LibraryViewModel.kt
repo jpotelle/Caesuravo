@@ -1228,7 +1228,7 @@ class LibraryViewModel @Inject constructor(
                 controls.update { it.copy(viewMode = viewMode) }
             }
         }
-        // Books other apps opened or shared into Vayana are imported like any picked file, as soon as the library exists.
+        // Books other apps opened or shared into Caesuravo are imported like any picked file, as soon as the library exists.
         viewModelScope.launch {
             incomingBookFiles.pending.filter { it.isNotEmpty() }.collect {
                 val uris = incomingBookFiles.drain()

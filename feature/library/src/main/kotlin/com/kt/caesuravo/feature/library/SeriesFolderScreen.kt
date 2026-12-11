@@ -39,7 +39,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyVerticalGrid
-import com.kt.caesuravo.core.designsystem.theme.vayanaPressScale
+import com.kt.caesuravo.core.designsystem.theme.caesuravoPressScale
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -49,7 +49,7 @@ import com.kt.caesuravo.core.resources.R
 internal fun SeriesFolderCell(folder: SeriesLibraryItem.Folder, onClick: () -> Unit) {
     val description = stringResource(R.string.library_series_folder_description, folder.title, folder.books.size)
     val interactionSource = remember { MutableInteractionSource() }
-    Column(modifier = Modifier.vayanaPressScale(interactionSource).clickable(interactionSource = interactionSource, indication = null, onClick = onClick).semantics { contentDescription = description }) {
+    Column(modifier = Modifier.caesuravoPressScale(interactionSource).clickable(interactionSource = interactionSource, indication = null, onClick = onClick).semantics { contentDescription = description }) {
         SeriesCoverStack(folder.books, Modifier.fillMaxWidth())
         Text(
             text = folder.title,
@@ -71,7 +71,7 @@ internal fun SeriesFolderListRow(folder: SeriesLibraryItem.Folder, onClick: () -
     val description = stringResource(R.string.library_series_folder_description, folder.title, folder.books.size)
     val interactionSource = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier.fillMaxWidth().vayanaPressScale(interactionSource).clickable(interactionSource = interactionSource, indication = null, onClick = onClick).semantics { contentDescription = description },
+        modifier = Modifier.fillMaxWidth().caesuravoPressScale(interactionSource).clickable(interactionSource = interactionSource, indication = null, onClick = onClick).semantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
@@ -181,7 +181,7 @@ private fun SeriesFolderScreen(
                 }
                 items(books, key = { it.id }) { book ->
                     val interactionSource = remember { MutableInteractionSource() }
-                    Column(modifier = Modifier.vayanaPressScale(interactionSource).clickable(interactionSource = interactionSource, indication = null) { onBookClick(book.id) }) {
+                    Column(modifier = Modifier.caesuravoPressScale(interactionSource).clickable(interactionSource = interactionSource, indication = null) { onBookClick(book.id) }) {
                         BookCover(book, modifier = Modifier.fillMaxWidth())
                         book.seriesNumber?.takeIf { it.isNotBlank() }?.let { number ->
                             Text(

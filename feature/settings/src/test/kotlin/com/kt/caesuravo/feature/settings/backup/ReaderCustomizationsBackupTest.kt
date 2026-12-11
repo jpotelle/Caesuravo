@@ -35,11 +35,11 @@ class ReaderCustomizationsBackupTest {
     @Test
     fun backupIncludesImportedFontBytesMetadataSelectionAndBookPronunciations() = runBlocking {
         val context: Context = RuntimeEnvironment.getApplication()
-        val database = DatabaseModule.provideVayanaDatabase(context)
+        val database = DatabaseModule.provideCaesuravoDatabase(context)
         val settings = DataStoreSettingsRepository(context)
         val roots = StorageRoots(context)
         val font = ImportedFont("custom-font", "My font", "custom-font.ttf")
-        val rules = """[{"original":"Vayana","spoken":"Vaayana"}]"""
+        val rules = """[{"original":"Caesuravo","spoken":"Vaayana"}]"""
         try {
             database.openHelper.writableDatabase
             File(roots.fontsDir, font.fileName).writeText("font bytes")
@@ -96,18 +96,16 @@ class ReaderCustomizationsBackupTest {
             assertEquals(1, inspection.inspection.pronunciationBookCount)
 
             val legacy = copyArchive(archive, "legacy.zip", 1) { it == ReaderCustomizationsEntry || it.startsWith("fonts/") }
-            val legacyInspection = (manager.inspectBackup(Uri.fromFile(legacy)) as InspectOutcome.Success).inspection
-            assertTrue(legacyInspection.isCompatible)
-            assertNull(legacyInspection.importedFontCount)
+            assertTrue(manager.inspectBackup(Uri.fromFile(legacy)) is InspectOutcome.Failed)
 
             val beforeInvalidRestore = ReaderCustomizationsBackup.capture(context, settings)
-            val missingFont = copyArchive(archive, "missing-font.zip", 2) { it.startsWith("fonts/") }
+            val missingFont = copyArchive(archive, "missing-font.zip", 3) { it.startsWith("fonts/") }
             assertTrue(manager.restoreBackup(Uri.fromFile(missingFont)) is RestoreOutcome.Failed)
             assertTrue(database.openHelper.writableDatabase.isOpen)
             assertEquals("font bytes", File(roots.fontsDir, font.fileName).readText())
             assertEquals(beforeInvalidRestore, ReaderCustomizationsBackup.capture(context, settings))
 
-            val missingMetadata = copyArchive(archive, "missing-metadata.zip", 2) { it == ReaderCustomizationsEntry }
+            val missingMetadata = copyArchive(archive, "missing-metadata.zip", 3) { it == ReaderCustomizationsEntry }
             assertTrue(manager.restoreBackup(Uri.fromFile(missingMetadata)) is RestoreOutcome.Failed)
             assertTrue(manager.inspectBackup(Uri.fromFile(missingMetadata)) is InspectOutcome.Failed)
             assertTrue(database.openHelper.writableDatabase.isOpen)

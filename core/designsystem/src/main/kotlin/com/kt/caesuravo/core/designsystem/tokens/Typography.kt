@@ -54,7 +54,7 @@ object FontFamilies {
 }
 
 /** M3 roles mapped onto the UI reference's 5-step scale (Display 57 / Headline 32 / Title 22 / Body 16 / Label 12). */
-val VayanaTypography = Typography(
+val CaesuravoTypography = Typography(
     displayLarge = TextStyle(fontFamily = FontFamilies.Mono, fontWeight = FontWeight.Bold, fontSize = 57.sp, lineHeight = 64.sp),
     displayMedium = TextStyle(fontFamily = FontFamilies.Mono, fontWeight = FontWeight.Bold, fontSize = 45.sp, lineHeight = 52.sp),
     displaySmall = TextStyle(fontFamily = FontFamilies.Mono, fontWeight = FontWeight.SemiBold, fontSize = 36.sp, lineHeight = 44.sp),

@@ -16,7 +16,7 @@ import com.kt.caesuravo.core.database.model.BookFormat
 import com.kt.caesuravo.core.common.ApplicationScope
 import com.kt.caesuravo.core.common.DispatcherProvider
 import com.kt.caesuravo.core.database.repository.AnnotationRepository
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.repository.BookRepository
 import com.kt.caesuravo.core.database.repository.ReadingSessionRepository
 import com.kt.caesuravo.core.database.repository.VocabularyCardRepository
@@ -195,7 +195,7 @@ class ReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val chapterTimeEstimates: ChapterTimeEstimates,
     storedAnnotations: AnnotationRepository,
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
     private val storageRoots: StorageRoots,
     private val settingsRepository: SettingsRepository,
     private val dictionaryRepository: DictionaryRepository,
@@ -338,11 +338,17 @@ class ReaderViewModel @Inject constructor(
     private val _returnRecap = MutableStateFlow<ReaderRecap?>(null)
     val returnRecap: StateFlow<ReaderRecap?> = _returnRecap
 
+    private val narrationProgressStore = NarrationProgressStore(appContext)
     private val readAloudPlayer = ReadAloudPlayer(
         output = AndroidSpeechOutput(appContext),
         scope = viewModelScope,
         engine = { boundEngine?.takeIf { bookOpen } },
         onSpeaking = ::onSpeaking,
+        onSentenceCompleted = { utterance ->
+            pronunciationBookKey?.let { key ->
+                narrationProgressStore.record(key, utterance.resumeCfi, utterance.progressOrder)
+            }
+        },
         focus = AndroidPlaybackFocus(appContext),
     )
     private var lastSpeechInteractionAt = 0L
@@ -426,7 +432,16 @@ class ReaderViewModel @Inject constructor(
             val source = if (textEpub != null) BookSource(textEpub.absolutePath) else BookSource(localFile.absolutePath, contentSha256 = sha256)
             val savedLocator = book.lastLocator?.takeIf { it.isNotBlank() }
             val initialLocatorString = viewTarget?.takeIf { it.isNotBlank() }
-            val resumeLocator = initialLocatorString?.let {
+            val narrationProgress = narrationProgressStore.load(book.syncId)
+            val narrationLocator = narrationProgress.currentLocator
+                ?.takeIf { initialLocatorString == null && !fromStart && narrationProgress.lastActivityAt > (book.lastReadAt ?: 0L) }
+            val resumeLocator = readerResumeLocator(
+                explicitTarget = initialLocatorString,
+                fromStart = fromStart,
+                visualLocator = savedLocator,
+                visualLastReadAt = book.lastReadAt,
+                narration = narrationProgress,
+            )?.let {
                 Locator(cfi = it, href = null, progression = book.readingPercent, chapterTitle = null)
             }
 
@@ -459,10 +474,11 @@ class ReaderViewModel @Inject constructor(
                     if (book.format == BookFormat.PDF && sha256 != null) {
                         observeTextRecognition(engine, localFile, sha256, if (textView) textPages.size else openBook.pageLabels.size)
                     }
+
                     showReturnRecap(previousReadAt)
                     if (!viewTarget.isNullOrBlank()) {
                         engine.goTo(NavTarget.ToLocator(Locator(cfi = viewTarget, href = null, progression = 0f, chapterTitle = null)))
-                    } else if (textView) {
+                    } else if (textView && narrationLocator == null) {
                         // the printed page being read: the one switched from, else the scan's saved page
                         val page = switchPage ?: savedLocator?.let(::scanPageIndex)
                             ?: ((book.readingPercent * textPages.size).toInt() - 1).takeIf { book.readingPercent > 0.001f }
@@ -470,7 +486,8 @@ class ReaderViewModel @Inject constructor(
                         if (page != null && chapter != null) {
                             engine.goTo(NavTarget.ToLocator(Locator(cfi = "$chapter#page-$page", href = null, progression = 0f, chapterTitle = null)))
                         }
-                    } else if (!fromStart && savedLocator != null && book.readingPercent > 0.001f) {
+                    } else if (!fromStart && savedLocator == null && narrationLocator == null && book.readingPercent > 0.001f) {
+                        // Older or manually-created rows may have progress without a locator.
                         engine.goTo(NavTarget.ToFraction(book.readingPercent.coerceIn(0f, 0.999f)))
                     }
                 }
@@ -1001,13 +1018,18 @@ class ReaderViewModel @Inject constructor(
         if (!settings.value.readerAudioFeaturesEnabled) return
         _returnRecap.value = null
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
+        val savedNarrationCfi = if (selectionCfi == null) {
+            pronunciationBookKey?.let { narrationProgressStore.load(it).currentLocator }
+        } else {
+            null
+        }
         // Choosing a new starting point while already reading restarts from there.
         if (selectionCfi != null) readAloudPlayer.stop()
         readAloudPlayer.start(
             rate = settings.value.readAloudRate,
             pitch = settings.value.readAloudPitch,
             voiceName = settings.value.readAloudVoiceName,
-            fromCfi = selectionCfi,
+            fromCfi = selectionCfi ?: savedNarrationCfi,
             speechEngine = settings.value.readAloudEngine,
             wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
         )
@@ -1891,7 +1913,7 @@ private val SettingsSnapshot.selectedImportedFont
     get() = readerCustomFontId?.let { selectedId -> readerImportedFonts.firstOrNull { it.id == selectedId } }
 
 private val SettingsSnapshot.readerFontFamilyCss: String
-    get() = if (selectedImportedFont != null) "'VayanaImportedReaderFont', serif" else readerFontFamily.cssFamily
+    get() = if (selectedImportedFont != null) "'CaesuravoImportedReaderFont', serif" else readerFontFamily.cssFamily
 
 internal fun SettingsSnapshot.toBookStyle(pdfRotationDegrees: Int = 0): BookStyle = BookStyle(
     fontSizePercent = readerFontSizePercent,
@@ -2077,3 +2099,14 @@ internal fun scanPageCfi(pageIndex: Int) = "epubcfi(/6/${2 * (pageIndex + 1)})"
 
 internal fun scanPageIndex(cfi: String): Int? =
     Regex("^epubcfi\\(/6/(\\d+)\\)$").matchEntire(cfi)?.groupValues?.get(1)?.toIntOrNull()?.let { it / 2 - 1 }?.takeIf { it >= 0 }
+
+internal fun readerResumeLocator(
+    explicitTarget: String?,
+    fromStart: Boolean,
+    visualLocator: String?,
+    visualLastReadAt: Long?,
+    narration: NarrationProgress,
+): String? =
+    explicitTarget
+        ?: if (!fromStart && narration.lastActivityAt > (visualLastReadAt ?: 0L)) narration.currentLocator ?: visualLocator
+        else visualLocator

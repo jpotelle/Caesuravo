@@ -19,7 +19,7 @@ import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.kt.caesuravo.core.designsystem.tokens.Radii
-import com.kt.caesuravo.core.designsystem.tokens.VayanaTypography
+import com.kt.caesuravo.core.designsystem.tokens.CaesuravoTypography
 
 /** No press ripple - a fading ripple is exactly the kind of animated repaint that ghosts on E-Ink. */
 private object NoIndication : IndicationNodeFactory {
@@ -28,7 +28,7 @@ private object NoIndication : IndicationNodeFactory {
     override fun equals(other: Any?): Boolean = other === this
 }
 
-private val VayanaShapes = Shapes(
+private val CaesuravoShapes = Shapes(
     extraSmall = RoundedCornerShape(Radii.extraSmall),
     small = RoundedCornerShape(Radii.small),
     medium = RoundedCornerShape(Radii.medium),
@@ -94,8 +94,8 @@ fun CaesuravoTheme(
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = motionScheme,
-            shapes = VayanaShapes,
-            typography = VayanaTypography,
+            shapes = CaesuravoShapes,
+            typography = CaesuravoTypography,
             content = content,
         )
     }

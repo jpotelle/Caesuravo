@@ -45,7 +45,10 @@ interface BookRepository {
 
     suspend fun findActiveBySyncIdOrHash(syncId: String, fileHash: String): Book?
 
-    /** Saves the reading position; the first time [readingPercent] reaches [finishedThreshold], stamps the finish date. */
+    /**
+     * Saves the current visual reading position while retaining the book's furthest visual progress.
+     * The first time furthest progress reaches [finishedThreshold], stamps the finish date.
+     */
     suspend fun updateLocator(id: Long, locator: String, readingPercent: Float, finishedThreshold: Float)
 
     suspend fun addReadingTime(id: Long, addedSeconds: Long)

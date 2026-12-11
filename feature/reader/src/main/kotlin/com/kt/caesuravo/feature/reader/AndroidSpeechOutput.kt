@@ -81,6 +81,8 @@ internal interface SpeechOutput {
         fun onRangeStart(utteranceId: String, start: Int, end: Int)
 
         fun onDone(utteranceId: String)
+
+        fun onError(utteranceId: String) {}
     }
 }
 
@@ -121,7 +123,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
 
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String) {
-            listener?.onDone(utteranceId)
+            listener?.onError(utteranceId)
         }
     }
 

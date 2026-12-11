@@ -62,10 +62,6 @@ object BookRecognition {
             OcrSyncArchives.restore(store(context), book, archive, checkCancelled)
         }
 
-    /** The stored model for compatibility, falling back to English for new recognition. */
-    fun lastModel(context: Context): OcrModel? =
-        OcrModel.forNewRecognition(runCatching { File(context.filesDir, LastModelFile).readText().trim() }.getOrNull())
-
     /**
      * Starts recognising [pages] (every page when null) of [pdf], saved under [book] (its file's SHA-256), from
      * [startPage] outwards. A job already running for the book is left alone. Waits for Wi-Fi if the model must
@@ -104,7 +100,6 @@ object BookRecognition {
             .addTag(modelTag(model))
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(workName(book), ExistingWorkPolicy.KEEP, request).await()
-        runCatching { File(context.filesDir, LastModelFile).writeText(model.id) }
         Unit
     }
 
@@ -121,7 +116,7 @@ object BookRecognition {
     fun bookTag(book: String) = "ocr-book:$book"
     fun modelTag(model: OcrModel) = "ocr-model:${model.id}"
     fun preparationTag(book: String) = "prepare-ocr:$book"
-    const val PreparationTag = "vayana-prepare-ocr"
+    const val PreparationTag = "caesuravo-prepare-ocr"
 
     suspend fun remove(context: Context, book: String) {
         val manager = WorkManager.getInstance(context)
@@ -157,7 +152,7 @@ object BookRecognition {
                 val addJoins = !store.hasLineJoins(book)
                 if (addJoins) store.saveLineJoins(book)
                 if (addJoins || store.textEpub(book) == null) {
-                    val language = (OcrModel.byId(pages.firstOrNull()?.let { store.model(book, it) }) ?: OcrModel.MalayalamFast).textLanguage
+                    val language = (OcrModel.byId(pages.firstOrNull()?.let { store.model(book, it) }) ?: OcrModel.EnglishFast).textLanguage
                     store.buildTextEpub(book, title, author, language)
                 }
             }
@@ -190,8 +185,7 @@ object BookRecognition {
     internal const val KeyTitle = "title"
     internal const val KeyDone = "done"
     internal const val KeyTotal = "total"
-    private const val Tag = "vayana-ocr"
-    private const val LastModelFile = "ocr-last-model"
+    private const val Tag = "caesuravo-ocr"
 }
 
 class BookRecognitionWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {

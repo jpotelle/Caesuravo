@@ -47,7 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyColumn
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
@@ -85,7 +85,7 @@ private fun DataUsageScreen(state: DataUsageState?, onBack: () -> Unit, modifier
     ) { innerPadding ->
         if (state == null) {
             Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                VayanaLoadingIndicator(Modifier.size(Sizes.fab))
+                CaesuravoLoadingIndicator(Modifier.size(Sizes.fab))
             }
             return@Scaffold
         }

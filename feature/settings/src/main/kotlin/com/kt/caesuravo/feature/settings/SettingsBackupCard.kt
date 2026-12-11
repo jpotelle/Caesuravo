@@ -40,8 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -140,7 +140,7 @@ internal fun BackupRestoreCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
+                    CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
                     Text(
                         stringResource(
                             if (backupState == BackupUiState.Creating) R.string.settings_backup_creating
@@ -282,7 +282,7 @@ private fun BackupPanel(content: @Composable ColumnScope.() -> Unit) {
         tonalElevation = Elevations.none,
     ) {
         Column(
-            modifier = Modifier.padding(Paddings.card).vayanaAnimateContentSize(),
+            modifier = Modifier.padding(Paddings.card).caesuravoAnimateContentSize(),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
             content = content,
         )
@@ -313,7 +313,7 @@ private fun BackupFolderFiles(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         when {
-            state.loading -> VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
+            state.loading -> CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
             state.error != null -> Text(
                 stringResource(R.string.settings_backup_files_error, state.error.asString()),
                 style = MaterialTheme.typography.bodySmall,

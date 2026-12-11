@@ -123,8 +123,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.database.model.BookFormat
 import com.kt.caesuravo.core.database.model.PhysicalBookOwnership
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Palette
@@ -135,7 +135,7 @@ import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
-import com.kt.caesuravo.core.designsystem.theme.VayanaSnackbarHost
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoSnackbarHost
 import com.kt.caesuravo.core.homelibrary.HomeLibraryLauncher
 import com.kt.caesuravo.core.common.ParsedQuote
 import com.kt.caesuravo.core.resources.R
@@ -437,7 +437,7 @@ private fun BookDetailScreen(
     val usesFloatingNavigation = floatingNavigationInset.value > 0f
     Scaffold(
         modifier = modifier,
-        snackbarHost = { VayanaSnackbarHost(snackbarHostState) },
+        snackbarHost = { CaesuravoSnackbarHost(snackbarHostState) },
         topBar = {
             Row(
                 modifier = Modifier
@@ -1007,9 +1007,9 @@ private fun BookDetailScreen(
                         fraction >= 1f -> R.string.library_clean_up_finishing
                         else -> R.string.library_clean_up_processing
                     }))
-                    if (fraction == null) VayanaLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    if (fraction == null) CaesuravoLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     else {
-                        VayanaLinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+                        CaesuravoLinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
                         Text(stringResource(R.string.library_clean_up_percent, (fraction * 100).toInt()))
                     }
                 }

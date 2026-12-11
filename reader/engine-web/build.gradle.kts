@@ -1,5 +1,5 @@
 plugins {
-    id("vayana.android.library")
+    id("caesuravo.android.library")
 }
 
 android {

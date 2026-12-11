@@ -40,7 +40,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.database.model.PhysicalReadingSessionSummary
 import com.kt.caesuravo.core.designsystem.component.ConnectedButton
-import com.kt.caesuravo.core.designsystem.component.VayanaConnectedButtonGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoConnectedButtonGroup
 import com.kt.caesuravo.core.designsystem.dialog.ExpressiveDialogHeader
 import com.kt.caesuravo.core.designsystem.dialog.ExpressiveDialogSurface
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -48,10 +48,10 @@ import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.resources.R
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeIn
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeOut
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeIn
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeOut
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -94,7 +94,7 @@ internal fun PhysicalReadingTimerCard(book: Book, viewModel: LibraryViewModel) {
     }
     BookDetailSection(icon = Icons.Outlined.Timer, title = stringResource(R.string.physical_timer_title)) {
         PhysicalTimerClock(timer, Modifier.align(Alignment.CenterHorizontally))
-        val statusTransition = vayanaContentTransform<PhysicalTimerPhase?>()
+        val statusTransition = caesuravoContentTransform<PhysicalTimerPhase?>()
         AnimatedContent(
             targetState = timer?.phase,
             transitionSpec = { statusTransition().using(null) },
@@ -113,7 +113,7 @@ internal fun PhysicalReadingTimerCard(book: Book, viewModel: LibraryViewModel) {
                 Text(stringResource(R.string.physical_timer_discard_active))
             }
         } else if (busy) {
-            VayanaCircularProgressIndicator()
+            CaesuravoCircularProgressIndicator()
         } else {
             val buttons = when (timer?.phase) {
                 null -> listOf(ConnectedButton(stringResource(R.string.physical_timer_start), Icons.Outlined.PlayArrow, { showStart = true }))
@@ -127,9 +127,9 @@ internal fun PhysicalReadingTimerCard(book: Book, viewModel: LibraryViewModel) {
                 )
                 PhysicalTimerPhase.STOPPED -> listOf(ConnectedButton(stringResource(R.string.physical_timer_finish_log), Icons.Outlined.Stop, { showStop = true }))
             }
-            VayanaConnectedButtonGroup(buttons, iconAboveLabel = true)
+            CaesuravoConnectedButtonGroup(buttons, iconAboveLabel = true)
         }
-        AnimatedVisibility(visible = failed, enter = vayanaFadeIn(), exit = vayanaFadeOut()) {
+        AnimatedVisibility(visible = failed, enter = caesuravoFadeIn(), exit = caesuravoFadeOut()) {
             Text(stringResource(R.string.physical_timer_failed), color = MaterialTheme.colorScheme.error)
         }
         Row(

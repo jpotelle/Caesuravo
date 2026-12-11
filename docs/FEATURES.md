@@ -70,7 +70,7 @@ Automatic refreshes remember hashes of successfully written or compared notebook
 files again. Export now and periodic runs still compare every notebook, so external edits are reconciled. The
 cache is device-local, lasts only for the process, and clears when the export folder changes or is disabled.
 
-Each notebook includes Markdown/frontmatter and stable `vayana://passage` links back to the original
+Each notebook includes Markdown/frontmatter and stable `caesuravo://passage` links back to the original
 annotation. Links resolve book and annotation IDs on this device; physical books open their details,
 and locally available EPUB/PDF books open at the saved annotation. Deleted/missing annotations do not open.
 The exporter checks its ownership marker before replacing a file, stages writes, and preserves the previous

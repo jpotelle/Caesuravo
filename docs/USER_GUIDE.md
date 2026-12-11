@@ -432,7 +432,7 @@ Settings are grouped and searchable:
 - **Reader controls:** taps, keys, highlighting, wake behavior, read aloud, and related controls
 - **Reading goals:** daily minutes, yearly books, and week start
 - **Backup & restore:** manual and scheduled backups
-- **Help and about:** built-in help, Diagnostics, Privacy & data, Data usage, version, source code, release link, sharing, and developer links
+- **Help and about:** built-in help, Diagnostics, Privacy & data, Data usage, version, source code, release link, and sharing
 
 Caesuravo's application interface is English-only, regardless of the Android system language. Book content, metadata, dictionaries, OCR, text translation and narration continue to use their own languages.
 
@@ -469,10 +469,6 @@ Never post credentials, private book content or other sensitive information in a
     <td width="50%" align="center">
       <img src="assets/user-guide/10-diagnostics.png" alt="Diagnostics screen with share and copy actions" width="360"><br>
       <sub><strong>Diagnostics</strong> — review and share redacted crash or app-issue information.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="assets/user-guide/09-about.png" alt="Caesuravo About screen showing version, source, releases, support, and other apps" width="360"><br>
-      <sub><strong>About</strong> — version, source code, releases, support, sharing, and developer links.</sub>
     </td>
   </tr>
 </table>

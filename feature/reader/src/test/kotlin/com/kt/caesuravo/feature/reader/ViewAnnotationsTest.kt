@@ -1,6 +1,6 @@
 package com.kt.caesuravo.feature.reader
 
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.di.DatabaseModule
 import com.kt.caesuravo.core.database.model.AnnotationType
 import com.kt.caesuravo.core.database.model.BookFormat
@@ -17,14 +17,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class ViewAnnotationsTest {
-    private lateinit var db: VayanaDatabase
+    private lateinit var db: CaesuravoDatabase
     private lateinit var stored: AnnotationRepositoryImpl
     private var bookId = 0L
     private var textView = false
     private lateinit var view: ViewAnnotations
 
     @BeforeTest fun setup() = runBlocking {
-        db = DatabaseModule.provideVayanaDatabase(RuntimeEnvironment.getApplication())
+        db = DatabaseModule.provideCaesuravoDatabase(RuntimeEnvironment.getApplication())
         val books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(),
             db.readingSessionDao(), db.vocabularyCardDao())
         stored = AnnotationRepositoryImpl(db, db.annotationDao(), db.tombstoneDao())
@@ -33,7 +33,7 @@ class ViewAnnotationsTest {
     }
     @AfterTest fun close() {
         db.close()
-        RuntimeEnvironment.getApplication().deleteDatabase("vayana.db")
+        RuntimeEnvironment.getApplication().deleteDatabase("caesuravo.db")
     }
 
     private suspend fun mark(locator: String, text: String) =

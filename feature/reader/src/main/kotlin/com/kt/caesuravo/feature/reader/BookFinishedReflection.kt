@@ -1,7 +1,7 @@
 package com.kt.caesuravo.feature.reader
 
 import androidx.room.withTransaction
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.model.AnnotationType
 import com.kt.caesuravo.core.database.repository.AnnotationRepository
 import com.kt.caesuravo.core.database.repository.BookRepository
@@ -9,7 +9,7 @@ import com.kt.caesuravo.reader.api.Locator
 
 /** Save completion, the optional rating and an ordinary journal note as one operation, safe to retry on failure. */
 internal suspend fun finishBookWithReflection(
-    database: VayanaDatabase,
+    database: CaesuravoDatabase,
     books: BookRepository,
     annotations: AnnotationRepository,
     bookId: Long,

@@ -39,7 +39,7 @@ import com.kt.caesuravo.core.database.model.PhysicalBookOwnership
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearWavyProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearWavyProgressIndicator
 import com.kt.caesuravo.core.resources.R
 import kotlin.math.roundToInt
 
@@ -132,7 +132,7 @@ internal fun ReadingStatsCard(
         modifier = modifier,
     ) {
         if (!finished) {
-            VayanaLinearWavyProgressIndicator(
+            CaesuravoLinearWavyProgressIndicator(
                 progress = { book.readingPercent.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -238,7 +238,7 @@ private fun OfflineReadingStatsCard(
     ) {
         if (!finished && pageCount != null) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                VayanaLinearWavyProgressIndicator(
+                CaesuravoLinearWavyProgressIndicator(
                     progress = { book.readingPercent.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
                 )

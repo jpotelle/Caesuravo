@@ -68,7 +68,7 @@ private val BundledSerifFaces = listOf(
     Triple("Libron-Italic.ttf", 400, "italic"),
     Triple("Libron-BoldItalic.ttf", 700, "italic"),
 )
-private const val IMPORTED_FONT_FAMILY = "VayanaImportedReaderFont"
+private const val IMPORTED_FONT_FAMILY = "CaesuravoImportedReaderFont"
 private const val ReaderOpenTimeoutMillis = 60_000L
 
 /** Width of the outline added to every letter for bolder text: enough to thicken a hairline serif, not to blur a letter. */
@@ -368,23 +368,23 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     override suspend fun preparePageJump() {
         val prepared = CompletableDeferred<Unit>()
-        webView.evaluateJavascript("window.VayanaReader.preparePageJump()") { prepared.complete(Unit) }
+        webView.evaluateJavascript("window.CaesuravoReader.preparePageJump()") { prepared.complete(Unit) }
         withTimeoutOrNull(1_000) { prepared.await() }
     }
 
     override suspend fun cancelPageJump() {
-        webView.evaluateJavascript("window.VayanaReader.cancelPageJump()", null)
+        webView.evaluateJavascript("window.CaesuravoReader.cancelPageJump()", null)
     }
 
     override suspend fun goTo(target: NavTarget) {
         val js = when (target) {
-            is NavTarget.NextPage -> "window.VayanaReader.next()"
-            is NavTarget.PreviousPage -> "window.VayanaReader.prev()"
-            is NavTarget.ToFraction -> "window.VayanaReader.goToFraction(${target.fraction})"
-            is NavTarget.ToPage -> "window.VayanaReader.goToPage(${target.pageIndex})"
-            is NavTarget.ToHref -> "window.VayanaReader.goToHref(${JSONObject.quote(target.href)})"
+            is NavTarget.NextPage -> "window.CaesuravoReader.next()"
+            is NavTarget.PreviousPage -> "window.CaesuravoReader.prev()"
+            is NavTarget.ToFraction -> "window.CaesuravoReader.goToFraction(${target.fraction})"
+            is NavTarget.ToPage -> "window.CaesuravoReader.goToPage(${target.pageIndex})"
+            is NavTarget.ToHref -> "window.CaesuravoReader.goToHref(${JSONObject.quote(target.href)})"
             is NavTarget.ToLocator -> target.locator.cfi
-                ?.let { "window.VayanaReader.goToHref(${JSONObject.quote(it)})" }
+                ?.let { "window.CaesuravoReader.goToHref(${JSONObject.quote(it)})" }
         } ?: return
         webView.evaluateJavascript(js, null)
     }
@@ -457,16 +457,16 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         webView.setBackgroundColor(theme.backgroundColorArgb)
         // One trip across the bridge for the whole style.
         webView.evaluateJavascript(
-            "window.VayanaReader.applyStyle(${JSONObject.quote(css)}, $margin);" +
-                "window.VayanaReader.setBionicReading(${style.bionicReading});" +
-                "window.VayanaReader.setPageTurnAnimation(${style.pageTurnAnimation});" +
+            "window.CaesuravoReader.applyStyle(${JSONObject.quote(css)}, $margin);" +
+                "window.CaesuravoReader.setBionicReading(${style.bionicReading});" +
+                "window.CaesuravoReader.setPageTurnAnimation(${style.pageTurnAnimation});" +
                 // Highlights live in an overlay outside the book's document, so the CSS above cannot reach them.
-                "window.VayanaReader.setInkMarks(${theme.eink && theme.monochrome});" +
+                "window.CaesuravoReader.setInkMarks(${theme.eink && theme.monochrome});" +
                 // PDF pages are drawn, not styled: pdf.js repaints them in the theme's colours instead.
-                "window.VayanaReader.setPageColors(" +
+                "window.CaesuravoReader.setPageColors(" +
                 "${JSONObject.quote(theme.backgroundColorArgb.toCssColor())}, " +
                 "${JSONObject.quote(theme.textColorArgb.toCssColor())});" +
-                "window.VayanaReader.setPdfLayout(${pdfLayoutJson(style)})",
+                "window.CaesuravoReader.setPdfLayout(${pdfLayoutJson(style)})",
             null,
         )
     }
@@ -477,23 +477,23 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
                 .filter { it.cfi.isNotBlank() }
                 .forEach { annotation -> put(annotation.toJson()) }
         }.toString() }
-        webView.evaluateJavascript("window.VayanaReader.renderAnnotations($payload)", null)
+        webView.evaluateJavascript("window.CaesuravoReader.renderAnnotations($payload)", null)
     }
 
     override suspend fun clearSelection() {
-        webView.evaluateJavascript("window.VayanaReader.clearSelection()", null)
+        webView.evaluateJavascript("window.CaesuravoReader.clearSelection()", null)
     }
 
     override suspend fun refreshRecognizedText() {
-        webView.evaluateJavascript("window.VayanaReader.refreshRecognizedText()", null)
+        webView.evaluateJavascript("window.CaesuravoReader.refreshRecognizedText()", null)
     }
 
     override suspend fun search(query: String) {
-        webView.evaluateJavascript("window.VayanaReader.search(${JSONObject.quote(query)})", null)
+        webView.evaluateJavascript("window.CaesuravoReader.search(${JSONObject.quote(query)})", null)
     }
 
     override suspend fun clearSearch() {
-        webView.evaluateJavascript("window.VayanaReader.clearSearch()", null)
+        webView.evaluateJavascript("window.CaesuravoReader.clearSearch()", null)
     }
 
     override fun events(): Flow<EngineEvent> = _events
@@ -507,11 +507,11 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     override suspend fun nextSpeechChunk(): SpeechChunk = requestBridge("nextSpeechChunk")?.toSpeechChunk() ?: EndOfBookChunk
 
     override suspend fun markSpeech(id: String, start: Int, end: Int) {
-        webView.evaluateJavascript("window.VayanaReader.markSpeech(${JSONObject.quote(id)}, $start, $end)", null)
+        webView.evaluateJavascript("window.CaesuravoReader.markSpeech(${JSONObject.quote(id)}, $start, $end)", null)
     }
 
     override suspend fun stopSpeech() {
-        webView.evaluateJavascript("window.VayanaReader.stopSpeech()", null)
+        webView.evaluateJavascript("window.CaesuravoReader.stopSpeech()", null)
     }
 
     override suspend fun chapterWordCounts(minLength: Int): Map<String, Int> =
@@ -540,11 +540,11 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     override suspend fun providePdfPassword(password: String?) {
         val value = password?.let(JSONObject::quote) ?: "null"
-        webView.evaluateJavascript("window.VayanaReader.providePdfPassword($value)", null)
+        webView.evaluateJavascript("window.CaesuravoReader.providePdfPassword($value)", null)
     }
 
     /**
-     * Calls `window.VayanaReader.[function](requestId, ...[arguments])` and waits for the bridge's "reply" event carrying
+     * Calls `window.CaesuravoReader.[function](requestId, ...[arguments])` and waits for the bridge's "reply" event carrying
      * that id. Null when no reply comes in time or the engine closes first.
      */
     private suspend fun requestBridge(function: String, vararg arguments: String): JSONObject? {
@@ -553,7 +553,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         bridgeRequests[id] = deferred
         val callArguments = (listOf(id.toString()) + arguments).joinToString(", ")
         try {
-            webView.evaluateJavascript("window.VayanaReader.$function($callArguments)", null)
+            webView.evaluateJavascript("window.CaesuravoReader.$function($callArguments)", null)
             return withTimeoutOrNull(BridgeRequestTimeoutMillis) { deferred.await() }
         } finally {
             bridgeRequests.remove(id)
@@ -594,7 +594,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     private fun evaluateOpen(bookUrl: String, lastLocatorCfi: String?, savedPageCounts: String) {
         val cfiArg = lastLocatorCfi?.let { JSONObject.quote(it) } ?: "null"
-        webView.evaluateJavascript("window.VayanaReader.open(${JSONObject.quote(bookUrl)}, $cfiArg, $savedPageCounts)", null)
+        webView.evaluateJavascript("window.CaesuravoReader.open(${JSONObject.quote(bookUrl)}, $cfiArg, $savedPageCounts)", null)
     }
 
     private fun blockedResponse(statusCode: Int = 403, reasonPhrase: String = "Forbidden"): WebResourceResponse =
@@ -925,6 +925,8 @@ private fun JSONObject.toSpeechChunk(): SpeechChunk {
             if (text.isNotEmpty()) add(SpeechSentence(
                 id = obj.getString("id"), text = text,
                 pauseBeforeMs = obj.optLong("pauseBeforeMs", 0).coerceIn(0, 1_500),
+                resumeCfi = obj.optString("resumeCfi").takeIf { it.isNotBlank() },
+                progressOrder = obj.optLong("progressOrder", 0L),
             ))
         }
     }

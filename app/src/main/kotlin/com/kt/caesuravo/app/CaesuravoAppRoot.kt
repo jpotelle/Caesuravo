@@ -34,10 +34,10 @@ import com.kt.caesuravo.app.navigation.NavigationPresentation
 import com.kt.caesuravo.app.navigation.ReaderRoute
 import com.kt.caesuravo.app.navigation.SearchRoute
 import com.kt.caesuravo.app.navigation.TopLevelRoute
-import com.kt.caesuravo.app.navigation.VayanaBottomBar
-import com.kt.caesuravo.app.navigation.VayanaFloatingBar
-import com.kt.caesuravo.app.navigation.VayanaNavHost
-import com.kt.caesuravo.app.navigation.VayanaNavigationRail
+import com.kt.caesuravo.app.navigation.CaesuravoBottomBar
+import com.kt.caesuravo.app.navigation.CaesuravoFloatingBar
+import com.kt.caesuravo.app.navigation.CaesuravoNavHost
+import com.kt.caesuravo.app.navigation.CaesuravoNavigationRail
 import com.kt.caesuravo.app.navigation.navigateToTopLevel
 import com.kt.caesuravo.app.navigation.resolveNavigationPresentation
 import com.kt.caesuravo.core.datastore.settings.StartScreen
@@ -154,13 +154,13 @@ fun CaesuravoAppRoot() {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (navigationPresentation == NavigationPresentation.Rail) {
-                        VayanaNavigationRail(
+                        CaesuravoNavigationRail(
                             navController = navController,
                             showSettings = showSettingsInRail,
                         )
                     }
                     Column(Modifier.weight(1f)) {
-                        VayanaNavHost(
+                        CaesuravoNavHost(
                             navController = navController,
                             startDestination = startDestination,
                             modifier = if (navigationPresentation == NavigationPresentation.Rail) {
@@ -176,7 +176,7 @@ fun CaesuravoAppRoot() {
             Scaffold(
                 bottomBar = {
                     if (navigationPresentation == NavigationPresentation.BottomBar) {
-                        VayanaBottomBar(
+                        CaesuravoBottomBar(
                             navController = navController,
                             onBooksLongPress = settingsViewModel::toggleNavigationMode,
                         )
@@ -192,7 +192,7 @@ fun CaesuravoAppRoot() {
                             0.dp
                         },
                     ) {
-                        VayanaNavHost(
+                        CaesuravoNavHost(
                             navController = navController,
                             startDestination = startDestination,
                             modifier = when (navigationPresentation) {
@@ -206,7 +206,7 @@ fun CaesuravoAppRoot() {
                         )
                     }
                     if (navigationPresentation == NavigationPresentation.FloatingBar) {
-                        VayanaFloatingBar(
+                        CaesuravoFloatingBar(
                             navController = navController,
                             onBooksLongPress = settingsViewModel::toggleNavigationMode,
                             modifier = Modifier.align(Alignment.BottomCenter),

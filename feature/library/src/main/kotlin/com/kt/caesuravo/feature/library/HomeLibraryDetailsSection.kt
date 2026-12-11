@@ -20,7 +20,7 @@ import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.resources.R
 
 /**
- * What Home Library says about a mirrored book beyond the fields Vayana has columns for, plus the way back to it. Home
+ * What Home Library says about a mirrored book beyond the fields Caesuravo has columns for, plus the way back to it. Home
  * Library owns all of it, so nothing here is editable.
  */
 @Composable

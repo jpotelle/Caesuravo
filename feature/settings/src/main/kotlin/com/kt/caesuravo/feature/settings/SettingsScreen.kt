@@ -96,10 +96,10 @@ import com.kt.caesuravo.core.datastore.settings.SettingsGroup
 import com.kt.caesuravo.core.datastore.settings.SettingsRegistry
 import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -121,9 +121,8 @@ private fun settingsCategoryEntries(settings: SettingsSnapshot): List<Pair<Setti
 /** Groups with no registry settings, only a page of their own: listed anyway, and without Reset all. */
 private val PageOnlyGroups = setOf(SettingsGroup.BACKUP, SettingsGroup.PROFILE)
 
-internal const val VAYANA_GITHUB_URL = "https://github.com/rjwarrier/Vayana"
-internal const val VAYANA_RELEASES_URL = "https://github.com/rjwarrier/Vayana/releases"
-internal const val VAYANA_SUPPORT_URL = "https://www.buymeacoffee.com/ranjithj"
+internal const val CAESURAVO_GITHUB_URL = "https://github.com/jpotelle/Caesuravo"
+internal const val CAESURAVO_RELEASES_URL = "https://github.com/jpotelle/Caesuravo/releases"
 
 private data class SettingsDestinationState(
     val group: SettingsGroup? = null,
@@ -370,7 +369,7 @@ private fun SettingsScreen(
                 )
                 AnimatedContent(
                     targetState = SettingsDestinationState(selectedGroup, helpAndAboutOpen),
-                    transitionSpec = vayanaContentTransform(),
+                    transitionSpec = caesuravoContentTransform(),
                     modifier = Modifier.weight(0.58f),
                     label = "TabletSettingsDetail",
                 ) { destination ->
@@ -380,7 +379,7 @@ private fun SettingsScreen(
         } else {
             AnimatedContent(
                 targetState = SettingsDestinationState(selectedGroup, helpAndAboutOpen),
-                transitionSpec = vayanaContentTransform(),
+                transitionSpec = caesuravoContentTransform(),
                 label = "SettingsNav",
             ) { destination ->
                 destinationContent(destination, innerPadding)
@@ -455,7 +454,7 @@ private fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
+                    CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
                     Text(stringResource(R.string.settings_restore_working))
                 }
             },
@@ -476,7 +475,7 @@ private fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
-                        VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
+                        CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
                         Text(stringResource(R.string.settings_restore_reading))
                     }
                 },
@@ -902,7 +901,7 @@ private fun ReaderCustomFontsCard(
         Column(
             modifier = Modifier
                 .padding(Paddings.card)
-                .vayanaAnimateContentSize(),
+                .caesuravoAnimateContentSize(),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Row(
@@ -929,7 +928,7 @@ private fun ReaderCustomFontsCard(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 if (importState is ReaderFontImportState.Working) {
-                    VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
+                    CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
                 } else {
                     Icon(imageVector = Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall))
                 }

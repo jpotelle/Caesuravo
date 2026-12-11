@@ -1,7 +1,7 @@
 package com.kt.caesuravo.feature.library
 
 import androidx.room.Room
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.repository.WordLookupStatRepositoryImpl
 import com.kt.caesuravo.core.database.repository.wordLookupTombstoneId
 import kotlin.test.AfterTest
@@ -20,12 +20,12 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class WordLookupRemovalTest {
-    private lateinit var database: VayanaDatabase
+    private lateinit var database: CaesuravoDatabase
     private lateinit var words: WordLookupStatRepositoryImpl
 
     @BeforeTest
     fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java)
+        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), CaesuravoDatabase::class.java)
             .allowMainThreadQueries()
             .build()
         words = WordLookupStatRepositoryImpl(database.wordLookupStatDao(), database, database.tombstoneDao())

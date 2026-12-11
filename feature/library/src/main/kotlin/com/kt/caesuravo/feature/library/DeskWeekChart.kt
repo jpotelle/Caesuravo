@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Constraints
 import com.kt.caesuravo.core.designsystem.theme.isMonochromeEink
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
 import com.kt.caesuravo.core.designsystem.tokens.*
 import com.kt.caesuravo.core.resources.R
 import java.time.format.DateTimeFormatter
@@ -83,7 +83,7 @@ internal fun DeskWeekChart(days: List<DeskReadingDay>, goal: Int, verticalGap: D
                 contentDescription = descriptions.joinToString("; ") + ". " + averageLabel + ". " + goalLabel + ". " + hint
                 stateDescription = view
             }) {
-            Crossfade(targetState = mode, animationSpec = vayanaTween(), label = "DeskWeekChart") { chartMode ->
+            Crossfade(targetState = mode, animationSpec = caesuravoTween(), label = "DeskWeekChart") { chartMode ->
                 DeskWeekPlot(days, goal, chartMode, Modifier.fillMaxWidth().height(chartHeight)
                     .then(if (chartMode == 2) Modifier.padding(Spacing.sm) else Modifier))
             }

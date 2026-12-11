@@ -96,18 +96,18 @@ import com.kt.caesuravo.core.database.model.isCommunityQuote
 import com.kt.caesuravo.core.database.model.AnnotationType
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.designsystem.sharecard.QuoteShareDialog
-import com.kt.caesuravo.core.designsystem.component.VayanaTopBarActions
-import com.kt.caesuravo.core.designsystem.component.VayanaTopBarIconButton
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
-import com.kt.caesuravo.core.designsystem.theme.vayanaPressScale
+import com.kt.caesuravo.core.designsystem.component.CaesuravoTopBarActions
+import com.kt.caesuravo.core.designsystem.component.CaesuravoTopBarIconButton
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
+import com.kt.caesuravo.core.designsystem.theme.caesuravoPressScale
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
-import com.kt.caesuravo.core.designsystem.theme.VayanaSnackbarHost
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoSnackbarHost
 import com.kt.caesuravo.core.resources.R
 import java.io.File
 import com.kt.caesuravo.core.designsystem.theme.asAppDate
@@ -222,7 +222,7 @@ private fun NotesScreen(
 
     Scaffold(
         modifier = modifier,
-        snackbarHost = { VayanaSnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { CaesuravoSnackbarHost(hostState = snackbarHostState) },
         topBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
             Column(
@@ -255,9 +255,9 @@ private fun NotesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        VayanaTopBarActions {
+                        CaesuravoTopBarActions {
                             Box {
-                                VayanaTopBarIconButton(onClick = { showNoteTools = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.diagnostics_more_options)) }
+                                CaesuravoTopBarIconButton(onClick = { showNoteTools = true }) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.diagnostics_more_options)) }
                                 DropdownMenu(expanded = showNoteTools, onDismissRequest = { showNoteTools = false }) {
                                     DropdownMenuItem(text = { Text(stringResource(R.string.notebook_auto_export)) }, onClick = { showNoteTools = false; showAutomaticExport = true })
                                     DropdownMenuItem(text = { Text(stringResource(R.string.photo_highlight)) }, onClick = { showNoteTools = false; showPhotoHighlight = true })
@@ -311,22 +311,22 @@ private fun NotesScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        VayanaTopBarActions {
-                            VayanaTopBarIconButton(onClick = { kindlePicker.launch(arrayOf("text/plain")) }) {
+                        CaesuravoTopBarActions {
+                            CaesuravoTopBarIconButton(onClick = { kindlePicker.launch(arrayOf("text/plain")) }) {
                                 Icon(
                                     imageVector = Icons.Outlined.FileOpen,
                                     contentDescription = stringResource(R.string.notes_import_kindle),
                                 )
                             }
                             if (exportNotes.isNotEmpty()) {
-                                VayanaTopBarIconButton(onClick = { context.shareAnnotations(exportNotes) }) {
+                                CaesuravoTopBarIconButton(onClick = { context.shareAnnotations(exportNotes) }) {
                                     Icon(
                                         imageVector = Icons.Outlined.Share,
                                         contentDescription = stringResource(R.string.notes_export_content_description),
                                     )
                                 }
                                 if (!compactActions && activeBookItem != null) {
-                                    VayanaTopBarIconButton(
+                                    CaesuravoTopBarIconButton(
                                         enabled = !markdownExportBusy,
                                         onClick = onExportMarkdown,
                                     ) {
@@ -338,7 +338,7 @@ private fun NotesScreen(
                                 }
                             }
                             if (!compactActions && booksWithNotes.isNotEmpty()) {
-                                VayanaTopBarIconButton(enabled = !markdownExportBusy, onClick = { showNotebookExport = true }) {
+                                CaesuravoTopBarIconButton(enabled = !markdownExportBusy, onClick = { showNotebookExport = true }) {
                                     Icon(Icons.Outlined.AutoStories, contentDescription = stringResource(R.string.tools_export_notebooks))
                                 }
                             }
@@ -453,7 +453,7 @@ private fun NotesScreen(
             }
         AnimatedContent(
             targetState = activeBookItem,
-            transitionSpec = vayanaContentTransform(),
+            transitionSpec = caesuravoContentTransform(),
             modifier = if (useTwoPane) Modifier.weight(0.62f) else Modifier.fillMaxSize(),
             label = "NotesBookNav",
         ) { bookItem ->
@@ -649,7 +649,7 @@ private fun BookNotesCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .vayanaPressScale(interactionSource)
+            .caesuravoPressScale(interactionSource)
             .clip(RoundedCornerShape(Radii.largeIncreased))
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         shape = RoundedCornerShape(Radii.largeIncreased),
@@ -1036,7 +1036,7 @@ private fun AnnotationCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .vayanaPressScale(interactionSource)
+            .caesuravoPressScale(interactionSource)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
         shape = RoundedCornerShape(Radii.largeIncreased),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -1045,7 +1045,7 @@ private fun AnnotationCard(
         Column(
             modifier = Modifier
                 .padding(Paddings.card)
-                .vayanaAnimateContentSize(),
+                .caesuravoAnimateContentSize(),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Row(
@@ -1295,7 +1295,7 @@ private fun EditNoteDialog(annotation: Annotation, tags: List<String>, onDismiss
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-                modifier = Modifier.vayanaAnimateContentSize(),
+                modifier = Modifier.caesuravoAnimateContentSize(),
             ) {
                 if (annotation.selectedText.isNotBlank()) {
                     Text(

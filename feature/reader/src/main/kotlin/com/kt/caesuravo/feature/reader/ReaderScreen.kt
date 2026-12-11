@@ -194,14 +194,14 @@ import com.kt.caesuravo.core.designsystem.theme.PageKeyDirection
 import com.kt.caesuravo.core.designsystem.theme.pageKeyDirection
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.ThemeMode
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeIn
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeOut
-import com.kt.caesuravo.core.designsystem.theme.vayanaScaleIn
-import com.kt.caesuravo.core.designsystem.theme.vayanaScaleOut
-import com.kt.caesuravo.core.designsystem.theme.vayanaSlideInVertically
-import com.kt.caesuravo.core.designsystem.theme.vayanaSlideOutVertically
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeIn
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeOut
+import com.kt.caesuravo.core.designsystem.theme.caesuravoScaleIn
+import com.kt.caesuravo.core.designsystem.theme.caesuravoScaleOut
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSlideInVertically
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSlideOutVertically
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Palette
@@ -700,7 +700,7 @@ private fun PdfPageBrowserDialog(
                                         Box(
                                             modifier = Modifier.fillMaxWidth().size(128.dp),
                                             contentAlignment = Alignment.Center,
-                                        ) { VayanaCircularProgressIndicator() }
+                                        ) { CaesuravoCircularProgressIndicator() }
                                     }
                                     Text(
                                         text = label,
@@ -986,7 +986,7 @@ private fun ReaderScreen(
     ) {
         if (!readerDocumentReady) return@LaunchedEffect
         webViewRef?.evaluateJavascript(
-            "window.VayanaReader && window.VayanaReader.setReaderControlsGesture(" +
+            "window.CaesuravoReader && window.CaesuravoReader.setReaderControlsGesture(" +
                 "${settings.readerControlsTapMode.tapCount}, $chromeVisible, ${readAloud.playing})",
             null,
         )
@@ -1451,7 +1451,7 @@ private fun ReaderScreen(
         }
 
         if (uiState is ReaderUiState.Loading) {
-            VayanaCircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            CaesuravoCircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         }
         if (uiState is ReaderUiState.Failed) {
             Text(
@@ -1466,8 +1466,8 @@ private fun ReaderScreen(
         AnimatedVisibility(
             visible = chromeVisible,
             modifier = Modifier.align(Alignment.BottomStart),
-            enter = vayanaSlideInVertically(initialOffsetY = { it }),
-            exit = vayanaSlideOutVertically(targetOffsetY = { it }),
+            enter = caesuravoSlideInVertically(initialOffsetY = { it }),
+            exit = caesuravoSlideOutVertically(targetOffsetY = { it }),
         ) {
             ReaderChrome(
                 uiState = uiState,
@@ -1600,8 +1600,8 @@ private fun ReaderScreen(
         ) {
         AnimatedVisibility(
             visible = selection != null || dictionaryWord != null || highlightedAnnotation != null,
-            enter = vayanaScaleIn() + vayanaFadeIn(),
-            exit = vayanaScaleOut() + vayanaFadeOut(),
+            enter = caesuravoScaleIn() + caesuravoFadeIn(),
+            exit = caesuravoScaleOut() + caesuravoFadeOut(),
         ) {
             if (highlightedAnnotation != null && selection == null) {
                 HighlightActions(
@@ -2059,7 +2059,7 @@ private fun readerChromeHandleColor(): Color =
         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
 }
 
-/** Keeps WebView's selection handles while Vayana supplies the selection actions and dictionary UI. */
+/** Keeps WebView's selection handles while Caesuravo supplies the selection actions and dictionary UI. */
 private class ReaderWebView(context: Context) : WebView(context) {
     override fun startActionMode(callback: ActionMode.Callback): ActionMode? =
         super.startActionMode(callback.withoutMenu())
@@ -2325,7 +2325,7 @@ private fun ReaderChrome(
             }
             AnimatedContent(
                 targetState = selectedPanel,
-                transitionSpec = vayanaContentTransform(),
+                transitionSpec = caesuravoContentTransform(),
                 label = "ReaderPanelSwitch",
             ) { panel ->
                 when (panel) {

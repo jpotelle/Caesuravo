@@ -14,7 +14,7 @@ import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalMotionSetting
 import com.kt.caesuravo.core.designsystem.theme.MotionSetting
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
 import com.kt.caesuravo.core.designsystem.tokens.Durations
 import kotlin.math.cos
 import kotlin.math.sin
@@ -27,7 +27,7 @@ internal fun BooksAddFabIcon(showAdd: Boolean, color: Color, detailColor: Color)
         LocalDisplayProfile.current == DisplayProfile.E_INK || motion == MotionSetting.OFF ->
             BookSpines({ if (showAdd) 1f else 0f }, color, detailColor)
         motion == MotionSetting.REDUCED -> Crossfade(showAdd,
-            animationSpec = vayanaTween(Durations.short), label = "LibraryAddIconFade") { add ->
+            animationSpec = caesuravoTween(Durations.short), label = "LibraryAddIconFade") { add ->
             BookSpines({ if (add) 1f else 0f }, color, detailColor)
         }
         else -> {

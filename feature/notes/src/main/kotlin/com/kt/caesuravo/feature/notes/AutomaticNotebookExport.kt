@@ -203,6 +203,6 @@ class NotebookExportWorker(context: Context, parameters: WorkerParameters) : Cor
     }
 }
 
-private const val WorkName = "vayana-notebook-export"
+private const val WorkName = "caesuravo-notebook-export"
 private const val ExportDirectory = "Caesuravo"
-private const val LegacyExportDirectory = "Vayana"
+private const val LegacyExportDirectory = "Caesuravo"

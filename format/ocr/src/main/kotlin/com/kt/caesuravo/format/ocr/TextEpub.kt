@@ -14,7 +14,7 @@ import org.json.JSONArray
  * - a short first line with a wide space below it (a chapter number or title) starts a chapter,
  * - a line indented from the page's left margin starts a paragraph; others continue it, across pages too,
  * - words broken across lines are joined (see [lineJoins]).
- * Each printed page's place is kept as `<span id="page-N" class="vayana-page">`, so the reader can tell which page is
+ * Each printed page's place is kept as `<span id="page-N" class="caesuravo-page">`, so the reader can tell which page is
  * being read and open the text at a page. The span holds a word joiner (U+2060): invisible, no line break and no word
  * break (a page can start inside a word), but it gives the span a place on screen, which an empty one lacks and
  * going to it needs.
@@ -170,7 +170,7 @@ private fun chapterXhtml(chapter: TextChapter, language: String): String = build
                     append(escape(part.text))
                     if ((block.parts.getOrNull(index + 1) as? TextPart.PageStart)?.insideWord != true) append(' ')
                 }
-                is TextPart.PageStart -> append("""<span id="page-${part.page}" class="vayana-page">⁠</span>""")
+                is TextPart.PageStart -> append("""<span id="page-${part.page}" class="caesuravo-page">⁠</span>""")
             }
         }
         append(if (hasText) "</p>" else "</div>")
@@ -194,7 +194,7 @@ private fun contentOpf(title: String, author: String?, language: String, files: 
     append("""<?xml version="1.0" encoding="utf-8"?>""").append('\n')
     append("""<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">""")
     append("""<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">""")
-    append("""<dc:identifier id="id">vayana-recognized-text</dc:identifier>""")
+    append("""<dc:identifier id="id">caesuravo-recognized-text</dc:identifier>""")
     append("<dc:title>").append(escape(title)).append("</dc:title>")
     author?.takeIf { it.isNotBlank() }?.let { append("<dc:creator>").append(escape(it)).append("</dc:creator>") }
     append("<dc:language>").append(escape(language)).append("</dc:language>")
@@ -241,4 +241,4 @@ private const val ContainerXml = """<?xml version="1.0" encoding="utf-8"?>
 
 private const val StyleCss = """p { text-indent: 1.5em; margin: 0; text-align: start; }
 h2 { text-align: center; margin: 2em 0 1em; }
-.vayana-page { }"""
+.caesuravo-page { }"""

@@ -29,9 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.isMotionEnabled
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -92,7 +92,7 @@ internal fun YearInBooksCard(year: YearInBooks, preferences: YearBooksCardPrefer
                     stringResource(R.string.statistics_goals_yearly_value, year.finishedCount, year.goalTarget),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                VayanaLinearProgressIndicator(
+                CaesuravoLinearProgressIndicator(
                     progress = { (year.finishedCount.toFloat() / year.goalTarget).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -122,7 +122,7 @@ private fun MonthFinishBar(monthIndex: Int, count: Int, maxCount: Int, current: 
     chartHeight: Int, modifier: Modifier) {
     val barHeight = remember { Animatable(0f) }
     val motionEnabled = isMotionEnabled()
-    val animationSpec = vayanaTween<Float>(durationMillis = 300, delayMillis = monthIndex * 12)
+    val animationSpec = caesuravoTween<Float>(durationMillis = 300, delayMillis = monthIndex * 12)
     LaunchedEffect(count, maxCount, motionEnabled) {
         val target = (count.toFloat() / maxCount).coerceIn(0f, 1f)
         if (motionEnabled) barHeight.animateTo(target, animationSpec) else barHeight.snapTo(target)

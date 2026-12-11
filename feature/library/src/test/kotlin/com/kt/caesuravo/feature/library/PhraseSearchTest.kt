@@ -1,6 +1,6 @@
 package com.kt.caesuravo.feature.library
 
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.di.DatabaseModule
 import com.kt.caesuravo.core.database.dao.EpubChapterText
 import com.kt.caesuravo.core.database.entity.BookEntity
@@ -20,13 +20,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class PhraseSearchTest {
-    private lateinit var db: VayanaDatabase
+    private lateinit var db: CaesuravoDatabase
     @BeforeTest fun setup() {
-        db = DatabaseModule.provideVayanaDatabase(RuntimeEnvironment.getApplication())
+        db = DatabaseModule.provideCaesuravoDatabase(RuntimeEnvironment.getApplication())
     }
     @AfterTest fun close() {
         db.close()
-        RuntimeEnvironment.getApplication().deleteDatabase("vayana.db")
+        RuntimeEnvironment.getApplication().deleteDatabase("caesuravo.db")
     }
 
     @Test fun bookSearchRequiresPhraseOrderAndWholeWords() = runBlocking {

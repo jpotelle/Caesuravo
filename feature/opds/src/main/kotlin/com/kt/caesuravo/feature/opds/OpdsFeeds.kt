@@ -7,7 +7,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 import org.xml.sax.InputSource
 
-/** One way to get a book: a file link, in a format Vayana can read. */
+/** One way to get a book: a file link, in a format Caesuravo can read. */
 data class OpdsAcquisition(val url: String, val format: OpdsFormat, val sizeBytes: Long?)
 
 enum class OpdsFormat(val mimeType: String, val extension: String) {

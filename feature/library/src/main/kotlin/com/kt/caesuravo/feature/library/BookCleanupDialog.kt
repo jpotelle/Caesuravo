@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.resources.R
 import com.kt.caesuravo.format.epub.EpubCleanupInventory
 import com.kt.caesuravo.format.epub.EpubCleanupOptions
@@ -100,7 +100,7 @@ internal fun BookCleanupDialog(
                 Text(stringResource(R.string.library_cleanup_choose))
                 when {
                     inspection == null -> {
-                        VayanaLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        CaesuravoLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Text(stringResource(R.string.library_cleanup_inspecting))
                     }
                     inventory == null -> {

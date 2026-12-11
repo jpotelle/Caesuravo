@@ -48,8 +48,8 @@ import com.kt.caesuravo.core.database.model.VocabularyCard
 import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -156,7 +156,7 @@ private fun VocabularyReviewCardScreen(
             .padding(Paddings.screenHorizontal),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        VayanaLinearProgressIndicator(
+        CaesuravoLinearProgressIndicator(
             progress = { position.toFloat() / total.toFloat() },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -179,7 +179,7 @@ private fun VocabularyReviewCardScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(Spacing.xl)
-                    .vayanaAnimateContentSize(),
+                    .caesuravoAnimateContentSize(),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

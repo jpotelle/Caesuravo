@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import com.kt.caesuravo.core.designsystem.tokens.Durations
 import com.kt.caesuravo.core.designsystem.theme.isMotionEnabled
-import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSpring
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
 
 /** The Books-screen element that opens Book Details. */
 enum class BookOpenTransitionSource {
@@ -58,13 +58,13 @@ internal fun Modifier.bookSharedElement(
     val animatedVisibilityScope = LocalBookAnimatedVisibilityScope.current ?: return this
     val key = remember(bookId, source) { BookSharedTransitionKey(bookId, source) }
     val boundsAnimation = when (source) {
-        BookOpenTransitionSource.COVER, BookOpenTransitionSource.DESK_COVER -> vayanaSpring<Rect>(
+        BookOpenTransitionSource.COVER, BookOpenTransitionSource.DESK_COVER -> caesuravoSpring<Rect>(
             dampingRatio = Spring.DampingRatioNoBouncy,
             stiffness = BookCoverBoundsStiffness,
         )
         BookOpenTransitionSource.HERO_CARD,
         BookOpenTransitionSource.READ_NEXT_COVER,
-        -> vayanaTween(Durations.long)
+        -> caesuravoTween(Durations.long)
     }
     return with(sharedTransitionScope) {
         sharedElement(
@@ -85,7 +85,7 @@ internal fun Modifier.bookSharedBounds(
     val sharedTransitionScope = LocalBookSharedTransitionScope.current ?: return this
     val animatedVisibilityScope = LocalBookAnimatedVisibilityScope.current ?: return this
     val key = remember(bookId) { BookSharedTransitionKey(bookId, BookOpenTransitionSource.HERO_CARD) }
-    val boundsAnimation = vayanaTween<Rect>(Durations.long)
+    val boundsAnimation = caesuravoTween<Rect>(Durations.long)
     return with(sharedTransitionScope) {
         sharedBounds(
             sharedContentState = rememberSharedContentState(key),

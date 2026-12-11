@@ -123,7 +123,7 @@ data class Book(
     val borrowReturnAt: Long? = null,
     /** Stable Project Gutenberg identity, when imported from its catalogue. */
     val gutenbergId: Long? = null,
-    /** Identity, owner and extra fields of a book mirrored from another app; all null for Vayana's own books. */
+    /** Identity, owner and extra fields of a book mirrored from another app; all null for Caesuravo's own books. */
     val syncUuid: String? = null,
     val source: String? = null,
     val sourceMetadata: String? = null,

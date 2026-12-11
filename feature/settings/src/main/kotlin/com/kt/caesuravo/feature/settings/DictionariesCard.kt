@@ -56,9 +56,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kt.caesuravo.core.common.ApplicationScope
 import com.kt.caesuravo.core.common.runCatchingCancellable
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
 import com.kt.caesuravo.core.designsystem.component.asString
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -267,7 +267,7 @@ private fun DictionaryRow(
             )
             if (state == DictionaryPackState.Installing) {
                 val progress = status.progress
-                if (progress != null) VayanaLinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth()) else VayanaLoadingIndicator()
+                if (progress != null) CaesuravoLinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth()) else CaesuravoLoadingIndicator()
             }
             error?.let { Text(text = it.asString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             if (state != DictionaryPackState.Installing && state != DictionaryPackState.Installed) {
@@ -319,7 +319,7 @@ private fun FreeDictCatalogDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 when (catalog) {
-                    CatalogState.Loading -> VayanaLoadingIndicator(modifier = Modifier.padding(Spacing.lg))
+                    CatalogState.Loading -> CaesuravoLoadingIndicator(modifier = Modifier.padding(Spacing.lg))
                     is CatalogState.Failed -> Column {
                         Text(catalog.message.asString(), color = MaterialTheme.colorScheme.error)
                         TextButton(onClick = onRetry) { Text(stringResource(R.string.dictionary_catalog_retry)) }

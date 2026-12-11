@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application>
-        <!-- "Define" in any app's text-selection menu: Vayana's dictionary over that app. -->
+        <!-- "Define" in any app's text-selection menu: Caesuravo's dictionary over that app. -->
         <activity
             android:name="com.kt.caesuravo.feature.reader.DefineActivity"
             android:exported="true"

@@ -1,6 +1,6 @@
 plugins {
-    id("vayana.android.library")
-    id("vayana.android.hilt")
+    id("caesuravo.android.library")
+    id("caesuravo.android.hilt")
 }
 
 android {

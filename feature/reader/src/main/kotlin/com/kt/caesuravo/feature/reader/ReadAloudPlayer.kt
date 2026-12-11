@@ -32,6 +32,7 @@ internal class ReadAloudPlayer(
     private val engine: () -> BookEngine?,
     private val onSpeaking: () -> Unit,
     private val focus: PlaybackFocus,
+    private val onSentenceCompleted: (SpeechUtterance) -> Unit = {},
 ) : SpeechOutput.Listener {
     private val _state = MutableStateFlow(ReadAloudState())
     val state: StateFlow<ReadAloudState> = _state
@@ -300,13 +301,18 @@ internal class ReadAloudPlayer(
             val safeEnd = end.coerceIn(safeStart, batch.text.length)
             if (safeStart == safeEnd) return@launch
             val previousPosition = position
+            var previousUtterance: SpeechUtterance? = null
             for (part in batch.parts) {
                 val utterance = queue[part.index]
                 val localStart = (safeStart - part.offset).coerceAtLeast(0)
                 val localEnd = (safeEnd - part.offset).coerceAtMost(utterance.text.length)
                 if (localStart >= localEnd) continue
+                if (previousUtterance?.sourceId != utterance.sourceId) {
+                    previousUtterance?.takeIf { it.resumeCfi != null }?.let(onSentenceCompleted)
+                }
                 val changedSentence = position != part.index
                 position = part.index
+                previousUtterance = utterance
                 if (wordHighlight || changedSentence) updateChapterProgress(part.index, if (wordHighlight) localEnd else 0)
                 // Timing still tracks navigation on E-Ink, but the panel only updates once per sentence.
                 if (wordHighlight || changedSentence) {
@@ -323,11 +329,25 @@ internal class ReadAloudPlayer(
         scope.launch {
             val completed = batchesById.remove(utteranceId) ?: return@launch
             if (_state.value.playing) {
+                val completedParts = if (reportsWordRanges) {
+                    completed.parts.takeLast(1)
+                } else {
+                    completed.parts
+                }
+                completedParts.forEach { part ->
+                    queue.getOrNull(part.index)?.takeIf { it.resumeCfi != null }?.let(onSentenceCompleted)
+                }
                 if (completed.lastIndex >= position) {
                     updateChapterProgress(completed.lastIndex, queue[completed.lastIndex].text.length)
                 }
                 if (completed.lastIndex == queue.lastIndex) nextChapter()
             }
+        }
+    }
+
+    override fun onError(utteranceId: String) {
+        scope.launch {
+            batchesById.remove(utteranceId)
         }
     }
 
@@ -491,6 +511,8 @@ internal data class SpeechUtterance(
     val sourceOffset: Int,
     val pauseBeforeMs: Long = 0,
     val pronounced: PronouncedSpeechText = PronouncedSpeechText(text),
+    val resumeCfi: String? = null,
+    val progressOrder: Long = 0L,
 ) {
     fun sourceRange(start: Int, end: Int): Pair<Int, Int> = pronounced.sourceRange(sourceOffset + start, sourceOffset + end)
 }
@@ -521,6 +543,8 @@ internal fun SpeechSentence.splitForSpeech(pronouncer: SpeechPronouncer): List<S
             text = text.substring(start, end), sourceId = id, sourceOffset = start,
             pauseBeforeMs = if (start == 0) pauseBeforeMs else 0,
             pronounced = pronounced,
+            resumeCfi = if (end >= text.length) resumeCfi else null,
+            progressOrder = progressOrder,
         )
         start = end
     }

@@ -88,7 +88,7 @@ suspend fun Context.shareMarkdownNotebooks(items: List<BookNotesItem>) {
         val cutoff = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
         directory.listFiles()?.filter {
             it.extension == "zip" &&
-                (it.name.startsWith("Caesuravo-notebooks-") || it.name.startsWith("vayana-notebooks-")) &&
+                (it.name.startsWith("Caesuravo-notebooks-") || it.name.startsWith("caesuravo-notebooks-")) &&
                 it.lastModified() < cutoff
         }
             ?.forEach { it.delete() }

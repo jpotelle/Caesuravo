@@ -46,7 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyColumn
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
@@ -88,7 +88,7 @@ private fun PrivacyScreen(state: PrivacyState?, onBack: () -> Unit, onRemoveReco
         },
     ) { innerPadding ->
         if (state == null) {
-            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) { VayanaLoadingIndicator(Modifier.size(Sizes.fab)) }
+            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) { CaesuravoLoadingIndicator(Modifier.size(Sizes.fab)) }
             return@Scaffold
         }
         PagedLazyColumn(
@@ -120,7 +120,7 @@ private fun PrivacyScreen(state: PrivacyState?, onBack: () -> Unit, onRemoveReco
                         }
                     }
                     state.storageError?.let { Text(it.resolve(LocalContext.current.resources), color = MaterialTheme.colorScheme.error) }
-                    if (state.storageBusy) VayanaLoadingIndicator(Modifier.size(Sizes.icon))
+                    if (state.storageBusy) CaesuravoLoadingIndicator(Modifier.size(Sizes.icon))
                 }
             } }
             if (state.recognizedBooks.isNotEmpty()) {
@@ -159,8 +159,6 @@ private fun PrivacyScreen(state: PrivacyState?, onBack: () -> Unit, onRemoveReco
 }
 
 @Composable private fun storageModelName(model: OcrModel): String = when (model) {
-    OcrModel.MalayalamFast -> stringResource(R.string.ocr_model_malayalam)
-    OcrModel.MalayalamScript -> stringResource(R.string.ocr_model_mixed)
     else -> Locale.forLanguageTag(model.textLanguage).getDisplayLanguage(LocalLocale.current.platformLocale)
 }
 

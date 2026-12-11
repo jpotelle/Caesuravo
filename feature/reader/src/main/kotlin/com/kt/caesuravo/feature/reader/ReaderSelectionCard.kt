@@ -58,17 +58,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.IntSize
 import com.kt.caesuravo.core.designsystem.component.ConnectedButton
-import com.kt.caesuravo.core.designsystem.component.VayanaConnectedButtonGroup
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
-import com.kt.caesuravo.core.designsystem.component.VayanaSwatchButton
+import com.kt.caesuravo.core.designsystem.component.CaesuravoConnectedButtonGroup
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
+import com.kt.caesuravo.core.designsystem.component.CaesuravoSwatchButton
 import com.kt.caesuravo.core.designsystem.component.asString
 import com.kt.caesuravo.core.designsystem.component.morphingButtonShapes
 import com.kt.caesuravo.core.designsystem.component.morphingIconButtonShapes
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeIn
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeOut
-import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeIn
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeOut
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSpring
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -186,7 +186,7 @@ internal fun HighlightActions(
                 HighlightColor.entries.forEach { color ->
                     val action = highlightSwatchAction(currentColorKey, color.key)
                     Box(contentAlignment = Alignment.Center) {
-                        VayanaSwatchButton(
+                        CaesuravoSwatchButton(
                             color = color.swatch,
                             label = if (action == HighlightSwatchAction.Delete) {
                                 stringResource(R.string.reader_highlight_delete)
@@ -253,7 +253,7 @@ private fun MarkActionRow(
             if (readAloudAvailable) add(ConnectedButton(readAloud, Icons.Outlined.Headphones, onReadAloud))
         }
     }
-    VayanaConnectedButtonGroup(
+    CaesuravoConnectedButtonGroup(
         buttons = actions,
         iconAboveLabel = true,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -282,7 +282,7 @@ private fun SelectionMarkRow(onHighlight: (String) -> Unit, onUnderline: () -> U
         verticalAlignment = Alignment.CenterVertically,
     ) {
         HighlightColor.entries.forEach { color ->
-            VayanaSwatchButton(color = color.swatch, label = stringResource(color.labelRes), onClick = { onHighlight(color.key) })
+            CaesuravoSwatchButton(color = color.swatch, label = stringResource(color.labelRes), onClick = { onHighlight(color.key) })
         }
         IconButton(onClick = onUnderline, shapes = morphingIconButtonShapes()) {
             Icon(
@@ -305,9 +305,9 @@ internal fun DictionaryLookupContent(
     onSaveLookupAsNote: ((DictionaryEntry) -> Unit)?,
     onSaveLookupAsVocabulary: (DictionaryEntry) -> Unit,
 ) {
-    val enter = vayanaFadeIn()
-    val exit = vayanaFadeOut()
-    val sizeSpec = vayanaSpring<IntSize>()
+    val enter = caesuravoFadeIn()
+    val exit = caesuravoFadeOut()
+    val sizeSpec = caesuravoSpring<IntSize>()
     // Keyed by kind of state, so e.g. saving a word to vocabulary updates the entry in place instead of fading it.
     AnimatedContent(
         targetState = state,
@@ -359,7 +359,7 @@ internal fun DictionaryLookupContent(
 @Composable
 private fun LookupProgress(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        VayanaLoadingIndicator(modifier = Modifier.size(Sizes.iconLarge))
+        CaesuravoLoadingIndicator(modifier = Modifier.size(Sizes.iconLarge))
         Text(text = text, style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -597,7 +597,7 @@ internal fun OnlineLookupButtons(onLookupOnline: (OnlineDictionarySource) -> Uni
         )
     }
     // Unlabelled (a selected phrase) they're an aside to highlighting, so neutral rather than filled.
-    VayanaConnectedButtonGroup(
+    CaesuravoConnectedButtonGroup(
         buttons = buttons,
         containerColor = if (labelled) {
             MaterialTheme.colorScheme.secondaryContainer

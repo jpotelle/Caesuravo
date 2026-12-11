@@ -1,7 +1,7 @@
 package com.kt.caesuravo.core.database.repository
 
 import androidx.room.withTransaction
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.TombstoneDao
 import com.kt.caesuravo.core.database.dao.VocabularyCardDao
 import com.kt.caesuravo.core.database.entity.TombstoneEntity
@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class VocabularyCardRepositoryImpl @Inject constructor(
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
     private val vocabularyCardDao: VocabularyCardDao,
     private val tombstoneDao: TombstoneDao,
 ) : VocabularyCardRepository {

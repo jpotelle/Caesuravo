@@ -20,8 +20,8 @@ import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalMotionSetting
 import com.kt.caesuravo.core.designsystem.theme.MotionSetting
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
-import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSpring
 import com.kt.caesuravo.core.designsystem.tokens.Durations
 
 internal enum class DeskMotion { NONE, FADE, FULL }
@@ -38,7 +38,7 @@ internal fun currentDeskMotion(): DeskMotion = deskMotionFor(LocalDisplayProfile
 /** Reduced motion uses fades, so size and placement changes should be immediate. */
 @Composable
 internal fun Modifier.deskContentSize(): Modifier =
-    if (currentDeskMotion() == DeskMotion.FULL) vayanaAnimateContentSize() else this
+    if (currentDeskMotion() == DeskMotion.FULL) caesuravoAnimateContentSize() else this
 
 /** Reveal each item once per visit; scrolling and progress checkpoints never restart its entrance. */
 @Composable
@@ -69,7 +69,7 @@ internal fun LazyGridItemScope.deskItemMotion(): Modifier {
     return Modifier.animateItem(
         fadeInSpec = tween(duration),
         fadeOutSpec = tween(Durations.short),
-        placementSpec = if (motion == DeskMotion.FULL) vayanaSpring<IntOffset>(dampingRatio = Spring.DampingRatioNoBouncy) else null,
+        placementSpec = if (motion == DeskMotion.FULL) caesuravoSpring<IntOffset>(dampingRatio = Spring.DampingRatioNoBouncy) else null,
     )
 }
 

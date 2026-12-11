@@ -45,7 +45,7 @@ import com.kt.caesuravo.feature.library.LibraryRoute
 import com.kt.caesuravo.feature.library.LibraryViewModel
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
 import com.kt.caesuravo.core.resources.R
 import kotlinx.coroutines.launch
 
@@ -164,7 +164,7 @@ fun LibraryListDetailRoute(
                 }
                 AnimatedContent(
                     targetState = detailContent,
-                    transitionSpec = vayanaContentTransform(),
+                    transitionSpec = caesuravoContentTransform(),
                     contentKey = { content -> content.key },
                     modifier = Modifier.fillMaxSize(),
                     label = "TabletLibraryDetail",

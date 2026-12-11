@@ -46,8 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
-import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSpring
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -236,8 +236,8 @@ private fun OfflineBooksScreen(
                 }
                 val bottomPadding = innerPadding.calculateBottomPadding() + Sizes.fab + Spacing.xl +
                     LocalFloatingNavigationInset.current
-                val itemFade = vayanaTween<Float>()
-                val itemPlacement = vayanaSpring<IntOffset>()
+                val itemFade = caesuravoTween<Float>()
+                val itemPlacement = caesuravoSpring<IntOffset>()
                 when (viewMode) {
                     LibraryViewMode.LIST -> PagedLazyColumn(
                         modifier = Modifier.fillMaxSize(),

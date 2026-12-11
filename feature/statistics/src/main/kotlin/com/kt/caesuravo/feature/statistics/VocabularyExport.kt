@@ -5,8 +5,8 @@ import com.kt.caesuravo.core.database.model.VocabularyCard
 import com.kt.caesuravo.core.resources.R
 
 enum class VocabularyExportFormat(@param:StringRes val labelRes: Int, val fileName: String, val mimeType: String) {
-    ANKI_CSV(R.string.vocabulary_export_anki, "vayana-vocabulary.csv", "text/csv"),
-    MARKDOWN(R.string.vocabulary_export_markdown, "vayana-vocabulary.md", "text/markdown"),
+    ANKI_CSV(R.string.vocabulary_export_anki, "caesuravo-vocabulary.csv", "text/csv"),
+    MARKDOWN(R.string.vocabulary_export_markdown, "caesuravo-vocabulary.md", "text/markdown"),
 }
 
 /**

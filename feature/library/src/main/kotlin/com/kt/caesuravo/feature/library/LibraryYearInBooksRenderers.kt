@@ -159,7 +159,7 @@ private class YearPainter(
     fun mark(context: Context): Drawable? {
         if (!markLoaded) {
             markLoaded = true
-            markDrawable = runCatching { ContextCompat.getDrawable(context, R.drawable.ic_vayana_mark) }.getOrNull()?.mutate()
+            markDrawable = runCatching { ContextCompat.getDrawable(context, R.drawable.ic_caesuravo_mark) }.getOrNull()?.mutate()
         }
         return markDrawable
     }
@@ -291,7 +291,7 @@ private class YearPainter(
         canvas.drawPath(path, paint)
     }
 
-    fun vayanaMark(context: Context, left: Float, top: Float, size: Int, color: Int): Float {
+    fun caesuravoMark(context: Context, left: Float, top: Float, size: Int, color: Int): Float {
         val glyph = mark(context) ?: return 0f
         glyph.setTint(color)
         glyph.alpha = 255
@@ -300,11 +300,11 @@ private class YearPainter(
         return size.toFloat()
     }
 
-    /** The Vayana wordmark, tagline and a hairline above them, as every mockup's footer. */
+    /** The Caesuravo wordmark, tagline and a hairline above them, as every mockup's footer. */
     fun footer(context: Context, left: Float, right: Float, y: Float, tagline: String, iconSize: Int = 56) {
         line(left, y, right, y, palette.line, 1f)
         val top = y + 24f
-        vayanaMark(context, left, top, iconSize, palette.accent)
+        caesuravoMark(context, left, top, iconSize, palette.accent)
         val textX = left + iconSize + 16f
         text("Caesuravo", textX, top + iconSize * 0.52f, iconSize * 0.52f, palette.ink, serifBold)
         text(tagline, textX, top + iconSize * 0.52f + iconSize * 0.3f, iconSize * 0.27f, palette.muted, sansBold)

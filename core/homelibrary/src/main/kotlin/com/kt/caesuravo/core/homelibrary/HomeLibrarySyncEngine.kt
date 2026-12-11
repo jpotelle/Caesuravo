@@ -24,7 +24,7 @@ sealed interface HomeLibrarySyncResult {
 }
 
 /**
- * Mirrors Home Library's catalog into Vayana's offline books, read-only on Home Library's side.
+ * Mirrors Home Library's catalog into Caesuravo's offline books, read-only on Home Library's side.
  *
  * A run reads `/info`, pages through `/books` into memory, applies everything in one local transaction, and only then
  * saves the new checkpoint - so a failed transaction leaves the checkpoint where it was and the next run retries.

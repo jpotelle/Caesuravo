@@ -26,8 +26,8 @@ class DeviceStorageTest {
         val data = createTempDirectory("storage-data").toFile()
         val external = createTempDirectory("storage-external").toFile()
         try {
-            data.file("databases/vayana.db", 300)
-            data.file("databases/vayana.db-wal", 20)
+            data.file("databases/caesuravo.db", 300)
+            data.file("databases/caesuravo.db-wal", 20)
             data.file("files/dictionaries/oewn/index.noun", 500)
             data.file("files/diagnostics/events.ndjson", 7)
             data.file("cache/WebView/blob", 40)

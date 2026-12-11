@@ -37,11 +37,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.database.model.BookFormat
-import com.kt.caesuravo.core.designsystem.theme.vayanaPressScale
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
-import com.kt.caesuravo.core.designsystem.theme.vayanaContentTransform
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoPressScale
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoContentTransform
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -120,10 +120,10 @@ internal fun PhysicalReadingHomeShelf(
                 PhysicalTimerPhase.PAUSED -> MaterialTheme.colorScheme.secondary
                 PhysicalTimerPhase.STOPPED -> MaterialTheme.colorScheme.tertiary
                 null -> MaterialTheme.colorScheme.primary
-            }, animationSpec = vayanaTween(), label = "PhysicalTimerAccent")
+            }, animationSpec = caesuravoTween(), label = "PhysicalTimerAccent")
             val interaction = remember(book.id) { MutableInteractionSource() }
             Surface(onClick = { onBookClick(book) }, interactionSource = interaction,
-                modifier = Modifier.fillMaxWidth().vayanaPressScale(interaction).vayanaAnimateContentSize(),
+                modifier = Modifier.fillMaxWidth().caesuravoPressScale(interaction).caesuravoAnimateContentSize(),
                 shape = RoundedCornerShape(Radii.extraLargeIncreased),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Row(Modifier.padding(Spacing.md), horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -139,7 +139,7 @@ internal fun PhysicalReadingHomeShelf(
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         progress?.let {
-                            VayanaLinearProgressIndicator(
+                            CaesuravoLinearProgressIndicator(
                                 progress = { it },
                                 modifier = Modifier.fillMaxWidth(),
                                 color = accentColor,
@@ -242,10 +242,10 @@ private fun PhysicalHomeTimerControls(
         containerColor = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
     )
-    val transition = vayanaContentTransform<PhysicalTimerPhase?>()
+    val transition = caesuravoContentTransform<PhysicalTimerPhase?>()
     AnimatedContent(
         targetState = timer?.phase,
-        modifier = Modifier.vayanaAnimateContentSize(),
+        modifier = Modifier.caesuravoAnimateContentSize(),
         transitionSpec = { transition().using(null) },
         label = "PhysicalHomeTimerControls",
     ) { phase ->

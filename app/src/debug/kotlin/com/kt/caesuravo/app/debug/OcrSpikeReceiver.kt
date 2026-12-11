@@ -29,7 +29,7 @@ class OcrSpikeReceiver : BroadcastReceiver() {
         // The background job (phase 2): --es job start|stop --es book <file sha256> [--es model mal-fast] [--ei start 0]
         when (intent.getStringExtra("job")) {
             "start" -> {
-                val model = OcrModel.byId(intent.getStringExtra("model")) ?: OcrModel.MalayalamFast
+                val model = OcrModel.byId(intent.getStringExtra("model")) ?: OcrModel.EnglishFast
                 val pdf = File(intent.getStringExtra("pdf") ?: return)
                 val book = intent.getStringExtra("book") ?: return
                 val start = intent.getIntExtra("start", 0)

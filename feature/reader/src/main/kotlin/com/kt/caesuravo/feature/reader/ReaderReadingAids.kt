@@ -27,7 +27,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.runtime.LaunchedEffect
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -363,7 +363,7 @@ internal fun WordsPanel(
         )
         when (state) {
             ChapterWordsState.Idle, ChapterWordsState.Loading ->
-                VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
+                CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
             ChapterWordsState.DictionaryRequired -> Text(
                 text = stringResource(R.string.reader_words_dictionary_required),
                 style = MaterialTheme.typography.bodyMedium,

@@ -71,7 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.isMonochromeEink
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.asAppDate
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -398,7 +398,7 @@ internal fun StreakGoalCard(streakDays: Int, todayMinutes: Int, goalMinutes: Int
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                 )
-                VayanaLinearProgressIndicator(
+                CaesuravoLinearProgressIndicator(
                     progress = { (todayMinutes.toFloat() / goalMinutes).coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                 )
@@ -543,7 +543,7 @@ internal fun TopBooksCard(books: List<BookTime>, onOpenBook: (Long) -> Unit) {
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        VayanaLinearProgressIndicator(
+                        CaesuravoLinearProgressIndicator(
                             progress = { seconds.toFloat() / max },
                             modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                         )

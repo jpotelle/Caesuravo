@@ -1,7 +1,7 @@
 package com.kt.caesuravo.core.homelibrary
 
 import androidx.room.withTransaction
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.BookDao
 import com.kt.caesuravo.core.database.entity.BookEntity
 import com.kt.caesuravo.core.database.model.BookFileAvailability
@@ -25,7 +25,7 @@ data class HomeLibraryChanges(
 
 data class HomeLibraryApplied(val created: Int, val updated: Int, val deleted: Int)
 
-/** Vayana's side of the mirror: the local books that came from Home Library. */
+/** Caesuravo's side of the mirror: the local books that came from Home Library. */
 interface HomeLibraryStore {
     /** Applies [changes] atomically: either every create, update and delete lands, or none does. */
     suspend fun apply(changes: HomeLibraryChanges): HomeLibraryApplied
@@ -33,7 +33,7 @@ interface HomeLibraryStore {
 
 @Singleton
 class RoomHomeLibraryStore @Inject constructor(
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
     private val bookDao: BookDao,
 ) : HomeLibraryStore {
 
@@ -163,7 +163,7 @@ private fun HomeBookRow.toNewEntity(): BookEntity {
 }
 
 /**
- * Takes Home Library's catalog fields and keeps everything Vayana tracks itself (reading dates, progress, loan
+ * Takes Home Library's catalog fields and keeps everything Caesuravo tracks itself (reading dates, progress, loan
  * details, the cover file). The cover is fetched separately once the row is committed.
  */
 private fun BookEntity.mergedWith(row: HomeBookRow): BookEntity {

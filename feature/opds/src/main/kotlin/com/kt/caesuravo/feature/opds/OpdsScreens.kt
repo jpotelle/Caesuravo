@@ -90,12 +90,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kt.caesuravo.core.common.LibraryIndex
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
 import com.kt.caesuravo.core.designsystem.component.morphingButtonShapes
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyColumn
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyVerticalGrid
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -402,7 +402,7 @@ private fun CatalogEditor(
                 }
                 if (scanning) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        VayanaLoadingIndicator(modifier = Modifier.size(Sizes.icon))
+                        CaesuravoLoadingIndicator(modifier = Modifier.size(Sizes.icon))
                         Text(stringResource(R.string.opds_discovering), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -539,7 +539,7 @@ private fun CatalogEditor(
                 )
                 if (checking) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        VayanaLoadingIndicator(modifier = Modifier.size(Sizes.icon))
+                        CaesuravoLoadingIndicator(modifier = Modifier.size(Sizes.icon))
                         Text(stringResource(R.string.opds_checking), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -965,9 +965,9 @@ private fun BookSheet(
                     style = MaterialTheme.typography.titleSmall,
                 )
                 if (progress == null) {
-                    VayanaLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    CaesuravoLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else {
-                    VayanaLinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                    CaesuravoLinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
                 }
                 TextButton(onClick = onCancel) { Text(stringResource(R.string.opds_cancel)) }
             } else {
@@ -1004,7 +1004,7 @@ private fun Loading(textRes: Int) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        VayanaLoadingIndicator(modifier = Modifier.size(Sizes.badge))
+        CaesuravoLoadingIndicator(modifier = Modifier.size(Sizes.badge))
         Text(stringResource(textRes), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }
 }

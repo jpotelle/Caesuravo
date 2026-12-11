@@ -84,7 +84,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.kt.caesuravo.core.common.QuoteCitation
 import com.kt.caesuravo.core.common.shareText
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.rememberCoverColorFilter
 import com.kt.caesuravo.core.designsystem.tokens.FontFamilies
 import com.kt.caesuravo.core.designsystem.tokens.Palette
@@ -316,7 +316,7 @@ fun ShareCardEditor(
                             modifier = Modifier.weight(1f),
                         ) {
                             if (capturing) {
-                                VayanaCircularProgressIndicator(
+                                CaesuravoCircularProgressIndicator(
                                     modifier = Modifier.size(Sizes.iconSmall),
                                     color = MaterialTheme.colorScheme.onPrimary,
                                 )

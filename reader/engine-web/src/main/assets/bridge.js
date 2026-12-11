@@ -1,4 +1,4 @@
-// Kotlin <-> foliate-js glue. Exposes window.VayanaReader for Android to call via
+// Kotlin <-> foliate-js glue. Exposes window.CaesuravoReader for Android to call via
 // evaluateJavascript, and forwards foliate-js events to Android via the injected
 // `AndroidBridge` @JavascriptInterface (see FoliateBookEngine.kt).
 import './foliate/view.js'
@@ -2153,7 +2153,8 @@ function speechSentencesFor(doc, index, fromRange) {
         const range = doc.createRange()
         range.setStart(...pointAt(start))
         range.setEnd(...endPoint)
-        const id = `${index}:${sentences.length}`
+        const sentenceIndex = sentences.length
+        const id = `${index}:${sentenceIndex}`
         let pauseBeforeMs = 0
         while (boundaryIndex < boundaries.length && boundaries[boundaryIndex].start <= start) {
             const boundary = boundaries[boundaryIndex++]
@@ -2161,6 +2162,8 @@ function speechSentencesFor(doc, index, fromRange) {
         }
         if (!sentences.length) pauseBeforeMs = 0
         previousStart = start
+        const endRange = range.cloneRange()
+        endRange.collapse(false)
         speech.sentences.set(id, {
             range,
             rangeForOffsets(startOffset, endOffset) {
@@ -2172,7 +2175,13 @@ function speechSentencesFor(doc, index, fromRange) {
                 return wordRange
             },
         })
-        sentences.push({ id, text: sentenceText, pauseBeforeMs })
+        sentences.push({
+            id,
+            text: sentenceText,
+            pauseBeforeMs,
+            resumeCfi: view.getCFI(index, endRange),
+            progressOrder: index * 1000000 + sentenceIndex,
+        })
     }
     return sentences
 }
@@ -3860,7 +3869,7 @@ function reportPageText(index) {
         .catch(() => {})
 }
 
-window.VayanaReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, startSpeech, nextSpeechChunk, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
+window.CaesuravoReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, startSpeech, nextSpeechChunk, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
 addEventListener('resize', () => {
     resetPageEstimate()
     applyReaderMargin(readerSideMarginPercent)

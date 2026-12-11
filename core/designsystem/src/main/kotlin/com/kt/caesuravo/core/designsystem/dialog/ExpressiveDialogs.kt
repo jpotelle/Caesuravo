@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.window.Dialog
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -49,7 +49,7 @@ fun ExpressiveDialogSurface(
         ) {
             val columnModifier = Modifier
                 .padding(Spacing.lg)
-                .then(if (animateContentSize) Modifier.vayanaAnimateContentSize() else Modifier)
+                .then(if (animateContentSize) Modifier.caesuravoAnimateContentSize() else Modifier)
                 .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             Column(
                 modifier = columnModifier,

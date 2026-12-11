@@ -82,12 +82,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kt.caesuravo.core.common.LibraryIndex
 import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.component.morphingButtonShapes
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -637,9 +637,9 @@ private fun DownloadProgress(download: GutenbergDownload, onCancel: () -> Unit) 
     )
     // Until the first bytes (and the size) arrive, an indeterminate bar: something is happening.
     if (progress == null) {
-        VayanaLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        CaesuravoLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     } else {
-        VayanaLinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+        CaesuravoLinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
     }
     TextButton(onClick = onCancel) { Text(stringResource(R.string.gutenberg_cancel)) }
 }
@@ -694,7 +694,7 @@ private fun LoadingMessage(@StringRes textRes: Int) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        VayanaLoadingIndicator(modifier = Modifier.size(Sizes.badge))
+        CaesuravoLoadingIndicator(modifier = Modifier.size(Sizes.badge))
         Text(
             text = stringResource(textRes),
             style = MaterialTheme.typography.bodyLarge,
@@ -728,7 +728,7 @@ private fun SavedListStatus(offline: Boolean, actions: GutenbergActions) {
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            VayanaLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            CaesuravoLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Text(
                 text = stringResource(R.string.gutenberg_refreshing),
                 style = MaterialTheme.typography.labelMedium,

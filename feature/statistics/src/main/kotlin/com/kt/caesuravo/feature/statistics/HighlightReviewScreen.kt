@@ -39,7 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.kt.caesuravo.core.database.repository.ReviewGrade
 import com.kt.caesuravo.core.designsystem.sharecard.QuoteShareDialog
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -129,7 +129,7 @@ private fun HighlightReviewCard(
             .padding(Paddings.screenHorizontal),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        VayanaLinearProgressIndicator(
+        CaesuravoLinearProgressIndicator(
             progress = { position.toFloat() / total },
             modifier = Modifier.fillMaxWidth(),
         )

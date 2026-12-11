@@ -53,8 +53,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.asAppDateTime
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
@@ -88,7 +88,7 @@ internal fun ImportProgressSheet(progress: ImportProgressState, onDismissRequest
                 modifier = Modifier.padding(top = Spacing.xs),
             )
             if (progress.isRunning) {
-                VayanaLinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = Spacing.md))
+                CaesuravoLinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = Spacing.md))
             }
             if (progress.rows.isEmpty()) {
                 Text(
@@ -138,7 +138,7 @@ private fun ImportStatusIcon(status: ImportRowStatus) {
     when (status) {
         ImportRowStatus.COPYING,
         ImportRowStatus.PARSING,
-        -> VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.icon))
+        -> CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.icon))
         ImportRowStatus.IMPORTED,
         ImportRowStatus.DUPLICATE,
         -> Icon(Icons.Outlined.TaskAlt, contentDescription = null, modifier = Modifier.size(Sizes.icon))

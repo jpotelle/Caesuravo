@@ -28,7 +28,7 @@ object SnapMotionScheme : MotionScheme {
  * The two specs share a stiffness so labels and page fades settle with their movement.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-class VayanaExpressiveMotionScheme(
+class CaesuravoExpressiveMotionScheme(
     private val base: MotionScheme = MotionScheme.expressive(),
 ) : MotionScheme by base {
     override fun <T> defaultSpatialSpec(): FiniteAnimationSpec<T> =
@@ -45,7 +45,7 @@ class VayanaExpressiveMotionScheme(
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-private val ExpressiveSchemeInstance: MotionScheme = VayanaExpressiveMotionScheme()
+private val ExpressiveSchemeInstance: MotionScheme = CaesuravoExpressiveMotionScheme()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun motionSchemeFor(profile: DisplayProfile, motionSetting: MotionSetting): MotionScheme = when {

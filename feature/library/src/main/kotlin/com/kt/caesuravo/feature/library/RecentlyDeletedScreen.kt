@@ -37,7 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyColumn
-import com.kt.caesuravo.core.designsystem.theme.VayanaSnackbarHost
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoSnackbarHost
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
@@ -75,7 +75,7 @@ private fun RecentlyDeletedScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     Scaffold(
         modifier = modifier,
-        snackbarHost = { VayanaSnackbarHost(snackbarHostState) },
+        snackbarHost = { CaesuravoSnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.library_recently_deleted_title)) },

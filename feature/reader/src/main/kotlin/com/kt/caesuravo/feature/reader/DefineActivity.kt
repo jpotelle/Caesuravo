@@ -46,7 +46,7 @@ import com.kt.caesuravo.dictionary.api.OnlineDictionarySource
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * "Define" in any app's text-selection menu: a card over that app with Vayana's dictionary entry for the word, so the
+ * "Define" in any app's text-selection menu: a card over that app with Caesuravo's dictionary entry for the word, so the
  * dictionary isn't only for books. Tapping outside, Close or Back returns to the app underneath.
  */
 @AndroidEntryPoint

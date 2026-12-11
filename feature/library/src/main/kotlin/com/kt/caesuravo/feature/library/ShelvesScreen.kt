@@ -10,7 +10,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.kt.caesuravo.core.database.model.shownReadingPercent
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -466,7 +466,7 @@ private fun ShelfBookCell(book: Book, onClick: () -> Unit, onRemove: () -> Unit)
                 modifier = Modifier.padding(top = Spacing.xs),
             )
             if (book.shownReadingPercent > 0f) {
-                VayanaLinearProgressIndicator(
+                CaesuravoLinearProgressIndicator(
                     progress = { book.shownReadingPercent },
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                     strokeCap = StrokeCap.Round,

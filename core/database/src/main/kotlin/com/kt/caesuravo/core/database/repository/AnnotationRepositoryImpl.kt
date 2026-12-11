@@ -1,7 +1,7 @@
 package com.kt.caesuravo.core.database.repository
 
 import androidx.room.withTransaction
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.AnnotationDao
 import com.kt.caesuravo.core.database.dao.TombstoneDao
 import com.kt.caesuravo.core.database.entity.AnnotationEntity
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 class AnnotationRepositoryImpl @Inject constructor(
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
     private val annotationDao: AnnotationDao,
     private val tombstoneDao: TombstoneDao,
 ) : AnnotationRepository {

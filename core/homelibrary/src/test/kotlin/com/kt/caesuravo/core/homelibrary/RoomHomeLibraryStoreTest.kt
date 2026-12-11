@@ -1,7 +1,7 @@
 package com.kt.caesuravo.core.homelibrary
 
 import androidx.room.Room
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.entity.BookEntity
 import com.kt.caesuravo.core.database.model.BookFormat
 import com.kt.caesuravo.core.database.model.BookSource
@@ -27,12 +27,12 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class RoomHomeLibraryStoreTest {
-    private lateinit var database: VayanaDatabase
+    private lateinit var database: CaesuravoDatabase
     private lateinit var store: RoomHomeLibraryStore
 
     @BeforeTest
     fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java)
+        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), CaesuravoDatabase::class.java)
             .allowMainThreadQueries()
             .addCallback(FullSyncChangeTrackerCallback)
             .build()
@@ -98,7 +98,7 @@ class RoomHomeLibraryStoreTest {
     }
 
     @Test
-    fun updateReplacesCatalogFieldsButKeepsWhatVayanaTracks() = runBlocking<Unit> {
+    fun updateReplacesCatalogFieldsButKeepsWhatCaesuravoTracks() = runBlocking<Unit> {
         store.apply(changes(row("u1", formatCode = "hardcover")))
         val created = database.bookDao().findBySyncUuid("u1")!!
         database.bookDao().update(created.copy(startedReadingAt = 5_000, finishedReadingAt = 9_000, readingPercent = 1f))
@@ -136,7 +136,7 @@ class RoomHomeLibraryStoreTest {
     }
 
     @Test
-    fun fullResyncRemovesStaleMirroredBooksAndNeverTouchesVayanasOwn() = runBlocking<Unit> {
+    fun fullResyncRemovesStaleMirroredBooksAndNeverTouchesCaesuravosOwn() = runBlocking<Unit> {
         val ownId = database.bookDao().insert(ownEpub())
         store.apply(changes(row("keep"), row("stale")))
 

@@ -9,9 +9,9 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             with(pluginManager) {
-                apply("vayana.android.library")
-                apply("vayana.android.library.compose")
-                apply("vayana.android.hilt")
+                apply("caesuravo.android.library")
+                apply("caesuravo.android.library.compose")
+                apply("caesuravo.android.hilt")
             }
 
             dependencies {

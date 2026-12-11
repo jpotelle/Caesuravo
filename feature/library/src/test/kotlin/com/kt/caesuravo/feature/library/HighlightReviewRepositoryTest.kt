@@ -1,7 +1,7 @@
 package com.kt.caesuravo.feature.library
 
 import androidx.room.Room
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.entity.AnnotationEntity
 import com.kt.caesuravo.core.database.entity.BookEntity
 import com.kt.caesuravo.core.database.repository.HighlightReviewRepositoryImpl
@@ -22,12 +22,12 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class HighlightReviewRepositoryTest {
-    private lateinit var database: VayanaDatabase
+    private lateinit var database: CaesuravoDatabase
     private lateinit var repository: HighlightReviewRepositoryImpl
 
     @BeforeTest
     fun setUp() {
-        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java)
+        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), CaesuravoDatabase::class.java)
             .allowMainThreadQueries()
             .build()
         repository = HighlightReviewRepositoryImpl(database.highlightReviewDao(), database)

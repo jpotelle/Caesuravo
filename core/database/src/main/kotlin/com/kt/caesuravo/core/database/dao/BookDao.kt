@@ -143,12 +143,15 @@ interface BookDao {
     )
 
     @Query(
-        "UPDATE books SET lastLocator = :locator, readingPercent = :readingPercent, " +
+        "UPDATE books SET lastLocator = :locator, readingPercent = MAX(readingPercent, :readingPercent), " +
             "startedReadingAt = CASE WHEN startedReadingAt IS NULL AND totalReadingSeconds >= $StartedReadingSeconds THEN :updatedAt ELSE startedReadingAt END, " +
-            "finishedReadingAt = CASE WHEN :readingPercent >= (CASE WHEN readingDisposition = 'READING' THEN 1.0 ELSE :finishedThreshold END) AND totalReadingSeconds >= $StartedReadingSeconds THEN (CASE WHEN finishedReadingAt IS NULL THEN :updatedAt ELSE finishedReadingAt END) ELSE finishedReadingAt END, " +
+            "finishedReadingAt = CASE WHEN MAX(readingPercent, :readingPercent) >= (CASE WHEN readingDisposition = 'READING' THEN 1.0 ELSE :finishedThreshold END) AND totalReadingSeconds >= $StartedReadingSeconds THEN (CASE WHEN finishedReadingAt IS NULL THEN :updatedAt ELSE finishedReadingAt END) ELSE finishedReadingAt END, " +
             "updatedAt = :updatedAt, lastReadAt = :updatedAt WHERE id = :id",
     )
-    /** Saves the place on every turn, but only a book read for [StartedReadingSeconds] gets a start or finish date. */
+    /**
+     * Saves the current visual place on every turn while keeping visual furthest progress monotonic.
+     * Only a book read for [StartedReadingSeconds] gets a start or finish date.
+     */
     suspend fun updateLocator(id: Long, locator: String, readingPercent: Float, finishedThreshold: Float, updatedAt: Long)
 
     @Query(

@@ -284,10 +284,12 @@ Required:
 - Backup and restoration, including the independent visual/current/furthest narration positions and relevant listening settings.
 - Ability to transfer supported data between devices using backups.
 - Preserve existing local backup and restoration functionality during scope reduction.
+- The current release uses fresh-install-only persistence contracts. Database files, preference stores, backup archives, serialized navigation routes, deep links, WorkManager names and OCR selection state from Vayana, Narrata or earlier Caesuravo development builds are intentionally not compatible.
+- The database starts from one clean current schema without historical Room migrations. Backups use one current archive format and current Caesuravo database entry; older archive formats are rejected rather than migrated.
 - No mandatory cloud synchronization or remote speech synthesis.
 - Optional network access for explicitly opened Calibre/OPDS/Project Gutenberg or Home Library catalogs, explicitly initiated Goodreads and cover-image searches, and acquisition of compatible voice resources is consistent with the local-first goal. The application must not perform unsolicited third-party metadata or cover searches.
 
-The exact backup payload (book files, covers, settings, annotations, bookmarks, history, OCR data, and other content) and migration behavior remain to be finalized. Reading and narration position restoration must be verified. Prefer user-controlled backup locations and document what is and is not included.
+The exact backup payload (book files, covers, settings, annotations, bookmarks, history, OCR data, and other content) remains to be finalized. Reading and narration position restoration must be verified. Prefer user-controlled backup locations and document what is and is not included. Historical backup migration is intentionally excluded under the fresh-install-only policy.
 
 ## 13. Session lifecycle and recovery
 

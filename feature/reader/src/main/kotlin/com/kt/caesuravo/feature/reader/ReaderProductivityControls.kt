@@ -16,7 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
 import com.kt.caesuravo.core.resources.R
 import kotlinx.coroutines.CancellationException
@@ -72,7 +72,7 @@ internal fun ReadingJournalDialog(
                     }
                 }
             }) {
-                if (saving) VayanaCircularProgressIndicator()
+                if (saving) CaesuravoCircularProgressIndicator()
                 else Text(stringResource(R.string.tools_save))
             }
         },

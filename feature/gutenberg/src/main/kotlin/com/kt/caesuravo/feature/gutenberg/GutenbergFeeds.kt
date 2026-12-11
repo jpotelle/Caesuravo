@@ -180,7 +180,7 @@ enum class GutenbergTopic(val subject: String) {
     PHILOSOPHY("philosophy"),
 }
 
-/** Languages to filter by: Vayana's own, less Malayalam and Tamil, which Gutenberg has next to nothing in. */
+/** Languages to filter by: Caesuravo's own, less Malayalam and Tamil, which Gutenberg has next to nothing in. */
 val GutenbergLanguages = listOf("en", "es", "pt", "ru", "de", "fr", "it")
 
 /** What the list shows: the words searched for (if any), a topic and a language (if chosen), in a list's order. */

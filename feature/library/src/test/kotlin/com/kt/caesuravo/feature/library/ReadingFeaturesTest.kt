@@ -3,7 +3,7 @@ package com.kt.caesuravo.feature.library
 import com.kt.caesuravo.core.database.model.orderedReadNext
 
 import androidx.room.Room
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.EpubChapterText
 import com.kt.caesuravo.core.database.search.EpubPassageIndexCallback
 import com.kt.caesuravo.core.database.model.hasStartedReading
@@ -26,10 +26,10 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class ReadingFeaturesTest {
-    private lateinit var db: VayanaDatabase
+    private lateinit var db: CaesuravoDatabase
     private lateinit var books: BookRepositoryImpl
     @BeforeTest fun setup() {
-        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java).addCallback(EpubPassageIndexCallback).allowMainThreadQueries().build()
+        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), CaesuravoDatabase::class.java).addCallback(EpubPassageIndexCallback).allowMainThreadQueries().build()
         books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(), db.vocabularyCardDao())
     }
     @AfterTest fun close() { db.close() }
@@ -154,6 +154,32 @@ class ReadingFeaturesTest {
         val reset = books.getById(book.id)!!
         assertEquals("ACTIVE", reset.readingDisposition)
         assertEquals(BookReadingState.NOT_STARTED, reset.readingState())
+    }
+
+    @Test fun visualCurrentPositionCanMoveBackWithoutReducingFurthestProgress() = runBlocking {
+        val first = books.insertOfflineBook("First EPUB", null, BookFormat.PHYSICAL, null, null)
+        val second = books.insertOfflineBook("Second PDF", null, BookFormat.PHYSICAL, null, null)
+        db.bookDao().update(db.bookDao().getById(first.id)!!.copy(format = BookFormat.EPUB.name, filePath = "first.epub"))
+        db.bookDao().update(db.bookDao().getById(second.id)!!.copy(format = BookFormat.PDF.name, filePath = "second.pdf"))
+        books.updateLocator(first.id, "epubcfi(first)", 0.70f, 0.95f)
+        books.updateLocator(second.id, "pdf:page:4", 0.40f, 0.95f)
+        books.updateLocator(first.id, "epubcfi(earlier)", 0.25f, 0.95f)
+        books.updateLocator(second.id, "pdf:page:9", 0.85f, 0.95f)
+
+        assertEquals("epubcfi(earlier)", books.getById(first.id)!!.lastLocator)
+        assertEquals(0.70f, books.getById(first.id)!!.readingPercent)
+        assertEquals("pdf:page:9", books.getById(second.id)!!.lastLocator)
+        assertEquals(0.85f, books.getById(second.id)!!.readingPercent)
+
+        val reloaded = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(), db.vocabularyCardDao())
+        assertEquals("epubcfi(earlier)", reloaded.getById(first.id)!!.lastLocator)
+        assertEquals(0.70f, reloaded.getById(first.id)!!.readingPercent)
+        assertEquals("pdf:page:9", reloaded.getById(second.id)!!.lastLocator)
+        assertEquals(0.85f, reloaded.getById(second.id)!!.readingPercent)
+
+        reloaded.updateLocator(first.id, "epubcfi(later)", 0.92f, 0.95f)
+        assertEquals("epubcfi(later)", reloaded.getById(first.id)!!.lastLocator)
+        assertEquals(0.92f, reloaded.getById(first.id)!!.readingPercent)
     }
 
     @Test fun selectingReadingReopensFinishedBooksAndPreservesHistory() = runBlocking {
@@ -302,7 +328,7 @@ class ReadingFeaturesTest {
     @Test fun passageLinksRoundTripStableUnicodeIdsAndRejectOtherUris() {
         assertEquals(PassageLink("book & café", "note+雪"), parsePassageLink(passageLink("book & café", "note+雪")))
         assertNull(parsePassageLink("https://passage?book=x&annotation=y"))
-        assertNull(parsePassageLink("vayana://passage?book=x"))
+        assertNull(parsePassageLink("vayana://passage?book=x&annotation=y"))
         assertNull(parsePassageLink("vayana://passage?book=%ZZ&annotation=y"))
     }
 }

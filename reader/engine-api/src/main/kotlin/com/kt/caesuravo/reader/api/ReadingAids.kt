@@ -6,8 +6,17 @@ data class Footnote(val text: String, val href: String)
 /** The book asked to open a footnote (a tapped note reference). */
 data class FootnoteOpened(val footnote: Footnote) : EngineEvent
 
-/** One sentence to read aloud; [id] identifies its source range for word-level highlighting. */
-data class SpeechSentence(val id: String, val text: String, val pauseBeforeMs: Long = 0)
+/**
+ * One sentence to read aloud; [id] identifies its source range for word-level highlighting.
+ * [resumeCfi] is the position after the sentence, and [progressOrder] is monotonic within a book.
+ */
+data class SpeechSentence(
+    val id: String,
+    val text: String,
+    val pauseBeforeMs: Long = 0,
+    val resumeCfi: String? = null,
+    val progressOrder: Long = 0L,
+)
 
 /** Sentences to read aloud next; [endOfBook] means nothing comes after them. */
 data class SpeechChunk(

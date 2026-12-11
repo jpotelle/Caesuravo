@@ -12,7 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kt.caesuravo.core.resources.R
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -51,7 +51,7 @@ internal fun NotesNotebookExportDialog(books: List<BookNotesItem>, onExport: sus
                         }
                     }
                 }
-                if (busy) VayanaCircularProgressIndicator()
+                if (busy) CaesuravoCircularProgressIndicator()
                 if (failed) Text(stringResource(R.string.tools_failed), color = MaterialTheme.colorScheme.error)
             }
         },

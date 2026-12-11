@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 val LocalFloatingNavigationInset = staticCompositionLocalOf { 0.dp }
 
 @Composable
-fun VayanaSnackbarHost(hostState: SnackbarHostState) {
+fun CaesuravoSnackbarHost(hostState: SnackbarHostState) {
     SnackbarHost(
         hostState = hostState,
         modifier = Modifier.padding(bottom = LocalFloatingNavigationInset.current),

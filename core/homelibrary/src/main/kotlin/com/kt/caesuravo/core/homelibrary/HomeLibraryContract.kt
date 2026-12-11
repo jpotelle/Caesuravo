@@ -4,7 +4,7 @@ import android.net.Uri
 
 /**
  * Home Library's published, read-only catalog contract (`com.mj.homelibrary`, same developer and signing key). Home
- * Library owns the data: Vayana only ever queries it.
+ * Library owns the data: Caesuravo only ever queries it.
  */
 object HomeLibraryContract {
     const val PACKAGE = "com.mj.homelibrary"

@@ -55,7 +55,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import com.kt.caesuravo.core.database.model.normalizedBookTag
 import com.kt.caesuravo.core.database.model.Book
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
@@ -204,7 +204,7 @@ internal fun GoodreadsImportStatusDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    VayanaCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
+                    CaesuravoCircularProgressIndicator(modifier = Modifier.size(Sizes.iconSmall))
                     Column {
                         Text(
                             text = stringResource(

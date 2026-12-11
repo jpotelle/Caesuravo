@@ -50,12 +50,12 @@ import com.kt.caesuravo.core.datastore.settings.IntSetting
 import com.kt.caesuravo.core.datastore.settings.Setting
 import com.kt.caesuravo.core.datastore.settings.SettingsRegistry
 import com.kt.caesuravo.core.datastore.settings.StringSetting
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeIn
-import com.kt.caesuravo.core.designsystem.theme.vayanaFadeOut
-import com.kt.caesuravo.core.designsystem.theme.vayanaScaleIn
-import com.kt.caesuravo.core.designsystem.theme.vayanaScaleOut
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeIn
+import com.kt.caesuravo.core.designsystem.theme.caesuravoFadeOut
+import com.kt.caesuravo.core.designsystem.theme.caesuravoScaleIn
+import com.kt.caesuravo.core.designsystem.theme.caesuravoScaleOut
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -77,7 +77,7 @@ internal fun SettingRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .vayanaAnimateContentSize(),
+            .caesuravoAnimateContentSize(),
     ) {
         Row(
             modifier = Modifier
@@ -110,8 +110,8 @@ internal fun SettingRow(
             ) {
                 AnimatedVisibility(
                     visible = isModified,
-                    enter = vayanaScaleIn(initialScale = 0.9f) + vayanaFadeIn(),
-                    exit = vayanaScaleOut(targetScale = 0.9f) + vayanaFadeOut(),
+                    enter = caesuravoScaleIn(initialScale = 0.9f) + caesuravoFadeIn(),
+                    exit = caesuravoScaleOut(targetScale = 0.9f) + caesuravoFadeOut(),
                 ) {
                     IconButton(onClick = { onReset(setting) }) {
                         Icon(
@@ -292,7 +292,7 @@ private fun ChoiceSettingControl(setting: ChoiceSetting<*>, value: Any, onUpdate
                 targetValue = if (selected) Radii.full else Radii.small,
                 // A bouncy spring can overshoot below zero while moving from the 9999dp pill radius back to 8dp.
                 // RoundedCornerShape rejects negative radii, so keep this geometry animation bounded.
-                animationSpec = vayanaTween(),
+                animationSpec = caesuravoTween(),
                 label = "SettingsChoiceChipCorner",
             )
             FilterChip(

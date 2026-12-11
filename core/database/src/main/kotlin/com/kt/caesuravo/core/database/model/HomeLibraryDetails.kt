@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The Home Library fields Vayana has no column for, stored as JSON in `books.sourceMetadata` and shown on Book
+ * The Home Library fields Caesuravo has no column for, stored as JSON in `books.sourceMetadata` and shown on Book
  * details. Every field is optional; Home Library owns them, so they are only ever replaced wholesale by its sync.
  */
 data class HomeLibraryDetails(

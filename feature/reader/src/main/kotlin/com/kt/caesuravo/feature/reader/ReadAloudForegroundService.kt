@@ -175,9 +175,9 @@ class ReadAloudForegroundService : Service() {
         private const val NotificationChannelId = "read_aloud"
         private const val NotificationId = 4_201
         private const val CommandRequestCodeBase = 4_210
-        private const val MediaSessionTag = "VayanaReadAloud"
-        private const val ActionUpdate = "com.vayana.feature.reader.action.UPDATE_READ_ALOUD"
-        private const val ActionCommand = "com.vayana.feature.reader.action.READ_ALOUD_COMMAND"
+        private const val MediaSessionTag = "CaesuravoReadAloud"
+        private const val ActionUpdate = "com.caesuravo.feature.reader.action.UPDATE_READ_ALOUD"
+        private const val ActionCommand = "com.caesuravo.feature.reader.action.READ_ALOUD_COMMAND"
         private const val ExtraPlaying = "playing"
         private const val ExtraBookTitle = "book_title"
         private const val ExtraProgressPercent = "progress_percent"

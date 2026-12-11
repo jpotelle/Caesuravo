@@ -73,7 +73,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.ShareCardTypography
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -182,7 +182,7 @@ fun ShareCardDialog(
                         modifier = Modifier.weight(1f),
                     ) {
                         if (isCapturing) {
-                            VayanaCircularProgressIndicator(
+                            CaesuravoCircularProgressIndicator(
                                 modifier = Modifier.height(Sizes.iconSmall),
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
@@ -232,7 +232,7 @@ internal suspend fun GraphicsLayer.shareCardImage(context: Context, chooserTitle
 internal fun ShareCardWordmark(tint: Color, wordmark: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            painter = painterResource(R.drawable.ic_vayana_mark),
+            painter = painterResource(R.drawable.ic_caesuravo_mark),
             contentDescription = null,
             tint = tint,
             modifier = Modifier

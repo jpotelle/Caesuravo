@@ -76,7 +76,7 @@ import com.kt.caesuravo.core.common.ShareImageFormat
 import com.kt.caesuravo.core.common.shareBitmap
 import com.kt.caesuravo.core.common.shareText
 import com.kt.caesuravo.core.database.model.Book
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -158,7 +158,7 @@ internal fun LibraryStatsShareDialog(
                 val image = withContext(Dispatchers.Default) { renderYearInBooksCard(context, shared, snapshot, copy, fonts, covers = drawn) }
                 try {
                     context.shareBitmap(image, imageChooser,
-                        "vayana_year_in_books_${shared.name.lowercase(Locale.ROOT)}", ShareImageFormat.PNG)
+                        "caesuravo_year_in_books_${shared.name.lowercase(Locale.ROOT)}", ShareImageFormat.PNG)
                 } finally {
                     // Never handed to Compose; the PNG is already written, so free the ~8 MB now.
                     image.recycle()
@@ -213,7 +213,7 @@ internal fun LibraryStatsShareDialog(
                             }
                             Button(onClick = ::shareImage, enabled = !sharing, modifier = Modifier.weight(1f)) {
                                 if (sharing) {
-                                    VayanaCircularProgressIndicator(
+                                    CaesuravoCircularProgressIndicator(
                                         modifier = Modifier.size(Sizes.iconSmall),
                                         color = MaterialTheme.colorScheme.onPrimary,
                                     )
@@ -257,7 +257,7 @@ internal fun LibraryStatsShareDialog(
                         contentAlignment = Alignment.Center,
                     ) {
                         if (preview == null) {
-                            VayanaCircularProgressIndicator()
+                            CaesuravoCircularProgressIndicator()
                         } else {
                             Image(preview, description, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                             Surface(
@@ -376,7 +376,7 @@ private fun FullYearImage(layout: LibraryShareLayout, render: () -> android.grap
     ) {
         val current = image
         if (current == null) {
-            VayanaCircularProgressIndicator(color = Color.White)
+            CaesuravoCircularProgressIndicator(color = Color.White)
         } else {
             Image(current, description, Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(Spacing.md),
                 contentScale = ContentScale.Fit)

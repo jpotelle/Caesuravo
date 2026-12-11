@@ -81,7 +81,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.PopupProperties
 import com.kt.caesuravo.core.database.model.Book
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -185,7 +185,7 @@ internal fun EditMetadataDialog(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.md)
                     .widthIn(max = Sizes.contentMaxWidth)
-                    .vayanaAnimateContentSize(),
+                    .caesuravoAnimateContentSize(),
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 OutlinedTextField(

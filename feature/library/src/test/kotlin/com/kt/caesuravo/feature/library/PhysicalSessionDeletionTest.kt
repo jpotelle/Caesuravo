@@ -1,7 +1,7 @@
 package com.kt.caesuravo.feature.library
 
 import androidx.room.Room
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.model.BookFormat
 import com.kt.caesuravo.core.database.repository.*
 import kotlinx.coroutines.runBlocking
@@ -14,11 +14,11 @@ import kotlin.test.*
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class PhysicalSessionDeletionTest {
-    private lateinit var db: VayanaDatabase
+    private lateinit var db: CaesuravoDatabase
     private lateinit var books: BookRepositoryImpl
     private lateinit var sessions: ReadingSessionRepositoryImpl
     @BeforeTest fun setup() {
-        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), VayanaDatabase::class.java)
+        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), CaesuravoDatabase::class.java)
             .allowMainThreadQueries().build()
         books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(),
             db.vocabularyCardDao())

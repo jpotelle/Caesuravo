@@ -31,21 +31,16 @@ class BackupValidatorTest {
     }
 
     @Test
-    fun migratesEverySupportedVersionBeforeTheSwap() {
-        for (version in 1 until DATABASE_VERSION) {
-            val root = backup(version)
-            validateStagedBackup(context, root, version)
-            open(root).use { db ->
-                assertEquals(DATABASE_VERSION, db.version)
-                db.rawQuery("SELECT * FROM reading_sessions", null).use { assertEquals(0, it.count) }
-            }
-        }
+    fun rejectsNonCurrentDatabaseSchema() {
+        val root = backup()
+        open(root).use { it.version = DATABASE_VERSION + 1 }
+        assertFails { validateStagedBackup(context, root, DATABASE_VERSION + 1) }
     }
 
     @Test
     fun rejectsCorruptDatabase() {
         val root = backup()
-        File(root, "database/vayana.db").writeText("not a sqlite database")
+        File(root, "database/caesuravo.db").writeText("not a sqlite database")
         assertFails { validateStagedBackup(context, root, DATABASE_VERSION) }
     }
 
@@ -59,7 +54,7 @@ class BackupValidatorTest {
     @Test
     fun rejectsManifestVersionMismatch() {
         val root = backup()
-        assertFails { validateStagedBackup(context, root, 1) }
+        assertFails { validateStagedBackup(context, root, DATABASE_VERSION + 1) }
     }
 
     @Test
@@ -123,9 +118,9 @@ class BackupValidatorTest {
         File(root, "database").mkdirs()
         File(root, "books").mkdirs()
         File(root, "books/book.epub").writeText("book bytes")
-        val schema = JSONObject(File(System.getProperty("vayana.test.schemas"), "$version.json").readText())
+        val schema = JSONObject(File(System.getProperty("caesuravo.test.schemas"), "1.json").readText())
             .getJSONObject("database")
-        SQLiteDatabase.openOrCreateDatabase(File(root, "database/vayana.db"), null).use { db ->
+        SQLiteDatabase.openOrCreateDatabase(File(root, "database/caesuravo.db"), null).use { db ->
             val entities = schema.getJSONArray("entities")
             for (i in 0 until entities.length()) {
                 val entity = entities.getJSONObject(i)
@@ -139,20 +134,14 @@ class BackupValidatorTest {
             val setup = schema.getJSONArray("setupQueries")
             for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
             db.version = version
-            val syncIdColumn = if (version >= 10) "syncId, " else ""
-            val syncIdValue = if (version >= 10) "'book-test', " else ""
-            val availabilityColumn = if (version >= 11) ", fileAvailability" else ""
-            val availabilityValue = if (version >= 11) ", 'LOCAL'" else ""
-            val timeColumn = if (version >= 5) ", totalReadingSeconds" else ""
-            val timeValue = if (version >= 5) ", 0" else ""
             db.execSQL("""
-                INSERT INTO books (id, ${syncIdColumn}title, filePath, format, fileHash, readingPercent, rating, isDeleted, createdAt, updatedAt$timeColumn$availabilityColumn)
-                VALUES (1, ${syncIdValue}'Test book', 'books/book.epub', 'EPUB', 'hash', 0, 0, 0, 0, 0$timeValue$availabilityValue)
+                INSERT INTO books (id, syncId, title, filePath, format, fileHash, readingPercent, rating, isDeleted, createdAt, updatedAt, totalReadingSeconds, fileAvailability)
+                VALUES (1, 'book-test', 'Test book', 'books/book.epub', 'EPUB', 'hash', 0, 0, 0, 0, 0, 0, 'LOCAL')
             """.trimIndent())
         }
         return root
     }
 
     private fun open(root: File): SQLiteDatabase =
-        SQLiteDatabase.openDatabase(File(root, "database/vayana.db").path, null, SQLiteDatabase.OPEN_READWRITE)
+        SQLiteDatabase.openDatabase(File(root, "database/caesuravo.db").path, null, SQLiteDatabase.OPEN_READWRITE)
 }

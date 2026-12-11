@@ -42,8 +42,6 @@ class CaesuravoApp : Application() {
         applicationScope.launch {
             settingsRepository.snapshot.collect { localDeviceName.value = it.deviceName.trim().ifBlank { null } }
         }
-        cancelObsoleteGitHubSyncWork()
-        cancelObsoleteReadingReminderWork()
         crashReporter.install()
         appShortcuts.start()
         physicalReadingTimerNotification.start()
@@ -62,29 +60,7 @@ class CaesuravoApp : Application() {
         }
     }
 
-    private fun cancelObsoleteGitHubSyncWork() {
-        val workManager = WorkManager.getInstance(this)
-        workManager.cancelUniqueWork(BackgroundFullSyncWorkName)
-        workManager.cancelUniqueWork(BackgroundFullSyncRetryWorkName)
-        workManager.cancelUniqueWork(ReadingStateSyncWorkName)
-        getSharedPreferences(BackgroundFullSyncPreferences, Context.MODE_PRIVATE).edit().clear().apply()
-        getSharedPreferences(PendingReadingStatePreferences, Context.MODE_PRIVATE).edit().clear().apply()
-    }
-
-    private fun cancelObsoleteReadingReminderWork() {
-        val workManager = WorkManager.getInstance(this)
-        workManager.cancelUniqueWork(ReadingReminderWorkName)
-        workManager.cancelUniqueWork(BorrowReminderWorkName)
-        getSystemService(NotificationManager::class.java)?.deleteNotificationChannel(ReminderChannelId)
-    }
 }
 
 private const val StorageMaintenanceDelayMillis = 15_000L
-private const val BackgroundFullSyncWorkName = "library.background_full_sync"
-private const val BackgroundFullSyncRetryWorkName = "library.background_full_sync.retry"
-private const val ReadingStateSyncWorkName = "reading-state-upload"
-private const val BackgroundFullSyncPreferences = "background_full_sync"
-private const val PendingReadingStatePreferences = "pending_reading_state_sync"
-private const val ReadingReminderWorkName = "reminders.reading"
-private const val BorrowReminderWorkName = "reminders.borrowed"
 private const val ReminderChannelId = "reminders"

@@ -78,11 +78,11 @@ data class BookEntity(
     /** Stable Project Gutenberg identity, when this row was imported from its catalogue. */
     val gutenbergId: Long? = null,
     /**
-     * Identity of a row mirrored from another app (Home Library's `sync_uuid`); null for Vayana's own books. Unique,
+     * Identity of a row mirrored from another app (Home Library's `sync_uuid`); null for Caesuravo's own books. Unique,
      * so a mirrored book is matched on it and never on title or ISBN.
      */
     val syncUuid: String? = null,
-    /** Which app owns a mirrored row ([com.kt.caesuravo.core.database.model.BookSource]); null for Vayana's own books. */
+    /** Which app owns a mirrored row ([com.kt.caesuravo.core.database.model.BookSource]); null for Caesuravo's own books. */
     val source: String? = null,
     /** The owner's own `updated_at` for the row, so a changed cover is fetched again. */
     val sourceUpdatedAt: Long? = null,

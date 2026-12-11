@@ -66,9 +66,9 @@ class TextEpubTest {
             assertEquals("mimetype", first.name)
             assertEquals(ZipEntry.STORED, first.method)
             val chapter = zip.getInputStream(zip.getEntry("OEBPS/c001.xhtml")).reader().readText()
-            assertTrue("""<span id="page-1" class="vayana-page">⁠</span>""" in chapter)
+            assertTrue("""<span id="page-1" class="caesuravo-page">⁠</span>""" in chapter)
             // no space where a page starts inside a word
-            assertTrue("""വെളിക്കിറ<span id="page-3" class="vayana-page">⁠</span>ങ്ങാനിരുന്നവർ""" in chapter)
+            assertTrue("""വെളിക്കിറ<span id="page-3" class="caesuravo-page">⁠</span>ങ്ങാനിരുന്നവർ""" in chapter)
             assertTrue("<h2>ഒന്ന്</h2>" in chapter)
             assertTrue(zip.getEntry("OEBPS/c002.xhtml") != null && zip.getEntry("OEBPS/content.opf") != null)
         }

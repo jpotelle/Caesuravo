@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 
 /**
- * Book files other apps hand to Vayana ("Open with", Share) waiting for the library to import them. The activity
+ * Book files other apps hand to Caesuravo ("Open with", Share) waiting for the library to import them. The activity
  * offers them as they arrive; the library takes them as soon as it exists, so nothing is lost while onboarding or the
  * reader is on screen.
  */

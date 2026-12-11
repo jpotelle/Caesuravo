@@ -47,8 +47,8 @@ import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalEinkPalette
 import com.kt.caesuravo.core.designsystem.theme.isMonochrome
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSpring
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.core.designsystem.tokens.Spacing
@@ -56,13 +56,13 @@ import com.kt.caesuravo.core.designsystem.tokens.Strokes
 
 /**
  * M3 Expressive's shape-morphing loading indicator. On E-Ink, where it would animate forever, the static ring of
- * [VayanaCircularProgressIndicator] instead.
+ * [CaesuravoCircularProgressIndicator] instead.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun VayanaLoadingIndicator(modifier: Modifier = Modifier) {
+fun CaesuravoLoadingIndicator(modifier: Modifier = Modifier) {
     if (LocalDisplayProfile.current == DisplayProfile.E_INK) {
-        VayanaCircularProgressIndicator(modifier = modifier)
+        CaesuravoCircularProgressIndicator(modifier = modifier)
     } else {
         LoadingIndicator(modifier = modifier)
     }
@@ -78,7 +78,7 @@ fun morphingButtonShapes(): ButtonShapes = ButtonShapes(shape = ButtonDefaults.s
 @Composable
 fun morphingIconButtonShapes(): IconButtonShapes = IconButtonDefaults.shapes()
 
-/** One button of a [VayanaConnectedButtonGroup]. */
+/** One button of a [CaesuravoConnectedButtonGroup]. */
 @Immutable
 data class ConnectedButton(val label: String, val icon: ImageVector?, val onClick: () -> Unit)
 
@@ -89,7 +89,7 @@ data class ConnectedButton(val label: String, val icon: ImageVector?, val onClic
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun VayanaConnectedButtonGroup(
+fun CaesuravoConnectedButtonGroup(
     buttons: List<ConnectedButton>,
     modifier: Modifier = Modifier,
     iconAboveLabel: Boolean = false,
@@ -129,7 +129,7 @@ private fun RowScope.ConnectedButtonItem(
     val pressed by interactionSource.collectIsPressedAsState()
     val innerRadius by animateDpAsState(
         targetValue = if (pressed) Radii.extraLarge else Radii.small,
-        animationSpec = vayanaSpring(),
+        animationSpec = caesuravoSpring(),
         label = "connectedButtonInnerCorner",
     )
     val outer = CornerSize(percent = FullyRoundPercent)
@@ -192,13 +192,13 @@ private fun RowScope.ConnectedButtonItem(
  * Expressive press shape. On E-Ink the swatch is outlined so pale colours still read as buttons.
  */
 @Composable
-fun VayanaSwatchButton(color: Color, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun CaesuravoSwatchButton(color: Color, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val eink = LocalDisplayProfile.current == DisplayProfile.E_INK
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val cornerPercent by animateIntAsState(
         targetValue = if (pressed) PressedSwatchCornerPercent else FullyRoundPercent,
-        animationSpec = vayanaSpring(),
+        animationSpec = caesuravoSpring(),
         label = "swatchCorner",
     )
     Box(

@@ -18,7 +18,7 @@ internal data class PackEntry(val key: String, val headword: String, val partOfS
 internal fun lookupKey(word: String): String = foldAccents(word).lowercase(Locale.ROOT).trim()
 
 /**
- * Every dictionary Vayana builds on the phone (GCIDE, Olam, FreeDict and imported StarDict files) is the same
+ * Every dictionary Caesuravo builds on the phone (GCIDE, Olam, FreeDict and imported StarDict files) is the same
  * read-only SQLite file: one row per headword entry keyed by [lookupKey], plus a `meta` table naming it, its two
  * languages and its attribution.
  */

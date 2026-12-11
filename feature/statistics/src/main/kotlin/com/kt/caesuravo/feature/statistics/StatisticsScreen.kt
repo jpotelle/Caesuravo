@@ -67,9 +67,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.kt.caesuravo.core.designsystem.theme.PagedLazyVerticalStaggeredGrid
 import com.kt.caesuravo.core.database.model.Annotation
 import com.kt.caesuravo.core.database.model.WordLookupStat
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
-import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSpring
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Radii
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
@@ -796,7 +796,7 @@ private fun VocabularyGrowthCard(growth: VocabularyGrowth) {
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            VayanaLinearProgressIndicator(
+            CaesuravoLinearProgressIndicator(
                 progress = { growth.masteredFraction },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -911,7 +911,7 @@ private fun ReadingActivityCard(dailyMinutes: List<DailyReadingMinutes>, recentW
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .vayanaAnimateContentSize(),
+            .caesuravoAnimateContentSize(),
         shape = StatsCardShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {

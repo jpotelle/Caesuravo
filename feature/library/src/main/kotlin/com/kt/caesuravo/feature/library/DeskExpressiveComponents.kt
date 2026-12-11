@@ -23,8 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kt.caesuravo.core.designsystem.theme.*
-import com.kt.caesuravo.core.designsystem.component.VayanaTopBarActions
-import com.kt.caesuravo.core.designsystem.component.VayanaTopBarIconButton
+import com.kt.caesuravo.core.designsystem.component.CaesuravoTopBarActions
+import com.kt.caesuravo.core.designsystem.component.CaesuravoTopBarIconButton
 import com.kt.caesuravo.core.designsystem.tokens.*
 import com.kt.caesuravo.core.resources.R
 
@@ -44,11 +44,11 @@ internal fun ReadingDeskTopBar(
                     style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(end = Spacing.xs))
-                VayanaTopBarActions {
-                    VayanaTopBarIconButton(onClick = onSearch) {
+                CaesuravoTopBarActions {
+                    CaesuravoTopBarIconButton(onClick = onSearch) {
                         Icon(Icons.Outlined.Search, stringResource(R.string.desk_search_books), Modifier.size(Sizes.icon))
                     }
-                    VayanaTopBarIconButton(onClick = onSettings) {
+                    CaesuravoTopBarIconButton(onClick = onSettings) {
                         Icon(Icons.Outlined.Settings, stringResource(R.string.desk_settings), Modifier.size(Sizes.icon))
                     }
                 }

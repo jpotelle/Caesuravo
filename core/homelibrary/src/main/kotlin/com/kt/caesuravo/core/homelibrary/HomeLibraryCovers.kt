@@ -25,7 +25,7 @@ import kotlinx.coroutines.withContext
  * inside it), one at a time, and a book's file is named after its Home Library `updated_at`, so a changed record
  * fetches a fresh cover while an unchanged one costs nothing.
  *
- * The files live in Vayana's own covers folder, so every screen that shows a cover works unchanged and the daily
+ * The files live in Caesuravo's own covers folder, so every screen that shows a cover works unchanged and the daily
  * storage clean-up removes the superseded ones.
  */
 @Singleton

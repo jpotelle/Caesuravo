@@ -28,7 +28,7 @@ class DatabaseBackupSnapshotTest {
     @Test
     fun realRoomBackupOmitsIndexPreservesNotesAndCanRebuild() = kotlinx.coroutines.runBlocking {
         val context = RuntimeEnvironment.getApplication()
-        val db = com.kt.caesuravo.core.database.di.DatabaseModule.provideVayanaDatabase(context)
+        val db = com.kt.caesuravo.core.database.di.DatabaseModule.provideCaesuravoDatabase(context)
         val snapshot = File(temp.newFolder(), "snapshot.db")
         try {
             val bookId = db.bookDao().insert(com.kt.caesuravo.core.database.entity.BookEntity(
@@ -57,7 +57,7 @@ class DatabaseBackupSnapshotTest {
             assertFalse(File(snapshot.path + "-wal").exists())
             assertFalse(File(snapshot.path + "-shm").exists())
             assertEquals(1, source.query("SELECT count(*) FROM epub_chapters").use { it.moveToFirst(); it.getInt(0) })
-            val restored = androidx.room.Room.databaseBuilder(context, com.kt.caesuravo.core.database.VayanaDatabase::class.java, snapshot.path).build()
+            val restored = androidx.room.Room.databaseBuilder(context, com.kt.caesuravo.core.database.CaesuravoDatabase::class.java, snapshot.path).build()
             try {
                 val copy = restored.openHelper.writableDatabase
                 assertEquals(identity, copy.query("SELECT identity_hash FROM room_master_table").use { it.moveToFirst(); it.getString(0) })
@@ -75,7 +75,7 @@ class DatabaseBackupSnapshotTest {
             } finally { restored.close() }
         } finally {
             db.close()
-            context.deleteDatabase("vayana.db")
+            context.deleteDatabase("caesuravo.db")
         }
     }
 

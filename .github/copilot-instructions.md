@@ -1,36 +1,21 @@
 # Caesuravo — Development Instructions
 
-## Scope
+## Scope and efficiency
 
-- `PROJECT_REQUIREMENTS.md` is authoritative. Consult the relevant sections and honor the current task's scope. Update requirements when an approved product decision changes them.
-- Prefer simple, maintainable implementations. Backward compatibility with Vayana, Narrata and earlier Caesuravo development builds is not required. Do not retain legacy migrations, identifiers or compatibility code solely for historical support.
-- Preserve current required functionality, upstream attribution, licenses and Git history. Do not delete user data or reset the emulator without explicit approval.
-- Avoid unrelated changes, speculative refactoring, dependency upgrades and new dependencies unless requested or necessary for the approved task.
-- Never commit or push; the user handles Git operations.
-
-## Efficiency
-
-- Inspect only relevant files and callers. Reuse established findings instead of repeating broad audits.
-- Make the smallest coherent change that satisfies the task. Avoid redundant analysis, repeated builds and verbose progress summaries.
-- Resolve routine implementation details independently. Ask only when a material scope decision or destructive action requires approval.
+- Treat `PROJECT_REQUIREMENTS.md` as authoritative, but do not read it routinely. Consult only relevant sections when requirements are unclear or an approved decision changes them. Reuse context already available in the session.
+- Inspect only affected files and callers. Expand investigation only when evidence warrants it. Do not repeat completed audits, tests or builds without cause.
+- Make the smallest coherent change. Avoid unrelated refactoring, upgrades and new dependencies. Resolve routine implementation decisions independently.
+- Historical compatibility with Vayana, Narrata and earlier Caesuravo builds is unnecessary. Preserve current required functionality, licenses, upstream attribution and Git history.
+- Do not delete user data or reset the emulator without approval. Never commit or push.
 
 ## Verification
 
-Use verification proportional to the change:
-
-- Documentation: inspect the diff.
-- UI/resources: relevant tests and build as needed.
-- Isolated code changes: affected-module tests, including relevant regression coverage.
-- Architecture, dependencies, storage, or milestone changes: full uncached unit suite and applicable APK/baseline-profile builds.
-
-Do not weaken tests to obtain passing results. When running the full suite, count only current modules, exclude stale reports, and reconcile added/removed tests with the previous verified baseline. Run `git diff --check` after edits. Distinguish actual runtime verification from source inspection and build results.
+- Documentation: inspect diff.
+- Isolated fixes: targeted regression tests; build or runtime-check affected functionality as appropriate.
+- Architectural, dependency, persistence and milestone changes: full uncached unit suite and applicable APK/baseline-profile builds.
+- Check changed cross-component contracts, including manifests and Kotlin/JavaScript interfaces. Do not treat a successful build as proof of runtime behavior.
+- Run `git diff --check`. Do not weaken tests. For full suites, count current modules only and reconcile changes against the last verified baseline.
 
 ## Reporting
 
-For each implementation task, create a concise Markdown report in the project root using the requested filename (or a descriptive filename if none is specified). Include only:
-
-- Material changes and decisions.
-- Verification actually performed and results, including test counts when applicable.
-- Remaining issues, risks or deferred work.
-
-Do not restate the prompt, enumerate unchanged functionality, or claim unperformed verification. Keep temporary reports out of commits.
+Create a concise root-level Markdown report using the requested filename (or a descriptive filename). Include only material changes, actual verification results and unresolved risks. Distinguish runtime tests from source inspection. Do not restate instructions or list unchanged functionality. Keep temporary reports out of commits.

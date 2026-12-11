@@ -1,6 +1,6 @@
 package com.kt.caesuravo.feature.reader
 
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.di.DatabaseModule
 import com.kt.caesuravo.core.database.model.Annotation
 import com.kt.caesuravo.core.database.model.AnnotationType
@@ -20,13 +20,13 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class BookFinishedReflectionTest {
-    private lateinit var db: VayanaDatabase
+    private lateinit var db: CaesuravoDatabase
     private lateinit var books: BookRepositoryImpl
     private lateinit var notes: AnnotationRepositoryImpl
     private var id = 0L
 
     @BeforeTest fun setup() = runBlocking {
-        db = DatabaseModule.provideVayanaDatabase(RuntimeEnvironment.getApplication())
+        db = DatabaseModule.provideCaesuravoDatabase(RuntimeEnvironment.getApplication())
         books = BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(),
             db.readingSessionDao(), db.vocabularyCardDao())
         notes = AnnotationRepositoryImpl(db, db.annotationDao(), db.tombstoneDao())
@@ -34,7 +34,7 @@ class BookFinishedReflectionTest {
     }
     @AfterTest fun close() {
         db.close()
-        RuntimeEnvironment.getApplication().deleteDatabase("vayana.db")
+        RuntimeEnvironment.getApplication().deleteDatabase("caesuravo.db")
     }
 
     @Test fun reflectionIsAnOrdinaryJournalNoteAtTheCapturedPosition() = runBlocking {

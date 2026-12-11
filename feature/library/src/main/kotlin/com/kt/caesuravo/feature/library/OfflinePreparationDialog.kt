@@ -140,8 +140,6 @@ internal fun OfflinePreparationDialog(books: List<Book>, selected: Set<Long>, on
 }
 
 @Composable private fun preparationModelName(model: OcrModel): String = when (model) {
-    OcrModel.MalayalamFast -> stringResource(R.string.ocr_model_malayalam)
-    OcrModel.MalayalamScript -> stringResource(R.string.ocr_model_mixed)
     else -> Locale.forLanguageTag(model.textLanguage).getDisplayLanguage(LocalLocale.current.platformLocale)
 }
 

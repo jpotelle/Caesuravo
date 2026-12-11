@@ -28,9 +28,8 @@ import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 
-private val Context.vayanaSettingsDataStore by preferencesDataStore(
-    name = "vayana_settings",
-    produceMigrations = { listOf(RemoveObsoleteGitHubSyncSettingsMigration) },
+private val Context.caesuravoSettingsDataStore by preferencesDataStore(
+    name = "caesuravo_settings",
 )
 private val ReaderImportedFontsKey = stringPreferencesKey("reader.imported_fonts")
 private val ReaderCustomFontIdKey = stringPreferencesKey("reader.custom_font_id")
@@ -45,7 +44,7 @@ class DataStoreSettingsRepository @Inject constructor(
     @ApplicationContext context: Context,
 ) : SettingsRepository {
 
-    private val dataStore = context.vayanaSettingsDataStore
+    private val dataStore = context.caesuravoSettingsDataStore
 
     /**
      * Deduplicated, so writes to keys outside the snapshot (launch marker, recent searches) don't wake its ~20
@@ -174,37 +173,7 @@ class DataStoreSettingsRepository @Inject constructor(
     }
 }
 
-internal object RemoveObsoleteGitHubSyncSettingsMigration : DataMigration<Preferences> {
-    private val obsoleteKeyNames = setOf(
-        "sync.github_enabled",
-        "sync.background_full_sync",
-        "sync.github_owner",
-        "sync.github_repository",
-        "sync.github_branch",
-        "sync.github_token",
-        "sync.github_passphrase",
-        "sync.reading_auto_sync_pages",
-        "sync.launch_reading_progress_check_marker",
-    )
 
-    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
-        currentData.asMap().keys.any { it.name in obsoleteKeyNames }
-
-    override suspend fun migrate(currentData: Preferences): Preferences =
-        currentData.toMutablePreferences().apply {
-            remove(booleanPreferencesKey("sync.github_enabled"))
-            remove(booleanPreferencesKey("sync.background_full_sync"))
-            remove(stringPreferencesKey("sync.github_owner"))
-            remove(stringPreferencesKey("sync.github_repository"))
-            remove(stringPreferencesKey("sync.github_branch"))
-            remove(stringPreferencesKey("sync.github_token"))
-            remove(stringPreferencesKey("sync.github_passphrase"))
-            remove(intPreferencesKey("sync.reading_auto_sync_pages"))
-            remove(stringPreferencesKey("sync.launch_reading_progress_check_marker"))
-        }
-
-    override suspend fun cleanUp() = Unit
-}
 
 internal fun MutablePreferences.importSettings(values: Map<String, String>) {
     SettingsRegistry.persisted.forEach { setting ->

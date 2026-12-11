@@ -5,7 +5,7 @@ import com.kt.caesuravo.core.database.model.hasStartedReading
 import com.kt.caesuravo.core.database.model.isFinishedNow
 import com.kt.caesuravo.core.database.model.shownReadingPercent
 import androidx.compose.animation.animateColorAsState
-import com.kt.caesuravo.core.designsystem.theme.vayanaTween
+import com.kt.caesuravo.core.designsystem.theme.caesuravoTween
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -124,22 +124,22 @@ import coil3.compose.AsyncImage
 import com.kt.caesuravo.core.designsystem.theme.rememberCoverColorFilter
 import com.kt.caesuravo.core.database.model.Book
 import com.kt.caesuravo.core.database.model.BookFileAvailability
-import com.kt.caesuravo.core.designsystem.theme.VayanaCircularProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoCircularProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalFloatingNavigationInset
-import com.kt.caesuravo.core.designsystem.theme.VayanaSnackbarHost
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearWavyProgressIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaPressScale
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
-import com.kt.caesuravo.core.designsystem.theme.vayanaSpring
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoSnackbarHost
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearWavyProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoPressScale
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
+import com.kt.caesuravo.core.designsystem.theme.caesuravoSpring
 import com.kt.caesuravo.core.designsystem.tokens.Elevations
 import com.kt.caesuravo.core.designsystem.tokens.Paddings
 import com.kt.caesuravo.core.designsystem.tokens.Palette
 import com.kt.caesuravo.core.designsystem.component.CaesuravoDropdownMenu
-import com.kt.caesuravo.core.designsystem.component.VayanaTopBarActions
-import com.kt.caesuravo.core.designsystem.component.VayanaTopBarIconButton
+import com.kt.caesuravo.core.designsystem.component.CaesuravoTopBarActions
+import com.kt.caesuravo.core.designsystem.component.CaesuravoTopBarIconButton
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuGroup
 import com.kt.caesuravo.core.designsystem.component.CaesuravoMenuItem
 import com.kt.caesuravo.core.designsystem.tokens.Radii
@@ -409,7 +409,7 @@ private fun LibraryScreen(
                 )
             }
         },
-        snackbarHost = { VayanaSnackbarHost(snackbarHostState) },
+        snackbarHost = { CaesuravoSnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         if (uiState.books.isEmpty() && physicalShelf == null) {
             LibraryEmptyState(
@@ -542,7 +542,7 @@ private fun LibraryTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.sm)
-                .vayanaAnimateContentSize(),
+                .caesuravoAnimateContentSize(),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -567,10 +567,10 @@ private fun LibraryTopBar(
                         .weight(1f)
                         .padding(end = Spacing.sm),
                 )
-                VayanaTopBarActions {
+                CaesuravoTopBarActions {
                     if (showAddAction) {
                         Box {
-                            VayanaTopBarIconButton(onClick = { addExpanded = true }) {
+                            CaesuravoTopBarIconButton(onClick = { addExpanded = true }) {
                                 Icon(
                                     imageVector = Icons.Outlined.Add,
                                     contentDescription = stringResource(R.string.library_add_content_description),
@@ -604,7 +604,7 @@ private fun LibraryTopBar(
                             )
                         }
                     }
-                    VayanaTopBarIconButton(onClick = onSearchClick) {
+                    CaesuravoTopBarIconButton(onClick = onSearchClick) {
                         Icon(
                             imageVector = Icons.Outlined.Search,
                             contentDescription = stringResource(R.string.library_search_content_description),
@@ -612,7 +612,7 @@ private fun LibraryTopBar(
                         )
                     }
                     if (!useCompactActions) {
-                        VayanaTopBarIconButton(onClick = { filterExpanded = true }) {
+                        CaesuravoTopBarIconButton(onClick = { filterExpanded = true }) {
                             Icon(
                                 imageVector = Icons.Outlined.FilterList,
                                 contentDescription = stringResource(R.string.library_filter_content_description),
@@ -624,7 +624,7 @@ private fun LibraryTopBar(
                             onDismissRequest = { filterExpanded = false },
                             groups = listOf(librarySortMenuGroup(controls, onSortChange)),
                         )
-                        VayanaTopBarIconButton(
+                        CaesuravoTopBarIconButton(
                             onClick = { onViewModeChange(controls.viewMode.toggled()) },
                         ) {
                             Icon(
@@ -635,7 +635,7 @@ private fun LibraryTopBar(
                         }
                     }
                     if (showSettingsAction) {
-                        VayanaTopBarIconButton(onClick = onSettingsClick) {
+                        CaesuravoTopBarIconButton(onClick = onSettingsClick) {
                             Icon(
                                 imageVector = Icons.Outlined.Settings,
                                 contentDescription = stringResource(R.string.library_settings_content_description),
@@ -644,7 +644,7 @@ private fun LibraryTopBar(
                         }
                     }
                     Box {
-                        VayanaTopBarIconButton(onClick = { moreExpanded = true }) {
+                        CaesuravoTopBarIconButton(onClick = { moreExpanded = true }) {
                             Icon(
                                 imageVector = Icons.Outlined.MoreVert,
                                 contentDescription = stringResource(R.string.library_more_content_description),
@@ -1063,7 +1063,7 @@ private fun rememberLibraryDisplayBooks(books: List<Book>, keepHeroInRows: Boole
     }
 
 @Composable
-private fun rememberLazyItemPlacementSpec() = vayanaSpring<IntOffset>(
+private fun rememberLazyItemPlacementSpec() = caesuravoSpring<IntOffset>(
     dampingRatio = Spring.DampingRatioNoBouncy,
     stiffness = Spring.StiffnessMedium,
 )
@@ -1079,12 +1079,12 @@ private fun LibraryListRow(
     val interactionSource = remember { MutableInteractionSource() }
     val selectionColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        animationSpec = vayanaTween(), label = "LibraryRowSelection",
+        animationSpec = caesuravoTween(), label = "LibraryRowSelection",
     )
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .vayanaPressScale(interactionSource)
+            .caesuravoPressScale(interactionSource)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1158,7 +1158,7 @@ private fun LibraryListRowStatus(book: Book) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         if (book.shownReadingPercent > 0f) {
-            VayanaLinearProgressIndicator(
+            CaesuravoLinearProgressIndicator(
                 progress = { book.shownReadingPercent },
                 modifier = Modifier.weight(1f),
                 strokeCap = StrokeCap.Round,
@@ -1194,7 +1194,7 @@ private fun LibraryHeroCard(
         modifier = modifier
             .bookSharedBounds(book.id)
             .fillMaxWidth()
-            .vayanaPressScale(interactionSource)
+            .caesuravoPressScale(interactionSource)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1274,7 +1274,7 @@ private fun LibraryHeroCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
-                        VayanaLinearWavyProgressIndicator(
+                        CaesuravoLinearWavyProgressIndicator(
                             progress = { book.readingPercent.coerceIn(0f, 1f) },
                             modifier = Modifier.weight(1f),
                         )
@@ -1343,7 +1343,7 @@ private fun BookCoverCell(
     val interactionSource = remember { MutableInteractionSource() }
     val selectionColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-        animationSpec = vayanaTween(), label = "LibraryCoverSelection",
+        animationSpec = caesuravoTween(), label = "LibraryCoverSelection",
     )
     // Only a selected cell is a rounded tile; otherwise the cell is not clipped, so neither the cover nor the
     // title's last line loses its corners.
@@ -1367,7 +1367,7 @@ private fun BookCoverCell(
             )
             .clip(cellShape)
             .padding(if (selected) Spacing.sm else 0.dp)
-            .vayanaPressScale(interactionSource, pressedScale = 0.975f)
+            .caesuravoPressScale(interactionSource, pressedScale = 0.975f)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1397,7 +1397,7 @@ private fun BookCoverCell(
             modifier = Modifier.padding(top = Spacing.xs),
         )
         if (book.shownReadingPercent > 0f) {
-            VayanaLinearProgressIndicator(
+            CaesuravoLinearProgressIndicator(
                 progress = { book.shownReadingPercent },
                 modifier = Modifier
                     .fillMaxWidth()

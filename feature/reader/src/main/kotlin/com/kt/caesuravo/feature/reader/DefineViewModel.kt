@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The "Define" popup offered in other apps' text selection: Vayana's offline dictionary for a word, the web (on tap)
+ * The "Define" popup offered in other apps' text selection: Caesuravo's offline dictionary for a word, the web (on tap)
  * for a phrase or a word it lacks, and the word saved to vocabulary like one looked up while reading.
  */
 @HiltViewModel

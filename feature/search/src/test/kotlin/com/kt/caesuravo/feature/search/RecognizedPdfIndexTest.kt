@@ -2,7 +2,7 @@ package com.kt.caesuravo.feature.search
 
 import android.content.Context
 import androidx.room.Room
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.entity.BookEntity
 import com.kt.caesuravo.core.database.search.EpubPassageIndexCallback
 import com.kt.caesuravo.core.filesystem.StorageRoots
@@ -23,7 +23,7 @@ class RecognizedPdfIndexTest {
         val context: Context = RuntimeEnvironment.getApplication()
         val roots = StorageRoots(context)
         File(roots.booksDir, "scan.pdf").writeText("PDF fixture; only saved OCR is read")
-        val db = Room.inMemoryDatabaseBuilder(context, VayanaDatabase::class.java)
+        val db = Room.inMemoryDatabaseBuilder(context, CaesuravoDatabase::class.java)
             .addCallback(EpubPassageIndexCallback).allowMainThreadQueries().build()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         try {

@@ -1,5 +1,5 @@
 plugins {
-    id("vayana.kotlin.jvm")
+    id("caesuravo.kotlin.jvm")
 }
 
 dependencies {

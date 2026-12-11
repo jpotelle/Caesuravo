@@ -41,7 +41,7 @@ fun isMotionEnabled(): Boolean {
 }
 
 @Composable
-fun <T> vayanaSpring(
+fun <T> caesuravoSpring(
     dampingRatio: Float = Spring.DampingRatioLowBouncy,
     stiffness: Float = Spring.StiffnessMediumLow,
 ): FiniteAnimationSpec<T> {
@@ -55,7 +55,7 @@ fun <T> vayanaSpring(
 }
 
 @Composable
-fun <T> vayanaTween(
+fun <T> caesuravoTween(
     durationMillis: Int = Durations.medium,
     delayMillis: Int = 0,
 ): FiniteAnimationSpec<T> {
@@ -69,7 +69,7 @@ fun <T> vayanaTween(
 }
 
 @Composable
-fun vayanaFadeIn(durationMillis: Int = Durations.medium): EnterTransition {
+fun caesuravoFadeIn(durationMillis: Int = Durations.medium): EnterTransition {
     val profile = LocalDisplayProfile.current
     val motion = LocalMotionSetting.current
     return when {
@@ -80,7 +80,7 @@ fun vayanaFadeIn(durationMillis: Int = Durations.medium): EnterTransition {
 }
 
 @Composable
-fun vayanaFadeOut(durationMillis: Int = Durations.short): ExitTransition {
+fun caesuravoFadeOut(durationMillis: Int = Durations.short): ExitTransition {
     val profile = LocalDisplayProfile.current
     val motion = LocalMotionSetting.current
     return when {
@@ -91,7 +91,7 @@ fun vayanaFadeOut(durationMillis: Int = Durations.short): ExitTransition {
 }
 
 @Composable
-fun vayanaSlideInVertically(
+fun caesuravoSlideInVertically(
     initialOffsetY: (fullHeight: Int) -> Int = { it / 2 },
     durationMillis: Int = Durations.medium,
 ): EnterTransition {
@@ -108,7 +108,7 @@ fun vayanaSlideInVertically(
 }
 
 @Composable
-fun vayanaSlideOutVertically(
+fun caesuravoSlideOutVertically(
     targetOffsetY: (fullHeight: Int) -> Int = { it / 2 },
     durationMillis: Int = Durations.short,
 ): ExitTransition {
@@ -125,7 +125,7 @@ fun vayanaSlideOutVertically(
 }
 
 @Composable
-fun vayanaScaleIn(
+fun caesuravoScaleIn(
     initialScale: Float = 0.88f,
     durationMillis: Int = Durations.medium,
 ): EnterTransition {
@@ -142,7 +142,7 @@ fun vayanaScaleIn(
 }
 
 @Composable
-fun vayanaScaleOut(
+fun caesuravoScaleOut(
     targetScale: Float = 0.88f,
     durationMillis: Int = Durations.short,
 ): ExitTransition {
@@ -159,7 +159,7 @@ fun vayanaScaleOut(
 }
 
 @Composable
-fun <S> vayanaContentTransform(): AnimatedContentTransitionScope<S>.() -> ContentTransform {
+fun <S> caesuravoContentTransform(): AnimatedContentTransitionScope<S>.() -> ContentTransform {
     val profile = LocalDisplayProfile.current
     val motion = LocalMotionSetting.current
     return {
@@ -186,7 +186,7 @@ fun <S> vayanaContentTransform(): AnimatedContentTransitionScope<S>.() -> Conten
  * establish its movement before the destination content appears, avoiding two full screens being
  * visible at once.
  */
-fun vayanaSharedElementEnter(profile: DisplayProfile, motionSetting: MotionSetting): EnterTransition = when {
+fun caesuravoSharedElementEnter(profile: DisplayProfile, motionSetting: MotionSetting): EnterTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> EnterTransition.None
     motionSetting == MotionSetting.REDUCED ->
         fadeIn(animationSpec = tween(Durations.short, easing = LinearOutSlowInEasing))
@@ -200,13 +200,13 @@ fun vayanaSharedElementEnter(profile: DisplayProfile, motionSetting: MotionSetti
 }
 
 /** Quickly clears the outgoing screen while its shared element remains in the transition overlay. */
-fun vayanaSharedElementExit(profile: DisplayProfile, motionSetting: MotionSetting): ExitTransition = when {
+fun caesuravoSharedElementExit(profile: DisplayProfile, motionSetting: MotionSetting): ExitTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> ExitTransition.None
     else -> fadeOut(animationSpec = tween(Durations.short, easing = FastOutSlowInEasing))
 }
 
 /** Keeps supporting screen content in step with a compact shared element such as a book cover. */
-fun vayanaSharedElementCrossfadeEnter(profile: DisplayProfile, motionSetting: MotionSetting): EnterTransition = when {
+fun caesuravoSharedElementCrossfadeEnter(profile: DisplayProfile, motionSetting: MotionSetting): EnterTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> EnterTransition.None
     motionSetting == MotionSetting.REDUCED ->
         fadeIn(animationSpec = tween(Durations.short, easing = LinearOutSlowInEasing))
@@ -214,14 +214,14 @@ fun vayanaSharedElementCrossfadeEnter(profile: DisplayProfile, motionSetting: Mo
 }
 
 /** Prevents a compact shared element from lingering over a screen that has already disappeared. */
-fun vayanaSharedElementCrossfadeExit(profile: DisplayProfile, motionSetting: MotionSetting): ExitTransition = when {
+fun caesuravoSharedElementCrossfadeExit(profile: DisplayProfile, motionSetting: MotionSetting): ExitTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> ExitTransition.None
     motionSetting == MotionSetting.REDUCED ->
         fadeOut(animationSpec = tween(Durations.short, easing = FastOutSlowInEasing))
     else -> fadeOut(animationSpec = tween(Durations.medium, easing = FastOutSlowInEasing))
 }
 
-fun vayanaNavTabEnter(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme, direction: Int): EnterTransition = when {
+fun caesuravoNavTabEnter(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme, direction: Int): EnterTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> EnterTransition.None
     motionSetting == MotionSetting.REDUCED -> fadeIn(animationSpec = scheme.fastEffectsSpec())
     else -> fadeIn(animationSpec = scheme.defaultEffectsSpec()) +
@@ -231,7 +231,7 @@ fun vayanaNavTabEnter(profile: DisplayProfile, motionSetting: MotionSetting, sch
         )
 }
 
-fun vayanaNavTabExit(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme, direction: Int): ExitTransition = when {
+fun caesuravoNavTabExit(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme, direction: Int): ExitTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> ExitTransition.None
     motionSetting == MotionSetting.REDUCED -> fadeOut(animationSpec = scheme.fastEffectsSpec())
     else -> fadeOut(animationSpec = scheme.defaultEffectsSpec()) +
@@ -241,7 +241,7 @@ fun vayanaNavTabExit(profile: DisplayProfile, motionSetting: MotionSetting, sche
         )
 }
 
-fun vayanaNavEnter(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): EnterTransition = when {
+fun caesuravoNavEnter(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): EnterTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> EnterTransition.None
     motionSetting == MotionSetting.REDUCED -> fadeIn(animationSpec = scheme.fastEffectsSpec())
     else -> fadeIn(animationSpec = scheme.defaultEffectsSpec()) +
@@ -251,7 +251,7 @@ fun vayanaNavEnter(profile: DisplayProfile, motionSetting: MotionSetting, scheme
         )
 }
 
-fun vayanaNavExit(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): ExitTransition = when {
+fun caesuravoNavExit(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): ExitTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> ExitTransition.None
     motionSetting == MotionSetting.REDUCED -> fadeOut(animationSpec = scheme.fastEffectsSpec())
     else -> fadeOut(animationSpec = scheme.defaultEffectsSpec()) +
@@ -261,7 +261,7 @@ fun vayanaNavExit(profile: DisplayProfile, motionSetting: MotionSetting, scheme:
         )
 }
 
-fun vayanaNavPopEnter(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): EnterTransition = when {
+fun caesuravoNavPopEnter(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): EnterTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> EnterTransition.None
     motionSetting == MotionSetting.REDUCED -> fadeIn(animationSpec = scheme.fastEffectsSpec())
     else -> fadeIn(animationSpec = scheme.defaultEffectsSpec()) +
@@ -271,7 +271,7 @@ fun vayanaNavPopEnter(profile: DisplayProfile, motionSetting: MotionSetting, sch
         )
 }
 
-fun vayanaNavPopExit(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): ExitTransition = when {
+fun caesuravoNavPopExit(profile: DisplayProfile, motionSetting: MotionSetting, scheme: MotionScheme): ExitTransition = when {
     profile == DisplayProfile.E_INK || motionSetting == MotionSetting.OFF -> ExitTransition.None
     motionSetting == MotionSetting.REDUCED -> fadeOut(animationSpec = scheme.fastEffectsSpec())
     else -> fadeOut(animationSpec = scheme.defaultEffectsSpec()) +
@@ -282,7 +282,7 @@ fun vayanaNavPopExit(profile: DisplayProfile, motionSetting: MotionSetting, sche
 }
 
 @Composable
-fun Modifier.vayanaAnimateContentSize(): Modifier {
+fun Modifier.caesuravoAnimateContentSize(): Modifier {
     val profile = LocalDisplayProfile.current
     val motion = LocalMotionSetting.current
     return if (profile == DisplayProfile.E_INK || motion == MotionSetting.OFF) {
@@ -300,7 +300,7 @@ fun Modifier.vayanaAnimateContentSize(): Modifier {
 
 /** Subtle press feedback for larger surfaces; disabled entirely for E-Ink and Motion Off. */
 @Composable
-fun Modifier.vayanaPressScale(
+fun Modifier.caesuravoPressScale(
     interactionSource: MutableInteractionSource,
     pressedScale: Float = 0.985f,
 ): Modifier {
@@ -308,8 +308,8 @@ fun Modifier.vayanaPressScale(
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (motionEnabled && pressed) pressedScale else 1f,
-        animationSpec = vayanaSpring(),
-        label = "VayanaPressScale",
+        animationSpec = caesuravoSpring(),
+        label = "CaesuravoPressScale",
     )
     return graphicsLayer {
         scaleX = scale

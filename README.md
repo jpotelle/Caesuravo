@@ -1,10 +1,4 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="core/resources/src/main/res/drawable-nodpi/caesuravo_share_dark_reader.webp">
-    <source media="(prefers-color-scheme: light)" srcset="core/resources/src/main/res/drawable-nodpi/caesuravo_share_light.webp">
-    <img alt="Caesuravo — an Android e-reader. Read, undisturbed." src="core/resources/src/main/res/drawable-nodpi/caesuravo_share_light.webp" width="820">
-  </picture>
-
   <h1>Caesuravo</h1>
 
   <p><strong>Read, undisturbed.</strong></p>
@@ -29,9 +23,6 @@
     <img alt="Material 3" src="https://img.shields.io/badge/Material-3-6750A4?style=flat-square&logo=materialdesign&logoColor=white">
   </p>
 
-  <p>
-    <a href="https://www.buymeacoffee.com/ranjithj"><img alt="Buy me a coffee" src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=ranjithj&button_colour=FFDD00&font_colour=000000&font_family=Bree&outline_colour=000000&coffee_colour=ffffff" height="44"></a>
-  </p>
 </div>
 
 **Application interface:** English only. Scanned-PDF OCR recognizes English only; book content, dictionaries, and narration retain their own languages.
@@ -243,7 +234,7 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 
 ## Documentation
 
-- [Original project website](https://ranjithj.in/vayana/)
+- [Upstream project website (historical)](https://ranjithj.in/vayana/)
 - [User guide and detailed feature help](docs/USER_GUIDE.md)
 - [Documentation index](docs/README.md)
 - [Feature behavior and invariants](docs/FEATURES.md)
@@ -257,12 +248,6 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 ## Feedback
 
 Use [GitHub Issues](https://github.com/jpotelle/Caesuravo/issues) for reproducible bugs and focused feature requests. When reporting reader problems, include the Android version, device model, display profile, and the [diagnostic export](docs/USER_GUIDE.md#diagnostics-and-support) where available.
-
-## Support
-
-If Caesuravo is useful to you, you can support development:
-
-<a href="https://www.buymeacoffee.com/ranjithj"><img alt="Buy me a coffee" src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=ranjithj&button_colour=FFDD00&font_colour=000000&font_family=Bree&outline_colour=000000&coffee_colour=ffffff" height="44"></a>
 
 ## License
 

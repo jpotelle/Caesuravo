@@ -19,7 +19,7 @@ import com.kt.caesuravo.core.designsystem.tokens.Strokes
 
 /** Shared utility capsule for screen headers, matching the Reading Desk. */
 @Composable
-fun VayanaTopBarActions(
+fun CaesuravoTopBarActions(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -36,7 +36,7 @@ fun VayanaTopBarActions(
 }
 
 @Composable
-fun VayanaTopBarIconButton(
+fun CaesuravoTopBarIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,

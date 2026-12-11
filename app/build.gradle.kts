@@ -4,9 +4,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Properties
 
 plugins {
-    id("vayana.android.application")
-    id("vayana.android.library.compose")
-    id("vayana.android.hilt")
+    id("caesuravo.android.application")
+    id("caesuravo.android.library.compose")
+    id("caesuravo.android.hilt")
     alias(libs.plugins.kotlin.serialization)
 }
 

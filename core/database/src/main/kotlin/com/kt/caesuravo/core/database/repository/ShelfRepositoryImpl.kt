@@ -1,7 +1,7 @@
 package com.kt.caesuravo.core.database.repository
 
 import androidx.room.withTransaction
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.BookDao
 import com.kt.caesuravo.core.database.dao.ShelfDao
 import com.kt.caesuravo.core.database.dao.TombstoneDao
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class ShelfRepositoryImpl @Inject constructor(
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
     private val shelfDao: ShelfDao,
     private val bookDao: BookDao,
     private val tombstoneDao: TombstoneDao,

@@ -41,7 +41,7 @@ import com.kt.caesuravo.core.database.repository.*
 import com.kt.caesuravo.core.datastore.settings.*
 import com.kt.caesuravo.core.designsystem.tokens.*
 import androidx.compose.foundation.BorderStroke
-import com.kt.caesuravo.core.designsystem.theme.VayanaLinearWavyProgressIndicator
+import com.kt.caesuravo.core.designsystem.theme.CaesuravoLinearWavyProgressIndicator
 import com.kt.caesuravo.core.designsystem.theme.isMonochromeEink
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
@@ -220,7 +220,7 @@ internal fun TodayCard(showContinue: Boolean = true, onGoal: (() -> Unit)? = nul
                     ))
                 }
             }
-            if (hasGoal) VayanaLinearWavyProgressIndicator(
+            if (hasGoal) CaesuravoLinearWavyProgressIndicator(
                 progress = { (state.minutes.toFloat() / state.goal).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             if (heroPreferences.showWeek) chartStateHolder.SaveableStateProvider("hero-week-chart") {
                 DeskWeekChart(state.week, state.goal, verticalGap = heroPreferences.verticalGapDp.dp,

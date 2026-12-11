@@ -22,95 +22,72 @@ import kotlinx.serialization.Serializable
  * Search and Settings are reached from within a screen, not from the bar.
  */
 @Serializable
-@SerialName("com.vayana.app.navigation.TopLevelRoute")
 sealed interface TopLevelRoute {
     @Serializable
-    @SerialName("com.vayana.app.navigation.TopLevelRoute.ReadingDesk")
     data object ReadingDesk : TopLevelRoute
 
     @Serializable
-    @SerialName("com.vayana.app.navigation.TopLevelRoute.Library")
     data object Library : TopLevelRoute
 
     @Serializable
-    @SerialName("com.vayana.app.navigation.TopLevelRoute.Notes")
     data object Notes : TopLevelRoute
 
     @Serializable
-    @SerialName("com.vayana.app.navigation.TopLevelRoute.Statistics")
     data object Statistics : TopLevelRoute
 }
 
 @Serializable
-@SerialName("com.vayana.app.navigation.SettingsRoute")
 data object SettingsRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.HelpRoute")
 data object HelpRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.DiagnosticsRoute")
 data object DiagnosticsRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.DataUsageRoute")
 data object DataUsageRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.PrivacyRoute")
 data object PrivacyRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.SearchRoute")
 data object SearchRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.RecentlyDeletedRoute")
 data object RecentlyDeletedRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.VocabularyReviewRoute")
 data object VocabularyReviewRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.LearnWordsRoute")
 data object LearnWordsRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.HighlightReviewRoute")
 data object HighlightReviewRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.ShelvesRoute")
 data object ShelvesRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.OfflineBooksRoute")
 data object OfflineBooksRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.GutenbergRoute")
 data object GutenbergRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.OpdsCatalogsRoute")
 data object OpdsCatalogsRoute
 
 @Serializable
-@SerialName("com.vayana.app.navigation.OpdsBrowseRoute")
 data class OpdsBrowseRoute(val catalogId: String)
 
 @Serializable
-@SerialName("com.vayana.app.navigation.ShelfDetailRoute")
 data class ShelfDetailRoute(val shelfId: Long)
 
 @Serializable
-@SerialName("com.vayana.app.navigation.SeriesFolderRoute")
 data class SeriesFolderRoute(val seriesKey: String)
 
 @Serializable
-@SerialName("com.vayana.app.navigation.BookDetailRoute")
 data class BookDetailRoute(
     val bookId: Long,
     val transitionSource: String? = null,
@@ -120,7 +97,6 @@ data class BookDetailRoute(
 
 /** The Notes screen opened straight on one book's notes, from that book's details. */
 @Serializable
-@SerialName("com.vayana.app.navigation.BookNotesRoute")
 data class BookNotesRoute(val bookId: Long)
 
 enum class TopLevelDestination(

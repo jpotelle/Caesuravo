@@ -1,7 +1,7 @@
 package com.kt.caesuravo.core.database.repository
 
 import androidx.room.withTransaction
-import com.kt.caesuravo.core.database.VayanaDatabase
+import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.dao.BookAliasDao
 import com.kt.caesuravo.core.database.dao.BookDao
 import com.kt.caesuravo.core.database.dao.BookNotebookFields
@@ -26,7 +26,7 @@ import com.kt.caesuravo.core.database.model.normalizedBookTagsCsv
 import com.kt.caesuravo.core.database.dao.VocabularyCardDao
 
 class BookRepositoryImpl @Inject constructor(
-    private val database: VayanaDatabase,
+    private val database: CaesuravoDatabase,
     private val bookDao: BookDao,
     private val bookAliasDao: BookAliasDao,
     private val tombstoneDao: TombstoneDao,

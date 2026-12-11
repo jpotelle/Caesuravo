@@ -30,8 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.font.FontStyle
-import com.kt.caesuravo.core.designsystem.component.VayanaLoadingIndicator
-import com.kt.caesuravo.core.designsystem.theme.vayanaAnimateContentSize
+import com.kt.caesuravo.core.designsystem.component.CaesuravoLoadingIndicator
+import com.kt.caesuravo.core.designsystem.theme.caesuravoAnimateContentSize
 import com.kt.caesuravo.core.designsystem.tokens.Sizes
 import com.kt.caesuravo.dictionary.api.PartOfSpeech
 import com.kt.caesuravo.dictionary.api.languageDisplayName
@@ -204,7 +204,7 @@ private fun WordLookupRow(
 ) {
     Surface(
         onClick = onToggle,
-        modifier = modifier.fillMaxWidth().vayanaAnimateContentSize(),
+        modifier = modifier.fillMaxWidth().caesuravoAnimateContentSize(),
         shape = shape,
         color = if (expanded) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -259,7 +259,7 @@ private fun WordMeaningContent(word: String, meaning: WordMeaning?) {
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         when (meaning) {
-            null, WordMeaning.Loading -> VayanaLoadingIndicator(modifier = Modifier.size(Sizes.iconLarge))
+            null, WordMeaning.Loading -> CaesuravoLoadingIndicator(modifier = Modifier.size(Sizes.iconLarge))
             WordMeaning.NotFound -> MeaningNote(stringResource(R.string.reader_dictionary_not_found, word))
             WordMeaning.NeedsDictionary -> MeaningNote(stringResource(R.string.learn_words_dictionary_needed))
             is WordMeaning.Found -> (meaning.entry.senses.take(MaxSensesShown).map { null to it } +

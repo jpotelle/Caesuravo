@@ -114,7 +114,7 @@ internal fun ReadingDeskBookCard(book: Book, primaryLabel: String, busy: Boolean
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.align(Alignment.CenterVertically))
                     }
-                    if (hasProgress) VayanaLinearProgressIndicator(
+                    if (hasProgress) CaesuravoLinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                         color = accent, trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
