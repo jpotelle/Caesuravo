@@ -38,6 +38,7 @@ sealed interface TextPart {
 
 fun reflowRecognizedPages(pages: Map<Int, RecognizedPage>): TextBook {
     val paragraphStarts = reconstructParagraphStarts(pages)
+    val narrationMargins = reconstructNarrationMargins(pages)
     val wordHeights = pages.values.flatMap { page -> page.lines.flatten().map { it.bottom - it.top } }
     val bodyHeight = wordHeights.median() ?: return TextBook(emptyList())
     val runningHeaders = pages.values.mapNotNull { it.lines.firstOrNull()?.headerKey() }
@@ -81,7 +82,8 @@ fun reflowRecognizedPages(pages: Map<Int, RecognizedPage>): TextBook {
             first.headerKey() in runningHeaders || (first.size <= HeadingMaxWords && spaceBelow(0) in HeaderSpace)
         } == true
         val lines = page.lines.withIndex().filterNot { (index, line) ->
-            (index == 0 && header) || (index == page.lines.lastIndex && line.size == 1 && PageNumber.matches(line[0].text))
+            index in narrationMargins[pageIndex].orEmpty() ||
+                (index == 0 && header) || (index == page.lines.lastIndex && line.size == 1 && PageNumber.matches(line[0].text))
         }
         val margin = lines.map { it.value.first().left }.percentile(0.2f) ?: 0f
         // a word broken at the foot of the last page runs on into this one when the paragraph does

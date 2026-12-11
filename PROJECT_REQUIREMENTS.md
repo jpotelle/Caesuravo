@@ -33,7 +33,7 @@ Existing inherited functionality does not constitute proof that a requirement is
 | Voice selection | Allow selection among available compatible narration voices. |
 | Speech rate | Adjustable playback rate. |
 | Voice preview | Preferred: audition a voice before choosing it. |
-| Sentence segmentation | Identify natural linguistic sentence boundaries; do not use arbitrary character counts as user-facing segment boundaries. |
+| Sentence segmentation | Identify natural linguistic sentence boundaries; do not use arbitrary character counts or physical PDF page transitions as user-facing segment boundaries. Count cross-page sentence fragments as one logical sentence. |
 | Paragraph segmentation | Preserve meaningful paragraph boundaries where the format provides them. For OCR, reconstruct them deterministically from reliable paragraph metadata and geometry, independent of punctuation and page transitions. |
 | Controlled narration | Narrate one configured segment, then stop and wait for explicit user action. |
 | Continuous narration | Provide an optional uninterrupted playback mode. |
@@ -247,6 +247,8 @@ The narration architecture should be format-independent wherever feasible: forma
 OCR is necessary for image-only content without a suitable text layer. Restrict new OCR recognition to English, regardless of the book language or Android system language, while preserving previously recognized text and multilingual non-OCR processing. Keep the existing ML Kit and Tesseract engines while evaluating recognition quality, reading order, resource use, and maintenance costs; do not remove either engine without separate approval. Preferred: cache recognized text locally to avoid reprocessing unchanged pages.
 
 Reconstruct OCR paragraph boundaries with one deterministic layout algorithm shared by scanned-PDF text layers and generated text EPUBs. Use Tesseract paragraph metadata when available, first-line indentation, relative vertical line spacing, and other reliable geometric evidence. At physical page transitions, consider surrounding body layout and word-continuation evidence; a page-local Tesseract paragraph marker, sentence punctuation, or the page transition alone is insufficient. Keep ordinary wrapped lines and paragraphs continuing across pages intact.
+
+In scan narration, exclude confidently identified page numbers and running headers without discarding body text. Cross-page sentences must retain word highlighting, replay boundaries, and revision-safe checkpoints.
 
 Bind scanned-page OCR and generated-text narration checkpoints independently to the finalized OCR content actually loaded by the reader. Pin that content for the open reading session; if it changes, stop narration and require a reload before further playback. Validate saved locators against the loaded revision and require explicit recovery if they no longer match; cancelling recovery must preserve checkpoints and prevent all narration entry points until resolved. Never guess a replacement passage. OCR accuracy, multi-column reading order, headings, headers/footers and page numbers may still affect narration quality. The OCR engine and caching strategy remain open.
 

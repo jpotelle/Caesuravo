@@ -20,13 +20,15 @@ data class RecognizedWord(
 /**
  * A page's words, line by line, in reading order, normalised (see [normalizeRecognizedText]). [joinedLines] are the
  * lines whose last word goes on as the next line's first (see [lineJoins]); [tesseractParagraphStarts] records
- * Tesseract's explicit paragraph starts before geometric reconstruction.
+ * Tesseract's explicit paragraph starts before geometric reconstruction. [narrationMarginLines] identifies
+ * confidently reconstructed page furniture without removing it from the visible text layer.
  */
 data class RecognizedPage(
     val lines: List<List<RecognizedWord>>,
     val joinedLines: Set<Int> = emptySet(),
     val tesseractParagraphStarts: Set<Int> = emptySet(),
     val paragraphStarts: Set<Int> = emptySet(),
+    val narrationMarginLines: Set<Int> = emptySet(),
 )
 
 /**

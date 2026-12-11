@@ -77,9 +77,13 @@ class OcrStore(internal val root: File) {
         val pages = indexes.mapNotNull { index -> read(book, index)?.let { index to it } }.toMap()
         if (pages.keys != indexes.toSet()) return
         val starts = reconstructParagraphStarts(pages)
+        val margins = reconstructNarrationMargins(pages)
         var changedPages = false
         for ((index, page) in pages) {
-            val updated = page.copy(paragraphStarts = starts[index].orEmpty())
+            val updated = page.copy(
+                paragraphStarts = starts[index].orEmpty(),
+                narrationMarginLines = margins[index].orEmpty(),
+            )
             if (updated != page) {
                 writePage(book, index, updated, model(book, index).orEmpty())
                 changedPages = true
@@ -244,13 +248,15 @@ data class RecognizedTextPage(val pageIndex: Int, val text: String)
 /**
  * `{ "model": "mal-fast", "lines": [...], "joins": [2, 5], "paragraphHints": [4], "paragraphs": [4, 9] }`,
  * boxes in PDF points from the page's top-left corner. Paragraph hints come from Tesseract; `paragraphs` contains the
- * deterministic, geometry-augmented line starts shared by both OCR reader paths.
+ * deterministic, geometry-augmented line starts shared by both OCR reader paths. `narrationMargins` identifies
+ * lines omitted from speech while retaining them in the scanned page's selectable text.
  */
 fun RecognizedPage.toJson(model: String): JSONObject = JSONObject()
     .put("model", model)
     .put("joins", JSONArray(joinedLines.sorted()))
     .put("paragraphHints", JSONArray(tesseractParagraphStarts.sorted()))
     .put("paragraphs", JSONArray(paragraphStarts.sorted()))
+    .put("narrationMargins", JSONArray(narrationMarginLines.sorted()))
     .put("lines", JSONArray(lines.map { line ->
         JSONArray(line.map { word ->
             JSONArray()
@@ -268,10 +274,12 @@ fun recognizedPageFromJson(json: JSONObject): RecognizedPage {
     val joins = json.optJSONArray("joins")
     val paragraphHints = json.optJSONArray("paragraphHints")
     val paragraphs = json.optJSONArray("paragraphs")
+    val narrationMargins = json.optJSONArray("narrationMargins")
     return RecognizedPage(
         joinedLines = List(joins?.length() ?: 0) { joins!!.getInt(it) }.toSet(),
         tesseractParagraphStarts = List(paragraphHints?.length() ?: 0) { paragraphHints!!.getInt(it) }.toSet(),
         paragraphStarts = List(paragraphs?.length() ?: 0) { paragraphs!!.getInt(it) }.toSet(),
+        narrationMarginLines = List(narrationMargins?.length() ?: 0) { narrationMargins!!.getInt(it) }.toSet(),
         lines = List(lines.length()) { lineIndex ->
         val words = lines.getJSONArray(lineIndex)
         List(words.length()) { wordIndex ->

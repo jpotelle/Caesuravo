@@ -134,6 +134,7 @@ internal class ReadAloudPlayer(
     private var initialJob: Job? = null
     private var chunkJob: Job? = null
     private var chunkRequest: Any? = null
+    private var pendingSpeechStart: Pair<String?, String?>? = null
 
     /** Paused only because another app took audio focus for a moment, so reading picks up again when it is back. */
     private var resumeOnFocusGain = false
@@ -184,15 +185,7 @@ internal class ReadAloudPlayer(
                     _state.value = ReadAloudState(rate = rate, pitch = pitch, voiceMissing = true)
                     return@launch
                 }
-                val chunk = bookEngine.startSpeech(fromCfi, furthestCfi)
-                if (generation == playbackGeneration && _state.value.active) {
-                    if (chunk.resumeFailed) {
-                        stop()
-                        _state.update { it.copy(resumeFailed = true, invalidFurthest = chunk.invalidFurthest) }
-                    } else {
-                        load(chunk)
-                    }
-                }
+                requestSpeechStart(bookEngine, fromCfi, furthestCfi)
             }
             initialJob = job
             job.start()
@@ -225,7 +218,10 @@ internal class ReadAloudPlayer(
         if (navigationRetryPending) {
             navigationRetryPending = false
             _state.update { it.copy(navigationFailed = false, playing = false, playWhenReady = true) }
-            nextChapter()
+            val start = pendingSpeechStart
+            val bookEngine = engine()
+            if (start != null && bookEngine != null) requestSpeechStart(bookEngine, start.first, start.second)
+            else nextChapter()
             return
         }
         if (chapterBoundaryPending) {
@@ -269,6 +265,7 @@ internal class ReadAloudPlayer(
         chunkJob?.cancel()
         chunkJob = null
         chunkRequest = null
+        pendingSpeechStart = null
         output.stop()
         focus.abandon()
         resumeOnFocusGain = false
@@ -619,6 +616,7 @@ internal class ReadAloudPlayer(
             _state.update { it.copy(playing = false, playWhenReady = false, navigationFailed = true) }
             return
         }
+
         chapterStartProgress = chunk.chapterStartProgress.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         sourceSentences = chunk.sentences
         queue = sourceSentences.flatMap { it.splitForSpeech(pronouncer) }
@@ -657,6 +655,32 @@ internal class ReadAloudPlayer(
         }
         if (segmentStartPending) beginSegment()
         if (_state.value.playWhenReady) resume()
+    }
+
+    private fun requestSpeechStart(bookEngine: BookEngine, fromCfi: String?, furthestCfi: String?) {
+        val generation = playbackGeneration
+        val request = Any()
+        pendingSpeechStart = fromCfi to furthestCfi
+        chunkRequest = request
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val chunk = bookEngine.startSpeech(fromCfi, furthestCfi)
+                if (chunkRequest !== request || generation != playbackGeneration || !_state.value.active) return@launch
+                chunkRequest = null
+                if (chunk.resumeFailed) {
+                    pendingSpeechStart = null
+                    stop()
+                    _state.update { it.copy(resumeFailed = true, invalidFurthest = chunk.invalidFurthest) }
+                } else {
+                    if (!chunk.navigationFailed) pendingSpeechStart = null
+                    load(chunk)
+                }
+            } finally {
+                if (chunkRequest === request) chunkRequest = null
+            }
+        }
+        initialJob = job
+        job.start()
     }
 
     private fun nextChapter() {
@@ -824,9 +848,6 @@ internal class ReadAloudPlayer(
         val bookEngine = engine() ?: return
         if (!acceptSegmentAction()) return
         navigationRetryPending = false
-        val generation = playbackGeneration
-        val request = Any()
-        chunkRequest = request
         segmentHistoryIndex = target
         replayingSegment = true
         segmentStartPending = true
@@ -836,23 +857,7 @@ internal class ReadAloudPlayer(
         output.stop()
         focus.abandon()
         _state.update { it.copy(playing = false, awaitingContinuation = false, navigationFailed = false, playWhenReady = true) }
-        val job = scope.launch(start = CoroutineStart.LAZY) {
-            try {
-                val chunk = bookEngine.startSpeech(locator, furthestLocator)
-                if (chunkRequest !== request || generation != playbackGeneration || !_state.value.active) return@launch
-                chunkRequest = null
-                if (chunk.resumeFailed) {
-                    stop()
-                    _state.update { it.copy(resumeFailed = true, invalidFurthest = chunk.invalidFurthest) }
-                } else {
-                    load(chunk)
-                }
-            } finally {
-                if (chunkRequest === request) chunkRequest = null
-            }
-        }
-        chunkJob = job
-        job.start()
+        requestSpeechStart(bookEngine, locator, furthestLocator)
     }
 
     private fun acceptSegmentAction(): Boolean {

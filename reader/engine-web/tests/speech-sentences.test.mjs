@@ -527,6 +527,21 @@ for (const fixedLayout of [false, true]) {
     })
 }
 
+test('native-text PDF pages retain their existing speech path when OCR speech data is unavailable', async () => {
+    const h = resumeHarness({ fixedLayout: true })
+    h.reader.book.getRecognizedSpeechPage = async () => null
+    h.context.clearSpeechMark = () => {}
+    const start = bridge.indexOf('function nextSpeechChunk(requestId')
+    const end = bridge.indexOf('\nasync function markSpeech', start)
+    vm.runInContext(bridge.slice(start, end), h.context)
+    await h.context.startSpeech(1, null)
+    const first = h.replies.find(event => event.type === 'reply').payload
+    assert.deepEqual(Array.from(first.sentences, sentence => sentence.text), ['Page one.', 'Another sentence.'])
+    await h.context.nextSpeechChunk(2, first.sectionIndex)
+    const next = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 2).payload
+    assert.deepEqual(Array.from(next.sentences, sentence => sentence.text), ['Page two.', 'Last sentence.'])
+})
+
 test('same-section locator navigates to the matching sentence instead of the visible page', async () => {
     const h = resumeHarness()
     const offset = h.docs[0].querySelector('p').firstChild.data.indexOf('Third')
@@ -663,4 +678,277 @@ test('invalid and non-sentence locators fail without returning fallback speech',
         assert.equal(reply.resumeFailed, true, locator)
         assert.equal(reply.sentences.length, 0, locator)
     }
+})
+
+function recognizedHarness(pages) {
+    const makeItems = lines => lines.map(line => ({
+        str: line.text, hasEOL: true, paragraphBefore: !!line.paragraph,
+        narrationMargin: !!line.margin,
+    }))
+    const contents = pages.map(makeItems)
+    const docs = contents.map(items => {
+        const doc = new JSDOM('<!doctype html><html><head></head><body><div id="canvas"></div><div class="textLayer"></div><div class="annotationLayer"></div></body></html>').window.document
+        const layer = doc.querySelector('.textLayer')
+        for (const item of items) {
+            const span = doc.createElement('span')
+            span.textContent = item.str
+            if (item.paragraphBefore) span.dataset.paragraphBefore = ''
+            if (item.narrationMargin) span.dataset.narrationMargin = ''
+            layer.append(span)
+            if (item.hasEOL) {
+                const br = doc.createElement('br')
+                if (item.narrationMargin) br.dataset.narrationMargin = ''
+                layer.append(br)
+            }
+        }
+        const end = doc.createElement('div')
+        end.className = 'endOfContent'
+        layer.append(end)
+        return doc
+    })
+    let active = 0
+    const replies = []
+    const marks = []
+    const reader = {
+        book: {
+            sections: pages.map(() => ({})),
+            getRecognizedSpeechPage: async index => contents[index] ? { items: contents[index] } : null,
+        },
+        lastLocation: null,
+        renderer: { getContents: () => [{ index: active, doc: docs[active] }] },
+    }
+    const context = vm.createContext({
+        NodeFilter: docs[0].defaultView.NodeFilter,
+        fixedLayout: true,
+        speechNavigationDepth: 0,
+        view: reader,
+        currentContent: () => reader.renderer.getContents()[0],
+        whenFixedPageRendered: async () => {},
+        clearSpeechMark: () => {},
+        markFixedLayoutSpeech: range => marks.push({ index: active, text: range.toString() }),
+        post: (type, payload) => replies.push({ type, payload }),
+        segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }),
+    })
+    const cfi = vm.runInContext(`(() => { ${cfiSource}
+        return { fake, joinIndir, fromRange, parse, toRange, compare }
+    })()`, context)
+    context.EpubCFI = cfi
+    reader.getCFI = (index, range) => cfi.joinIndir(cfi.fake.fromIndex(index), cfi.fromRange(range))
+    reader.resolveCFI = value => {
+        const parts = cfi.parse(value)
+        const index = cfi.fake.toIndex((parts.parent ?? parts).shift())
+        return { index, anchor: doc => cfi.toRange(doc, parts) }
+    }
+    reader.goTo = async target => {
+        const resolved = typeof target === 'number' ? { index: target } : reader.resolveCFI(target)
+        active = resolved.index
+        reader.lastLocation = resolved.anchor ? { range: resolved.anchor(docs[active]), cfi: target } : null
+        return resolved
+    }
+    vm.runInContext(source, context)
+    const navStart = bridge.indexOf('// [fromCfi] starts reading')
+    const markEnd = bridge.indexOf('\nfunction clearSpeechMark', navStart)
+    vm.runInContext(bridge.slice(navStart, markEnd), context)
+    return { context, reader, docs, replies, marks }
+}
+
+test('recognized sentences span pages with exact highlight and replay locators', async () => {
+    const h = recognizedHarness([
+        [{ text: 'Start. She crossed the threshold and' }, { text: '14', margin: true }],
+        [{ text: '15', margin: true }, { text: 'stepped into the hall. Then she waited.' }],
+    ])
+    await h.context.startSpeech(1, null)
+    const first = h.replies.find(event => event.type === 'reply').payload
+    assert.deepEqual(Array.from(first.sentences, sentence => sentence.text), [
+        'Start.', 'She crossed the threshold and stepped into the hall.',
+    ])
+    const spanning = first.sentences[1]
+    assert.equal(h.reader.resolveCFI(spanning.startCfi).index, 0)
+    assert.equal(h.reader.resolveCFI(spanning.resumeCfi).index, 1)
+    const firstWord = spanning.text.indexOf('crossed')
+    await h.context.markSpeech(spanning.id, firstWord, firstWord + 7)
+    assert.deepEqual(h.marks.at(-1), { index: 0, text: 'crossed' })
+    const word = spanning.text.indexOf('stepped')
+    await h.context.markSpeech(spanning.id, word, word + 7)
+    assert.deepEqual(h.marks.at(-1), { index: 1, text: 'stepped' })
+
+    await h.context.nextSpeechChunk(2, first.sectionIndex)
+    const next = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 2).payload
+    assert.deepEqual(Array.from(next.sentences, sentence => sentence.text), ['Then she waited.'])
+
+    await h.context.startSpeech(4, spanning.startCfi, next.sentences[0].resumeCfi)
+    const earlier = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 4).payload
+    assert.equal(earlier.sentences[0].mayAdvanceFurthest, false)
+
+    await h.context.startSpeech(3, spanning.resumeCfi, spanning.resumeCfi)
+    const replay = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 3).payload
+    assert.equal(replay.resumeFailed, undefined)
+    assert.equal(replay.sentences[0].text, spanning.text)
+    assert.equal(replay.sentences[0].startCfi, spanning.startCfi)
+    assert.equal(replay.sentences[0].resumeCfi, spanning.resumeCfi)
+})
+
+test('a failed look-ahead page is retried without losing the unread sentence', async () => {
+    const h = recognizedHarness([
+        [{ text: 'A sentence continues' }],
+        [{ text: 'across pages. The next sentence.' }],
+    ])
+    await h.context.startSpeech(1, null)
+    const first = h.replies.find(event => event.type === 'reply').payload
+    const getPage = h.reader.book.getRecognizedSpeechPage
+    let fail = true
+    h.reader.book.getRecognizedSpeechPage = async index => {
+        if (fail && index === 1) throw new Error('page unavailable')
+        return getPage(index)
+    }
+    await h.context.nextSpeechChunk(2, first.sectionIndex)
+    const failed = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 2).payload
+    assert.equal(failed.navigationFailed, true)
+    assert.equal(failed.endOfBook, false)
+    fail = false
+    await h.context.nextSpeechChunk(3, first.sectionIndex)
+    const retried = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 3).payload
+    assert.equal(retried.sentences[0].text, 'The next sentence.')
+})
+
+test('a failed initial OCR look-ahead reports retryable navigation failure, not a stale checkpoint', async () => {
+    const h = recognizedHarness([
+        [{ text: 'A sentence continues' }],
+        [{ text: 'on the next page.' }],
+    ])
+    const getPage = h.reader.book.getRecognizedSpeechPage
+    h.reader.book.getRecognizedSpeechPage = async index => {
+        if (index === 1) throw new Error('page unavailable')
+        return getPage(index)
+    }
+    await h.context.startSpeech(1, null)
+    const failed = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(failed.navigationFailed, true)
+    assert.equal(failed.resumeFailed, undefined)
+    assert.equal(failed.endOfBook, false)
+})
+
+test('cancelling OCR look-ahead stops extraction without publishing stale speech', async () => {
+    const h = recognizedHarness([
+        [{ text: 'A sentence continues' }],
+        [{ text: 'on the next page.' }],
+    ])
+    const getPage = h.reader.book.getRecognizedSpeechPage
+    let release
+    h.reader.book.getRecognizedSpeechPage = index => index === 1
+        ? new Promise(resolve => { release = async () => resolve(await getPage(index)) })
+        : getPage(index)
+    const navigation = h.context.startSpeech(71, null)
+    while (!release) await new Promise(resolve => setImmediate(resolve))
+    h.context.cancelSpeechNavigation(71)
+    await release()
+    await navigation
+    assert.equal(h.replies.find(event => event.type === 'reply').payload.stale, true)
+    assert.equal(vm.runInContext('speech.index', h.context), -1)
+    assert.equal(vm.runInContext('speech.sentences.size', h.context), 0)
+})
+
+test('one recognized sentence can span several pages including a blank page and a broken word', async () => {
+    const h = recognizedHarness([
+        [{ text: 'An inter-' }],
+        [{ text: 'national story continues' }],
+        [],
+        [{ text: 'through the final page. Another sentence.' }],
+    ])
+    await h.context.startSpeech(1, null)
+    const first = h.replies.find(event => event.type === 'reply').payload
+    assert.deepEqual(Array.from(first.sentences, sentence => sentence.text), [
+        'An international story continues through the final page.',
+    ])
+    const spanning = first.sentences[0]
+    assert.equal(h.reader.resolveCFI(spanning.resumeCfi).index, 3)
+    await h.context.startSpeech(2, spanning.resumeCfi)
+    const resumed = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 2).payload
+    assert.equal(resumed.sentences[0].text, spanning.text)
+    assert.equal(resumed.sentences[0].startCfi, spanning.startCfi)
+    await h.context.nextSpeechChunk(3, resumed.sectionIndex)
+    const next = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 3).payload
+    assert.equal(next.sentences[0].text, 'Another sentence.')
+})
+
+test('abbreviations at a page edge retain their sentence context and source highlights', async () => {
+    for (const [prefix, suffix, expected] of [
+        ['Dr.', 'Smith arrived. Next.', 'Dr Smith arrived.'],
+        ['Examples e.g.', 'garden plants. Next.', 'Examples for example garden plants.'],
+    ]) {
+        const h = recognizedHarness([[{ text: prefix }], [{ text: suffix }]])
+        await h.context.startSpeech(1, null)
+        const chunk = h.replies.find(event => event.type === 'reply').payload
+        assert.equal(chunk.sentences[0].text, expected)
+        const offset = expected.indexOf('arrived') >= 0 ? expected.indexOf('arrived') : expected.indexOf('garden')
+        const word = expected.slice(offset).split(' ')[0].replace('.', '')
+        await h.context.markSpeech(chunk.sentences[0].id, offset, offset + word.length)
+        assert.deepEqual(h.marks.at(-1), { index: 1, text: word })
+    }
+})
+
+test('a late cross-page highlight cannot undo a newer narration navigation', async () => {
+    const h = recognizedHarness([
+        [{ text: 'A sentence continues' }],
+        [{ text: 'onto another page. Next.' }],
+    ])
+    await h.context.startSpeech(1, null)
+    const first = h.replies.find(event => event.type === 'reply').payload
+    const spanning = first.sentences[0]
+    const goTo = h.reader.goTo
+    let release
+    h.reader.goTo = target => target === 1
+        ? new Promise(resolve => { release = async () => resolve(await goTo(target)) })
+        : goTo(target)
+    const offset = spanning.text.indexOf('another')
+    const mark = h.context.markSpeech(spanning.id, offset, offset + 7)
+    await Promise.resolve()
+    const replay = h.context.startSpeech(2, spanning.startCfi)
+    await release()
+    await mark
+    await replay
+    assert.equal(h.reader.renderer.getContents()[0].index, 0)
+    assert.equal(h.marks.length, 0)
+    assert.equal(h.replies.find(event => event.type === 'reply' && event.payload.requestId === 2).payload.resumeFailed, undefined)
+})
+
+test('recognized page transitions preserve genuine paragraphs and completed sentences', async () => {
+    for (const [paragraph, firstPage, expected] of [
+        [true, 'Paragraph without punctuation', ['Paragraph without punctuation']],
+        [false, 'A complete sentence.', ['A complete sentence.']],
+    ]) {
+        const h = recognizedHarness([
+            [{ text: firstPage }],
+            [{ text: 'A new sentence.', paragraph }],
+        ])
+        await h.context.startSpeech(1, null)
+        const first = h.replies.find(event => event.type === 'reply').payload
+        assert.deepEqual(Array.from(first.sentences, sentence => sentence.text), expected)
+        await h.context.nextSpeechChunk(2, first.sectionIndex)
+        const next = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 2).payload
+        assert.equal(next.sentences[0].text, 'A new sentence.')
+        assert.equal(next.sentences[0].paragraphBefore, paragraph)
+    }
+})
+
+test('four recognized pages retain sentence and paragraph boundaries across chunks', async () => {
+    const h = recognizedHarness([
+        [{ text: '1', margin: true }, { text: 'One. A sentence runs' }],
+        [{ text: '2', margin: true }, { text: 'across pages. Third sentence.' }],
+        [{ text: '3', margin: true }, { text: 'Fourth sentence.' }],
+        [{ text: '4', margin: true }, { text: 'A new paragraph without punctuation', paragraph: true }],
+    ])
+    await h.context.startSpeech(1, null)
+    let chunk = h.replies.find(event => event.type === 'reply').payload
+    const collected = [...chunk.sentences]
+    for (let request = 2; request <= 4; request++) {
+        await h.context.nextSpeechChunk(request, chunk.sectionIndex)
+        chunk = h.replies.find(event => event.type === 'reply' && event.payload.requestId === request).payload
+        collected.push(...chunk.sentences)
+    }
+    assert.deepEqual(collected.map(sentence => sentence.text), [
+        'One.', 'A sentence runs across pages.', 'Third sentence.', 'Fourth sentence.',
+        'A new paragraph without punctuation',
+    ])
+    assert.deepEqual(collected.map(sentence => sentence.paragraphBefore), [false, false, false, false, true])
 })

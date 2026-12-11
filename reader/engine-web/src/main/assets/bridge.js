@@ -1801,7 +1801,7 @@ function inkStyleFor(color) {
     if (!inkMarks) return null
     return InkStyleByColor[String(color).toLowerCase()] ?? 'highlight'
 }
-const speech = { index: -1, sentences: new Map(), markedOverlayer: null, turning: false, pdfMarginPages: new Map(), furthestCfi: null }
+const speech = { index: -1, sentences: new Map(), markedOverlayer: null, turning: false, pdfMarginPages: new Map(), furthestCfi: null, ocrPending: null, markEpoch: 0 }
 let speechNavigationQueue = Promise.resolve()
 let speechNavigationEpoch = 0
 const pendingSpeechNavigationIds = new Set()
@@ -1812,6 +1812,7 @@ function speechStateSnapshot() {
         index: speech.index,
         chapterStartProgress: speech.chapterStartProgress,
         furthestCfi: speech.furthestCfi,
+        ocrPending: speech.ocrPending,
         sentences: new Map(speech.sentences),
     }
 }
@@ -1821,6 +1822,7 @@ function restoreSpeechState(snapshot, epoch) {
     speech.index = snapshot.index
     speech.chapterStartProgress = snapshot.chapterStartProgress
     speech.furthestCfi = snapshot.furthestCfi
+    speech.ocrPending = snapshot.ocrPending
     speech.sentences.clear()
     for (const [id, sentence] of snapshot.sentences) speech.sentences.set(id, sentence)
 }
@@ -2124,11 +2126,12 @@ function speechSentencesFor(doc, index, fromRange) {
                 }
             }
             // Keep printed line breaks until speech cleanup can distinguish word wraps from compound hyphens.
-            if (node.localName === 'br' && text) text += '\n'
+            if (node.localName === 'br' && text && !node.hasAttribute('data-narration-margin')) text += '\n'
             continue
         }
         const parent = node.parentElement
         if (!node.data || parent?.closest('script, style, rt, [hidden], [aria-hidden="true"], [role="doc-noteref"], [epub\\:type~="noteref"]')) continue
+        if (parent?.closest('[data-narration-margin]')) continue
         if (parent?.closest('a') && isSpeechNoteReference(parent.closest('a'), text.slice(-32))) continue
         if (parent?.closest('[role="doc-pageheader"], [role="doc-pagefooter"]')) continue
         if (fixedLayout && Array.from(ignoredMargins).some(span => span.contains(node))) continue
@@ -2259,6 +2262,7 @@ function speechSentencesFor(doc, index, fromRange) {
         startRange.collapse(true)
         speech.sentences.set(id, {
             range,
+            sourceText: text.slice(start, previousEnd),
             rangeForOffsets(startOffset, endOffset) {
                 const sourceRange = normalized.sourceRange(startOffset, endOffset)
                 if (!sourceRange) return null
@@ -2296,8 +2300,195 @@ function isSpeechNoteReference(link, prefix = '') {
     return link.closest('sup') && /^[\[(]?\d{1,3}[\])]?$/u.test(link.textContent.trim()) && !speechMathBase(prefix, link)
 }
 
+// Recreate the OCR text-layer tree without rasterizing or navigating the physical page. Its element
+// order matches pdf.js's TextLayer, so CFIs address the same nodes in the displayed page.
+function recognizedSpeechDocument(template, content) {
+    const doc = template.implementation.createHTMLDocument('')
+    doc.documentElement.lang = template.documentElement.lang
+    doc.documentElement.dir = template.documentElement.dir
+    const canvas = doc.createElement('div')
+    canvas.id = 'canvas'
+    const layer = doc.createElement('div')
+    layer.className = 'textLayer'
+    const annotations = doc.createElement('div')
+    annotations.className = 'annotationLayer'
+    doc.body.append(canvas, layer, annotations)
+    for (const item of content.items) {
+        if (item.str) {
+            const span = doc.createElement('span')
+            span.textContent = item.str
+            if (item.paragraphBefore) span.dataset.paragraphBefore = ''
+            if (item.narrationMargin) span.dataset.narrationMargin = ''
+            layer.append(span)
+        }
+        if (item.hasEOL) {
+            const br = doc.createElement('br')
+            if (item.narrationMargin) br.dataset.narrationMargin = ''
+            layer.append(br)
+        }
+    }
+    const end = doc.createElement('div')
+    end.className = 'endOfContent'
+    layer.append(end)
+    return doc
+}
+
+async function recognizedSpeechPage(index, fromCfi = null) {
+    const content = await view.book.getRecognizedSpeechPage(index)
+    if (!content) return null
+    const template = currentContent()?.doc
+    if (!template) throw new Error('Reader content is unavailable')
+    const doc = recognizedSpeechDocument(template, content)
+    let fromRange = null
+    if (fromCfi) {
+        const resolved = view.resolveCFI(fromCfi)
+        if (resolved?.index !== index || typeof resolved.anchor !== 'function')
+            throw new Error('Invalid recognized speech cursor')
+        fromRange = resolved.anchor(doc)
+    }
+    const snapshot = speechStateSnapshot()
+    let sentences
+    let entries
+    let progress
+    try {
+        sentences = speechSentencesFor(doc, index, fromRange)
+        entries = new Map(speech.sentences)
+        progress = speech.chapterStartProgress
+    } finally {
+        restoreSpeechState(snapshot, speechNavigationEpoch)
+    }
+    for (const sentence of sentences) {
+        const entry = entries.get(sentence.id)
+        entry.locateForOffsets = (start, end) => ({
+            index, range: entry.rangeForOffsets(start, end) ?? entry.range,
+        })
+        if (sentence.chapterKey === `section:${index}`) sentence.chapterKey = 'section:0'
+    }
+    return { index, doc, sentences, entries, progress }
+}
+
+function recognizedSentenceContinues(last, first, doc, lastEntry, firstEntry) {
+    if (!last || !first || first.paragraphBefore) return false
+    const left = (lastEntry?.sourceText ?? last.text).replace(/\s+/gu, ' ').trim()
+    const right = (firstEntry?.sourceText ?? first.text).replace(/\s+/gu, ' ').trim()
+    const text = `${left} ${right}`
+    const boundary = left.length + 1
+    const prepared = speechTextWithoutAbbreviationStops(text)
+    const segment = segmenterFor(doc, 'sentence').segment(prepared)[Symbol.iterator]().next().value
+    return !!segment && segment.index + segment.segment.length > boundary
+}
+
+function joinRecognizedSentences(left, right, leftEntry, rightEntry) {
+    const rawLeft = (leftEntry.sourceText ?? left.text).replace(/\s+/gu, ' ').trim()
+    const rawRight = (rightEntry.sourceText ?? right.text).replace(/\s+/gu, ' ').trim()
+    const raw = `${rawLeft} ${rawRight}`
+    const rawPrepared = speechTextWithoutAbbreviationStops(raw)
+    const leftText = rawLeft.endsWith('.') && rawPrepared[rawLeft.length - 1] !== '.' && left.text.endsWith('.')
+        ? left.text.slice(0, -1) : left.text
+    const source = `${leftText} ${right.text}`
+    const boundary = leftText.length + 1
+    const prepared = speechTextWithoutAbbreviationStops(source)
+    const omitted = new Set()
+    const wrap = leftText.match(/(\p{L}+)([-\u00ad])$/u)
+    if (wrap && /^\p{Ll}/u.test(right.text)) {
+        omitted.add(leftText.length)
+        if (wrap[2] === '\u00ad' || !/^(?:well|self|ex|non|co|anti|pro|pre|re|high|low|long|short)$/iu.test(wrap[1]))
+            omitted.add(leftText.length - 1)
+    }
+    const normalized = normalizeSpeechSegment(source, prepared, omitted)
+    const locate = (start, end) => {
+        const sourceRange = normalized.sourceRange(start, end)
+        if (!sourceRange) return null
+        if (sourceRange[0] < leftText.length)
+            return leftEntry.locateForOffsets(sourceRange[0], Math.min(sourceRange[1], leftText.length))
+        return rightEntry.locateForOffsets(Math.max(0, sourceRange[0] - boundary), sourceRange[1] - boundary)
+    }
+    return {
+        sentence: {
+            ...left, text: normalized.text, resumeCfi: right.resumeCfi,
+            mayAdvanceFurthest: right.mayAdvanceFurthest,
+        },
+        entry: { range: leftEntry.range, sourceText: raw, locateForOffsets: locate },
+    }
+}
+
+async function recognizedSpeechStart(index, fromCfi, isCurrent) {
+    const check = () => { if (!isCurrent()) throw new Error('Recognized speech navigation cancelled') }
+    let page = await recognizedSpeechPage(index)
+    check()
+    if (!page?.sentences.length) return { index, fromCfi }
+    if (fromCfi) {
+        const resolved = view.resolveCFI(fromCfi)
+        const point = resolved.anchor(page.doc)
+        const first = page.entries.get(page.sentences[0].id)?.range
+        if (!first || first.comparePoint(point.startContainer, point.startOffset) !== 0) return { index, fromCfi }
+    }
+    let leading = page.sentences[0]
+    let leadingEntry = page.entries.get(leading.id)
+    while (page.index > 0) {
+        let previousIndex = page.index - 1
+        let previous = await recognizedSpeechPage(previousIndex)
+        check()
+        while (previous && !previous.sentences.length && previousIndex > 0) {
+            previous = await recognizedSpeechPage(--previousIndex)
+            check()
+        }
+        const last = previous?.sentences.at(-1)
+        if (!last || !recognizedSentenceContinues(last, leading, page.doc, previous.entries.get(last.id), leadingEntry)) break
+        index = previous.index
+        fromCfi = last.startCfi
+        if (previous.sentences.length > 1) break
+        page = previous
+        leading = last
+        leadingEntry = previous.entries.get(last.id)
+    }
+    return { index, fromCfi }
+}
+
+// Hold the unread remainder of a look-ahead page for the next chunk. Only the sentence crossing the
+// page boundary is joined, keeping the amount of prefetched text bounded for ordinary prose.
+async function recognizedSpeechChunk(index, fromCfi, isCurrent) {
+    const check = () => { if (!isCurrent()) throw new Error('Recognized speech navigation cancelled') }
+    let page = await recognizedSpeechPage(index, fromCfi)
+    check()
+    if (!page) return null
+    const progress = page.progress
+    const sentences = [...page.sentences]
+    const entries = new Map(page.entries)
+    let pending = null
+    while (sentences.length && page.index + 1 < view.book.sections.length) {
+        let nextIndex = page.index + 1
+        let next = await recognizedSpeechPage(nextIndex)
+        check()
+        while (next && !next.sentences.length && nextIndex + 1 < view.book.sections.length) {
+            next = await recognizedSpeechPage(++nextIndex)
+            check()
+        }
+        if (!next?.sentences.length ||
+            !recognizedSentenceContinues(sentences.at(-1), next.sentences[0], next.doc,
+                entries.get(sentences.at(-1).id), next.entries.get(next.sentences[0].id))) break
+        const left = sentences.pop()
+        const right = next.sentences[0]
+        const joined = joinRecognizedSentences(left, right, entries.get(left.id), next.entries.get(right.id))
+        sentences.push(joined.sentence)
+        entries.set(left.id, joined.entry)
+        page = next
+        if (next.sentences.length > 1) {
+            pending = { index: next.index, fromCfi: next.sentences[1].startCfi }
+            break
+        }
+    }
+    speech.sentences.clear()
+    for (const sentence of sentences) speech.sentences.set(sentence.id, entries.get(sentence.id))
+    speech.index = page.index
+    speech.ocrPending = pending
+    speech.chapterStartProgress = progress
+    return { sentences, chapterStartProgress: progress, endOfBook: false, sectionIndex: page.index }
+}
+
 // [fromCfi] starts reading at the sentence holding that position (a selection or saved checkpoint).
 function startSpeech(requestId, fromCfi, furthestCfi = null) {
+    speech.markEpoch++
     return enqueueSpeechNavigation(requestId,
         (id, epoch) => startSpeechOperation(id, fromCfi, furthestCfi, epoch))
 }
@@ -2309,6 +2500,7 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
     let originalCfi
     let navigated = false
     let validatingFurthest = false
+    let loadingRecognizedSpeech = false
     try {
         originalContent = currentContent()
         originalCfi = view.lastLocation?.cfi
@@ -2354,6 +2546,7 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
             }
         }
         speech.furthestCfi = furthestCfi
+        speech.ocrPending = null
         let content = currentContent()
         let fromRange = null
         if (fromCfi) {
@@ -2405,6 +2598,22 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
                 visible.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0)) {
                 throw new Error('Narration locator is not visible')
             }
+            if (fixedLayout && typeof view.book.getRecognizedSpeechPage === 'function') {
+                loadingRecognizedSpeech = true
+                const isCurrent = () => isCurrentSpeechNavigation(requestId, epoch)
+                const start = await recognizedSpeechStart(index, fromCfi, isCurrent)
+                const chunk = await recognizedSpeechChunk(start.index, start.fromCfi, isCurrent)
+                loadingRecognizedSpeech = false
+                if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                    restoreSpeechState(previousSpeechState, epoch)
+                    postStaleSpeechNavigation(requestId)
+                    return
+                }
+                if (chunk) {
+                    post('reply', { requestId, ...chunk })
+                    return
+                }
+            }
             post('reply', {
                 requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
                 endOfBook: false, sectionIndex: index,
@@ -2428,6 +2637,23 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
             return
         }
         const sentences = speechSentencesFor(content.doc, content.index, fromRange)
+        if (fixedLayout && typeof view.book.getRecognizedSpeechPage === 'function') {
+            loadingRecognizedSpeech = true
+            const visibleCfi = fromRange ? view.getCFI(content.index, fromRange) : null
+            const isCurrent = () => isCurrentSpeechNavigation(requestId, epoch)
+            const start = await recognizedSpeechStart(content.index, visibleCfi, isCurrent)
+            const chunk = await recognizedSpeechChunk(start.index, start.fromCfi, isCurrent)
+            loadingRecognizedSpeech = false
+            if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                restoreSpeechState(previousSpeechState, epoch)
+                postStaleSpeechNavigation(requestId)
+                return
+            }
+            if (chunk) {
+                post('reply', { requestId, ...chunk })
+                return
+            }
+        }
         post('reply', {
             requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
             endOfBook: false, sectionIndex: content.index,
@@ -2451,13 +2677,16 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
             }
         }
         post('log', { step: 'startSpeech', message: String(error) })
-        post('reply', { requestId, sentences: [], endOfBook: true, resumeFailed: true, invalidFurthest: validatingFurthest })
+        post('reply', loadingRecognizedSpeech
+            ? { requestId, sentences: [], endOfBook: false, navigationFailed: true }
+            : { requestId, sentences: [], endOfBook: true, resumeFailed: true, invalidFurthest: validatingFurthest })
     } finally {
         speechNavigationDepth--
     }
 }
 
 function nextSpeechChunk(requestId, afterIndex = speech.index) {
+    speech.markEpoch++
     return enqueueSpeechNavigation(requestId,
         (id, epoch) => nextSpeechChunkOperation(id, afterIndex, epoch))
 }
@@ -2475,6 +2704,23 @@ async function nextSpeechChunkOperation(requestId, afterIndex, epoch) {
             throw new Error(`Invalid speech section cursor ${afterIndex}`)
         }
         let next = cursor + 1
+        if (fixedLayout && typeof view.book.getRecognizedSpeechPage === 'function') {
+            const pending = speech.ocrPending
+            const target = pending?.index === cursor ? pending.index : next
+            const chunk = target < sections.length
+                ? await recognizedSpeechChunk(target, pending?.index === cursor ? pending.fromCfi : null,
+                    () => isCurrentSpeechNavigation(requestId, epoch)) : null
+            if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                restoreSpeechState(previousSpeechState, epoch)
+                postStaleSpeechNavigation(requestId)
+                return
+            }
+            if (chunk) {
+                post('reply', { requestId, ...chunk })
+                return
+            }
+            speech.ocrPending = null
+        }
         while (next < sections.length && sections[next].linear === 'no') next++
         if (next >= sections.length) {
             if (!isCurrentSpeechNavigation(requestId, epoch)) {
@@ -2534,6 +2780,35 @@ async function nextSpeechChunkOperation(requestId, afterIndex, epoch) {
 
 async function markSpeech(id, start, end) {
     const sentence = speech.sentences.get(id)
+    if (fixedLayout && sentence?.locateForOffsets) {
+        const located = sentence.locateForOffsets(start, end)
+        if (!located?.range) return
+        const cfi = view.getCFI(located.index, located.range)
+        const epoch = ++speech.markEpoch
+        const run = speechNavigationQueue.then(async () => {
+            if (epoch !== speech.markEpoch) return
+            speechNavigationDepth++
+            try {
+                if (!view.renderer.getContents().some(c => c.index === located.index)) {
+                    if (!await view.goTo(located.index)) throw new Error('Unable to open the spoken PDF page')
+                }
+                if (epoch !== speech.markEpoch) return
+                const content = view.renderer.getContents().find(c => c.index === located.index)
+                if (!content?.doc) throw new Error('Spoken PDF page is unavailable')
+                await whenFixedPageRendered(content.doc)
+                if (epoch !== speech.markEpoch) return
+                const resolved = view.resolveCFI(cfi)
+                const range = resolved?.index === located.index ? resolved.anchor(content.doc) : null
+                if (!range || range.toString() !== located.range.toString())
+                    throw new Error('Unable to resolve spoken PDF text')
+                markFixedLayoutSpeech(range)
+            } finally {
+                speechNavigationDepth--
+            }
+        })
+        speechNavigationQueue = run.catch(error => post('log', { step: 'markSpeech', message: String(error) }))
+        return speechNavigationQueue
+    }
     const range = sentence?.rangeForOffsets(start, end) ?? sentence?.range
     if (!range || !view) return
     // Drawn straight onto the section's overlay from the Range already in hand. Going through view.addAnnotation would
@@ -2576,10 +2851,12 @@ function clearSpeechMark() {
 }
 
 function stopSpeech() {
+    speech.markEpoch++
     cancelAllSpeechNavigations()
     clearSpeechMark()
     speech.sentences.clear()
     speech.index = -1
+    speech.ocrPending = null
     speech.turning = false
 }
 
@@ -3988,7 +4265,7 @@ function markFixedLayoutSpeech(range) {
     const previous = fixedSpeechMark?.doc
     fixedSpeechMark = { doc, range }
     if (previous && previous !== doc) drawFixedLayoutMarks(previous, fixedLayoutContents().find(c => c.doc === previous)?.index)
-    drawFixedLayoutMarks(doc, speech.index)
+    drawFixedLayoutMarks(doc, fixedLayoutContents().find(c => c.doc === doc)?.index)
     scrollFixedRangeIntoView(doc, range)
 }
 

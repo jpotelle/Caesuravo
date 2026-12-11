@@ -124,4 +124,65 @@ class ParagraphReconstructionTest {
         )
         assertEquals(emptySet<Int>(), reconstructParagraphStarts(pages).getValue(1))
     }
+
+    @Test
+    fun `isolated printed numbers do not turn continuing page tops into paragraphs`() {
+        val pages = (0..1).associateWith { index ->
+            RecognizedPage(listOf(
+                line(90f, 0f, (index + 1).toString()),
+                line(30f, 30f, "The", "body", "continues", "across"),
+                line(30f, 44f, "the", "physical", "page", "boundary"),
+                line(90f, 90f, (index + 11).toString()),
+            ), tesseractParagraphStarts = setOf(0, 1, 3))
+        }
+        assertEquals(setOf(0, 3), reconstructNarrationMargins(pages).getValue(1))
+        assertEquals(emptySet<Int>(), reconstructParagraphStarts(pages).getValue(1))
+    }
+
+    @Test
+    fun `repeated isolated headers are ignored without discarding ordinary body numbers`() {
+        val pages = (0..3).associateWith {
+            RecognizedPage(listOf(
+                line(50f, 0f, "Running", "header"),
+                line(30f, 24f, "Body", "text"),
+                line(30f, 38f, "42"),
+                line(30f, 52f, "continues", "here"),
+            ), tesseractParagraphStarts = setOf(0, 1))
+        }
+        assertEquals(setOf(0), reconstructNarrationMargins(pages).getValue(1))
+        assertEquals(emptySet<Int>(), reconstructParagraphStarts(pages).getValue(1))
+        val text = reflowRecognizedPages(pages).chapters.flatMap { it.blocks }
+            .flatMap { it.parts }.filterIsInstance<TextPart.Text>().joinToString(" ") { it.text }
+        assertEquals(false, text.contains("Running header"))
+        assertEquals(true, text.contains("42"))
+    }
+
+    @Test
+    fun `an isolated chapter number is retained without sequential page-number evidence`() {
+        val pages = mapOf(
+            0 to RecognizedPage(listOf(
+                line(60f, 0f, "1"), line(30f, 30f, "A", "chapter"),
+                line(30f, 44f, "begins", "here"),
+            )),
+            1 to RecognizedPage(listOf(
+                line(30f, 0f, "Ordinary", "prose"), line(30f, 14f, "continues", "here"),
+                line(30f, 28f, "on", "this", "page"),
+            )),
+        )
+        assertEquals(emptySet<Int>(), reconstructNarrationMargins(pages).getValue(0))
+    }
+
+    @Test
+    fun `page numbers above repeated headers do not hide the first body line`() {
+        val pages = (0..3).associateWith { index ->
+            RecognizedPage(listOf(
+                line(90f, 0f, (index + 1).toString()),
+                line(50f, 14f, "Running", "header"),
+                line(30f, 40f, "Continuing", "body", "line"),
+                line(30f, 54f, "more", "body", "text"),
+            ), tesseractParagraphStarts = setOf(0, 1, 2))
+        }
+        assertEquals(setOf(0, 1), reconstructNarrationMargins(pages).getValue(1))
+        assertEquals(emptySet<Int>(), reconstructParagraphStarts(pages).getValue(1))
+    }
 }

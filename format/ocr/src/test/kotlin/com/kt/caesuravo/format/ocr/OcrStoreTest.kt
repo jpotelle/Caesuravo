@@ -100,6 +100,24 @@ class OcrStoreTest {
     }
 
     @Test
+    fun `finalized narration margins are persisted in the revisioned page`() {
+        val store = OcrStore(dir)
+        fun word(text: String, top: Float) = listOf(RecognizedWord(text, 30f, top, 70f, top + 8f, 90f))
+        store.save(book, 0, RecognizedPage(listOf(
+            word("1", 0f), word("Body", 30f), word("continues", 44f), word("2", 90f),
+        )), "eng")
+        store.save(book, 1, RecognizedPage(listOf(
+            word("2", 0f), word("Body", 30f), word("continues", 44f), word("3", 90f),
+        )), "eng")
+        store.saveParagraphs(book)
+        assertEquals(setOf(0, 3), store.read(book, 0)?.narrationMarginLines)
+        val revision = store.textRevision(book)
+        assertTrue(revision != null)
+        store.saveParagraphs(book)
+        assertEquals(revision, store.textRevision(book))
+    }
+
+    @Test
     fun `paragraph metadata and revision are deterministic and change when OCR content is regenerated`() {
         val store = OcrStore(dir)
         store.recordPageCount(book, 2)

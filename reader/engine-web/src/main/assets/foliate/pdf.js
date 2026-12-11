@@ -176,6 +176,7 @@ const prerender = page => {
 let ocrKey = null
 // page index -> Promise<TextContent | null>; cleared when recognition has done more pages (refreshRecognizedText)
 const recognizedPages = new Map()
+const recognizedSpeechPages = new Map()
 // page documents on screen with a text layer -> { page, viewport }, so newly recognised text can replace an empty one
 const textLayerDocs = new Map()
 const RecognizedFont = 'vayana-recognized'
@@ -189,10 +190,11 @@ const hasText = content => Boolean(content?.items?.some(item => item.str?.trim()
 // A line whose last word goes on as the next line's first (`joins`, see :format:ocr's lineJoins) ends without a line
 // break, so search and read aloud see the word whole; its span is marked for lookup (bridge.js selectWordAt), as is a
 // word Tesseract wasn't sure of, which lookup skips.
-const recognizedTextContent = (page, { lines, joins, paragraphs }) => {
+const recognizedTextContent = (page, { lines, joins, paragraphs, narrationMargins }) => {
     const [left0, , , top0] = page.view
     const joined = new Set(joins ?? [])
     const paragraphStarts = new Set(paragraphs ?? [])
+    const margins = new Set(narrationMargins ?? [])
     const items = []
     // Every word on a line is as tall as the line, reaching halfway to the lines above and below, so a press anywhere
     // on the printed text lands on a word (a word's own box is only as tall as its letters).
@@ -214,10 +216,15 @@ const recognizedTextContent = (page, { lines, joins, paragraphs }) => {
         const text = String(str).replace(/[൦-൯]/g, digit => String(digit.charCodeAt(0) - 0x0D66))
         const word = item(text, left, right - left, !next && !joined.has(lineIndex))
         if (i === 0 && paragraphStarts.has(lineIndex)) word.paragraphBefore = true
+        if (margins.has(lineIndex)) word.narrationMargin = true
         if (confidence < LowRecognitionConfidence) word.lowConfidence = true
         if (!next && joined.has(lineIndex)) word.joinsNext = true
         items.push(word)
-        if (next) items.push(item(' ', right, Math.max(0, next[1] - right), false))
+        if (next) {
+            const space = item(' ', right, Math.max(0, next[1] - right), false)
+            if (margins.has(lineIndex)) space.narrationMargin = true
+            items.push(space)
+        }
     })
     return {
         items,
@@ -233,6 +240,22 @@ const recognizedText = page => {
         .then(json => json ? recognizedTextContent(page, json) : null)
         .catch(() => null))
     return recognizedPages.get(index)
+}
+
+const recognizedSpeechText = page => {
+    const index = page.pageNumber - 1
+    if (!recognizedSpeechPages.has(index)) {
+        const loading = fetch(`/ocr/${ocrKey}/${index}.json`, { cache: 'no-store' }).then(response => {
+            if (response.status === 404) return null
+            if (!response.ok) throw new Error(`Unable to load recognized speech page ${index}: ${response.status}`)
+            return response.json().then(json => recognizedTextContent(page, json))
+        })
+        loading.catch(() => {
+            if (recognizedSpeechPages.get(index) === loading) recognizedSpeechPages.delete(index)
+        })
+        recognizedSpeechPages.set(index, loading)
+    }
+    return recognizedSpeechPages.get(index)
 }
 
 // The page's own text, or the text recognised on it when it has none.
@@ -274,6 +297,9 @@ const buildTextLayer = async (doc, container, textContentSource, viewport) => {
         if (items[index]?.lowConfidence) span.dataset.lowConfidence = ''
         if (items[index]?.joinsNext) span.dataset.joinsNext = ''
         if (items[index]?.paragraphBefore) span.dataset.paragraphBefore = ''
+        if (items[index]?.narrationMargin) span.dataset.narrationMargin = ''
+        if (items[index]?.narrationMargin && items[index]?.hasEOL &&
+            span.nextElementSibling?.localName === 'br') span.nextElementSibling.dataset.narrationMargin = ''
     })
     finishTextLayer(container)
     return textLayer
@@ -366,6 +392,7 @@ export const makePDF = async file => {
     pageRotationDegrees = 0
     ocrKey = file.ocrKey ?? null
     recognizedPages.clear()
+    recognizedSpeechPages.clear()
     textLayerDocs.clear()
     const transport = new pdfjsLib.PDFDataRangeTransport(file.size, [])
     transport.requestDataRange = (begin, end) => {
@@ -534,10 +561,17 @@ export const makePDF = async file => {
         if (hasText(await page.getTextContent())) return 'own'
         return ocrKey && hasText(await recognizedText(page)) ? 'recognized' : 'none'
     }
+    book.getRecognizedSpeechPage = async index => {
+        if (!ocrKey || !Number.isInteger(index) || index < 0 || index >= pdf.numPages) return null
+        const page = await pdf.getPage(index + 1)
+        if (hasText(await page.getTextContent())) return null
+        return recognizedSpeechText(page)
+    }
     // Recognition has done more pages: re-read their text, and give pages on screen that had none a text layer.
     book.refreshRecognizedText = async () => {
         if (!ocrKey) return
         recognizedPages.clear()
+        recognizedSpeechPages.clear()
         pageTexts.clear()
         for (const [doc, { page, viewport }] of textLayerDocs) {
             if (!doc.defaultView) {

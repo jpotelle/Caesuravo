@@ -342,6 +342,41 @@ test('OCR paragraph metadata is attached to the first word span without altering
     assert.deepEqual(spans.map(span => span.dataset.paragraphBefore ?? null), [null, ''])
 })
 
+test('OCR narration margins mark words and their line break without removing selectable text', async () => {
+    const start = pdf.indexOf('const buildTextLayer')
+    const end = pdf.indexOf('const render =', start)
+    const br = { localName: 'br', dataset: {} }
+    const span = { dataset: {}, nextElementSibling: br }
+    class TextLayer {
+        constructor() { this.textDivs = [span] }
+        async render() {}
+    }
+    const context = vm.createContext({ pdfjsLib: { TextLayer }, finishTextLayer() {} })
+    vm.runInContext(`${pdf.slice(start, end)}; globalThis.build = buildTextLayer`, context)
+    const items = [{ str: '14', hasEOL: true, narrationMargin: true }]
+    await context.build({}, {}, { items }, {})
+    assert.equal(items[0].str, '14')
+    assert.equal(span.dataset.narrationMargin, '')
+    assert.equal(br.dataset.narrationMargin, '')
+})
+
+test('recognized speech page loading reports errors and retries instead of ending narration', async () => {
+    const start = pdf.indexOf('let ocrKey = null')
+    const end = pdf.indexOf('const finishTextLayer', start)
+    let attempts = 0
+    const context = vm.createContext({
+        Map, Math, String, Boolean,
+        fetch: async () => ++attempts === 1
+            ? { ok: false, status: 500 }
+            : { ok: true, status: 200, json: async () => ({ lines: [[['word', 10, 10, 30, 20, 90]]] }) },
+    })
+    vm.runInContext(`${pdf.slice(start, end)}; ocrKey = 'a'.repeat(64); globalThis.read = recognizedSpeechText`, context)
+    const page = { pageNumber: 1, view: [0, 0, 100, 100] }
+    await assert.rejects(context.read(page), /Unable to load recognized speech page/)
+    assert.equal((await context.read(page)).items[0].str, 'word')
+    assert.equal(attempts, 2)
+})
+
 test('words recognised on a scanned page become pdf.js text items over their boxes, used only when the page has no text', async () => {
     const start = pdf.indexOf('let ocrKey = null')
     const end = pdf.indexOf('const finishTextLayer', start)

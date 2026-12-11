@@ -1305,6 +1305,116 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun logicalCrossPageSentencesCountOnceAndReplayTheirOriginalCheckpoint() {
+        val output = FakeOutput()
+        val saved = mutableListOf<String>()
+        val base = FakeEngine(emptyList())
+        val chunks = listOf(
+            SpeechChunk(listOf(
+                SpeechSentence("0:0", "One.", startCfi = "start:0", resumeCfi = "end:0"),
+                SpeechSentence("0:1", "Cross page sentence.", startCfi = "start:cross", resumeCfi = "end:page1"),
+            ), endOfBook = false),
+            SpeechChunk(listOf(
+                SpeechSentence("1:1", "Third.", startCfi = "start:third", resumeCfi = "end:third"),
+            ), endOfBook = false),
+        )
+        val engine = object : BookEngine by base {
+            var index = 0
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
+                index = 0
+                return chunks[0]
+            }
+            override suspend fun nextSpeechChunk(): SpeechChunk =
+                chunks.getOrNull(++index) ?: SpeechChunk(emptyList(), endOfBook = true)
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { saved += it.resumeCfi.orEmpty() })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.SENTENCES, sentenceCount = 2))
+        repeat(2) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("One.", "Cross page sentence."), output.spoken)
+        assertEquals(listOf("end:0", "end:page1"), saved)
+        assertTrue(player.state.value.awaitingContinuation)
+
+        player.repeatSegment()
+        repeat(2) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("One.", "Cross page sentence."), output.spoken.takeLast(2))
+        assertEquals("end:page1", saved.last())
+        assertTrue(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun failedInitialNavigationRetriesTheSameCheckpointInsteadOfAdvancing() {
+        val output = FakeOutput()
+        val requests = mutableListOf<Pair<String?, String?>>()
+        var nextCalls = 0
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
+                requests += fromCfi to furthestCfi
+                return if (requests.size == 1) SpeechChunk(emptyList(), endOfBook = false, navigationFailed = true)
+                else SpeechChunk(listOf(SpeechSentence("0:0", "Restored sentence.", resumeCfi = "end")), endOfBook = false)
+            }
+            override suspend fun nextSpeechChunk(): SpeechChunk {
+                nextCalls++
+                return SpeechChunk(emptyList(), endOfBook = true)
+            }
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", fromCfi = "saved", furthestCfi = "furthest")
+        assertTrue(player.state.value.navigationFailed)
+        assertEquals(0, output.cues)
+        player.play()
+        assertEquals(listOf<Pair<String?, String?>>("saved" to "furthest", "saved" to "furthest"), requests)
+        assertEquals(0, nextCalls)
+        assertEquals(listOf("Restored sentence."), output.spoken)
+    }
+
+    @Test
+    fun failedReplayNavigationRetriesTheSameSegmentStart() {
+        val output = FakeOutput()
+        val requests = mutableListOf<String?>()
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
+                requests += fromCfi
+                return if (requests.size == 2) SpeechChunk(emptyList(), endOfBook = false, navigationFailed = true)
+                else SpeechChunk(listOf(SpeechSentence(
+                    "0:0", "Cross page sentence.", startCfi = "start", resumeCfi = "end",
+                )), endOfBook = false)
+            }
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig())
+        output.sendRawDone(output.rawQueued.last())
+        player.repeatSegment()
+        assertTrue(player.state.value.navigationFailed)
+        player.play()
+        assertEquals(listOf(null, "start", "start"), requests)
+        assertEquals(listOf("Cross page sentence.", "Cross page sentence."), output.spoken)
+    }
+
+    @Test
+    fun multipleParagraphCountsCrossPageChunksWithoutTreatingPagesAsBoundaries() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(
+            listOf(
+                listOf("One.", "Cross page sentence."),
+                listOf("Third.", "New paragraph without punctuation"),
+                listOf("Continued paragraph.", "Another paragraph."),
+            ),
+            paragraphStarts = setOf("1:1", "2:1"),
+        )
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPHS, paragraphCount = 2))
+        repeat(5) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("One.", "Cross page sentence.", "Third.", "New paragraph without punctuation",
+            "Continued paragraph."), output.spoken)
+        assertTrue(player.state.value.awaitingContinuation)
+        player.nextSegment()
+        assertEquals("Another paragraph.", output.spoken.last())
+    }
+
+    @Test
     fun paragraphStopsBeforeExplicitPageTopBoundary() {
         val output = FakeOutput()
         val engine = SegmentEngine(listOf(listOf("First."), listOf("New paragraph.")), paragraphStarts = setOf("1:0"))

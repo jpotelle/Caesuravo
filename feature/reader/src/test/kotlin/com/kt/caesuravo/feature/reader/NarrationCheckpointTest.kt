@@ -144,6 +144,31 @@ class NarrationCheckpointTest {
     }
 
     @Test
+    fun crossPageCheckpointPersists() = runBlocking {
+        val name = "x-${UUID.randomUUID()}.db"
+        fun open() = Room.databaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java, name,
+        ).allowMainThreadQueries().build()
+        var db = open()
+        val id = db.bookDao().insert(book())
+        val (books, sessions) = repositories(db)
+        val endOnNextPage = "epubcfi(/6/4!/4/2/1:19)"
+        persistNarrationCheckpoint(db, books, sessions, id, utterance().copy(
+            text = "A sentence continuing on the next page.",
+            startCfi = "epubcfi(/6/2!/4/2/1:0)",
+            resumeCfi = endOnNextPage,
+        ), false, null, ocrRevision())
+        db.close()
+
+        db = open()
+        val saved = db.bookDao().getById(id)!!
+        assertEquals(endOnNextPage, validateScanNarrationLocator(saved.narrationCurrentLocator, ocrRevision()).locator)
+        assertEquals(endOnNextPage, validateScanNarrationLocator(saved.narrationFurthestLocator, ocrRevision()).locator)
+        assertEquals(true, validateScanNarrationLocator(saved.narrationCurrentLocator, "b".repeat(64)).invalid)
+        db.close()
+    }
+
+    @Test
     fun managerCommitsVisualTimeBeforeDatabaseReopen() = runBlocking {
         val name = "session-${UUID.randomUUID()}.db"
         fun open() = Room.databaseBuilder(
