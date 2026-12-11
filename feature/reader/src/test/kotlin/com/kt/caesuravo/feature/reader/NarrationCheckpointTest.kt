@@ -32,14 +32,14 @@ class NarrationCheckpointTest {
         val id = db.bookDao().insert(book())
         db.bookDao().recordNarrationCheckpoint(id, "scan", 8, 100)
         val (books, sessions) = repositories(db)
-        persistNarrationCheckpoint(db, books, sessions, id, utterance(), true, readingTime())
+        persistNarrationCheckpoint(db, books, sessions, id, utterance(), true, readingTime(), ocrRevision())
         db.close()
 
         db = open()
         val saved = db.bookDao().getById(id)!!
         assertEquals("scan", saved.narrationCurrentLocator)
-        assertEquals("ocr", saved.ocrNarrationCurrentLocator)
-        assertEquals("ocr", saved.ocrNarrationFurthestLocator)
+        assertEquals(encodeOcrNarrationLocator(ocrRevision(), "ocr"), saved.ocrNarrationCurrentLocator)
+        assertEquals(encodeOcrNarrationLocator(ocrRevision(), "ocr"), saved.ocrNarrationFurthestLocator)
         assertEquals(4L, saved.totalReadingSeconds)
         assertEquals(4L, db.readingSessionDao().findBySyncId("session-test")!!.listenedSeconds)
         db.close()
@@ -60,7 +60,7 @@ class NarrationCheckpointTest {
             }
         }
         assertFailsWith<IllegalStateException> {
-            persistNarrationCheckpoint(db, failing, sessions, id, utterance(), true, readingTime())
+            persistNarrationCheckpoint(db, failing, sessions, id, utterance(), true, readingTime(), ocrRevision())
         }
         assertEquals(0L, db.bookDao().getById(id)!!.totalReadingSeconds)
         assertNull(db.readingSessionDao().findBySyncId("session-test"))
@@ -87,6 +87,37 @@ class NarrationCheckpointTest {
         assertEquals("earlier", saved.narrationCurrentLocator)
         assertEquals("later", saved.narrationFurthestLocator)
         assertEquals(8L, saved.narrationFurthestOrder)
+        db.close()
+    }
+
+    @Test
+    fun changedOcrRevisionRejectsTheSavedLocatorUntilExplicitRecovery() {
+        val locator = encodeOcrNarrationLocator(ocrRevision(), "epubcfi(/6/4!/4/2:12)")
+        assertEquals("epubcfi(/6/4!/4/2:12)", validateOcrNarrationLocator(locator, ocrRevision()).locator)
+        assertEquals(true, validateOcrNarrationLocator(locator, "b".repeat(64)).invalid)
+        assertEquals(true, validateOcrNarrationLocator("epubcfi(/6/4!/4/2:12)", ocrRevision()).invalid)
+        assertEquals(false, validateOcrNarrationLocator(null, ocrRevision()).invalid)
+    }
+
+    @Test
+    fun explicitOcrRecoveryClearsOnlyTheStaleCheckpoints() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java,
+        ).allowMainThreadQueries().build()
+        val id = db.bookDao().insert(book())
+        val staleCurrent = encodeOcrNarrationLocator(ocrRevision(), "current")
+        val staleFurthest = encodeOcrNarrationLocator(ocrRevision(), "furthest")
+        db.bookDao().recordOcrNarrationCheckpoint(id, staleFurthest, 8, 100, true)
+        db.bookDao().recordOcrNarrationCheckpoint(id, staleCurrent, 2, 101, false)
+        val (books, _) = repositories(db)
+
+        assertEquals(true, books.clearInvalidOcrNarrationCheckpoints(id, staleCurrent, staleFurthest))
+        val saved = db.bookDao().getById(id)!!
+        assertNull(saved.ocrNarrationCurrentLocator)
+        assertEquals(-1L, saved.ocrNarrationCurrentOrder)
+        assertNull(saved.ocrNarrationFurthestLocator)
+        assertEquals(-1L, saved.ocrNarrationFurthestOrder)
+        assertNull(saved.lastLocator)
         db.close()
     }
 
@@ -143,4 +174,6 @@ class NarrationCheckpointTest {
     )
 
     private fun readingTime() = ReadingTimeCheckpoint("session-test", 1_000, 5_000, 4, 4)
+
+    private fun ocrRevision() = "a".repeat(64)
 }

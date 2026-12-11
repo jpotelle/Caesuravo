@@ -313,7 +313,7 @@ test('finishing OCR joins replaces search text already cached for a recognised p
     const textStart = pdf.indexOf('const pageTexts = new Map()')
     const textEnd = pdf.indexOf('book.setPageRotation =', textStart)
     assert.ok(ocrStart > 0 && ocrEnd > ocrStart && textStart > 0 && textEnd > textStart)
-    const recognized = { lines: [[['some', 10, 10, 30, 20, 90]], [['thing', 10, 25, 30, 35, 90]]], joins: [] }
+    const recognized = { lines: [[['some', 10, 10, 30, 20, 90]], [['thing', 10, 25, 30, 35, 90]]], joins: [], paragraphs: [1] }
     const page = { pageNumber: 1, view: [0, 0, 100, 100], getTextContent: async () => ({ items: [], styles: {} }) }
     const book = {}
     const context = vm.createContext({
@@ -327,12 +327,27 @@ test('finishing OCR joins replaces search text already cached for a recognised p
     assert.equal(await book.getPageText(0), 'something ')
 })
 
+test('OCR paragraph metadata is attached to the first word span without altering text items', async () => {
+    const start = pdf.indexOf('const buildTextLayer')
+    const end = pdf.indexOf('const render =', start)
+    assert.ok(start > 0 && end > start)
+    const spans = [{ dataset: {} }, { dataset: {} }]
+    class TextLayer {
+        constructor() { this.textDivs = spans }
+        async render() {}
+    }
+    const context = vm.createContext({ pdfjsLib: { TextLayer }, finishTextLayer() {} })
+    vm.runInContext(`${pdf.slice(start, end)}; globalThis.build = buildTextLayer`, context)
+    await context.build({}, {}, { items: [{ str: 'Wrapped' }, { str: 'New', paragraphBefore: true }] }, {})
+    assert.deepEqual(spans.map(span => span.dataset.paragraphBefore ?? null), [null, ''])
+})
+
 test('words recognised on a scanned page become pdf.js text items over their boxes, used only when the page has no text', async () => {
     const start = pdf.indexOf('let ocrKey = null')
     const end = pdf.indexOf('const finishTextLayer', start)
     assert.ok(start >= 0 && end > start)
     const requested = []
-    const recognized = { lines: [[['ചെന്നൈ', 35.5, 145.5, 73.5, 151.5, 94], ['എന്ന', 80, 145, 100, 152, 90]], [['൨൦൧൮', 35, 160, 60, 168, 41]], [['കിലോമീറ്ററു', 35, 175, 90, 183, 90]], [['കൾക്കു', 35, 190, 70, 198, 90]]], joins: [2] }
+    const recognized = { lines: [[['ചെന്നൈ', 35.5, 145.5, 73.5, 151.5, 94], ['എന്ന', 80, 145, 100, 152, 90]], [['൨൦൧൮', 35, 160, 60, 168, 41]], [['കിലോമീറ്ററു', 35, 175, 90, 183, 90]], [['കൾക്കു', 35, 190, 70, 198, 90]]], joins: [2], paragraphs: [2] }
     const context = vm.createContext({
         Map, Math, String, Boolean,
         fetch: async url => {
@@ -361,6 +376,7 @@ test('words recognised on a scanned page become pdf.js text items over their box
     assert.deepEqual(Array.from(content.items, item => Boolean(item.joinsNext)), [false, false, false, false, true, false])
     // a word Tesseract was unsure of (41) is marked; lookup skips it
     assert.deepEqual(Array.from(content.items, item => Boolean(item.lowConfidence)), [false, false, false, true, false, false])
+    assert.deepEqual(Array.from(content.items, item => Boolean(item.paragraphBefore)), [false, false, false, false, true, false])
     const [first, space, second] = content.items
     // the item spans the word across, and its line down: the line's band (145-152) reaches halfway to the next line
     // (160), so a press anywhere on the line finds a word; the baseline sits a fifth of that height above its foot

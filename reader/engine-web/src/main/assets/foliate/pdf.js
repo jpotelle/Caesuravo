@@ -189,9 +189,10 @@ const hasText = content => Boolean(content?.items?.some(item => item.str?.trim()
 // A line whose last word goes on as the next line's first (`joins`, see :format:ocr's lineJoins) ends without a line
 // break, so search and read aloud see the word whole; its span is marked for lookup (bridge.js selectWordAt), as is a
 // word Tesseract wasn't sure of, which lookup skips.
-const recognizedTextContent = (page, { lines, joins }) => {
+const recognizedTextContent = (page, { lines, joins, paragraphs }) => {
     const [left0, , , top0] = page.view
     const joined = new Set(joins ?? [])
+    const paragraphStarts = new Set(paragraphs ?? [])
     const items = []
     // Every word on a line is as tall as the line, reaching halfway to the lines above and below, so a press anywhere
     // on the printed text lands on a word (a word's own box is only as tall as its letters).
@@ -212,6 +213,7 @@ const recognizedTextContent = (page, { lines, joins }) => {
         // Malayalam digits (൧൮) are the recognition's misreading of 0-9, which books print (see :format:ocr OcrText)
         const text = String(str).replace(/[൦-൯]/g, digit => String(digit.charCodeAt(0) - 0x0D66))
         const word = item(text, left, right - left, !next && !joined.has(lineIndex))
+        if (i === 0 && paragraphStarts.has(lineIndex)) word.paragraphBefore = true
         if (confidence < LowRecognitionConfidence) word.lowConfidence = true
         if (!next && joined.has(lineIndex)) word.joinsNext = true
         items.push(word)
@@ -271,6 +273,7 @@ const buildTextLayer = async (doc, container, textContentSource, viewport) => {
     textLayer.textDivs.forEach((span, index) => {
         if (items[index]?.lowConfidence) span.dataset.lowConfidence = ''
         if (items[index]?.joinsNext) span.dataset.joinsNext = ''
+        if (items[index]?.paragraphBefore) span.dataset.paragraphBefore = ''
     })
     finishTextLayer(container)
     return textLayer

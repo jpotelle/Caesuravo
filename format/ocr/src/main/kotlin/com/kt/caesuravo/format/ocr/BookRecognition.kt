@@ -151,11 +151,39 @@ object BookRecognition {
             if (totalPages > 0 && pages.size >= totalPages) {
                 val addJoins = !store.hasLineJoins(book)
                 if (addJoins) store.saveLineJoins(book)
-                if (addJoins || store.textEpub(book) == null) {
+                val addParagraphs = !store.hasParagraphs(book)
+                if (addParagraphs) store.saveParagraphs(book)
+                if (addJoins || addParagraphs || store.textEpub(book) == null) {
                     val language = (OcrModel.byId(pages.firstOrNull()?.let { store.model(book, it) }) ?: OcrModel.EnglishFast).textLanguage
                     store.buildTextEpub(book, title, author, language)
                 }
             }
+        }
+
+    /** Finalizes page metadata before the scanned-PDF text layer reads OCR files. */
+    suspend fun prepareOcrPages(context: Context, book: String): OcrStore = RecognitionAccess.book(book) {
+        store(context).also { store ->
+            if (store.savedPages(book).isNotEmpty()) {
+                if (!store.hasLineJoins(book)) store.saveLineJoins(book)
+                if (!store.hasParagraphs(book)) store.saveParagraphs(book)
+            }
+        }
+    }
+
+    /** Builds or refreshes the generated text view before it is opened. */
+    suspend fun prepareTextEpub(context: Context, book: String, title: String, author: String?): java.io.File? =
+        RecognitionAccess.book(book) {
+            val store = store(context)
+            val pages = store.savedPages(book)
+            if (pages.isEmpty()) return@book null
+            val rebuild = !store.hasLineJoins(book) || !store.hasParagraphs(book) || store.textEpub(book) == null
+            if (!store.hasLineJoins(book)) store.saveLineJoins(book)
+            if (!store.hasParagraphs(book)) store.saveParagraphs(book)
+            if (rebuild) {
+                val language = (OcrModel.byId(pages.firstOrNull()?.let { store.model(book, it) }) ?: OcrModel.EnglishFast).textLanguage
+                store.buildTextEpub(book, title, author, language)
+            }
+            store.textEpub(book)
         }
 
     /** The book's running or last job, or null when it never had one. */
@@ -240,6 +268,7 @@ class BookRecognitionWorker(context: Context, parameters: WorkerParameters) : Co
         if (isStopped) return Result.retry()
         // The whole book is known now: words broken across lines can be told from separate ones.
         store.saveLineJoins(book)
+        store.saveParagraphs(book)
         // the text view: the book as running text
         runCatching { store.buildTextEpub(book, inputData.getString(BookRecognition.KeyTitle).orEmpty(), null, model.textLanguage) }
         return Result.success(progressData(done.get(), pages.size))

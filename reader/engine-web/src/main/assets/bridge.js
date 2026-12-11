@@ -2132,6 +2132,10 @@ function speechSentencesFor(doc, index, fromRange) {
         if (parent?.closest('a') && isSpeechNoteReference(parent.closest('a'), text.slice(-32))) continue
         if (parent?.closest('[role="doc-pageheader"], [role="doc-pagefooter"]')) continue
         if (fixedLayout && Array.from(ignoredMargins).some(span => span.contains(node))) continue
+        if (parent?.closest('[data-paragraph-before]') && text.trim()) {
+            text += '\n\n'
+            boundaries.push({ start: text.length, pause: 250 })
+        }
         // Separate blocks so a paragraph without closing punctuation doesn't run into the next one.
         const block = parent?.closest('p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, td, figcaption, div, section')
         if (!node.data.trim() && (!block || block !== lastBlock)) continue

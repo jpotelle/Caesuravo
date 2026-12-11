@@ -1340,6 +1340,9 @@
     <string name="reader_read_aloud_sleep_minutes">%1$d min</string>
     <string name="reader_read_aloud_voice_missing_title">No voice available</string>
     <string name="reader_read_aloud_resume_failed_title">Unable to resume narration</string>
+    <string name="reader_ocr_checkpoint_recovery_title">Narration text changed</string>
+    <string name="reader_ocr_checkpoint_recovery_body">The recognized text changed, so the saved narration location can no longer be trusted. Your visual reading position is unchanged. Continue from the displayed page to explicitly discard only the stale OCR narration positions, or cancel to decide later.</string>
+    <string name="reader_ocr_checkpoint_recovery_continue">Continue from displayed page</string>
     <string name="reader_read_aloud_resume_failed_body">The narration position could not be resolved. Your saved progress has not changed. Select text to choose a starting sentence, or explicitly start from the displayed page. Starting there may skip unread text.</string>
     <string name="reader_read_aloud_furthest_invalid_body">The saved furthest narration position cannot be resolved. You can keep it or explicitly reset it. Resetting removes that furthest position only; current narration and visual positions are kept.</string>
     <string name="reader_read_aloud_reset_furthest">Reset furthest position</string>

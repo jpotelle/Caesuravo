@@ -87,6 +87,11 @@ class BookRepositoryImpl @Inject constructor(
     override suspend fun clearInvalidNarrationFurthest(id: Long, expected: String, ocr: Boolean): Boolean =
         (if (ocr) bookDao.clearInvalidOcrNarrationFurthest(id, expected) else bookDao.clearInvalidNarrationFurthest(id, expected)) == 1
 
+    override suspend fun clearInvalidOcrNarrationCheckpoints(id: Long, expectedCurrent: String?, expectedFurthest: String?): Boolean {
+        require(expectedCurrent != null || expectedFurthest != null) { "At least one invalid OCR checkpoint must be supplied" }
+        return bookDao.clearInvalidOcrNarrationCheckpoints(id, expectedCurrent, expectedFurthest) == 1
+    }
+
     override suspend fun addReadingTime(id: Long, addedSeconds: Long) {
         bookDao.addReadingTime(id, addedSeconds, System.currentTimeMillis())
     }

@@ -1,6 +1,7 @@
 package com.kt.caesuravo.format.ocr
 
 import java.io.File
+import java.security.MessageDigest
 import java.util.zip.ZipFile
 import java.util.UUID
 import java.nio.file.Files
@@ -34,16 +35,14 @@ class OcrStore(internal val root: File) {
     }
 
     fun save(book: String, pageIndex: Int, page: RecognizedPage, model: String) {
-        val file = pageFile(book, pageIndex) ?: return
-        file.parentFile?.mkdirs()
-        val partial = File(file.parentFile, "${file.name}.part")
-        partial.writeText(page.toJson(model).toString())
-        Files.move(partial.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-        val marker = File(file.parentFile, LineJoinsMarker)
-        if (marker.exists()) {
-            marker.delete()
-            changed()
+        if (pageFile(book, pageIndex) == null) return
+        writePage(book, pageIndex, page, model)
+        val directory = bookDir(book) ?: return
+        var invalidated = false
+        for (marker in listOf(LineJoinsMarker, ParagraphsMarker)) {
+            if (File(directory, marker).delete()) invalidated = true
         }
+        if (invalidated) changed()
     }
 
     fun read(book: String, pageIndex: Int): RecognizedPage? =
@@ -70,6 +69,43 @@ class OcrStore(internal val root: File) {
 
     /** Whether [saveLineJoins] has run since the book was last fully recognised. */
     fun hasLineJoins(book: String): Boolean = bookDir(book)?.let { File(it, LineJoinsMarker).isFile } == true
+
+    /** Saves the single reconstructed paragraph layout shared by the scanned-page and generated-EPUB readers. */
+    fun saveParagraphs(book: String) {
+        val indexes = savedPages(book).sorted()
+        if (indexes.isEmpty()) return
+        val pages = indexes.mapNotNull { index -> read(book, index)?.let { index to it } }.toMap()
+        if (pages.keys != indexes.toSet()) return
+        val starts = reconstructParagraphStarts(pages)
+        var changedPages = false
+        for ((index, page) in pages) {
+            val updated = page.copy(paragraphStarts = starts[index].orEmpty())
+            if (updated != page) {
+                writePage(book, index, updated, model(book, index).orEmpty())
+                changedPages = true
+            }
+        }
+        val revision = paragraphRevision(book) ?: return
+        val directory = bookDir(book) ?: return
+        val marker = File(directory, ParagraphsMarker)
+        val changedMarker = runCatching { marker.readText() != revision }.getOrDefault(true)
+        if (changedMarker) {
+            val partial = File(directory, "$ParagraphsMarker.part")
+            partial.writeText(revision)
+            Files.move(partial.toPath(), marker.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+        if (changedPages || changedMarker) changed()
+    }
+
+    /** Content-derived revision for validating OCR narration CFIs after recognition or layout regeneration. */
+    fun textRevision(book: String): String? {
+        val directory = bookDir(book) ?: return null
+        val marker = File(directory, ParagraphsMarker)
+        val revision = runCatching { marker.readText().trim() }.getOrNull() ?: return null
+        return revision.takeIf { it == paragraphRevision(book) }
+    }
+
+    fun hasParagraphs(book: String): Boolean = textRevision(book) != null
 
     /** Stable across restarts, replaced whenever finalized recognition changes. Old empty markers remain usable. */
     fun searchRevision(book: String): String? = runCatching {
@@ -110,6 +146,8 @@ class OcrStore(internal val root: File) {
     /** Builds the book's text EPUB from every page saved, replacing an older one. */
     fun buildTextEpub(book: String, title: String, author: String?, language: String) {
         val dir = bookDir(book) ?: return
+        if (!hasLineJoins(book)) saveLineJoins(book)
+        if (!hasParagraphs(book)) saveParagraphs(book)
         val pages = savedPages(book).mapNotNull { index -> read(book, index)?.let { index to it } }.toMap()
         val text = reflowRecognizedPages(pages)
         val readable = text.chapters.any { chapter ->
@@ -160,6 +198,36 @@ class OcrStore(internal val root: File) {
 
     private fun bookDir(book: String): File? = if (BookKeyPattern.matches(book)) File(root, book) else null
 
+    private fun writePage(book: String, pageIndex: Int, page: RecognizedPage, model: String) {
+        val file = requireNotNull(pageFile(book, pageIndex))
+        file.parentFile?.mkdirs()
+        val partial = File(file.parentFile, "${file.name}.part")
+        partial.writeText(page.toJson(model).toString())
+        Files.move(partial.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
+
+    private fun paragraphRevision(book: String): String? {
+        val directory = bookDir(book) ?: return null
+        val indexes = savedPages(book).sorted()
+        if (indexes.isEmpty() || indexes.any { !File(directory, "$it.json").isFile }) return null
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update("paragraph-layout-$ParagraphLayoutVersion\n".toByteArray())
+        pageCount(book)?.let { digest.update("pages:$it\n".toByteArray()) }
+        for (index in indexes) {
+            val file = File(directory, "$index.json")
+            digest.update("$index:${file.length()}:".toByteArray())
+            file.inputStream().use { input ->
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
     companion object {
         private val updates = MutableStateFlow(0L)
         /** All instances share changes; readers/indexers often construct their own store for the same root. */
@@ -171,13 +239,15 @@ class OcrStore(internal val root: File) {
 data class RecognizedTextPage(val pageIndex: Int, val text: String)
 
 /**
- * `{ "model": "mal-fast", "lines": [ [ ["word", left, top, right, bottom, confidence], ... ], ... ], "joins": [2, 5] }`,
- * boxes in PDF points from the page's top-left corner, words already normalised (see [normalizeRecognizedText]),
- * `joins` the lines whose last word continues on the next line (see [lineJoins]).
+ * `{ "model": "mal-fast", "lines": [...], "joins": [2, 5], "paragraphHints": [4], "paragraphs": [4, 9] }`,
+ * boxes in PDF points from the page's top-left corner. Paragraph hints come from Tesseract; `paragraphs` contains the
+ * deterministic, geometry-augmented line starts shared by both OCR reader paths.
  */
 fun RecognizedPage.toJson(model: String): JSONObject = JSONObject()
     .put("model", model)
     .put("joins", JSONArray(joinedLines.sorted()))
+    .put("paragraphHints", JSONArray(tesseractParagraphStarts.sorted()))
+    .put("paragraphs", JSONArray(paragraphStarts.sorted()))
     .put("lines", JSONArray(lines.map { line ->
         JSONArray(line.map { word ->
             JSONArray()
@@ -193,7 +263,13 @@ fun RecognizedPage.toJson(model: String): JSONObject = JSONObject()
 fun recognizedPageFromJson(json: JSONObject): RecognizedPage {
     val lines = json.getJSONArray("lines")
     val joins = json.optJSONArray("joins")
-    return RecognizedPage(joinedLines = List(joins?.length() ?: 0) { joins!!.getInt(it) }.toSet(), lines = List(lines.length()) { lineIndex ->
+    val paragraphHints = json.optJSONArray("paragraphHints")
+    val paragraphs = json.optJSONArray("paragraphs")
+    return RecognizedPage(
+        joinedLines = List(joins?.length() ?: 0) { joins!!.getInt(it) }.toSet(),
+        tesseractParagraphStarts = List(paragraphHints?.length() ?: 0) { paragraphHints!!.getInt(it) }.toSet(),
+        paragraphStarts = List(paragraphs?.length() ?: 0) { paragraphs!!.getInt(it) }.toSet(),
+        lines = List(lines.length()) { lineIndex ->
         val words = lines.getJSONArray(lineIndex)
         List(words.length()) { wordIndex ->
             val word = words.getJSONArray(wordIndex)
@@ -207,7 +283,8 @@ fun recognizedPageFromJson(json: JSONObject): RecognizedPage {
                 confidence = word.getDouble(5).toFloat(),
             )
         }
-    })
+        }
+    )
 }
 
 /**
@@ -223,8 +300,9 @@ private fun Float.rounded(): Double = Math.round(this * 100) / 100.0
 
 private val BookKeyPattern = Regex("[0-9a-f]{64}")
 internal const val LineJoinsMarker = "lines-joined"
+internal const val ParagraphsMarker = "paragraphs-v1"
 private const val SearchTextVersion = 1
 // Versioned, so a change in how the text is laid out builds it again.
 private const val TextFilePrefix = "text-v"
-internal const val TextEpubName = "text-v5.epub"
-internal const val TextPageMapName = "text-v5-pages.json"
+internal const val TextEpubName = "text-v6.epub"
+internal const val TextPageMapName = "text-v6-pages.json"

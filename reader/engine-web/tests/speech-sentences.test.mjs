@@ -176,6 +176,18 @@ test('soft line separators join prose while blank lines and explicit paragraphs 
     assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, true, true, true])
 })
 
+test('OCR paragraph markers split punctuation-free paragraphs but ordinary wrapped lines stay together', () => {
+    const { sentences } = setup(
+        '<div class="textLayer"><span>Unfinished paragraph</span><span> continues on the next line</span><span data-paragraph-before>Another paragraph without a stop</span></div>',
+        { fixedLayout: true },
+    )
+    assert.deepEqual(Array.from(sentences, sentence => sentence.text), [
+        'Unfinished paragraph continues on the next line',
+        'Another paragraph without a stop',
+    ])
+    assert.deepEqual(Array.from(sentences, sentence => sentence.paragraphBefore), [false, true])
+})
+
 test('marked footnote references are skipped but mathematical superscripts remain', () => {
     const { sentences } = setup('<p>Hello<sup><a href="#n">1</a></sup> world. Read x<sup>2</sup>.</p><p>Yes<a role="doc-noteref" href="#n">2</a>.</p>')
     assert.deepEqual(Array.from(sentences, s => s.text), ['Hello world.', 'Read x squared.', 'Yes.'])

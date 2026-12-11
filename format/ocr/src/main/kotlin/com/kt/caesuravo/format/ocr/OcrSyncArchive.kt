@@ -15,17 +15,17 @@ import org.json.JSONObject
 
 data class OcrSyncArchive(val bytes: ByteArray, val sha256: String, val updatedAt: Long, val revision: String)
 
-/** Completed OCR travels with its boxes, joined words, text EPUB and printed-page map; never the models. */
+/** Completed OCR travels with its boxes, joined words, paragraph layout, text EPUB and page map; never the models. */
 object OcrSyncArchives {
     fun capture(store: OcrStore, book: String, checkCancelled: () -> Unit = {}): OcrSyncArchive? {
         require(BookHash.matches(book))
-        if (!store.hasLineJoins(book) || store.textEpub(book) == null) return null
+        if (!store.hasLineJoins(book) || !store.hasParagraphs(book) || store.textEpub(book) == null) return null
         val pages = store.savedPages(book)
         val count = store.textPageMap(book).size
         if (count == 0 || count > MaxPages || store.pageCount(book) != count || pages.size != count || (0 until count).any { it !in pages }) return null
         val directory = File(store.root, book)
         val files = (pages.sorted().map { File(directory, "$it.json") } +
-            listOf(LineJoinsMarker, TextEpubName, TextPageMapName).map { File(directory, it) }).sortedBy { it.name }
+            listOf(LineJoinsMarker, ParagraphsMarker, TextEpubName, TextPageMapName).map { File(directory, it) }).sortedBy { it.name }
         require(files.sumOf { it.length() } <= MaxExpanded) { "Recognized text is too large to sync" }
         val fingerprint = fingerprint(files)
         val cache = File(directory, ".sync-v1.zip")
@@ -95,7 +95,7 @@ object OcrSyncArchives {
                     checkCancelled()
                     val entry = zip.nextEntry ?: break
                     require(!entry.isDirectory && allowed(entry.name) && names.add(entry.name)) { "Invalid recognized text archive entry" }
-                    require(names.size <= MaxPages + 4)
+                    require(names.size <= MaxPages + 5)
                     File(staged, entry.name).outputStream().use { output ->
                         val chunk = ByteArray(8192)
                         while (true) {
@@ -113,10 +113,11 @@ object OcrSyncArchives {
             val metadata = JSONObject(File(staged, "book.json").readText())
             require(metadata.getInt("version") == 1 && metadata.getString("book") == book)
             val count = metadata.getInt("pages")
-            require(count in 1..MaxPages && names.size == count + 4)
+            require(count in 1..MaxPages && names.size == count + 5)
             val incoming = OcrStore(stagingRoot)
             incoming.recordPageCount(book, count)
-            require(incoming.hasLineJoins(book) && incoming.textEpub(book) != null && incoming.textPageMap(book).size == count)
+            require(incoming.hasLineJoins(book) && incoming.hasParagraphs(book) &&
+                incoming.textEpub(book) != null && incoming.textPageMap(book).size == count)
             validateTextView(incoming, book)
             for (page in 0 until count) {
                 checkCancelled()
@@ -188,7 +189,8 @@ object OcrSyncArchives {
     }
 
     private fun fingerprint(files: List<File>) = hash(files.joinToString("\n") { "${it.name}:${it.length()}:${it.lastModified()}" }
-        .plus(":${files.first { it.name == LineJoinsMarker }.readText()}").toByteArray())
+        .plus(":${files.first { it.name == LineJoinsMarker }.readText()}")
+        .plus(":${files.first { it.name == ParagraphsMarker }.readText()}").toByteArray())
 
     private fun validateTextView(store: OcrStore, book: String) {
         ZipFile(requireNotNull(store.textEpub(book))).use { zip ->
@@ -209,7 +211,7 @@ object OcrSyncArchives {
         } finally { partial.delete() }
     }
 
-    private fun allowed(name: String) = name in setOf("book.json", LineJoinsMarker, TextEpubName, TextPageMapName) ||
+    private fun allowed(name: String) = name in setOf("book.json", LineJoinsMarker, ParagraphsMarker, TextEpubName, TextPageMapName) ||
         PageName.matches(name) && name.removeSuffix(".json").toIntOrNull()?.let { it in 0 until MaxPages } == true
     private fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     private val BookHash = Regex("[0-9a-f]{64}")

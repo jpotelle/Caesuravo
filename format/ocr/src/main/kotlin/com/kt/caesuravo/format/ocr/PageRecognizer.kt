@@ -19,9 +19,15 @@ data class RecognizedWord(
 
 /**
  * A page's words, line by line, in reading order, normalised (see [normalizeRecognizedText]). [joinedLines] are the
- * lines whose last word goes on as the next line's first (see [lineJoins]); known once the whole book is recognised.
+ * lines whose last word goes on as the next line's first (see [lineJoins]); [tesseractParagraphStarts] records
+ * Tesseract's explicit paragraph starts before geometric reconstruction.
  */
-data class RecognizedPage(val lines: List<List<RecognizedWord>>, val joinedLines: Set<Int> = emptySet())
+data class RecognizedPage(
+    val lines: List<List<RecognizedWord>>,
+    val joinedLines: Set<Int> = emptySet(),
+    val tesseractParagraphStarts: Set<Int> = emptySet(),
+    val paragraphStarts: Set<Int> = emptySet(),
+)
 
 /**
  * Recognises the text of PDF pages with Tesseract. [dataPath] holds a `tessdata` folder with the `<language>`
@@ -62,11 +68,15 @@ class PageRecognizer(dataPath: File, language: String) : Closeable {
         tesseract.setImage(bitmap)
         tesseract.getUTF8Text() // runs recognition
         val lines = mutableListOf<List<RecognizedWord>>()
+        val paragraphStarts = mutableSetOf<Int>()
         var line = mutableListOf<RecognizedWord>()
         val words = tesseract.getResultIterator() ?: return RecognizedPage(emptyList())
         try {
             words.begin()
             do {
+                if (line.isEmpty() && words.isAtBeginningOf(TessBaseAPI.PageIteratorLevel.RIL_PARA)) {
+                    paragraphStarts += lines.size
+                }
                 val text = normalizeRecognizedText(words.getUTF8Text(TessBaseAPI.PageIteratorLevel.RIL_WORD)?.trim().orEmpty())
                 if (text.isNotEmpty()) {
                     val box = words.getBoundingRect(TessBaseAPI.PageIteratorLevel.RIL_WORD)
@@ -91,7 +101,7 @@ class PageRecognizer(dataPath: File, language: String) : Closeable {
             tesseract.clear()
         }
         if (line.isNotEmpty()) lines += line
-        return RecognizedPage(lines)
+        return RecognizedPage(lines, tesseractParagraphStarts = paragraphStarts)
     }
 
     override fun close() = tesseract.recycle()

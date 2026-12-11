@@ -396,6 +396,24 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
             dismissButton = { TextButton(onClick = viewModel::dismissReadAloudResumeFailed) { Text(stringResource(android.R.string.cancel)) } },
         )
     }
+    val ocrCheckpointRecoveryRequired by viewModel.ocrCheckpointRecoveryRequired.collectAsStateWithLifecycle()
+    if (ocrCheckpointRecoveryRequired) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissOcrCheckpointRecovery,
+            title = { Text(stringResource(R.string.reader_ocr_checkpoint_recovery_title)) },
+            text = { Text(stringResource(R.string.reader_ocr_checkpoint_recovery_body)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::recoverOcrCheckpointFromVisiblePage) {
+                    Text(stringResource(R.string.reader_ocr_checkpoint_recovery_continue))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissOcrCheckpointRecovery) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
     val returnRecap by viewModel.returnRecap.collectAsStateWithLifecycle()
     val chapterWords by viewModel.chapterWords.collectAsStateWithLifecycle()
 

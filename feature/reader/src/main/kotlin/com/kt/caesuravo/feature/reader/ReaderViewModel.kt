@@ -341,6 +341,8 @@ class ReaderViewModel @Inject constructor(
 
     private val _returnRecap = MutableStateFlow<ReaderRecap?>(null)
     val returnRecap: StateFlow<ReaderRecap?> = _returnRecap
+    private val _ocrCheckpointRecoveryRequired = MutableStateFlow(false)
+    val ocrCheckpointRecoveryRequired: StateFlow<Boolean> = _ocrCheckpointRecoveryRequired
 
     private val readAloudPlayer = narrationSessionManager.attach(
         engine = { boundEngine?.takeIf { bookOpen } },
@@ -348,13 +350,14 @@ class ReaderViewModel @Inject constructor(
         onSentenceCompleted = { utterance, readingTime ->
             utterance.resumeCfi?.let { locator ->
                 val ocr = textView
+                val ocrRevision = if (ocr) narrationOcrRevision else null
                 val viewGeneration = narrationViewGeneration
                 val pendingVisual = takePendingLocatorWrite()
                 try {
                     narrationSessionManager.withCheckpoint {
                         if (pendingVisual != null) saveLocator(pendingVisual)
                         persistNarrationCheckpoint(database, bookRepository, readingSessionRepository, bookId,
-                            utterance, ocr, readingTime)
+                            utterance, ocr, readingTime, ocrRevision)
                         if (viewGeneration == narrationViewGeneration) {
                             narrationResumeCfi = locator
                             if (utterance.mayAdvanceFurthest && utterance.progressOrder >= narrationFurthestOrder) {
@@ -382,6 +385,9 @@ class ReaderViewModel @Inject constructor(
     private var narrationResumeCfi: String? = null
     private var narrationFurthestCfi: String? = null
     private var narrationFurthestOrder = -1L
+    private var narrationOcrRevision: String? = null
+    private var invalidOcrNarrationCurrent: String? = null
+    private var invalidOcrNarrationFurthest: String? = null
     private var startReadAloudJob: Job? = null
     private val _pronunciations = MutableStateFlow<List<SpeechPronunciation>>(emptyList())
     internal val pronunciations: StateFlow<List<SpeechPronunciation>> = _pronunciations
@@ -410,6 +416,10 @@ class ReaderViewModel @Inject constructor(
         bookOpen = false
 
         engineJobs += viewModelScope.launch {
+            _ocrCheckpointRecoveryRequired.value = false
+            invalidOcrNarrationCurrent = null
+            invalidOcrNarrationFurthest = null
+            narrationOcrRevision = null
             val book = narrationSessionManager.withCheckpoint { bookRepository.getById(bookId) }
             unfinishedWhenOpened = book != null && book.finishedReadingAt == null && book.readingPercent < 1f
             if (book == null) {
@@ -454,17 +464,34 @@ class ReaderViewModel @Inject constructor(
             // A mark made in the text view opens there. The text view needs the book's text built; else the scan.
             if (openTarget?.startsWith(TextViewLocatorPrefix) == true) textView = true
             val sha256 = book.fileHash
+            val ocrStore = sha256?.takeIf { book.format == BookFormat.PDF }
+                ?.let { withContext(dispatchers.io) { BookRecognition.prepareOcrPages(appContext, it) } }
             val textEpub = sha256?.takeIf { textView && book.format == BookFormat.PDF }
-                ?.let { withContext(dispatchers.io) { BookRecognition.store(appContext).textEpub(it) } }
+                ?.let { withContext(dispatchers.io) { BookRecognition.prepareTextEpub(appContext, it, book.title, book.author) } }
             if (restoreOcrNarration && textEpub == null) {
                 _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_narration_text_missing))
                 return@launch
             }
             if (textEpub == null) textView = false
-            narrationResumeCfi = if (textView) book.ocrNarrationCurrentLocator else book.narrationCurrentLocator
-            narrationFurthestCfi = if (textView) book.ocrNarrationFurthestLocator else book.narrationFurthestLocator
-            narrationFurthestOrder = if (textView) book.ocrNarrationFurthestOrder else book.narrationFurthestOrder
-            val textPages = if (textView && sha256 != null) withContext(dispatchers.io) { BookRecognition.store(appContext).textPageMap(sha256) } else emptyList()
+            val ocrTextRevision = if (textView && sha256 != null) withContext(dispatchers.io) {
+                (ocrStore ?: BookRecognition.store(appContext)).textRevision(sha256)
+            } else null
+            val ocrCurrent = validateOcrNarrationLocator(
+                book.ocrNarrationCurrentLocator?.takeIf { textView }, ocrTextRevision,
+            )
+            val ocrFurthest = validateOcrNarrationLocator(
+                book.ocrNarrationFurthestLocator?.takeIf { textView }, ocrTextRevision,
+            )
+            narrationOcrRevision = ocrTextRevision
+            narrationResumeCfi = if (textView) ocrCurrent.locator else book.narrationCurrentLocator
+            narrationFurthestCfi = if (textView) ocrFurthest.locator else book.narrationFurthestLocator
+            narrationFurthestOrder = if (textView && ocrFurthest.invalid) -1L
+            else if (textView) book.ocrNarrationFurthestOrder else book.narrationFurthestOrder
+            invalidOcrNarrationCurrent = book.ocrNarrationCurrentLocator?.takeIf { textView && ocrCurrent.invalid }
+            invalidOcrNarrationFurthest = book.ocrNarrationFurthestLocator?.takeIf { textView && ocrFurthest.invalid }
+            val textPages = if (textView && sha256 != null) {
+                withContext(dispatchers.io) { (ocrStore ?: BookRecognition.store(appContext)).textPageMap(sha256) }
+            } else emptyList()
             if (textView) textViewPages = textPages.size
             val viewTarget = openTarget?.removePrefix(TextViewLocatorPrefix)
             val switchPage = viewSwitchPage
@@ -495,9 +522,11 @@ class ReaderViewModel @Inject constructor(
             engine.open(source, resumeLocator)
                 .onSuccess { openBook: OpenBook ->
                     bookOpen = true
+                    val ocrCheckpointInvalid = invalidOcrNarrationCurrent != null || invalidOcrNarrationFurthest != null
+                    if (ocrCheckpointInvalid) readAloudPlayer.stop()
                     // A reopen after a renderer crash is the same reading session, not a new open.
                     if (restoredCfi == null && !switchedView) viewModelScope.launch { bookRepository.recordBookOpened(bookId) }
-                    if (readAloudPlayer.isReaderResumed) onResume()
+                    if (!ocrCheckpointInvalid && readAloudPlayer.isReaderResumed) onResume()
                     applyReaderStyle(engine, effectiveSettings.value)
                     _uiState.value = ReaderUiState.Loaded(
                         // A PDF's embedded title is often a file or tool name; the library's title is the one people set.
@@ -517,6 +546,7 @@ class ReaderViewModel @Inject constructor(
                         bookLanguage = openBook.language,
                         pageLabels = openBook.pageLabels,
                     )
+                    if (ocrCheckpointInvalid) _ocrCheckpointRecoveryRequired.value = true
                     observeAnnotations(engine)
                     if (book.format == BookFormat.PDF && sha256 != null) {
                         observeTextRecognition(engine, localFile, sha256, if (textView) textPages.size else openBook.pageLabels.size)
@@ -1114,6 +1144,36 @@ class ReaderViewModel @Inject constructor(
     fun dismissReadAloudVoiceMissing() = readAloudPlayer.dismissVoiceMissing()
 
     fun dismissReadAloudResumeFailed() = readAloudPlayer.dismissResumeFailed()
+
+    fun dismissOcrCheckpointRecovery() {
+        _ocrCheckpointRecoveryRequired.value = false
+    }
+
+    /** Discards only OCR locators proven stale by their content revision; visual progress remains untouched. */
+    fun recoverOcrCheckpointFromVisiblePage() {
+        val expectedCurrent = invalidOcrNarrationCurrent
+        val expectedFurthest = invalidOcrNarrationFurthest
+        if (expectedCurrent == null && expectedFurthest == null) {
+            _ocrCheckpointRecoveryRequired.value = false
+            return
+        }
+        viewModelScope.launch {
+            narrationSessionManager.withCheckpoint {
+                if (!bookRepository.clearInvalidOcrNarrationCheckpoints(bookId, expectedCurrent, expectedFurthest)) {
+                    Log.w("ReaderViewModel", "OCR narration checkpoint changed before recovery")
+                    return@withCheckpoint
+                }
+                if (expectedCurrent != null) narrationResumeCfi = null
+                if (expectedFurthest != null) {
+                    narrationFurthestCfi = null
+                    narrationFurthestOrder = -1L
+                }
+                invalidOcrNarrationCurrent = null
+                invalidOcrNarrationFurthest = null
+                _ocrCheckpointRecoveryRequired.value = false
+            }
+        }
+    }
 
     fun dismissReadAloudCheckpointFailed() = readAloudPlayer.dismissCheckpointFailed()
 

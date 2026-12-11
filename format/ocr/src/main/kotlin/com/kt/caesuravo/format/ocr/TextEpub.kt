@@ -12,7 +12,8 @@ import org.json.JSONArray
  * - the running header (a page's first line, repeated on many pages or set apart by a little space) and a page
  *   number on its own last line are left out,
  * - a short first line with a wide space below it (a chapter number or title) starts a chapter,
- * - a line indented from the page's left margin starts a paragraph; others continue it, across pages too,
+ * - paragraph starts use Tesseract metadata, first-line indentation and relative line spacing; page transitions alone
+ *   never split a paragraph,
  * - words broken across lines are joined (see [lineJoins]).
  * Each printed page's place is kept as `<span id="page-N" class="caesuravo-page">`, so the reader can tell which page is
  * being read and open the text at a page. The span holds a word joiner (U+2060): invisible, no line break and no word
@@ -34,6 +35,7 @@ sealed interface TextPart {
 }
 
 fun reflowRecognizedPages(pages: Map<Int, RecognizedPage>): TextBook {
+    val paragraphStarts = reconstructParagraphStarts(pages)
     val wordHeights = pages.values.flatMap { page -> page.lines.flatten().map { it.bottom - it.top } }
     val bodyHeight = wordHeights.median() ?: return TextBook(emptyList())
     val runningHeaders = pages.values.mapNotNull { it.lines.firstOrNull()?.headerKey() }
@@ -82,7 +84,7 @@ fun reflowRecognizedPages(pages: Map<Int, RecognizedPage>): TextBook {
         val margin = lines.map { it.value.first().left }.percentile(0.2f) ?: 0f
         // a word broken at the foot of the last page runs on into this one when the paragraph does
         val firstWord = lines.firstOrNull()?.value?.firstOrNull()
-        val runsOn = text.isNotEmpty() && firstWord != null && firstWord.left - margin <= bodyHeight * IndentRatio &&
+        val runsOn = text.isNotEmpty() && firstWord != null && firstWord.left - margin <= bodyHeight * 0.5f &&
             lastWord?.let { continuesOnNextLine(it, firstWord.text, wholeWords) } == true
         endText()
         parts += TextPart.PageStart(pageIndex, insideWord = runsOn)
@@ -98,7 +100,17 @@ fun reflowRecognizedPages(pages: Map<Int, RecognizedPage>): TextBook {
                 pageStart?.let { parts += it }
                 continue
             }
-            if (line.first().left - margin > bodyHeight * IndentRatio) endParagraph()
+            if (index in paragraphStarts[pageIndex].orEmpty()) {
+                val pageStart = if (position == 0 && text.isEmpty()) {
+                    (parts.lastOrNull() as? TextPart.PageStart)?.also { parts.removeAt(parts.lastIndex) }
+                } else null
+                if (text.isNotEmpty() || parts.any { it is TextPart.Text }) {
+                    endParagraph()
+                    pageStart?.let { parts += it }
+                } else {
+                    pageStart?.let { parts += it }
+                }
+            }
             if (text.isNotEmpty() && !joinNext) text.append(' ')
             text.append(words)
             joinNext = index in page.joinedLines
@@ -210,9 +222,6 @@ private fun contentOpf(title: String, author: String?, language: String, files: 
 
 private fun escape(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
-private fun List<RecognizedWord>.headerKey(): String? =
-    joinToString("") { it.text }.filter { it.isLetter() }.takeIf { it.length >= 3 }
-
 // A heading is words, not the noise recognition makes of a picture.
 private fun String.isMostlyLetters(): Boolean {
     val marks = filterNot { it.isWhitespace() }
@@ -226,14 +235,11 @@ private fun List<Float>.median(): Float? = if (isEmpty()) null else sorted()[siz
 
 private fun List<Float>.percentile(fraction: Float): Float? = if (isEmpty()) null else sorted()[((size - 1) * fraction).toInt()]
 
-private const val RunningHeaderMinPages = 5
 // A chapter number or title: a page's first line of a few words with several lines' space below it (6-7 in the book
 // this was tuned on). The running header has a line or two of space below it (about 2.4).
 private const val HeadingMaxWords = 4
 private const val HeadingSpace = 4f
 private val HeaderSpace = 1.8f..3.5f
-// an indent of half the text's height or more starts a paragraph
-private const val IndentRatio = 0.5f
 private val PageNumber = Regex("[0-9൦-൯]{1,4}")
 
 private const val ContainerXml = """<?xml version="1.0" encoding="utf-8"?>

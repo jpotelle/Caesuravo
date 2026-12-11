@@ -34,7 +34,7 @@ Existing inherited functionality does not constitute proof that a requirement is
 | Speech rate | Adjustable playback rate. |
 | Voice preview | Preferred: audition a voice before choosing it. |
 | Sentence segmentation | Identify natural linguistic sentence boundaries; do not use arbitrary character counts as user-facing segment boundaries. |
-| Paragraph segmentation | Preserve meaningful paragraph boundaries where the format provides them. |
+| Paragraph segmentation | Preserve meaningful paragraph boundaries where the format provides them. For OCR, reconstruct them deterministically from reliable paragraph metadata and geometry, independent of punctuation and page transitions. |
 | Controlled narration | Narrate one configured segment, then stop and wait for explicit user action. |
 | Continuous narration | Provide an optional uninterrupted playback mode. |
 | Audio output | Support built-in device speakers when no headphones or other selected external audio output are connected. Support Bluetooth and other compatible headphone outputs. Headphones are not required. |
@@ -244,7 +244,9 @@ Do not remove inherited book-format support, conversion modules, PDF support, or
 
 The narration architecture should be format-independent wherever feasible: format adapters or conversion paths should expose text, meaningful segment boundaries and stable navigation locations to a common narration layer. Avoid duplicating playback and progress logic for individual formats.
 
-OCR is necessary for image-only content without a suitable text layer. Restrict new OCR recognition to English, regardless of the book language or Android system language, while preserving previously recognized text and multilingual non-OCR processing. Keep the existing ML Kit and Tesseract engines while evaluating recognition quality, reading order, resource use, and maintenance costs; do not remove either engine without separate approval. Preferred: cache recognized text locally to avoid reprocessing unchanged pages. OCR accuracy, multi-column reading order, headings, headers/footers and page numbers may affect narration quality. The OCR engine and caching strategy remain open.
+OCR is necessary for image-only content without a suitable text layer. Restrict new OCR recognition to English, regardless of the book language or Android system language, while preserving previously recognized text and multilingual non-OCR processing. Keep the existing ML Kit and Tesseract engines while evaluating recognition quality, reading order, resource use, and maintenance costs; do not remove either engine without separate approval. Preferred: cache recognized text locally to avoid reprocessing unchanged pages.
+
+Reconstruct OCR paragraph boundaries with one deterministic layout algorithm shared by scanned-PDF text layers and generated text EPUBs. Use Tesseract paragraph metadata when available, first-line indentation, relative vertical line spacing, and other reliable geometric evidence; do not infer paragraph starts from sentence punctuation or page transitions alone. Keep ordinary wrapped lines and paragraphs continuing across pages intact. When OCR content or its paragraph layout is regenerated, validate saved OCR narration locators against the content revision and require explicit recovery if they no longer match; never guess a replacement passage. OCR accuracy, multi-column reading order, headings, headers/footers and page numbers may still affect narration quality. The OCR engine and caching strategy remain open.
 
 DRM removal, recovery of previously purchased DRM-locked books, and commercial ebook account integration are outside this project's scope.
 

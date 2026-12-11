@@ -11,6 +11,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -96,6 +97,37 @@ class OcrStoreTest {
         assertEquals(page, store.read(book, 10))
         assertEquals(setOf(10), store.savedPages(book))
         assertNull(store.read(book, 11))
+    }
+
+    @Test
+    fun `paragraph metadata and revision are deterministic and change when OCR content is regenerated`() {
+        val store = OcrStore(dir)
+        store.recordPageCount(book, 2)
+        store.save(book, 0, RecognizedPage(listOf(
+            listOf(RecognizedWord("First", 30f, 10f, 55f, 18f, 90f)),
+            listOf(RecognizedWord("paragraph", 30f, 24f, 75f, 32f, 90f)),
+            listOf(RecognizedWord("Indented", 42f, 38f, 80f, 46f, 90f)),
+        )), OcrModel.EnglishFast.id)
+        store.save(book, 1, RecognizedPage(listOf(
+            listOf(RecognizedWord("continues", 30f, 10f, 70f, 18f, 90f)),
+        )), OcrModel.EnglishFast.id)
+        store.buildTextEpub(book, "Paragraphs", null, "en")
+
+        val revision = store.textRevision(book)
+        assertTrue(revision != null && store.hasParagraphs(book))
+        assertEquals(setOf(2), store.read(book, 0)?.paragraphStarts)
+        assertEquals(revision, store.textRevision(book))
+        store.buildTextEpub(book, "Paragraphs", null, "en")
+        assertEquals(revision, store.textRevision(book))
+
+        store.save(book, 1, RecognizedPage(listOf(
+            listOf(RecognizedWord("regenerated", 30f, 10f, 80f, 18f, 90f)),
+        )), OcrModel.EnglishFast.id)
+        assertNull(store.textRevision(book))
+        assertFalse(store.hasParagraphs(book))
+
+        store.buildTextEpub(book, "Paragraphs", null, "en")
+        assertNotEquals(revision, store.textRevision(book))
     }
 
     @Test
