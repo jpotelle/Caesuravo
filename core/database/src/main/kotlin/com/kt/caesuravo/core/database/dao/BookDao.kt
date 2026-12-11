@@ -125,7 +125,9 @@ interface BookDao {
             "coverPath = :coverPath, filePath = :filePath, fileAvailability = 'LOCAL', format = :format, fileHash = :fileHash, " +
             "fileAssetId = NULL, fileAssetSha256 = NULL, fileAssetSizeBytes = NULL, fileAssetUploadedAt = NULL, " +
             "coverAssetId = NULL, coverAssetSha256 = NULL, coverAssetSizeBytes = NULL, coverAssetUploadedAt = NULL, " +
-            "lastLocator = NULL, readingPercent = 0, startedReadingAt = NULL, finishedReadingAt = NULL, totalReadingSeconds = 0, " +
+            "lastLocator = NULL, narrationCurrentLocator = NULL, narrationCurrentOrder = -1, narrationFurthestLocator = NULL, " +
+            "narrationFurthestOrder = -1, activitySequence = 0, visualActivitySequence = 0, narrationActivitySequence = 0, " +
+            "readingPercent = 0, startedReadingAt = NULL, finishedReadingAt = NULL, totalReadingSeconds = 0, " +
             "updatedAt = :updatedAt, lastReadAt = NULL WHERE id = :id",
     )
     suspend fun replaceSource(
@@ -146,13 +148,23 @@ interface BookDao {
         "UPDATE books SET lastLocator = :locator, readingPercent = MAX(readingPercent, :readingPercent), " +
             "startedReadingAt = CASE WHEN startedReadingAt IS NULL AND totalReadingSeconds >= $StartedReadingSeconds THEN :updatedAt ELSE startedReadingAt END, " +
             "finishedReadingAt = CASE WHEN MAX(readingPercent, :readingPercent) >= (CASE WHEN readingDisposition = 'READING' THEN 1.0 ELSE :finishedThreshold END) AND totalReadingSeconds >= $StartedReadingSeconds THEN (CASE WHEN finishedReadingAt IS NULL THEN :updatedAt ELSE finishedReadingAt END) ELSE finishedReadingAt END, " +
-            "updatedAt = :updatedAt, lastReadAt = :updatedAt WHERE id = :id",
+            "updatedAt = :updatedAt, lastReadAt = :updatedAt, " +
+            "activitySequence = activitySequence + 1, visualActivitySequence = activitySequence + 1 WHERE id = :id",
     )
     /**
      * Saves the current visual place on every turn while keeping visual furthest progress monotonic.
      * Only a book read for [StartedReadingSeconds] gets a start or finish date.
      */
     suspend fun updateLocator(id: Long, locator: String, readingPercent: Float, finishedThreshold: Float, updatedAt: Long)
+
+    @Query(
+        "UPDATE books SET narrationCurrentLocator = :locator, narrationCurrentOrder = :order, " +
+            "narrationFurthestLocator = CASE WHEN :order >= narrationFurthestOrder THEN :locator ELSE narrationFurthestLocator END, " +
+            "narrationFurthestOrder = MAX(narrationFurthestOrder, :order), " +
+            "activitySequence = activitySequence + 1, narrationActivitySequence = activitySequence + 1, " +
+            "updatedAt = :updatedAt WHERE id = :id",
+    )
+    suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long, updatedAt: Long)
 
     @Query(
         "UPDATE books SET totalReadingSeconds = totalReadingSeconds + :addedSeconds, " +

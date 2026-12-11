@@ -10,8 +10,9 @@ class ReaderResumeTest {
             explicitTarget = null,
             fromStart = false,
             visualLocator = "visual:cfi",
-            visualLastReadAt = 100L,
-            narration = NarrationProgress(currentLocator = "narration:cfi", lastActivityAt = 200L),
+            visualActivitySequence = 1L,
+            narrationLocator = "narration:cfi",
+            narrationActivitySequence = 2L,
         )
 
         assertEquals("narration:cfi", result)
@@ -23,8 +24,9 @@ class ReaderResumeTest {
             explicitTarget = null,
             fromStart = false,
             visualLocator = "visual:cfi",
-            visualLastReadAt = 300L,
-            narration = NarrationProgress(currentLocator = "narration:cfi", lastActivityAt = 200L),
+            visualActivitySequence = 3L,
+            narrationLocator = "narration:cfi",
+            narrationActivitySequence = 2L,
         )
 
         assertEquals("visual:cfi", result)
@@ -38,8 +40,9 @@ class ReaderResumeTest {
                 explicitTarget = "explicit:cfi",
                 fromStart = false,
                 visualLocator = "visual:cfi",
-                visualLastReadAt = 100L,
-                narration = NarrationProgress(currentLocator = "narration:cfi", lastActivityAt = 200L),
+                visualActivitySequence = 1L,
+                narrationLocator = "narration:cfi",
+                narrationActivitySequence = 2L,
             ),
         )
         assertEquals(
@@ -48,8 +51,9 @@ class ReaderResumeTest {
                 explicitTarget = null,
                 fromStart = true,
                 visualLocator = "visual:cfi",
-                visualLastReadAt = 100L,
-                narration = NarrationProgress(currentLocator = "narration:cfi", lastActivityAt = 200L),
+                visualActivitySequence = 1L,
+                narrationLocator = "narration:cfi",
+                narrationActivitySequence = 2L,
             ),
         )
     }

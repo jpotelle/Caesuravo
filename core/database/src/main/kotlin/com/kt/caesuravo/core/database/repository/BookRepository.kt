@@ -51,6 +51,8 @@ interface BookRepository {
      */
     suspend fun updateLocator(id: Long, locator: String, readingPercent: Float, finishedThreshold: Float)
 
+    suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long)
+
     suspend fun addReadingTime(id: Long, addedSeconds: Long)
 
     suspend fun recordBookOpened(id: Long)

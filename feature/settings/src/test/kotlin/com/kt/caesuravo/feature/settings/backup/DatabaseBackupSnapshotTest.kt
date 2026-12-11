@@ -34,6 +34,13 @@ class DatabaseBackupSnapshotTest {
             val bookId = db.bookDao().insert(com.kt.caesuravo.core.database.entity.BookEntity(
                 title = "Backup book", author = null, series = null, seriesNumber = null, description = null, coverPath = null,
                 filePath = "books/book.epub", format = "EPUB", fileHash = "hash", lastLocator = "page:2",
+                narrationCurrentLocator = "epubcfi(/6/4!/4/2)",
+                narrationCurrentOrder = 12L,
+                narrationFurthestLocator = "epubcfi(/6/4!/4/6)",
+                narrationFurthestOrder = 18L,
+                activitySequence = 4L,
+                visualActivitySequence = 2L,
+                narrationActivitySequence = 4L,
                 readingPercent = 0.5f, rating = 4f, groupId = null, isDeleted = false, wordCount = null,
                 pageEstimate = null, createdAt = 1, updatedAt = 1, lastReadAt = 1,
             ))
@@ -63,6 +70,18 @@ class DatabaseBackupSnapshotTest {
                 assertEquals(identity, copy.query("SELECT identity_hash FROM room_master_table").use { it.moveToFirst(); it.getString(0) })
                 assertEquals("My reflection", copy.query("SELECT readerNote FROM annotations WHERE id = $noteId").use { it.moveToFirst(); it.getString(0) })
                 assertEquals("page:2", copy.query("SELECT lastLocator FROM books WHERE id = $bookId").use { it.moveToFirst(); it.getString(0) })
+                assertEquals(
+                    "epubcfi(/6/4!/4/2)",
+                    copy.query("SELECT narrationCurrentLocator FROM books WHERE id = $bookId").use { it.moveToFirst(); it.getString(0) },
+                )
+                assertEquals(
+                    18L,
+                    copy.query("SELECT narrationFurthestOrder FROM books WHERE id = $bookId").use { it.moveToFirst(); it.getLong(0) },
+                )
+                assertEquals(
+                    4L,
+                    copy.query("SELECT narrationActivitySequence FROM books WHERE id = $bookId").use { it.moveToFirst(); it.getLong(0) },
+                )
                 assertEquals(4f, copy.query("SELECT rating FROM books WHERE id = $bookId").use { it.moveToFirst(); it.getFloat(0) })
                 assertEquals(1, copy.query("SELECT count(*) FROM book_shelf_cross_ref WHERE bookId = $bookId AND shelfId = $shelfId").use { it.moveToFirst(); it.getInt(0) })
                 for (table in listOf("epub_chapters", "epub_passages", "epub_passages_fts_content")) {

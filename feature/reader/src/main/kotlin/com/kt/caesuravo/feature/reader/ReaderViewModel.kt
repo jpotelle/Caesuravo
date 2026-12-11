@@ -338,15 +338,17 @@ class ReaderViewModel @Inject constructor(
     private val _returnRecap = MutableStateFlow<ReaderRecap?>(null)
     val returnRecap: StateFlow<ReaderRecap?> = _returnRecap
 
-    private val narrationProgressStore = NarrationProgressStore(appContext)
     private val readAloudPlayer = ReadAloudPlayer(
         output = AndroidSpeechOutput(appContext),
         scope = viewModelScope,
         engine = { boundEngine?.takeIf { bookOpen } },
         onSpeaking = ::onSpeaking,
         onSentenceCompleted = { utterance ->
-            pronunciationBookKey?.let { key ->
-                narrationProgressStore.record(key, utterance.resumeCfi, utterance.progressOrder)
+            utterance.resumeCfi?.let { locator ->
+                narrationResumeCfi = locator
+                viewModelScope.launch {
+                    bookRepository.recordNarrationCheckpoint(bookId, locator, utterance.progressOrder)
+                }
             }
         },
         focus = AndroidPlaybackFocus(appContext),
@@ -356,6 +358,7 @@ class ReaderViewModel @Inject constructor(
     internal val readAloudChapterProgress: StateFlow<Float> = readAloudPlayer.chapterProgress
     private val pronunciationStore = SpeechPronunciationStore(appContext)
     private var pronunciationBookKey: String? = null
+    private var narrationResumeCfi: String? = null
     private val _pronunciations = MutableStateFlow<List<SpeechPronunciation>>(emptyList())
     internal val pronunciations: StateFlow<List<SpeechPronunciation>> = _pronunciations
     internal val readAloudVoices: StateFlow<List<SpeechVoiceOption>> = readAloudPlayer.voices
@@ -389,6 +392,7 @@ class ReaderViewModel @Inject constructor(
             }
             _bookStyleOverride.value = book.toStyleOverrideOrNull()
             pronunciationBookKey = book.syncId
+            narrationResumeCfi = book.narrationCurrentLocator
             _pronunciations.value = pronunciationStore.load(book.syncId)
             readAloudPlayer.setPronunciations(_pronunciations.value, usesFrenchHonorific(book.tagsCsv))
             _pdfBookPreferences.value = if (book.format == BookFormat.PDF) loadPdfBookPreferences() else null
@@ -432,15 +436,19 @@ class ReaderViewModel @Inject constructor(
             val source = if (textEpub != null) BookSource(textEpub.absolutePath) else BookSource(localFile.absolutePath, contentSha256 = sha256)
             val savedLocator = book.lastLocator?.takeIf { it.isNotBlank() }
             val initialLocatorString = viewTarget?.takeIf { it.isNotBlank() }
-            val narrationProgress = narrationProgressStore.load(book.syncId)
-            val narrationLocator = narrationProgress.currentLocator
-                ?.takeIf { initialLocatorString == null && !fromStart && narrationProgress.lastActivityAt > (book.lastReadAt ?: 0L) }
+            val narrationLocator = book.narrationCurrentLocator
+                ?.takeIf {
+                    initialLocatorString == null &&
+                        !fromStart &&
+                        book.narrationActivitySequence > book.visualActivitySequence
+                }
             val resumeLocator = readerResumeLocator(
                 explicitTarget = initialLocatorString,
                 fromStart = fromStart,
                 visualLocator = savedLocator,
-                visualLastReadAt = book.lastReadAt,
-                narration = narrationProgress,
+                visualActivitySequence = book.visualActivitySequence,
+                narrationLocator = book.narrationCurrentLocator,
+                narrationActivitySequence = book.narrationActivitySequence,
             )?.let {
                 Locator(cfi = it, href = null, progression = book.readingPercent, chapterTitle = null)
             }
@@ -1019,7 +1027,7 @@ class ReaderViewModel @Inject constructor(
         _returnRecap.value = null
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
         val savedNarrationCfi = if (selectionCfi == null) {
-            pronunciationBookKey?.let { narrationProgressStore.load(it).currentLocator }
+            narrationResumeCfi
         } else {
             null
         }
@@ -2104,9 +2112,10 @@ internal fun readerResumeLocator(
     explicitTarget: String?,
     fromStart: Boolean,
     visualLocator: String?,
-    visualLastReadAt: Long?,
-    narration: NarrationProgress,
+    visualActivitySequence: Long,
+    narrationLocator: String?,
+    narrationActivitySequence: Long,
 ): String? =
     explicitTarget
-        ?: if (!fromStart && narration.lastActivityAt > (visualLastReadAt ?: 0L)) narration.currentLocator ?: visualLocator
+        ?: if (!fromStart && narrationActivitySequence > visualActivitySequence) narrationLocator ?: visualLocator
         else visualLocator
