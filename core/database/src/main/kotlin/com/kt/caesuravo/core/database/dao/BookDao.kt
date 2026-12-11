@@ -195,6 +195,17 @@ interface BookDao {
     suspend fun clearInvalidOcrNarrationCheckpoints(id: Long, expectedCurrent: String?, expectedFurthest: String?): Int
 
     @Query(
+        "UPDATE books SET " +
+            "narrationCurrentLocator = CASE WHEN :expectedCurrent IS NOT NULL THEN NULL ELSE narrationCurrentLocator END, " +
+            "narrationCurrentOrder = CASE WHEN :expectedCurrent IS NOT NULL THEN -1 ELSE narrationCurrentOrder END, " +
+            "narrationFurthestLocator = CASE WHEN :expectedFurthest IS NOT NULL THEN NULL ELSE narrationFurthestLocator END, " +
+            "narrationFurthestOrder = CASE WHEN :expectedFurthest IS NOT NULL THEN -1 ELSE narrationFurthestOrder END " +
+            "WHERE id = :id AND (:expectedCurrent IS NULL OR narrationCurrentLocator = :expectedCurrent) " +
+            "AND (:expectedFurthest IS NULL OR narrationFurthestLocator = :expectedFurthest)",
+    )
+    suspend fun clearInvalidScanNarrationCheckpoints(id: Long, expectedCurrent: String?, expectedFurthest: String?): Int
+
+    @Query(
         "UPDATE books SET totalReadingSeconds = totalReadingSeconds + :addedSeconds, " +
             "startedReadingAt = CASE WHEN startedReadingAt IS NULL THEN :updatedAt ELSE startedReadingAt END, " +
             "updatedAt = :updatedAt, lastReadAt = :updatedAt WHERE id = :id",

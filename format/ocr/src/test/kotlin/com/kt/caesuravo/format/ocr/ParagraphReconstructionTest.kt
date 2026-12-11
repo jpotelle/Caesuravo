@@ -62,7 +62,7 @@ class ParagraphReconstructionTest {
     }
 
     @Test
-    fun `explicit paragraph metadata at the top of a later page survives without treating all page starts as breaks`() {
+    fun `page top metadata alone is not evidence of a paragraph break`() {
         val pages = mapOf(
             0 to RecognizedPage(listOf(line(30f, 10f, "Unfinished paragraph"))),
             1 to RecognizedPage(
@@ -71,7 +71,57 @@ class ParagraphReconstructionTest {
             ),
         )
 
+        assertEquals(emptySet<Int>(), reconstructParagraphStarts(pages).getValue(1))
+        assertEquals(1, reflowRecognizedPages(pages).chapters.single().blocks.size)
+    }
+
+    @Test
+    fun `indented page top and short previous line identify paragraphs without punctuation`() {
+        val pages = mapOf(
+            0 to RecognizedPage(listOf(
+                line(30f, 10f, "This", "is", "a", "long", "line"),
+                line(30f, 24f, "This", "is", "another", "long", "line"),
+                line(30f, 38f, "Short"),
+            )),
+            1 to RecognizedPage(listOf(
+                line(42f, 10f, "New", "paragraph"),
+                line(30f, 24f, "continues", "here"),
+            ), tesseractParagraphStarts = setOf(0)),
+        )
         assertEquals(setOf(0), reconstructParagraphStarts(pages).getValue(1))
         assertEquals(2, reflowRecognizedPages(pages).chapters.single().blocks.size)
+    }
+
+    @Test
+    fun `page top body after repeated headers uses previous body rather than page numbers`() {
+        fun page(number: Int, first: List<RecognizedWord>, last: List<RecognizedWord>) = RecognizedPage(
+            listOf(line(50f, 0f, "Running", "header"), first,
+                line(30f, 34f, "A", "normally", "long", "body", "line"), last,
+                line(90f, 90f, number.toString())),
+            tesseractParagraphStarts = setOf(0, 1),
+        )
+        val pages = (0..4).associateWith { index ->
+            when (index) {
+                0 -> page(index, line(30f, 20f, "Long", "opening", "body", "line"), line(30f, 48f, "Short"))
+                1 -> page(index, line(30f, 20f, "New", "paragraph"), line(30f, 48f, "Long", "continuing", "body", "line"))
+                else -> page(index, line(30f, 20f, "Continued", "body"), line(30f, 48f, "Long", "continuing", "body", "line"))
+            }
+        }
+        val starts = reconstructParagraphStarts(pages)
+        assertEquals(true, 1 in starts.getValue(1))
+        assertEquals(false, 1 in starts.getValue(2))
+    }
+
+    @Test
+    fun `a hyphenated word across pages remains within a paragraph`() {
+        val pages = mapOf(
+            0 to RecognizedPage(listOf(
+                line(30f, 10f, "This", "is", "a", "long", "line"),
+                line(30f, 24f, "Another", "long", "body", "line"),
+                line(30f, 38f, "inter-"),
+            )),
+            1 to RecognizedPage(listOf(line(30f, 10f, "ruption"), line(30f, 24f, "continues"))),
+        )
+        assertEquals(emptySet<Int>(), reconstructParagraphStarts(pages).getValue(1))
     }
 }

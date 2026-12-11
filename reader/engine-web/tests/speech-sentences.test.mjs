@@ -188,6 +188,14 @@ test('OCR paragraph markers split punctuation-free paragraphs but ordinary wrapp
     assert.deepEqual(Array.from(sentences, sentence => sentence.paragraphBefore), [false, true])
 })
 
+test('OCR page-top paragraph marker survives as metadata without adding a startup pause', () => {
+    const marked = setup('<div class="textLayer"><span data-paragraph-before>New paragraph</span></div>', { fixedLayout: true })
+    const continued = setup('<div class="textLayer"><span>Continued paragraph</span></div>', { fixedLayout: true })
+    assert.equal(marked.sentences[0].paragraphBefore, true)
+    assert.equal(marked.sentences[0].pauseBeforeMs, 0)
+    assert.equal(continued.sentences[0].paragraphBefore, false)
+})
+
 test('marked footnote references are skipped but mathematical superscripts remain', () => {
     const { sentences } = setup('<p>Hello<sup><a href="#n">1</a></sup> world. Read x<sup>2</sup>.</p><p>Yes<a role="doc-noteref" href="#n">2</a>.</p>')
     assert.deepEqual(Array.from(sentences, s => s.text), ['Hello world.', 'Read x squared.', 'Yes.'])

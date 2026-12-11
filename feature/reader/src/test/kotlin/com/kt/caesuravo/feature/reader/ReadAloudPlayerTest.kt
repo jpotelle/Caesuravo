@@ -942,6 +942,38 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun dismissedRecoveryStillBlocksStartsAndExternalPlayback() {
+        val output = FakeOutput()
+        val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged }, {}, {})
+        val recovery = OcrCheckpointRecoveryGate().apply { current = "stale-current" }
+        val session = manager.attach({ FakeEngine(listOf(listOf("First.", "Second."))) }, {}, { _, _ -> },
+            canPlay = recovery::allowPlayback)
+        session.start(1f, 1f, "", fromCfi = "selection")
+        assertTrue(recovery.prompt.value)
+        recovery.dismiss()
+        assertFalse(recovery.prompt.value)
+        assertEquals("stale-current", recovery.current)
+        session.start(1f, 1f, "", fromCfi = "highlight")
+        assertFalse(session.state.value.active)
+        assertTrue(recovery.prompt.value)
+        recovery.current = null
+        session.start(1f, 1f, "")
+        session.pause()
+        recovery.furthest = "stale-furthest"
+        recovery.dismiss()
+        manager.command(session.id, ReadAloudCommand.PLAY)
+        manager.command(session.id, ReadAloudCommand.NEXT)
+        session.togglePlayback()
+        assertFalse(session.state.value.playing)
+        assertEquals(listOf("First."), output.spoken)
+        assertEquals("stale-furthest", recovery.furthest)
+        recovery.furthest = null
+        manager.command(session.id, ReadAloudCommand.PLAY)
+        assertTrue(session.state.value.playing)
+        session.release()
+    }
+
+    @Test
     fun restartedPlaybackRejectsPreviousNotificationAndServiceDestruction() {
         val output = FakeOutput()
         val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged }, {}, {})
@@ -1246,7 +1278,7 @@ class ReadAloudPlayerTest {
     fun paragraphCountsCanSpanChaptersWithoutSkipping() {
         val output = FakeOutput()
         val engine = SegmentEngine(listOf(listOf("One.", "Two."), listOf("Three.", "Four.")),
-            paragraphStarts = setOf("1:1"))
+            paragraphStarts = setOf("1:0", "1:1"))
         val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
         player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPHS, paragraphCount = 2))
         repeat(3) { output.sendRawDone(output.rawQueued.last()) }
@@ -1254,6 +1286,54 @@ class ReadAloudPlayerTest {
         assertTrue(player.state.value.awaitingContinuation)
         player.nextSegment()
         assertEquals("Four.", output.spoken.last())
+    }
+
+    @Test
+    fun paragraphContinuesAcrossPageUntilExplicitBoundary() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("First page."), listOf("Continued.", "Next paragraph.")),
+            paragraphStarts = setOf("1:1"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPH))
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(listOf("First page.", "Continued."), output.spoken)
+        assertFalse(player.state.value.awaitingContinuation)
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        player.nextSegment()
+        assertEquals("Next paragraph.", output.spoken.last())
+    }
+
+    @Test
+    fun paragraphStopsBeforeExplicitPageTopBoundary() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("First."), listOf("New paragraph.")), paragraphStarts = setOf("1:0"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPH))
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("First."), output.spoken)
+        player.nextSegment()
+        assertEquals("New paragraph.", output.spoken.last())
+    }
+
+    @Test
+    fun paragraphContinuesIntoNonemptyFinalChunkBeforeStopping() {
+        val output = FakeOutput()
+        val base = SegmentEngine(listOf(listOf("First.")))
+        val engine = object : BookEngine by base {
+            override suspend fun nextSpeechChunk() = SpeechChunk(
+                listOf(SpeechSentence("1:0", "Continuation.")), endOfBook = true,
+            )
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPH))
+
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(listOf("First.", "Continuation."), output.spoken)
+        assertFalse(player.state.value.awaitingContinuation)
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
     }
 
     @Test

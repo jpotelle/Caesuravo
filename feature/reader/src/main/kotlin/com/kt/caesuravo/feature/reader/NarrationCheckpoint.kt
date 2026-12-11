@@ -4,8 +4,25 @@ import androidx.room.withTransaction
 import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.repository.BookRepository
 import com.kt.caesuravo.core.database.repository.ReadingSessionRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal data class ValidatedOcrNarrationLocator(val locator: String?, val invalid: Boolean)
+
+internal class OcrCheckpointRecoveryGate {
+    var current: String? = null
+    var furthest: String? = null
+    val prompt = MutableStateFlow(false)
+
+    fun allowPlayback(): Boolean {
+        if (current == null && furthest == null) return true
+        prompt.value = true
+        return false
+    }
+
+    fun dismiss() {
+        prompt.value = false
+    }
+}
 
 internal fun encodeOcrNarrationLocator(revision: String, locator: String): String {
     require(OcrRevisionPattern.matches(revision)) { "OCR text revision must be a SHA-256 digest" }
@@ -26,6 +43,13 @@ internal fun validateOcrNarrationLocator(stored: String?, revision: String?): Va
         ?: ValidatedOcrNarrationLocator(null, true)
 }
 
+internal fun validateScanNarrationLocator(stored: String?, revision: String?): ValidatedOcrNarrationLocator =
+    if (revision != null || stored?.startsWith(OcrNarrationLocatorPrefix) == true) {
+        validateOcrNarrationLocator(stored, revision)
+    } else {
+        ValidatedOcrNarrationLocator(stored, false)
+    }
+
 internal suspend fun persistNarrationCheckpoint(
     database: CaesuravoDatabase,
     books: BookRepository,
@@ -37,7 +61,7 @@ internal suspend fun persistNarrationCheckpoint(
     ocrRevision: String? = null,
 ) {
     val locator = requireNotNull(utterance.resumeCfi)
-    val storedLocator = if (ocr) encodeOcrNarrationLocator(requireNotNull(ocrRevision) {
+    val storedLocator = if (ocr || ocrRevision != null) encodeOcrNarrationLocator(requireNotNull(ocrRevision) {
         "OCR text revision is required for narration checkpoints"
     }, locator) else locator
     database.withTransaction {

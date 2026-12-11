@@ -111,13 +111,35 @@ class NarrationCheckpointTest {
         db.bookDao().recordOcrNarrationCheckpoint(id, staleCurrent, 2, 101, false)
         val (books, _) = repositories(db)
 
-        assertEquals(true, books.clearInvalidOcrNarrationCheckpoints(id, staleCurrent, staleFurthest))
+        assertEquals(true, books.clearInvalidOcrNarrationCheckpoints(id, staleCurrent, staleFurthest, true))
         val saved = db.bookDao().getById(id)!!
         assertNull(saved.ocrNarrationCurrentLocator)
         assertEquals(-1L, saved.ocrNarrationCurrentOrder)
         assertNull(saved.ocrNarrationFurthestLocator)
         assertEquals(-1L, saved.ocrNarrationFurthestOrder)
         assertNull(saved.lastLocator)
+        db.close()
+    }
+
+    @Test
+    fun scannedOcrCheckpointRevisionIsValidatedAndRecoveredIndependently() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java,
+        ).allowMainThreadQueries().build()
+        val id = db.bookDao().insert(book())
+        val (books, sessions) = repositories(db)
+        persistNarrationCheckpoint(db, books, sessions, id, utterance(), false, null, ocrRevision())
+        persistNarrationCheckpoint(db, books, sessions, id, utterance().copy(resumeCfi = "text"), true, null, ocrRevision())
+        val saved = db.bookDao().getById(id)!!
+        assertEquals("ocr", validateScanNarrationLocator(saved.narrationCurrentLocator, ocrRevision()).locator)
+        assertEquals(true, validateScanNarrationLocator(saved.narrationCurrentLocator, "b".repeat(64)).invalid)
+        assertEquals("native", validateScanNarrationLocator("native", null).locator)
+        assertEquals(false, books.clearInvalidOcrNarrationCheckpoints(id, "changed", null, false))
+        assertEquals(saved.narrationCurrentLocator, db.bookDao().getById(id)!!.narrationCurrentLocator)
+        assertEquals(true, books.clearInvalidOcrNarrationCheckpoints(id, saved.narrationCurrentLocator, saved.narrationFurthestLocator, false))
+        val recovered = db.bookDao().getById(id)!!
+        assertNull(recovered.narrationCurrentLocator)
+        assertEquals(saved.ocrNarrationCurrentLocator, recovered.ocrNarrationCurrentLocator)
         db.close()
     }
 

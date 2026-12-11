@@ -397,18 +397,40 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
         )
     }
     val ocrCheckpointRecoveryRequired by viewModel.ocrCheckpointRecoveryRequired.collectAsStateWithLifecycle()
+    val ocrCheckpointRecoveryFailed by viewModel.ocrCheckpointRecoveryFailed.collectAsStateWithLifecycle()
     if (ocrCheckpointRecoveryRequired) {
         AlertDialog(
             onDismissRequest = viewModel::dismissOcrCheckpointRecovery,
             title = { Text(stringResource(R.string.reader_ocr_checkpoint_recovery_title)) },
-            text = { Text(stringResource(R.string.reader_ocr_checkpoint_recovery_body)) },
+            text = { Text(stringResource(if (ocrCheckpointRecoveryFailed) R.string.reader_ocr_checkpoint_recovery_failed
+                else R.string.reader_ocr_checkpoint_recovery_body)) },
             confirmButton = {
-                TextButton(onClick = viewModel::recoverOcrCheckpointFromVisiblePage) {
-                    Text(stringResource(R.string.reader_ocr_checkpoint_recovery_continue))
+                if (!ocrCheckpointRecoveryFailed) {
+                    TextButton(onClick = viewModel::recoverOcrCheckpointFromVisiblePage) {
+                        Text(stringResource(R.string.reader_ocr_checkpoint_recovery_continue))
+                    }
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissOcrCheckpointRecovery) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
+    val ocrContentChanged by viewModel.ocrContentChanged.collectAsStateWithLifecycle()
+    if (ocrContentChanged) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissOcrContentChanged,
+            title = { Text(stringResource(R.string.reader_ocr_checkpoint_recovery_title)) },
+            text = { Text(stringResource(R.string.reader_ocr_content_changed)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::reloadOcrContent) {
+                    Text(stringResource(R.string.reader_ocr_content_reload))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissOcrContentChanged) {
                     Text(stringResource(android.R.string.cancel))
                 }
             },

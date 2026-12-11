@@ -1,6 +1,8 @@
 package com.kt.caesuravo.format.ocr
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -84,7 +86,8 @@ fun reflowRecognizedPages(pages: Map<Int, RecognizedPage>): TextBook {
         val margin = lines.map { it.value.first().left }.percentile(0.2f) ?: 0f
         // a word broken at the foot of the last page runs on into this one when the paragraph does
         val firstWord = lines.firstOrNull()?.value?.firstOrNull()
-        val runsOn = text.isNotEmpty() && firstWord != null && firstWord.left - margin <= bodyHeight * 0.5f &&
+        val runsOn = lines.firstOrNull()?.index !in paragraphStarts[pageIndex].orEmpty() &&
+            text.isNotEmpty() && firstWord != null && firstWord.left - margin <= bodyHeight * 0.5f &&
             lastWord?.let { continuesOnNextLine(it, firstWord.text, wholeWords) } == true
         endText()
         parts += TextPart.PageStart(pageIndex, insideWord = runsOn)
@@ -125,7 +128,8 @@ fun reflowRecognizedPages(pages: Map<Int, RecognizedPage>): TextBook {
  * Writes [book] as an EPUB 3 to [epub] and, beside it, [pageMap]: a JSON array giving for every printed page the
  * chapter its start is in, as the reader names it (`OEBPS/c003.xhtml`), so the reader can open the text at a page.
  */
-fun writeTextEpub(book: TextBook, title: String, author: String?, language: String, epub: File, pageMap: File, pageCount: Int) {
+fun writeTextEpub(book: TextBook, title: String, author: String?, language: String, epub: File, pageMap: File, pageCount: Int,
+    revision: String? = null) {
     epub.parentFile?.mkdirs()
     val chapterFiles = book.chapters.indices.map { "c%03d.xhtml".format(it + 1) }
     val partial = File(epub.parentFile, "${epub.name}.part")
@@ -148,11 +152,8 @@ fun writeTextEpub(book: TextBook, title: String, author: String?, language: Stri
         add("OEBPS/style.css", StyleCss)
         add("OEBPS/content.opf", contentOpf(title, author, language, chapterFiles))
         add("OEBPS/nav.xhtml", navXhtml(title, language, book.chapters.zip(chapterFiles)))
+        revision?.let { add(OcrTextRevisionEntry, it) }
         book.chapters.forEachIndexed { index, chapter -> add("OEBPS/${chapterFiles[index]}", chapterXhtml(chapter, language)) }
-    }
-    if (!partial.renameTo(epub)) {
-        epub.delete()
-        if (!partial.renameTo(epub)) partial.delete()
     }
     val pageFiles = arrayOfNulls<String>(pageCount)
     book.chapters.forEachIndexed { index, chapter ->
@@ -164,8 +165,18 @@ fun writeTextEpub(book: TextBook, title: String, author: String?, language: Stri
     for (index in pageFiles.indices) {
         if (pageFiles[index] == null) pageFiles[index] = last else last = pageFiles[index]
     }
-    pageMap.writeText(JSONArray(pageFiles.toList()).toString())
+    val partialMap = File(pageMap.parentFile, "${pageMap.name}.part")
+    try {
+        partialMap.writeText(JSONArray(pageFiles.toList()).toString())
+        Files.move(partialMap.toPath(), pageMap.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        Files.move(partial.toPath(), epub.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    } finally {
+        partialMap.delete()
+        partial.delete()
+    }
 }
+
+internal const val OcrTextRevisionEntry = "META-INF/caesuravo-ocr-revision"
 
 private fun chapterXhtml(chapter: TextChapter, language: String): String = buildString {
     append("""<?xml version="1.0" encoding="utf-8"?>""").append('\n')
@@ -240,7 +251,7 @@ private fun List<Float>.percentile(fraction: Float): Float? = if (isEmpty()) nul
 private const val HeadingMaxWords = 4
 private const val HeadingSpace = 4f
 private val HeaderSpace = 1.8f..3.5f
-private val PageNumber = Regex("[0-9൦-൯]{1,4}")
+internal val PageNumber = Regex("[0-9൦-൯]{1,4}")
 
 private const val ContainerXml = """<?xml version="1.0" encoding="utf-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>"""

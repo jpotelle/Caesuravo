@@ -131,6 +131,31 @@ class OcrStoreTest {
     }
 
     @Test
+    fun `reader snapshot and text EPUB remain bound to the content captured before regeneration`() {
+        val store = OcrStore(dir)
+        val page = RecognizedPage(listOf(listOf(RecognizedWord("Original", 30f, 10f, 80f, 18f, 90f))))
+        store.recordPageCount(book, 1)
+        store.save(book, 0, page, "eng")
+        store.buildTextEpub(book, "Scan", null, "en")
+        val originalRevision = store.textRevision(book)
+        val snapshot = store.readerSnapshot(dir, book)
+        try {
+            val originalBytes = snapshot.textEpub!!.readBytes()
+            store.save(book, 0, page.copy(lines = listOf(listOf(page.lines[0][0].copy(text = "Changed")))), "eng")
+            store.saveLineJoins(book)
+            store.saveParagraphs(book)
+            assertNull(store.textEpub(book))
+            store.buildTextEpub(book, "Scan", null, "en")
+            assertNotEquals(originalRevision, store.textRevision(book))
+            assertEquals(originalRevision, snapshot.revision)
+            assertEquals("Original", recognizedPageFromJson(org.json.JSONObject(File(snapshot.pageDirectory, "0.json").readText())).lines[0][0].text)
+            assertTrue(originalBytes.contentEquals(snapshot.textEpub!!.readBytes()))
+        } finally {
+            snapshot.close()
+        }
+    }
+
+    @Test
     fun `keys and pages that could leave the store are refused`() {
         val store = OcrStore(dir)
         store.save("../$book", 1, RecognizedPage(emptyList()), "m")

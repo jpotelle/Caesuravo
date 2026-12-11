@@ -186,6 +186,24 @@ object BookRecognition {
             store.textEpub(book)
         }
 
+    /** Captures the finalized page files and optional text EPUB under one recognition lock. */
+    suspend fun prepareReaderOcr(
+        context: Context, book: String, title: String, author: String?, textView: Boolean,
+    ): OcrReaderSnapshot = RecognitionAccess.book(book) {
+        val store = store(context)
+        val pages = store.savedPages(book)
+        if (pages.isNotEmpty()) {
+            if (!store.hasLineJoins(book)) store.saveLineJoins(book)
+            if (!store.hasParagraphs(book)) store.saveParagraphs(book)
+            checkNotNull(store.textRevision(book)) { "Recognized text could not be finalized" }
+            if (textView && store.textEpub(book) == null) {
+                val language = (OcrModel.byId(pages.firstOrNull()?.let { store.model(book, it) }) ?: OcrModel.EnglishFast).textLanguage
+                store.buildTextEpub(book, title, author, language)
+            }
+        }
+        store.readerSnapshot(context.cacheDir, book)
+    }
+
     /** The book's running or last job, or null when it never had one. */
     fun jobInfo(context: Context, book: String): Flow<WorkInfo?> =
         WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(workName(book)).map { infos ->

@@ -116,6 +116,7 @@ internal class ReadAloudPlayer(
     private var replayingSegment = false
     private var segmentChapterKey: String? = null
     private var chapterBoundaryPending = false
+    private var paragraphSectionEndPending = false
     private var furthestLocator: String? = null
     private var lastSegmentActionAt: Long? = null
 
@@ -168,6 +169,7 @@ internal class ReadAloudPlayer(
         segmentStartPending = true
         replayingSegment = false
         chapterBoundaryPending = false
+        paragraphSectionEndPending = false
         resetSegmentCounters()
         reportsWordRanges = false
         output.setEngine(speechEngine)
@@ -228,6 +230,7 @@ internal class ReadAloudPlayer(
         }
         if (chapterBoundaryPending) {
             chapterBoundaryPending = false
+            paragraphSectionEndPending = false
             enterAwaitingContinuation()
             return
         }
@@ -492,10 +495,14 @@ internal class ReadAloudPlayer(
                     val next = queue.getOrNull(last + 1)
                     if (next == null || next.sourceId != queue[last].sourceId) {
                         segmentSentences++
-                        val paragraphEnded = next == null || next.paragraphBefore
+                        val paragraphMode = segmentConfig.mode == NarrationSegmentMode.PARAGRAPH ||
+                            segmentConfig.mode == NarrationSegmentMode.PARAGRAPHS
+                        val paragraphEnded = next?.paragraphBefore == true || (next == null && endOfBook && paragraphMode)
+                        if (next == null && paragraphMode && !endOfBook) paragraphSectionEndPending = true
                         if (paragraphEnded) segmentParagraphs++
                         val chapterEnded = next != null && next.chapterKey != queue[last].chapterKey
-                        if (activeSegmentHistory?.endLocator == null && segmentComplete(paragraphEnded, chapterEnded)) {
+                        if (activeSegmentHistory?.endLocator == null &&
+                            (segmentComplete(paragraphEnded, chapterEnded) || (paragraphMode && next == null && endOfBook))) {
                             position = last + 1
                             enterAwaitingContinuation()
                             completedPartsByBatch.remove(utteranceId)
@@ -620,6 +627,19 @@ internal class ReadAloudPlayer(
         position = 0
         enqueued = -1
         endOfBook = chunk.endOfBook
+        if (paragraphSectionEndPending && (queue.isNotEmpty() || endOfBook)) {
+            paragraphSectionEndPending = false
+            val atEnd = queue.isEmpty() && endOfBook
+            val paragraphEnded = atEnd || queue.first().paragraphBefore
+            if (paragraphEnded) {
+                segmentParagraphs++
+                if (activeSegmentHistory?.endLocator == null &&
+                    (atEnd || segmentComplete(paragraphEnded = true, chapterEnded = false))) {
+                    finishChapterAfterLoad()
+                    return
+                }
+            }
+        }
         if (queue.isEmpty()) {
             if (endOfBook && segmentConfig.mode == NarrationSegmentMode.CHAPTER &&
                 !segmentStartPending && segmentSentences > 0) {
@@ -719,6 +739,7 @@ internal class ReadAloudPlayer(
 
     private fun beginSegment() {
         segmentStartPending = false
+        paragraphSectionEndPending = false
         resetSegmentCounters()
         segmentChapterKey = queue.getOrNull(position)?.chapterKey
         if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) return
@@ -810,6 +831,7 @@ internal class ReadAloudPlayer(
         replayingSegment = true
         segmentStartPending = true
         chapterBoundaryPending = false
+        paragraphSectionEndPending = false
         stopSegmentClock()
         output.stop()
         focus.abandon()

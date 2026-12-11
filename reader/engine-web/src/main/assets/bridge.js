@@ -2132,8 +2132,8 @@ function speechSentencesFor(doc, index, fromRange) {
         if (parent?.closest('a') && isSpeechNoteReference(parent.closest('a'), text.slice(-32))) continue
         if (parent?.closest('[role="doc-pageheader"], [role="doc-pagefooter"]')) continue
         if (fixedLayout && Array.from(ignoredMargins).some(span => span.contains(node))) continue
-        if (parent?.closest('[data-paragraph-before]') && text.trim()) {
-            text += '\n\n'
+        if (parent?.closest('[data-paragraph-before]')) {
+            if (text.trim()) text += '\n\n'
             boundaries.push({ start: text.length, pause: 250 })
         }
         // Separate blocks so a paragraph without closing punctuation doesn't run into the next one.
@@ -2248,9 +2248,9 @@ function speechSentencesFor(doc, index, fromRange) {
             const boundary = boundaries[boundaryIndex++]
             if (boundary.start > previousStart) pauseBeforeMs = Math.max(pauseBeforeMs, boundary.pause)
         }
+        const paragraphBefore = pauseBeforeMs > 0 ||
+            (sentences.length > 0 && speechParagraphBreak(text.slice(previousEnd, start)))
         if (!sentences.length) pauseBeforeMs = 0
-        const paragraphBefore = sentences.length > 0 &&
-            (pauseBeforeMs > 0 || speechParagraphBreak(text.slice(previousEnd, start)))
         previousStart = start
         previousEnd = segmentStart + segment.trimEnd().length
         const endRange = range.cloneRange()
@@ -2507,6 +2507,8 @@ async function nextSpeechChunkOperation(requestId, afterIndex, epoch) {
             !view.renderer.getContents().some(c => c.index === next && c.doc === content.doc))
             throw new Error(`Speech section ${next} was replaced while loading`)
         const sentences = speechSentencesFor(content.doc, next, null)
+        // A reflowable section starts a new document; fixed-layout OCR pages carry their own boundary metadata.
+        if (!fixedLayout && sentences.length) sentences[0].paragraphBefore = true
         if (!isCurrentSpeechNavigation(requestId, epoch)) {
             restoreSpeechState(previousSpeechState, epoch)
             postStaleSpeechNavigation(requestId)

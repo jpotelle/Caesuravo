@@ -71,6 +71,7 @@ class NarrationSessionManager internal constructor(
         onSentenceCompleted: suspend (SpeechUtterance, ReadingTimeCheckpoint?) -> Unit,
         bookId: Long = 0,
         onDetach: () -> Unit = {},
+        canPlay: () -> Boolean = { true },
     ): Session {
         owner?.release()
         retryReadingTime()
@@ -99,7 +100,7 @@ class NarrationSessionManager internal constructor(
             idleTimeoutMillis = IdleSessionTimeoutMs,
             continuationGraceMillis = SessionContinuationGraceMs,
         )
-        return Session(id, player, bookId, tracker, onDetach).also {
+        return Session(id, player, bookId, tracker, onDetach, canPlay).also {
             session = it
             owner = session
             session.observer = scope.launch {
@@ -159,10 +160,10 @@ class NarrationSessionManager internal constructor(
     internal fun command(sessionId: String, command: ReadAloudCommand) {
         val session = owner?.takeIf { it.playbackId == sessionId && it.player.state.value.active } ?: return
         when (command) {
-            ReadAloudCommand.PLAY -> session.player.play()
+            ReadAloudCommand.PLAY -> session.play()
             ReadAloudCommand.PAUSE -> session.player.pause()
-            ReadAloudCommand.NEXT -> session.player.nextSegment()
-            ReadAloudCommand.PREVIOUS -> session.player.previousSegment()
+            ReadAloudCommand.NEXT -> session.nextSegment()
+            ReadAloudCommand.PREVIOUS -> session.previousSegment()
             ReadAloudCommand.STOP -> session.player.stop()
         }
     }
@@ -177,6 +178,7 @@ class NarrationSessionManager internal constructor(
         private val bookId: Long,
         private val tracker: ReadingTimeTracker,
         private val onDetach: () -> Unit,
+        private val canPlay: () -> Boolean,
     ) {
         internal var playbackId: String? = null
             private set
@@ -259,18 +261,18 @@ class NarrationSessionManager internal constructor(
         fun start(rate: Float, pitch: Float, voiceName: String, fromCfi: String? = null,
             furthestCfi: String? = null, speechEngine: String = "", wordHighlight: Boolean = true,
             segment: NarrationSegmentConfig = NarrationSegmentConfig()) {
-            if (owner !== this || player.state.value.active) return
+            if (owner !== this || player.state.value.active || !canPlay()) return
             playbackId = UUID.randomUUID().toString()
             player.start(rate, pitch, voiceName, fromCfi, furthestCfi, speechEngine, wordHighlight, segment)
             if (!player.state.value.active) playbackId = null
         }
-        fun togglePlayback() = ifOwner { togglePlayback() }
+        fun togglePlayback() = ifOwner { if (state.value.playing || canPlay()) togglePlayback() }
         fun pause() = ifOwner { pause() }
-        fun play() = ifOwner { play() }
-        fun skip(sentences: Int) = ifOwner { skip(sentences) }
-        fun nextSegment() = ifOwner { nextSegment() }
-        fun previousSegment() = ifOwner { previousSegment() }
-        fun repeatSegment() = ifOwner { repeatSegment() }
+        fun play() = ifOwner { if (canPlay()) play() }
+        fun skip(sentences: Int) = ifOwner { if (canPlay()) skip(sentences) }
+        fun nextSegment() = ifOwner { if (canPlay()) nextSegment() }
+        fun previousSegment() = ifOwner { if (canPlay()) previousSegment() }
+        fun repeatSegment() = ifOwner { if (canPlay()) repeatSegment() }
         fun stop() = ifOwner { stop() }
         fun cycleSleepTimer() = ifOwner { cycleSleepTimer() }
         fun dismissVoiceMissing() = ifOwner { dismissVoiceMissing() }

@@ -132,7 +132,9 @@ class OcrStore(internal val root: File) {
         file.isFile && runCatching {
             // Earlier versions also published empty-spine EPUBs. Accept localized chapter numbers too.
             ZipFile(file).use { zip ->
-                zip.entries().asSequence().any { it.name.startsWith("OEBPS/c") && it.name.endsWith(".xhtml") }
+                val revision = zip.getEntry(OcrTextRevisionEntry)?.let { zip.getInputStream(it).bufferedReader().use { input -> input.readText() } }
+                revision != null && revision == textRevision(book) &&
+                    zip.entries().asSequence().any { it.name.startsWith("OEBPS/c") && it.name.endsWith(".xhtml") }
             }
         }.getOrDefault(false)
     }
@@ -160,7 +162,9 @@ class OcrStore(internal val root: File) {
             File(dir, TextPageMapName).delete()
             return
         }
-        writeTextEpub(text, title, author, language, File(dir, TextEpubName), File(dir, TextPageMapName), (pages.keys.max()) + 1)
+        val revision = checkNotNull(textRevision(book)) { "Recognized text layout is not finalized" }
+        writeTextEpub(text, title, author, language, File(dir, TextEpubName), File(dir, TextPageMapName), (pages.keys.max()) + 1,
+            revision)
         // text built by an earlier version of the layout
         dir.listFiles().orEmpty()
             .filter { it.name.startsWith(TextFilePrefix) && it.name != TextEpubName && it.name != TextPageMapName }
@@ -212,7 +216,6 @@ class OcrStore(internal val root: File) {
         if (indexes.isEmpty() || indexes.any { !File(directory, "$it.json").isFile }) return null
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update("paragraph-layout-$ParagraphLayoutVersion\n".toByteArray())
-        pageCount(book)?.let { digest.update("pages:$it\n".toByteArray()) }
         for (index in indexes) {
             val file = File(directory, "$index.json")
             digest.update("$index:${file.length()}:".toByteArray())
