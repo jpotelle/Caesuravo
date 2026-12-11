@@ -1802,6 +1802,79 @@ function inkStyleFor(color) {
     return InkStyleByColor[String(color).toLowerCase()] ?? 'highlight'
 }
 const speech = { index: -1, sentences: new Map(), markedOverlayer: null, turning: false, pdfMarginPages: new Map(), furthestCfi: null }
+let speechNavigationQueue = Promise.resolve()
+let speechNavigationEpoch = 0
+const pendingSpeechNavigationIds = new Set()
+const cancelledSpeechNavigationIds = new Set()
+
+function speechStateSnapshot() {
+    return {
+        index: speech.index,
+        chapterStartProgress: speech.chapterStartProgress,
+        furthestCfi: speech.furthestCfi,
+        sentences: new Map(speech.sentences),
+    }
+}
+
+function restoreSpeechState(snapshot, epoch) {
+    if (epoch !== speechNavigationEpoch) return
+    speech.index = snapshot.index
+    speech.chapterStartProgress = snapshot.chapterStartProgress
+    speech.furthestCfi = snapshot.furthestCfi
+    speech.sentences.clear()
+    for (const [id, sentence] of snapshot.sentences) speech.sentences.set(id, sentence)
+}
+
+function isCurrentSpeechNavigation(requestId, epoch) {
+    return epoch === speechNavigationEpoch &&
+        pendingSpeechNavigationIds.has(requestId) &&
+        !cancelledSpeechNavigationIds.has(requestId)
+}
+
+function postStaleSpeechNavigation(requestId) {
+    post('reply', { requestId, sentences: [], endOfBook: false, navigationFailed: true, stale: true })
+}
+
+function cancelSpeechNavigation(requestId) {
+    const id = Number(requestId)
+    if (pendingSpeechNavigationIds.has(id)) cancelledSpeechNavigationIds.add(id)
+}
+
+function enqueueSpeechNavigation(requestId, operation) {
+    const id = Number(requestId)
+    if (!Number.isSafeInteger(id) || id < 1) {
+        post('reply', { requestId, sentences: [], endOfBook: false, navigationFailed: true })
+        return Promise.resolve()
+    }
+    const epoch = speechNavigationEpoch
+    pendingSpeechNavigationIds.add(id)
+    const run = speechNavigationQueue.then(async () => {
+        try {
+            if (!isCurrentSpeechNavigation(id, epoch)) {
+                postStaleSpeechNavigation(id)
+                return
+            }
+            await operation(id, epoch)
+        } catch (error) {
+            if (isCurrentSpeechNavigation(id, epoch)) {
+                post('log', { step: 'speechNavigation', message: String(error) })
+                post('reply', { requestId: id, sentences: [], endOfBook: false, navigationFailed: true })
+            } else {
+                postStaleSpeechNavigation(id)
+            }
+        } finally {
+            pendingSpeechNavigationIds.delete(id)
+            cancelledSpeechNavigationIds.delete(id)
+        }
+    })
+    speechNavigationQueue = run.catch(() => {})
+    return run
+}
+
+function cancelAllSpeechNavigations() {
+    speechNavigationEpoch++
+    for (const id of pendingSpeechNavigationIds) cancelledSpeechNavigationIds.add(id)
+}
 
 // Only classify PDF running text at the outer 5% of a page, and only after it repeats on three distinct pages.
 // This avoids removing a chapter title or repeated prose from the reading area. The first two occurrences stay audible.
@@ -2220,7 +2293,13 @@ function isSpeechNoteReference(link, prefix = '') {
 }
 
 // [fromCfi] starts reading at the sentence holding that position (a selection or saved checkpoint).
-async function startSpeech(requestId, fromCfi, furthestCfi = null) {
+function startSpeech(requestId, fromCfi, furthestCfi = null) {
+    return enqueueSpeechNavigation(requestId,
+        (id, epoch) => startSpeechOperation(id, fromCfi, furthestCfi, epoch))
+}
+
+async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
+    const previousSpeechState = speechStateSnapshot()
     speechNavigationDepth++
     let originalContent
     let originalCfi
@@ -2238,10 +2317,22 @@ async function startSpeech(requestId, fromCfi, furthestCfi = null) {
             if (currentContent()?.index !== furthest.index) {
                 navigated = true
                 if (!await view.goTo(furthest.index)) throw new Error('Unable to open furthest narration section')
+                if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                    restoreSpeechState(previousSpeechState, epoch)
+                    postStaleSpeechNavigation(requestId)
+                    return
+                }
             }
             const furthestContent = view.renderer.getContents().find(c => c.index === furthest.index)
             if (!furthestContent?.doc) throw new Error('Furthest narration section is unavailable')
-            if (fixedLayout) await whenFixedPageRendered(furthestContent.doc)
+            if (fixedLayout) {
+                await whenFixedPageRendered(furthestContent.doc)
+                if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                    restoreSpeechState(previousSpeechState, epoch)
+                    postStaleSpeechNavigation(requestId)
+                    return
+                }
+            }
             validatingFurthest = true
             const range = furthest.anchor(furthestContent.doc)
             if (!range?.startContainer || range.startContainer.ownerDocument !== furthestContent.doc)
@@ -2250,6 +2341,11 @@ async function startSpeech(requestId, fromCfi, furthestCfi = null) {
             if (!fromCfi && currentContent()?.index !== originalContent?.index) {
                 if (!originalCfi || !await view.goTo(originalCfi) || currentContent()?.index !== originalContent?.index)
                     throw new Error('Unable to restore the starting page')
+                if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                    restoreSpeechState(previousSpeechState, epoch)
+                    postStaleSpeechNavigation(requestId)
+                    return
+                }
                 navigated = false
             }
         }
@@ -2265,10 +2361,22 @@ async function startSpeech(requestId, fromCfi, furthestCfi = null) {
             if (content?.index !== index) {
                 navigated = true
                 if (!await view.goTo(index)) throw new Error('Unable to open narration section')
+                if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                    restoreSpeechState(previousSpeechState, epoch)
+                    postStaleSpeechNavigation(requestId)
+                    return
+                }
                 content = view.renderer.getContents().find(c => c.index === index)
             }
             if (!content?.doc) throw new Error('Narration section is unavailable')
-            if (fixedLayout) await whenFixedPageRendered(content.doc)
+            if (fixedLayout) {
+                await whenFixedPageRendered(content.doc)
+                if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                    restoreSpeechState(previousSpeechState, epoch)
+                    postStaleSpeechNavigation(requestId)
+                    return
+                }
+            }
             fromRange = anchor(content.doc)
             if (!fromRange?.startContainer || fromRange.startContainer.ownerDocument !== content.doc) {
                 throw new Error('Unable to resolve narration locator')
@@ -2282,25 +2390,58 @@ async function startSpeech(requestId, fromCfi, furthestCfi = null) {
             if (!await view.goTo(fromCfi) || currentContent()?.index !== index) {
                 throw new Error('Unable to display narration locator')
             }
+            if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                restoreSpeechState(previousSpeechState, epoch)
+                postStaleSpeechNavigation(requestId)
+                return
+            }
             const visible = view.lastLocation?.range
             if (!fixedLayout && (!visible ||
                 visible.startContainer?.ownerDocument !== content.doc ||
                 visible.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0)) {
                 throw new Error('Narration locator is not visible')
             }
-            post('reply', { requestId, sentences, chapterStartProgress: speech.chapterStartProgress, endOfBook: false })
+            post('reply', {
+                requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
+                endOfBook: false, sectionIndex: index,
+            })
             return
         }
         if (!content?.doc) throw new Error('Reader content is unavailable')
-        if (fixedLayout) await whenFixedPageRendered(content.doc)
+        if (fixedLayout) {
+            await whenFixedPageRendered(content.doc)
+            if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                restoreSpeechState(previousSpeechState, epoch)
+                postStaleSpeechNavigation(requestId)
+                return
+            }
+        }
         const visible = view.lastLocation?.range
         fromRange = visible?.startContainer?.ownerDocument === content.doc ? visible : null
-        post('reply', { requestId, sentences: speechSentencesFor(content.doc, content.index, fromRange), chapterStartProgress: speech.chapterStartProgress, endOfBook: false })
+        if (!isCurrentSpeechNavigation(requestId, epoch)) {
+            restoreSpeechState(previousSpeechState, epoch)
+            postStaleSpeechNavigation(requestId)
+            return
+        }
+        const sentences = speechSentencesFor(content.doc, content.index, fromRange)
+        post('reply', {
+            requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
+            endOfBook: false, sectionIndex: content.index,
+        })
     } catch (error) {
+        restoreSpeechState(previousSpeechState, epoch)
+        if (!isCurrentSpeechNavigation(requestId, epoch)) {
+            postStaleSpeechNavigation(requestId)
+            return
+        }
         if (navigated && originalCfi) {
             try {
                 if (!await view.goTo(originalCfi) || currentContent()?.index !== originalContent?.index)
                     throw new Error('Unable to restore the starting page')
+                if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                    postStaleSpeechNavigation(requestId)
+                    return
+                }
             } catch (restoreError) {
                 post('log', { step: 'restoreSpeechStart', message: String(restoreError) })
             }
@@ -2312,40 +2453,72 @@ async function startSpeech(requestId, fromCfi, furthestCfi = null) {
     }
 }
 
-async function nextSpeechChunk(requestId) {
-    clearSpeechMark()
-    const sections = view?.book?.sections
-    if (!Array.isArray(sections)) {
-        post('reply', { requestId, sentences: [], endOfBook: false, navigationFailed: true })
-        return
-    }
-    let next = speech.index + 1
-    while (next < sections.length && sections[next].linear === 'no') next++
-    if (next >= sections.length) {
-        post('reply', { requestId, sentences: [], endOfBook: true })
-        return
-    }
-    const previousIndex = speech.index
-    const previousChapterStartProgress = speech.chapterStartProgress
-    const previousSentences = new Map(speech.sentences)
+function nextSpeechChunk(requestId, afterIndex = speech.index) {
+    return enqueueSpeechNavigation(requestId,
+        (id, epoch) => nextSpeechChunkOperation(id, afterIndex, epoch))
+}
+
+async function nextSpeechChunkOperation(requestId, afterIndex, epoch) {
+    const previousSpeechState = speechStateSnapshot()
+    speechNavigationDepth++
     try {
-        speechNavigationDepth++
+        clearSpeechMark()
+        const sections = view?.book?.sections
+        if (!Array.isArray(sections)) throw new Error('Book sections are unavailable')
+        const cursor = Number(afterIndex)
+        if (!Number.isInteger(cursor) || cursor < -1 || cursor >= sections.length && sections.length > 0 ||
+            sections.length === 0 && cursor !== -1) {
+            throw new Error(`Invalid speech section cursor ${afterIndex}`)
+        }
+        let next = cursor + 1
+        while (next < sections.length && sections[next].linear === 'no') next++
+        if (next >= sections.length) {
+            if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                restoreSpeechState(previousSpeechState, epoch)
+                postStaleSpeechNavigation(requestId)
+                return
+            }
+            post('reply', { requestId, sentences: [], endOfBook: true, sectionIndex: cursor })
+            return
+        }
         const location = await view.goTo(next)
+        if (!isCurrentSpeechNavigation(requestId, epoch)) {
+            restoreSpeechState(previousSpeechState, epoch)
+            postStaleSpeechNavigation(requestId)
+            return
+        }
         if (location?.index !== next) throw new Error(`Unable to navigate to speech section ${next}`)
         const contents = view.renderer.getContents()
         const content = contents.find(c => c.index === next)
         if (!content?.doc) throw new Error(`Speech section ${next} did not load`)
-        if (fixedLayout) await whenFixedPageRendered(content.doc)
-        if (!view.book.sections[next] || !view.renderer.getContents().some(c => c.index === next && c.doc === content.doc))
+        if (fixedLayout) {
+            await whenFixedPageRendered(content.doc)
+            if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                restoreSpeechState(previousSpeechState, epoch)
+                postStaleSpeechNavigation(requestId)
+                return
+            }
+        }
+        if (!view.book.sections[next] ||
+            !view.renderer.getContents().some(c => c.index === next && c.doc === content.doc))
             throw new Error(`Speech section ${next} was replaced while loading`)
         const sentences = speechSentencesFor(content.doc, next, null)
+        if (!isCurrentSpeechNavigation(requestId, epoch)) {
+            restoreSpeechState(previousSpeechState, epoch)
+            postStaleSpeechNavigation(requestId)
+            return
+        }
         speech.index = next
-        post('reply', { requestId, sentences, chapterStartProgress: speech.chapterStartProgress, endOfBook: false })
+        post('reply', {
+            requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
+            endOfBook: false, sectionIndex: next,
+        })
     } catch (error) {
-        speech.index = previousIndex
-        speech.chapterStartProgress = previousChapterStartProgress
-        speech.sentences.clear()
-        for (const [id, sentence] of previousSentences) speech.sentences.set(id, sentence)
+        restoreSpeechState(previousSpeechState, epoch)
+        if (!isCurrentSpeechNavigation(requestId, epoch)) {
+            postStaleSpeechNavigation(requestId)
+            return
+        }
         post('log', { step: 'nextSpeechChunk', message: String(error) })
         post('reply', { requestId, sentences: [], endOfBook: false, navigationFailed: true })
     } finally {
@@ -2397,6 +2570,7 @@ function clearSpeechMark() {
 }
 
 function stopSpeech() {
+    cancelAllSpeechNavigations()
     clearSpeechMark()
     speech.sentences.clear()
     speech.index = -1
@@ -3983,7 +4157,7 @@ function reportPageText(index) {
         .catch(() => {})
 }
 
-window.CaesuravoReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, startSpeech, nextSpeechChunk, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
+window.CaesuravoReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, startSpeech, nextSpeechChunk, cancelSpeechNavigation, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
 addEventListener('resize', () => {
     resetPageEstimate()
     applyReaderMargin(readerSideMarginPercent)

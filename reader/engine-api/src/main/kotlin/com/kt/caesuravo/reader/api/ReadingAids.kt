@@ -36,4 +36,6 @@ data class SpeechChunk(
     val invalidFurthest: Boolean = false,
     /** A requested speech-section navigation failed; unlike [endOfBook], it may be retried. */
     val navigationFailed: Boolean = false,
+    /** The section containing these sentences, used to retry against the last accepted speech position. */
+    val sectionIndex: Int? = null,
 )

@@ -1493,6 +1493,51 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun repeatingAfterNavigationFailureClearsRetryBeforeFollowingTheNextSegment() {
+        var now = 0L
+        val output = FakeOutput()
+        var nextCalls = 0
+        val base = SegmentEngine(
+            listOf(listOf("First."), listOf("Next chapter.")),
+            chapterKeys = mapOf("0:0" to "first", "1:0" to "next"),
+        )
+        val engine = object : BookEngine by base {
+            override suspend fun nextSpeechChunk(): SpeechChunk {
+                nextCalls++
+                return when (nextCalls) {
+                    1 -> SpeechChunk(emptyList(), endOfBook = false, navigationFailed = true)
+                    else -> SpeechChunk(
+                        listOf(SpeechSentence(
+                            "1:0", "Next chapter.", startCfi = "start:1:0",
+                            resumeCfi = "end:1:0", chapterKey = "next",
+                        )),
+                        endOfBook = false,
+                    )
+                }
+            }
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { now })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CHAPTER))
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.navigationFailed)
+
+        player.repeatSegment()
+
+        assertFalse(player.state.value.navigationFailed)
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+        now = 600
+        player.play()
+
+        assertTrue(player.state.value.playing)
+        assertFalse(player.state.value.awaitingContinuation)
+        assertEquals("Next chapter.", output.spoken.last())
+        assertEquals(1, output.cues)
+        assertEquals(2, nextCalls)
+    }
+
+    @Test
     fun previousAndRepeatRestoreSegmentStartsAcrossChapters() {
         var now = 0L
         val output = FakeOutput()

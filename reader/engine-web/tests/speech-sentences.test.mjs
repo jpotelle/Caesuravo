@@ -383,7 +383,7 @@ function resumeHarness({ fixedLayout = false, initial = 0 } = {}) {
         segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }),
     })
     const start = bridge.indexOf('const speech =')
-    const end = bridge.indexOf('async function nextSpeechChunk')
+    const end = bridge.indexOf('function nextSpeechChunk(requestId')
     vm.runInContext(bridge.slice(start, end), context)
     return { context, docs, calls, replies, reader }
 }
@@ -391,7 +391,7 @@ function resumeHarness({ fixedLayout = false, initial = 0 } = {}) {
 function speechNavigationHarness() {
     const h = resumeHarness()
     h.context.clearSpeechMark = () => {}
-    const start = bridge.indexOf('async function nextSpeechChunk')
+    const start = bridge.indexOf('// [fromCfi] starts reading')
     const end = bridge.indexOf('\nasync function markSpeech', start)
     vm.runInContext(bridge.slice(start, end), h.context)
     return h
@@ -421,6 +421,76 @@ test('only exhausting the section list reports end-of-book', async () => {
     assert.equal(reply.endOfBook, true)
     assert.equal(reply.navigationFailed, undefined)
     assert.deepEqual(h.calls, [])
+})
+
+test('a late timed-out navigation is rejected before retrying the same intended section', async () => {
+    const h = speechNavigationHarness()
+    vm.runInContext('speech.index = 0', h.context)
+    const originalGoTo = h.reader.goTo
+    const requested = []
+    const pending = []
+    h.reader.goTo = target => {
+        requested.push(target)
+        return new Promise(resolve => pending.push(async () => resolve(await originalGoTo(target))))
+    }
+
+    const expired = h.context.nextSpeechChunk(101, 0)
+    await Promise.resolve()
+    assert.deepEqual(requested, [1])
+    const retry = h.context.nextSpeechChunk(102, 0)
+    h.context.cancelSpeechNavigation(101)
+    assert.deepEqual(requested, [1])
+
+    await pending[0]()
+    await expired
+    await Promise.resolve()
+    await Promise.resolve()
+    assert.deepEqual(requested, [1, 1])
+    await pending[1]()
+    await retry
+
+    const stale = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 101).payload
+    const accepted = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 102).payload
+    assert.equal(stale.stale, true)
+    assert.equal(stale.endOfBook, false)
+    assert.equal(accepted.sectionIndex, 1)
+    assert.equal(accepted.sentences[0].text, 'Next chapter.')
+    assert.equal(vm.runInContext('speech.index', h.context), 1)
+})
+
+test('a late next-section result cannot overwrite an explicit segment replay', async () => {
+    const h = speechNavigationHarness()
+    vm.runInContext('speech.index = 0', h.context)
+    const originalGoTo = h.reader.goTo
+    const requested = []
+    const pending = []
+    h.reader.goTo = target => {
+        requested.push(target)
+        return new Promise(resolve => pending.push(async () => resolve(await originalGoTo(target))))
+    }
+
+    const expired = h.context.nextSpeechChunk(201, 0)
+    await Promise.resolve()
+    const replay = h.context.startSpeech(202, 'cfi:0:0')
+    h.context.cancelSpeechNavigation(201)
+    assert.deepEqual(requested, [1])
+
+    await pending[0]()
+    await expired
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(requested, [1, 0])
+    await pending[1]()
+    await new Promise(resolve => setImmediate(resolve))
+    assert.deepEqual(requested, [1, 0, 'cfi:0:0'])
+    await pending[2]()
+    await replay
+
+    const stale = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 201).payload
+    const accepted = h.replies.find(event => event.type === 'reply' && event.payload.requestId === 202).payload
+    assert.equal(stale.stale, true)
+    assert.equal(accepted.sectionIndex, 0)
+    assert.equal(accepted.sentences[0].text, 'First sentence.')
+    assert.equal(vm.runInContext('speech.index', h.context), 0)
 })
 
 for (const fixedLayout of [false, true]) {

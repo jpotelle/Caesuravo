@@ -775,7 +775,8 @@ internal class ReadAloudPlayer(
     private fun advanceSegment() {
         if (!_state.value.awaitingContinuation || chunkRequest != null) return
         if (!acceptSegmentAction()) return
-        _state.update { it.copy(awaitingContinuation = false, playWhenReady = true) }
+        navigationRetryPending = false
+        _state.update { it.copy(awaitingContinuation = false, navigationFailed = false, playWhenReady = true) }
         segmentStartPending = true
         if (position >= queue.size) {
             nextChapter()
@@ -801,6 +802,7 @@ internal class ReadAloudPlayer(
         val locator = segmentHistory.getOrNull(target)?.startLocator ?: return
         val bookEngine = engine() ?: return
         if (!acceptSegmentAction()) return
+        navigationRetryPending = false
         val generation = playbackGeneration
         val request = Any()
         chunkRequest = request
@@ -811,7 +813,7 @@ internal class ReadAloudPlayer(
         stopSegmentClock()
         output.stop()
         focus.abandon()
-        _state.update { it.copy(playing = false, awaitingContinuation = false, playWhenReady = true) }
+        _state.update { it.copy(playing = false, awaitingContinuation = false, navigationFailed = false, playWhenReady = true) }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val chunk = bookEngine.startSpeech(locator, furthestLocator)

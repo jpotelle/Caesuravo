@@ -44,12 +44,15 @@ import java.util.zip.ZipFile
 import kotlin.concurrent.thread
 import kotlin.math.ceil
 import kotlin.math.min
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -331,6 +334,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     override suspend fun open(source: BookSource, resumeLocator: Locator?): Result<OpenBook> {
         lastTocPages = emptyMap()
         waitingForPdfPassword = false
+        speechSectionIndex = -1
         openResult?.complete(Result.failure(IllegalStateException("Reader open was replaced by a newer request")))
         val bookFile = File(source.absoluteFilePath)
         if (!bookFile.isFile) {
@@ -500,20 +504,31 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     private val bridgeRequests = ConcurrentHashMap<Long, CompletableDeferred<JSONObject?>>()
     private val nextBridgeRequestId = AtomicLong()
+    private val speechNavigationMutex = Mutex()
+    private var speechSectionIndex = -1
 
     override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk =
-        requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null",
-            furthestCfi?.let(JSONObject::quote) ?: "null")?.toSpeechChunk()
-            ?: SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
+        speechNavigationMutex.withLock {
+            val chunk = requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null",
+                furthestCfi?.let(JSONObject::quote) ?: "null")?.toSpeechChunk()
+                ?: SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
+            if (!chunk.resumeFailed && !chunk.navigationFailed) chunk.sectionIndex?.let { speechSectionIndex = it }
+            chunk
+        }
 
-    override suspend fun nextSpeechChunk(): SpeechChunk =
-        requestBridge("nextSpeechChunk")?.toSpeechChunk() ?: NavigationFailedChunk
+    override suspend fun nextSpeechChunk(): SpeechChunk = speechNavigationMutex.withLock {
+        val chunk = requestBridge("nextSpeechChunk", speechSectionIndex.toString())?.toSpeechChunk()
+            ?: NavigationFailedChunk
+        if (!chunk.navigationFailed && !chunk.endOfBook) chunk.sectionIndex?.let { speechSectionIndex = it }
+        chunk
+    }
 
     override suspend fun markSpeech(id: String, start: Int, end: Int) {
         webView.evaluateJavascript("window.CaesuravoReader.markSpeech(${JSONObject.quote(id)}, $start, $end)", null)
     }
 
-    override suspend fun stopSpeech() {
+    override suspend fun stopSpeech() = speechNavigationMutex.withLock {
+        speechSectionIndex = -1
         webView.evaluateJavascript("window.CaesuravoReader.stopSpeech()", null)
     }
 
@@ -557,10 +572,19 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         val callArguments = (listOf(id.toString()) + arguments).joinToString(", ")
         try {
             webView.evaluateJavascript("window.CaesuravoReader.$function($callArguments)", null)
-            return withTimeoutOrNull(BridgeRequestTimeoutMillis) { deferred.await() }
+            val response = withTimeoutOrNull(BridgeRequestTimeoutMillis) { deferred.await() }
+            if (response == null && function in SpeechNavigationFunctions) cancelSpeechNavigation(id)
+            return response
+        } catch (cancelled: CancellationException) {
+            if (function in SpeechNavigationFunctions) cancelSpeechNavigation(id)
+            throw cancelled
         } finally {
             bridgeRequests.remove(id)
         }
+    }
+
+    private fun cancelSpeechNavigation(requestId: Long) {
+        if (!closed) webView.evaluateJavascript("window.CaesuravoReader.cancelSpeechNavigation($requestId)", null)
     }
 
     private var closed = false
@@ -941,11 +965,13 @@ private fun JSONObject.toSpeechChunk(): SpeechChunk {
     return SpeechChunk(sentences, endOfBook = optBoolean("endOfBook"), resumeFailed = optBoolean("resumeFailed"),
         invalidFurthest = optBoolean("invalidFurthest"),
         navigationFailed = optBoolean("navigationFailed"),
+        sectionIndex = if (has("sectionIndex") && !isNull("sectionIndex")) optInt("sectionIndex") else null,
         chapterStartProgress = optDouble("chapterStartProgress", 0.0).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f)
 }
 
 private const val BridgeRequestTimeoutMillis = 15_000L
 private val NavigationFailedChunk = SpeechChunk(emptyList(), endOfBook = false, navigationFailed = true)
+private val SpeechNavigationFunctions = setOf("startSpeech", "nextSpeechChunk")
 
 private fun JSONObject.optDoubleOrNull(name: String): Double? =
     if (has(name) && !isNull(name)) optDouble(name).takeIf(Double::isFinite) else null
