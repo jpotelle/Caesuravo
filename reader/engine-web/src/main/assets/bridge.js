@@ -2125,6 +2125,7 @@ function speechSentencesFor(doc, index, fromRange) {
     }
     const sentences = []
     let previousStart = -1
+    let previousEnd = -1
     let sentenceOrdinal = 0
     let boundaryIndex = 0
     const omitted = new Set()
@@ -2171,9 +2172,14 @@ function speechSentencesFor(doc, index, fromRange) {
             if (boundary.start > previousStart) pauseBeforeMs = Math.max(pauseBeforeMs, boundary.pause)
         }
         if (!sentences.length) pauseBeforeMs = 0
+        const paragraphBefore = sentences.length > 0 &&
+            (pauseBeforeMs > 0 || speechParagraphBreak(text.slice(previousEnd, start)))
         previousStart = start
+        previousEnd = segmentStart + segment.trimEnd().length
         const endRange = range.cloneRange()
         endRange.collapse(false)
+        const startRange = range.cloneRange()
+        startRange.collapse(true)
         speech.sentences.set(id, {
             range,
             rangeForOffsets(startOffset, endOffset) {
@@ -2186,10 +2192,14 @@ function speechSentencesFor(doc, index, fromRange) {
             },
         })
         const resumeCfi = view.getCFI(index, endRange)
+        const tocItem = view.getProgressOf?.(index, startRange)?.tocItem
         sentences.push({
             id,
             text: sentenceText,
             pauseBeforeMs,
+            paragraphBefore,
+            startCfi: view.getCFI(index, startRange),
+            chapterKey: tocItem?.id != null ? `toc:${tocItem.id}` : `section:${index}`,
             resumeCfi,
             progressOrder: index * 1000000 + sentenceIndex,
             mayAdvanceFurthest: !speech.furthestCfi || EpubCFI.compare(resumeCfi, speech.furthestCfi) >= 0,

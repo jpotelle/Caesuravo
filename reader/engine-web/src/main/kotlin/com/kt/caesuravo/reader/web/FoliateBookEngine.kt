@@ -928,6 +928,9 @@ private fun JSONObject.toSpeechChunk(): SpeechChunk {
             if (text.isNotEmpty()) add(SpeechSentence(
                 id = obj.getString("id"), text = text,
                 pauseBeforeMs = obj.optLong("pauseBeforeMs", 0).coerceIn(0, 1_500),
+                paragraphBefore = obj.optBoolean("paragraphBefore", false),
+                startCfi = obj.optString("startCfi").takeIf { it.isNotBlank() },
+                chapterKey = obj.optString("chapterKey").takeIf { it.isNotBlank() },
                 resumeCfi = obj.optString("resumeCfi").takeIf { it.isNotBlank() },
                 progressOrder = obj.optLong("progressOrder", 0L),
                 mayAdvanceFurthest = obj.optBoolean("mayAdvanceFurthest", false),

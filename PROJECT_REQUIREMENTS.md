@@ -54,11 +54,11 @@ Required behavior:
 2. The application narrates only the selected segment.
 3. Persist completed narration progress at each successfully completed sentence.
 4. At the segment boundary, stop narration completely and enter a waiting state.
-5. Start the inactivity timer if enabled.
-6. Remain silent until the user requests another playback action or the waiting timeout expires.
+5. Play the segment-completion cue once if enabled.
+6. Remain silent indefinitely until the user requests another playback action.
 7. Never automatically advance into the following segment in controlled mode.
 
-Preferred segment configurations:
+Required segment configurations:
 
 - One sentence.
 - A configurable number of sentences.
@@ -68,7 +68,15 @@ Preferred segment configurations:
 - One chapter.
 - Continuous narration (no controlled segment stops).
 
-The default segment type and count are open decisions. Define sensible fallback behavior for formats without reliable paragraph or chapter boundaries. A time-based target is approximate and must not cut a sentence short simply to meet the requested duration.
+The default is one sentence. Formats without reliable paragraph or chapter boundaries must use a documented,
+non-skipping fallback. A duration is measured during active narration and ends at the first sentence boundary at or
+after the configured target.
+
+Waiting for continuation is distinct from a manual pause. Next starts the next unread segment; Repeat replays the
+current or most recently completed segment; Previous replays the preceding segment from the current session history.
+Before a preceding segment exists, Previous does nothing. Repeated or overlapping advancement commands must not
+queue or skip segments. Completion cues are enabled by default and use the narration audio route. Manual pauses,
+interruptions, failures and continuous narration do not trigger them. Inactivity timeouts remain deferred.
 
 The playback engine must enforce boundaries before queuing or playing audio. Pre-synthesis or prefetching may be used for responsiveness, but must not cause the next segment to play automatically or count as narrated progress.
 
@@ -394,8 +402,7 @@ The following are not fixed implementation choices:
 | Neural TTS engine | Evaluate local candidates (Kokoro, Piper, or others); prioritize quality, offline performance, language coverage and licensing. |
 | Voice model distribution | Bundled or separately downloadable; assess size and device resources. |
 | Audio caching | None, temporary or persistent; evaluate latency, storage and privacy. |
-| Default narration segment | Sentence versus paragraph; evaluate with actual listening use. |
-| Segment timing | Time-targeted segmentation should stop at a sentence boundary; specific options open. |
+| Segment timing options | Time-targeted segmentation stops at a sentence boundary; evaluate useful duration choices. |
 | Waiting timeout | Proposed 5 minutes, configurable 1–60 minutes or disabled. |
 | Input lockout | Proposed optional 500 ms; test usability. |
 | Resume overlap | Proposed configurable replay of one or two preceding sentences. |
@@ -403,7 +410,7 @@ The following are not fixed implementation choices:
 | Headset and physical button mappings | Determine supported input events and practical assignments on target devices. |
 | Touchscreen lock | Specify activation, unlock and accessibility behavior. |
 | Continuous-mode sleep timer | Duration options, stopping boundary and UI closure behavior open. |
-| Audio cues and spoken feedback | Optional and configurable; default behavior open. |
+| Spoken feedback | Optional and configurable; behavior open. Segment completion sound defaults to enabled. |
 | Per-book settings and global defaults | Preferred; determine persistence and override rules. |
 | Calibre integration | OPDS browsing/import initially or deeper integration after review. |
 | Backup contents and data transfer | Define exact included data and restoration semantics. |

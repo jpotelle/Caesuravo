@@ -13,4 +13,7 @@ internal class ReadAloudVoiceControls(
     val pronunciations: List<SpeechPronunciation>,
     val onSavePronunciation: (String, String) -> Unit,
     val onRemovePronunciation: (String) -> Unit,
+    val onNextSegment: () -> Unit,
+    val onPreviousSegment: () -> Unit,
+    val onRepeatSegment: () -> Unit,
 )

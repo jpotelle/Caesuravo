@@ -6,6 +6,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import android.util.Log
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -59,6 +60,8 @@ internal interface SpeechOutput {
 
     fun silence(utteranceId: String, durationMs: Long, flush: Boolean)
 
+    fun playCompletionCue() {}
+
     fun setRate(rate: Float)
 
     fun setPitch(pitch: Float)
@@ -111,6 +114,8 @@ internal interface SpeechOutput {
 internal fun speechPlaybackGeneration(utteranceId: String): Long =
     utteranceId.substringBefore('-').toLongOrNull() ?: -1L
 
+private const val CompletionEarcon = "[caesuravo-segment-complete]"
+
 /** [SpeechOutput] over Android's text-to-speech, with whatever engine and voice the device has set up (offline). */
 internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     private val appContext = context.applicationContext
@@ -137,10 +142,12 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
 
     private val progressListener = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String) {
+            if (utteranceId == CompletionEarcon) Log.d("AndroidSpeechOutput", "Narration completion sound started")
             listener?.onStarted(utteranceId, speechPlaybackGeneration(utteranceId))
         }
 
         override fun onDone(utteranceId: String) {
+            if (utteranceId == CompletionEarcon) Log.d("AndroidSpeechOutput", "Narration completion sound completed")
             if (synchronized(pendingLock) { pendingUtterances.remove(utteranceId) }) {
                 listener?.onCompleted(utteranceId, speechPlaybackGeneration(utteranceId))
             }
@@ -152,10 +159,12 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
 
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String) {
+            if (utteranceId == CompletionEarcon) Log.e("AndroidSpeechOutput", "Narration completion sound failed")
             emitFailure(utteranceId, null)
         }
 
         override fun onError(utteranceId: String, errorCode: Int) {
+            if (utteranceId == CompletionEarcon) Log.e("AndroidSpeechOutput", "Narration completion sound failed: $errorCode")
             emitFailure(utteranceId, errorCode)
         }
     }
@@ -191,6 +200,9 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
                     created.setSpeechRate(rate)
                     created.setPitch(pitch)
                     created.setAudioAttributes(SpeechAudioAttributes)
+                    if (created.addEarcon(CompletionEarcon, appContext.packageName, R.raw.narration_segment_ding) != TextToSpeech.SUCCESS) {
+                        Log.e("AndroidSpeechOutput", "Unable to register narration completion sound")
+                    }
                     systemDefaultVoice = created.defaultVoice
                     speechLocale = systemDefaultVoice?.locale ?: Locale.getDefault()
                     engineVoices = created.installedVoices()
@@ -233,14 +245,25 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
         if (flush) cancelPendingUtterances()
         val spoken = speechWithNumberHints(text, speechLocale)
         synchronized(pendingLock) { pendingUtterances += utteranceId }
-        tts?.speak(spoken, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, utteranceId)
+        if (tts?.speak(spoken, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, utteranceId) != TextToSpeech.SUCCESS) {
+            emitFailure(utteranceId, TextToSpeech.ERROR)
+        }
     }
 
     override fun silence(utteranceId: String, durationMs: Long, flush: Boolean) {
         if (!ready) return
         if (flush) cancelPendingUtterances()
         synchronized(pendingLock) { pendingUtterances += utteranceId }
-        tts?.playSilentUtterance(durationMs, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, utteranceId)
+        if (tts?.playSilentUtterance(durationMs, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, utteranceId) != TextToSpeech.SUCCESS) {
+            emitFailure(utteranceId, TextToSpeech.ERROR)
+        }
+    }
+
+    override fun playCompletionCue() {
+        val engine = tts
+        if (!ready || engine == null || engine.playEarcon(CompletionEarcon, TextToSpeech.QUEUE_ADD, null, CompletionEarcon) != TextToSpeech.SUCCESS) {
+            Log.e("AndroidSpeechOutput", "Unable to play narration completion sound")
+        }
     }
 
     override fun setRate(rate: Float) {

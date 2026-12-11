@@ -1080,6 +1080,7 @@ class ReaderViewModel @Inject constructor(
                     furthestCfi = narrationFurthestCfi,
                     speechEngine = settings.value.readAloudEngine,
                     wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
+                    segment = settings.value.narrationSegmentConfig(),
                 )
             }
         }
@@ -1104,11 +1105,19 @@ class ReaderViewModel @Inject constructor(
 
     fun cycleReadAloudSleepTimer() = readAloudPlayer.cycleSleepTimer()
 
+    fun nextNarrationSegment() = readAloudPlayer.nextSegment()
+
+    fun previousNarrationSegment() = readAloudPlayer.previousSegment()
+
+    fun repeatNarrationSegment() = readAloudPlayer.repeatSegment()
+
     fun dismissReadAloudVoiceMissing() = readAloudPlayer.dismissVoiceMissing()
 
     fun dismissReadAloudResumeFailed() = readAloudPlayer.dismissResumeFailed()
 
     fun dismissReadAloudCheckpointFailed() = readAloudPlayer.dismissCheckpointFailed()
+
+    fun dismissReadAloudSpeechFailed() = readAloudPlayer.dismissSpeechFailed()
 
     fun startReadAloudFromVisiblePage() {
         readAloudPlayer.dismissResumeFailed()
@@ -1471,6 +1480,7 @@ class ReaderViewModel @Inject constructor(
             furthestCfi = narrationFurthestCfi,
             speechEngine = settings.value.readAloudEngine,
             wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
+            segment = settings.value.narrationSegmentConfig(),
         )
         dismissActiveHighlight()
     }

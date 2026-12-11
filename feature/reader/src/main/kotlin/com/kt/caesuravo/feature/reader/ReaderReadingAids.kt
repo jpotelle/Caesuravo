@@ -37,6 +37,9 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.SkipPrevious
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -82,6 +85,9 @@ internal fun ReadAloudBar(
     state: ReadAloudState,
     chapterProgress: StateFlow<Float>,
     onTogglePlayback: () -> Unit,
+    onNextSegment: () -> Unit,
+    onPreviousSegment: () -> Unit,
+    onRepeatSegment: () -> Unit,
     onRateChange: (Float) -> Unit,
     onPitchChange: (Float) -> Unit,
     onCycleSleepTimer: () -> Unit,
@@ -103,6 +109,13 @@ internal fun ReadAloudBar(
             border = readingAidBorder(),
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
+                if (state.awaitingContinuation) {
+                    Text(
+                        text = stringResource(R.string.reader_narration_waiting),
+                        modifier = Modifier.padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.xs),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
                 when (adjustment.value) {
                     ReadAloudAdjustment.SPEED -> ReadAloudAdjustmentSlider(
                         label = stringResource(R.string.reader_read_aloud_speed_control),
@@ -121,6 +134,20 @@ internal fun ReadAloudBar(
                     null -> Unit
                 }
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    IconButton(onClick = onPreviousSegment, enabled = state.canPlayPreviousSegment) {
+                        Icon(Icons.Outlined.SkipPrevious, contentDescription = stringResource(R.string.reader_narration_previous))
+                    }
+                    IconButton(onClick = onRepeatSegment, enabled = state.canRepeatSegment) {
+                        Icon(Icons.Outlined.Repeat, contentDescription = stringResource(R.string.reader_narration_repeat))
+                    }
+                    IconButton(onClick = onNextSegment, enabled = state.awaitingContinuation) {
+                        Icon(Icons.Outlined.SkipNext, contentDescription = stringResource(R.string.reader_narration_next))
+                    }
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

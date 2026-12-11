@@ -279,6 +279,9 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
             onLoad = viewModel::loadReadAloudVoices,
             onVoiceChange = viewModel::updateReadAloudVoice,
             onEngineChange = viewModel::updateReadAloudEngine,
+            onNextSegment = viewModel::nextNarrationSegment,
+            onPreviousSegment = viewModel::previousNarrationSegment,
+            onRepeatSegment = viewModel::repeatNarrationSegment,
             pronunciations = pronunciations,
             onSavePronunciation = viewModel::savePronunciation,
             onRemovePronunciation = viewModel::removePronunciation,
@@ -320,6 +323,18 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
     val footnote by viewModel.footnote.collectAsStateWithLifecycle()
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
+    if (readAloud.speechFailed) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissReadAloudSpeechFailed,
+            title = { Text(stringResource(R.string.reader_narration_speech_failed_title)) },
+            text = { Text(stringResource(R.string.reader_narration_speech_failed_body)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::dismissReadAloudSpeechFailed) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
+    }
     val readingTimeSaveFailed by viewModel.readingTimeSaveFailed.collectAsStateWithLifecycle()
     if (readingTimeSaveFailed) {
         AlertDialog(
@@ -1747,6 +1762,9 @@ private fun ReaderScreen(
                 state = readAloud,
                 chapterProgress = readAloudChapterProgress,
                 onTogglePlayback = onToggleReadAloud,
+                onNextSegment = readAloudVoiceControls.onNextSegment,
+                onPreviousSegment = readAloudVoiceControls.onPreviousSegment,
+                onRepeatSegment = readAloudVoiceControls.onRepeatSegment,
                 onRateChange = onReadAloudRateChange,
                 onPitchChange = onReadAloudPitchChange,
                 onCycleSleepTimer = onCycleReadAloudSleepTimer,

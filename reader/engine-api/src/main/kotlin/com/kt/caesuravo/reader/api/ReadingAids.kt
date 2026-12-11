@@ -18,6 +18,11 @@ data class SpeechSentence(
     val progressOrder: Long = 0L,
     /** False when this sentence precedes the furthest locator at the start of playback. */
     val mayAdvanceFurthest: Boolean = true,
+    /** A locator inside this sentence, suitable for returning to it. */
+    val startCfi: String? = null,
+    val paragraphBefore: Boolean = pauseBeforeMs > 0,
+    /** Stable table-of-contents entry, or a section fallback when none is available. */
+    val chapterKey: String? = null,
 )
 
 /** Sentences to read aloud next; [endOfBook] means nothing comes after them. */

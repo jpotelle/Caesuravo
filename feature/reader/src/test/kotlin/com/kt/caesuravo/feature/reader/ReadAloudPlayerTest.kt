@@ -1,5 +1,6 @@
 package com.kt.caesuravo.feature.reader
 
+import com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode
 import com.kt.caesuravo.reader.api.BookEngine
 import com.kt.caesuravo.reader.api.BookSource
 import com.kt.caesuravo.reader.api.BookStyle
@@ -1190,6 +1191,300 @@ class ReadAloudPlayerTest {
         assertTrue(player.state.value.checkpointFailed)
     }
 
+    @Test
+    fun sentenceSegmentsWaitAndRejectDuplicateAdvancement() {
+        var now = 0L
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
+        val completed = mutableListOf<String>()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() }, nowMillis = { now })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig())
+        assertEquals(listOf("One."), output.spoken)
+        val first = output.rawQueued.last()
+        output.sendRawDone(first)
+        output.sendRawDone(first)
+        assertEquals(listOf("end:0:0"), completed)
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+        player.nextSegment()
+        player.nextSegment()
+        assertEquals(listOf("One.", "Two."), output.spoken)
+        assertFalse(player.state.value.awaitingContinuation)
+        output.sendRawDone(output.rawQueued.last())
+        now = 100
+        player.nextSegment()
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(2, output.spoken.size)
+        now = 501
+        player.nextSegment()
+        assertEquals("Three.", output.spoken.last())
+    }
+
+    @Test
+    fun multiSentenceAndParagraphSegmentsStopAtExactBoundaries() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.", "Four.")),
+            paragraphStarts = setOf("0:2"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPH))
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(listOf("One.", "Two."), output.spoken)
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("One.", "Two."), output.spoken)
+        player.stop()
+
+        output.spoken.clear()
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.SENTENCES, sentenceCount = 3))
+        repeat(3) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("One.", "Two.", "Three."), output.spoken)
+        assertTrue(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun paragraphCountsCanSpanChaptersWithoutSkipping() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two."), listOf("Three.", "Four.")),
+            paragraphStarts = setOf("1:1"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPHS, paragraphCount = 2))
+        repeat(3) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("One.", "Two.", "Three."), output.spoken)
+        assertTrue(player.state.value.awaitingContinuation)
+        player.nextSegment()
+        assertEquals("Four.", output.spoken.last())
+    }
+
+    @Test
+    fun chapterSegmentWaitsBeforeSpeakingTheFollowingChapter() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two."), listOf("Three.")))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CHAPTER))
+        repeat(2) { output.sendRawDone(output.rawQueued.last()) }
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("One.", "Two."), output.spoken)
+        player.nextSegment()
+        assertEquals("Three.", output.spoken.last())
+    }
+
+    @Test
+    fun chapterSegmentContinuesAcrossSectionsInTheSameChapter() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("Page one."), listOf("Page two."), listOf("Next chapter.")),
+            chapterKeys = mapOf("0:0" to "a", "1:0" to "a", "2:0" to "b"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CHAPTER))
+
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(listOf("Page one.", "Page two."), output.spoken)
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("Page one.", "Page two."), output.spoken)
+        player.nextSegment()
+        assertEquals("Next chapter.", output.spoken.last())
+    }
+
+    @Test
+    fun chapterSegmentStopsAtAChapterChangeInsideASection() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("First chapter.", "Second chapter.")),
+            chapterKeys = mapOf("0:0" to "a", "0:1" to "b"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CHAPTER))
+
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("First chapter."), output.spoken)
+        player.nextSegment()
+        assertEquals("Second chapter.", output.spoken.last())
+    }
+
+    @Test
+    fun finalChapterWaitsAtEndOfBook() {
+        val output = FakeOutput()
+        val player = ReadAloudPlayer(output, scope,
+            { SegmentEngine(listOf(listOf("Last sentence."))) }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CHAPTER))
+
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+        player.nextSegment()
+        assertFalse(player.state.value.active)
+    }
+
+    @Test
+    fun pausingDuringChapterLoadDoesNotPlayTheCompletionCue() {
+        val output = FakeOutput()
+        val base = SegmentEngine(listOf(listOf("First.")))
+        val next = CompletableDeferred<SpeechChunk>()
+        val engine = object : BookEngine by base {
+            override suspend fun nextSpeechChunk(): SpeechChunk = next.await()
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CHAPTER))
+
+        output.sendRawDone(output.rawQueued.last())
+        player.pause()
+        next.complete(SpeechChunk(listOf(SpeechSentence("1:0", "Next.", chapterKey = "chapter:1")), endOfBook = false))
+        assertFalse(player.state.value.awaitingContinuation)
+        assertEquals(0, output.cues)
+        assertEquals(listOf("First."), output.spoken)
+        player.play()
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+        player.nextSegment()
+        assertEquals("Next.", output.spoken.last())
+    }
+
+    @Test
+    fun splitLongSentenceWaitsOnlyAfterItsFinalPart() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("word ".repeat(700) + "end.", "Next.")))
+        val checkpoints = mutableListOf<String>()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { checkpoints += it.resumeCfi.orEmpty() })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig())
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(checkpoints.isEmpty())
+        assertEquals(0, output.cues)
+        assertFalse(player.state.value.awaitingContinuation)
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(listOf("end:0:0"), checkpoints)
+        assertEquals(1, output.cues)
+        assertTrue(player.state.value.awaitingContinuation)
+        assertFalse(output.spoken.contains("Next."))
+    }
+
+    @Test
+    fun completionCueCanBeDisabledAndContinuousModeNeverWaits() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.")))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(completionSound = false))
+        output.sendRawDone(output.rawQueued.first())
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(0, output.cues)
+        player.stop()
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.CONTINUOUS))
+        assertEquals(2, output.rawQueued.size)
+        output.sendRawDone(output.rawQueued.first())
+        assertFalse(player.state.value.awaitingContinuation)
+        assertEquals(0, output.cues)
+    }
+
+    @Test
+    fun durationExcludesManualPauseAndStopsAtASentenceBoundary() {
+        var now = 0L
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { now })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.DURATION, durationSeconds = 10))
+        output.sendRawStart(output.rawQueued.last())
+        now = 4_000
+        output.sendRawDone(output.rawQueued.last())
+        player.pause()
+        now = 24_000
+        player.play()
+        output.sendRawStart(output.rawQueued.last())
+        now = 29_000
+        output.sendRawDone(output.rawQueued.last())
+        assertFalse(player.state.value.awaitingContinuation)
+        now = 31_000
+        output.sendRawDone(output.rawQueued.last())
+        assertTrue(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun previousAndRepeatRestoreSegmentStartsAcrossChapters() {
+        var now = 0L
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One."), listOf("Two.", "Three.")))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { now })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig())
+        output.sendRawDone(output.rawQueued.last())
+        player.nextSegment()
+        assertEquals("Two.", output.spoken.last())
+        output.sendRawDone(output.rawQueued.last())
+        now = 600
+        player.previousSegment()
+        assertEquals("One.", output.spoken.last())
+        output.sendRawDone(output.rawQueued.last())
+        now = 1_200
+        player.repeatSegment()
+        assertEquals("One.", output.spoken.last())
+        output.sendRawDone(output.rawQueued.last())
+        now = 1_800
+        player.nextSegment()
+        assertEquals("Two.", output.spoken.last())
+    }
+
+    @Test
+    fun cancelledOrFailedSpeechNeverProducesCompletionCue() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.")))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig())
+        val id = output.rawQueued.last()
+        player.pause()
+        output.sendRawDone(id)
+        assertEquals(0, output.cues)
+        player.play()
+        val current = output.rawQueued.last()
+        output.listener!!.onFailed(current, speechPlaybackGeneration(current), 1)
+        output.sendRawDone(current)
+        assertTrue(player.state.value.speechFailed)
+        assertEquals(0, output.cues)
+        assertFalse(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun continuationCannotOvertakePendingCheckpoint() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.")))
+        val saved = CompletableDeferred<Unit>()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { saved.await() })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig())
+        output.sendRawDone(output.rawQueued.last())
+        player.nextSegment()
+        assertEquals(listOf("One."), output.spoken)
+        assertEquals(0, output.cues)
+        saved.complete(Unit)
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+        player.nextSegment()
+        assertEquals(listOf("One.", "Two."), output.spoken)
+    }
+
+    private class SegmentEngine(
+        private val chapters: List<List<String>>,
+        private val paragraphStarts: Set<String> = emptySet(),
+        private val chapterKeys: Map<String, String> = emptyMap(),
+    ) : BookEngine by FakeEngine(emptyList()) {
+        private var chapter = 0
+        override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
+            val parts = fromCfi?.split(':')
+            chapter = parts?.getOrNull(1)?.toInt() ?: 0
+            return chunk(chapter, parts?.getOrNull(2)?.toInt() ?: 0)
+        }
+        override suspend fun nextSpeechChunk(): SpeechChunk = chunk(++chapter, 0)
+        private fun chunk(chapter: Int, start: Int): SpeechChunk {
+            val sentences = chapters.getOrNull(chapter) ?: return SpeechChunk(emptyList(), endOfBook = true)
+            return SpeechChunk(sentences.mapIndexedNotNull { index, text ->
+                if (index < start) null else SpeechSentence(
+                    id = "$chapter:$index", text = text,
+                    pauseBeforeMs = if ("$chapter:$index" in paragraphStarts) 250 else 0,
+                    startCfi = "start:$chapter:$index", resumeCfi = "end:$chapter:$index",
+                    progressOrder = chapter * 100L + index,
+                    chapterKey = chapterKeys["$chapter:$index"] ?: "chapter:$chapter",
+                )
+            }, endOfBook = false)
+        }
+    }
+
     private class FakeFocus(private val granted: Boolean = true) : PlaybackFocus {
         private var onEvent: ((PlaybackFocusEvent) -> Unit)? = null
         var abandoned = 0
@@ -1263,6 +1558,8 @@ class ReadAloudPlayerTest {
 
         val silences = mutableListOf<Pair<String, Long>>()
         val spoken = mutableListOf<String>()
+        var cues = 0
+        override fun playCompletionCue() { cues++ }
 
         private fun runtimeId(sourceId: String): String =
             rawQueued.lastOrNull { it.substringAfter('|') == sourceId } ?: sourceId

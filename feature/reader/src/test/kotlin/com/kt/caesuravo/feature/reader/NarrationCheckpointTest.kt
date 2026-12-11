@@ -68,6 +68,29 @@ class NarrationCheckpointTest {
     }
 
     @Test
+    fun replayKeepsFurthestAfterReopen() = runBlocking {
+        val name = "s-${UUID.randomUUID()}.db"
+        fun open() = Room.databaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java, name,
+        ).allowMainThreadQueries().build()
+        var db = open()
+        val id = db.bookDao().insert(book())
+        val (books, sessions) = repositories(db)
+        persistNarrationCheckpoint(db, books, sessions, id,
+            utterance().copy(resumeCfi = "later", progressOrder = 8), false, null)
+        persistNarrationCheckpoint(db, books, sessions, id,
+            utterance().copy(resumeCfi = "earlier", progressOrder = 2), false, null)
+        db.close()
+
+        db = open()
+        val saved = db.bookDao().getById(id)!!
+        assertEquals("earlier", saved.narrationCurrentLocator)
+        assertEquals("later", saved.narrationFurthestLocator)
+        assertEquals(8L, saved.narrationFurthestOrder)
+        db.close()
+    }
+
+    @Test
     fun managerCommitsVisualTimeBeforeDatabaseReopen() = runBlocking {
         val name = "session-${UUID.randomUUID()}.db"
         fun open() = Room.databaseBuilder(

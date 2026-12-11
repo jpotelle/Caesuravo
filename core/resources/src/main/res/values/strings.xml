@@ -1870,4 +1870,24 @@
     <string name="privacy_stored_ocr_remove_confirm">Remove the text recognized from every scanned book? Search, selection, read aloud and the text view stop working on them until it is recognized again.</string>
     <string name="privacy_leaves_ocr">GitHub (Tesseract), for text recognition</string>
     <string name="privacy_leaves_ocr_detail">The first time you recognize a scanned book, the English recognition model is downloaded from the Tesseract project on GitHub. Nothing about you or the book is sent; the pages are read on this phone.</string>
+    <string name="settings_narration_segment_mode">Narration segment</string>
+    <string name="settings_narration_segment_mode_subtitle">Applies when narration starts. Wait after each segment, or listen continuously.</string>
+    <string name="narration_segment_sentence">One sentence</string>
+    <string name="narration_segment_paragraph">One paragraph</string>
+    <string name="narration_segment_sentences">Several sentences</string>
+    <string name="narration_segment_paragraphs">Several paragraphs</string>
+    <string name="narration_segment_duration">Duration</string>
+    <string name="narration_segment_chapter">One chapter</string>
+    <string name="narration_segment_continuous">Continuous</string>
+    <string name="settings_narration_sentence_count">Sentences per segment</string>
+    <string name="settings_narration_paragraph_count">Paragraphs per segment</string>
+    <string name="settings_narration_duration">Segment duration in seconds</string>
+    <string name="settings_narration_duration_subtitle">Stops after the first sentence completed at or after this duration.</string>
+    <string name="settings_narration_completion_sound">Play a sound when a segment ends</string>
+    <string name="reader_narration_waiting">Waiting for continuation</string>
+    <string name="reader_narration_next">Next segment</string>
+    <string name="reader_narration_previous">Previous segment</string>
+    <string name="reader_narration_repeat">Repeat segment</string>
+    <string name="reader_narration_speech_failed_title">Narration stopped</string>
+    <string name="reader_narration_speech_failed_body">The speech engine could not finish this sentence. Try playing it again or choose another voice.</string>
 </resources>

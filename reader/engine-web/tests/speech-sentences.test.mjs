@@ -98,6 +98,48 @@ test('paragraphs, headings and scene breaks have pauses but ordinary sentences d
     assert.deepEqual(Array.from(sentences, s => s.pauseBeforeMs), [0, 0, 250, 600, 600, 900])
 })
 
+test('sentence start locators point to the beginning of each source range', () => {
+    const { context } = setup('<p>First. Second.</p>')
+    context.view.getCFI = (_, range) => `${range.startOffset}:${range.endOffset}`
+    const document = new JSDOM('<p>First. Second.</p>').window.document
+    const sentences = context.speechSentencesFor(document, 0, null)
+    assert.deepEqual(Array.from(sentences, s => s.startCfi), ['0:0', '7:7'])
+    assert.deepEqual(Array.from(sentences, s => s.resumeCfi), ['6:6', '14:14'])
+})
+
+test('sentences carry their table-of-contents chapter or a section fallback', () => {
+    const { context } = setup('<p>First. Second.</p>')
+    context.view.getProgressOf = (_, range) => ({ tocItem: { id: range.startOffset < 7 ? 3 : 4 } })
+    const document = new JSDOM('<p>First. Second.</p>').window.document
+    const sentences = context.speechSentencesFor(document, 0, null)
+    assert.deepEqual(Array.from(sentences, s => s.chapterKey), ['toc:3', 'toc:4'])
+    context.view.getProgressOf = () => ({ tocItem: null })
+    assert.deepEqual(Array.from(context.speechSentencesFor(document, 7, null), s => s.chapterKey),
+        ['section:7', 'section:7'])
+})
+
+test('real contents progress carries chapter identity across sections and changes at a heading', async () => {
+    const progressSource = (await readFile(new URL('../src/main/assets/foliate/progress.js', import.meta.url), 'utf8'))
+        .replaceAll('export class ', 'class ')
+    const progressContext = vm.createContext({})
+    vm.runInContext(`${progressSource}\nglobalThis.TOCProgress = TOCProgress`, progressContext)
+    const progress = new progressContext.TOCProgress()
+    await progress.init({
+        toc: [{ href: 'one#first' }, { href: 'three#second' }],
+        ids: ['one', 'two', 'three'],
+        splitHref: href => href.split('#'),
+        getFragment: (doc, fragment) => doc.getElementById(fragment),
+    })
+    const { context } = setup('<p>Initial.</p>')
+    context.view.getProgressOf = (index, range) => ({ tocItem: progress.getProgress(index, range) })
+    const one = new JSDOM('<h2 id="first">First.</h2>').window.document
+    const two = new JSDOM('<p>Continues.</p>').window.document
+    const three = new JSDOM('<p>End of first.</p><h2 id="second">Second.</h2>').window.document
+    const keys = [one, two, three].map((doc, index) =>
+        Array.from(context.speechSentencesFor(doc, index, null), s => s.chapterKey))
+    assert.deepEqual(keys, [['toc:0'], ['toc:0'], ['toc:0', 'toc:1']])
+})
+
 test('inline whitespace between styled words is preserved', () => {
     const { sentences } = setup('<p><em>Hello</em> <strong>world.</strong></p>')
     assert.equal(sentences[0].text, 'Hello world.')
@@ -131,6 +173,7 @@ test('Crime and Punishment Chapter I opening has no stops at printed wraps or ab
 test('soft line separators join prose while blank lines and explicit paragraphs keep their boundaries', () => {
     const { sentences } = setup('<p>She walked\u2028into the room.\n  \nHe stayed.<br><br>She returned.</p><p>Next paragraph.</p>')
     assert.deepEqual(Array.from(sentences, s => s.text), ['She walked into the room.', 'He stayed.', 'She returned.', 'Next paragraph.'])
+    assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, true, true, true])
 })
 
 test('marked footnote references are skipped but mathematical superscripts remain', () => {
@@ -409,6 +452,12 @@ test('a saved sentence-end CFI round-trips through Foliate and resumes that sent
     const reply = h.replies.find(event => event.type === 'reply').payload
     assert.equal(reply.resumeFailed, undefined)
     assert.equal(reply.sentences[0].text, 'Second sentence.')
+    const nextStart = reply.sentences[1].startCfi
+    h.replies.length = 0
+    await h.context.startSpeech(2, nextStart)
+    const restarted = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(restarted.resumeFailed, undefined)
+    assert.equal(restarted.sentences[0].text, 'Third sentence.')
 })
 
 test('invalid furthest locator is reported separately without producing speech', async () => {

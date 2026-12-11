@@ -1,5 +1,7 @@
 package com.kt.caesuravo.feature.reader
 
+import com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode
+import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
 import com.kt.caesuravo.reader.api.BookEngine
 import com.kt.caesuravo.reader.api.SpeechChunk
 import com.kt.caesuravo.reader.api.SpeechSentence
@@ -27,6 +29,26 @@ data class ReadAloudState(
     val resumeFailed: Boolean = false,
     val invalidFurthest: Boolean = false,
     val checkpointFailed: Boolean = false,
+    val speechFailed: Boolean = false,
+    val awaitingContinuation: Boolean = false,
+    val canRepeatSegment: Boolean = false,
+    val canPlayPreviousSegment: Boolean = false,
+)
+
+internal data class NarrationSegmentConfig(
+    val mode: NarrationSegmentMode = NarrationSegmentMode.SENTENCE,
+    val sentenceCount: Int = 3,
+    val paragraphCount: Int = 2,
+    val durationSeconds: Int = 60,
+    val completionSound: Boolean = true,
+)
+
+internal fun SettingsSnapshot.narrationSegmentConfig() = NarrationSegmentConfig(
+    mode = narrationSegmentMode,
+    sentenceCount = narrationSentenceCount,
+    paragraphCount = narrationParagraphCount,
+    durationSeconds = narrationDurationSeconds,
+    completionSound = narrationCompletionSound,
 )
 
 /**
@@ -40,6 +62,7 @@ internal class ReadAloudPlayer(
     private val onSpeaking: () -> Unit,
     private val focus: PlaybackFocus,
     private val onSentenceCompleted: suspend (SpeechUtterance) -> Unit = {},
+    private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000L },
 ) : SpeechOutput.Listener {
     private val _state = MutableStateFlow(ReadAloudState())
     val state: StateFlow<ReadAloudState> = _state
@@ -78,6 +101,19 @@ internal class ReadAloudPlayer(
     private var playbackGeneration = 0L
     private var queueGeneration = 0L
     private val callbackMutex = Mutex()
+    private var segmentConfig = NarrationSegmentConfig(mode = NarrationSegmentMode.CONTINUOUS)
+    private var segmentSentences = 0
+    private var segmentParagraphs = 0
+    private var segmentElapsedMs = 0L
+    private var segmentPlayingSince: Long? = null
+    private val segmentHistory = mutableListOf<String>()
+    private var segmentHistoryIndex = -1
+    private var segmentStartPending = false
+    private var replayingSegment = false
+    private var segmentChapterKey: String? = null
+    private var chapterBoundaryPending = false
+    private var furthestLocator: String? = null
+    private var lastSegmentActionAt: Long? = null
 
     /** Index in [queue] of the last utterance handed to the speech engine, which is only ever fed a few ahead. */
     private var enqueued = -1
@@ -109,11 +145,21 @@ internal class ReadAloudPlayer(
         furthestCfi: String? = null,
         speechEngine: String = "",
         wordHighlight: Boolean = true,
+        segment: NarrationSegmentConfig = NarrationSegmentConfig(mode = NarrationSegmentMode.CONTINUOUS),
     ) {
         if (_state.value.active) return
         val bookEngine = engine() ?: return
         val generation = ++playbackGeneration
         this.wordHighlight = wordHighlight
+        segmentConfig = segment
+        furthestLocator = furthestCfi
+        segmentHistory.clear()
+        segmentHistoryIndex = -1
+        lastSegmentActionAt = null
+        segmentStartPending = true
+        replayingSegment = false
+        chapterBoundaryPending = false
+        resetSegmentCounters()
         reportsWordRanges = false
         output.setEngine(speechEngine)
         _state.value = ReadAloudState(active = true, playWhenReady = true, rate = rate, pitch = pitch)
@@ -152,6 +198,7 @@ internal class ReadAloudPlayer(
         if (!_state.value.active) return
         resumeOnFocusGain = false
         val wasPlaying = _state.value.playing
+        if (wasPlaying) stopSegmentClock()
         _state.update { it.copy(playing = false, playWhenReady = false) }
         if (wasPlaying) {
             batchesById.clear()
@@ -164,6 +211,15 @@ internal class ReadAloudPlayer(
     /** Plays if paused, from the sentence that was being read. */
     fun play() {
         if (!_state.value.active || _state.value.playing) return
+        if (chapterBoundaryPending) {
+            chapterBoundaryPending = false
+            enterAwaitingContinuation()
+            return
+        }
+        if (_state.value.awaitingContinuation) {
+            advanceSegment()
+            return
+        }
         resumeOnFocusGain = false
         _state.update { it.copy(playWhenReady = true) }
         if (queue.isNotEmpty() && chunkRequest == null) resume()
@@ -198,6 +254,10 @@ internal class ReadAloudPlayer(
         output.stop()
         focus.abandon()
         resumeOnFocusGain = false
+        stopSegmentClock()
+        segmentHistory.clear()
+        segmentHistoryIndex = -1
+        chapterBoundaryPending = false
         val wasActive = _state.value.active
         queue = emptyList()
         sourceSentences = emptyList()
@@ -226,6 +286,10 @@ internal class ReadAloudPlayer(
 
     fun dismissCheckpointFailed() {
         _state.update { it.copy(checkpointFailed = false) }
+    }
+
+    fun dismissSpeechFailed() {
+        _state.update { it.copy(speechFailed = false) }
     }
 
     fun setRate(rate: Float) {
@@ -266,11 +330,12 @@ internal class ReadAloudPlayer(
         pronunciations = next
         this.frenchHonorific = frenchHonorific
         pronouncer = SpeechPronouncer(next, frenchHonorific)
+        val afterChapter = position >= queue.size
         val current = queue.getOrNull(position)
         val sourceStart = current?.sourceRange(0, 1)?.first ?: 0
         queue = sourceSentences.flatMap { it.splitForSpeech(pronouncer) }
         rebuildProgressOffsets()
-        position = queue.indexOfFirst {
+        position = if (afterChapter) queue.size else queue.indexOfFirst {
             it.sourceId == current?.sourceId && it.sourceRange(0, it.text.length).second > sourceStart
         }.coerceAtLeast(0)
         updateChapterProgress()
@@ -304,6 +369,9 @@ internal class ReadAloudPlayer(
     override fun onStarted(utteranceId: String, playbackGeneration: Long) {
         handleCallback {
             if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@handleCallback
+            if (segmentConfig.mode != NarrationSegmentMode.CONTINUOUS && segmentPlayingSince == null) {
+                segmentPlayingSince = nowMillis()
+            }
             if (utteranceId.endsWith(":pause")) {
                 // A pause belongs to the upcoming sentence. Pausing/focus loss during it must resume that
                 // sentence, rather than replaying the preceding paragraph. No highlighting occurs here.
@@ -380,7 +448,28 @@ internal class ReadAloudPlayer(
                 if (completed.lastIndex >= position) {
                     updateChapterProgress(completed.lastIndex, queue[completed.lastIndex].text.length)
                 }
-                if (completed.lastIndex == queue.lastIndex) nextChapter()
+                if (segmentConfig.mode != NarrationSegmentMode.CONTINUOUS) {
+                    val last = completed.lastIndex
+                    val next = queue.getOrNull(last + 1)
+                    if (next == null || next.sourceId != queue[last].sourceId) {
+                        segmentSentences++
+                        val paragraphEnded = next == null || next.paragraphBefore
+                        if (paragraphEnded) segmentParagraphs++
+                        val chapterEnded = next != null && next.chapterKey != queue[last].chapterKey
+                        if (segmentComplete(paragraphEnded, chapterEnded)) {
+                            position = last + 1
+                            enterAwaitingContinuation()
+                            completedPartsByBatch.remove(utteranceId)
+                            return@handleCallback
+                        }
+                    }
+                }
+                if (completed.lastIndex == queue.lastIndex) {
+                    nextChapter()
+                } else if (segmentConfig.mode != NarrationSegmentMode.CONTINUOUS) {
+                    position = completed.lastIndex + 1
+                    enqueueAhead()
+                }
             }
             completedPartsByBatch.remove(utteranceId)
         }
@@ -389,8 +478,11 @@ internal class ReadAloudPlayer(
     override fun onFailed(utteranceId: String, playbackGeneration: Long, errorCode: Int?) {
         handleCallback {
             if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@handleCallback
-            batchesById.remove(utteranceId)
-            completedPartsByBatch.remove(utteranceId)
+            val batchId = utteranceId.removeSuffix(":pause")
+            if (batchesById.remove(batchId) == null) return@handleCallback
+            completedPartsByBatch.remove(batchId)
+            pause()
+            _state.update { it.copy(speechFailed = true) }
         }
     }
 
@@ -449,6 +541,7 @@ internal class ReadAloudPlayer(
         val current = _state.value
         when (event) {
             PlaybackFocusEvent.LOST_TEMPORARILY -> if (current.playing) {
+                stopSegmentClock()
                 resumeOnFocusGain = true
                 _state.update { it.copy(playing = false, playWhenReady = false) }
                 batchesById.clear()
@@ -459,6 +552,9 @@ internal class ReadAloudPlayer(
                 resumeOnFocusGain = false
                 if (chunkRequest != null) {
                     _state.update { it.copy(playWhenReady = true) }
+                } else if (chapterBoundaryPending) {
+                    chapterBoundaryPending = false
+                    enterAwaitingContinuation()
                 } else {
                     resume()
                 }
@@ -476,10 +572,21 @@ internal class ReadAloudPlayer(
         enqueued = -1
         endOfBook = chunk.endOfBook
         if (queue.isEmpty()) {
+            if (endOfBook && segmentConfig.mode == NarrationSegmentMode.CHAPTER &&
+                !segmentStartPending && segmentSentences > 0) {
+                finishChapterAfterLoad()
+                return
+            }
             // A chapter with nothing to read (e.g. only an image): move straight on.
             nextChapter()
             return
         }
+        if (segmentConfig.mode == NarrationSegmentMode.CHAPTER && !segmentStartPending &&
+            segmentSentences > 0 && queue.first().chapterKey != segmentChapterKey) {
+            finishChapterAfterLoad()
+            return
+        }
+        if (segmentStartPending) beginSegment()
         if (_state.value.playWhenReady) resume()
     }
 
@@ -490,6 +597,7 @@ internal class ReadAloudPlayer(
             return
         }
         if (chunkRequest != null) return
+        if (segmentConfig.mode != NarrationSegmentMode.CONTINUOUS) stopSegmentClock()
         val request = Any()
         val generation = playbackGeneration
         chunkRequest = request
@@ -519,13 +627,18 @@ internal class ReadAloudPlayer(
 
     /** Tops the engine's queue up to [LookaheadUtterances] utterances from [position]; [flush] drops what it held. */
     private fun enqueueAhead(flush: Boolean = false) {
-        val last = minOf(position + LookaheadUtterances - 1, queue.lastIndex)
+        val last = if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) {
+            minOf(position + LookaheadUtterances - 1, queue.lastIndex)
+        } else {
+            position
+        }
         var first = flush
-        while (enqueued < last) {
+        while (enqueued < last && _state.value.playing) {
             // A group may extend two sentences beyond the window so steady one-sentence progress
             // can actually create groups instead of topping up with one isolated sentence every time.
+            val canGroup = reportsWordRanges && segmentConfig.mode == NarrationSegmentMode.CONTINUOUS
             val batch = speechBatch(queue, enqueued + 1,
-                minOf(last + if (reportsWordRanges) 2 else 0, queue.lastIndex), reportsWordRanges)
+                minOf(last + if (canGroup) 2 else 0, queue.lastIndex), canGroup)
             val utterance = queue[batch.firstIndex]
             val id = "$playbackGeneration-$queueGeneration|${utterance.id}"
             batchesById[id] = batch
@@ -541,6 +654,128 @@ internal class ReadAloudPlayer(
             output.speak(id, batch.text, flush = first)
             first = false
         }
+    }
+
+    private fun resetSegmentCounters() {
+        segmentSentences = 0
+        segmentParagraphs = 0
+        segmentElapsedMs = 0L
+        segmentPlayingSince = null
+    }
+
+    private fun stopSegmentClock() {
+        segmentPlayingSince?.let { segmentElapsedMs += (nowMillis() - it).coerceAtLeast(0) }
+        segmentPlayingSince = null
+    }
+
+    private fun beginSegment() {
+        segmentStartPending = false
+        resetSegmentCounters()
+        segmentChapterKey = queue.getOrNull(position)?.chapterKey
+        if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) return
+        val locator = queue.getOrNull(position)?.startCfi
+        if (!replayingSegment && locator != null) {
+            if (segmentHistory.getOrNull(segmentHistoryIndex + 1) == locator) {
+                segmentHistoryIndex++
+            } else {
+                while (segmentHistory.lastIndex > segmentHistoryIndex) segmentHistory.removeAt(segmentHistory.lastIndex)
+                segmentHistory += locator
+                segmentHistoryIndex = segmentHistory.lastIndex
+            }
+        }
+        replayingSegment = false
+        _state.update { it.copy(canRepeatSegment = segmentHistoryIndex >= 0, canPlayPreviousSegment = segmentHistoryIndex > 0) }
+    }
+
+    private fun segmentComplete(paragraphEnded: Boolean, chapterEnded: Boolean): Boolean {
+        val elapsed = segmentElapsedMs + (segmentPlayingSince?.let { (nowMillis() - it).coerceAtLeast(0) } ?: 0L)
+        return when (segmentConfig.mode) {
+            NarrationSegmentMode.SENTENCE -> true
+            NarrationSegmentMode.SENTENCES -> segmentSentences >= segmentConfig.sentenceCount.coerceAtLeast(1)
+            NarrationSegmentMode.PARAGRAPH -> paragraphEnded
+            NarrationSegmentMode.PARAGRAPHS -> paragraphEnded && segmentParagraphs >= segmentConfig.paragraphCount.coerceAtLeast(1)
+            NarrationSegmentMode.DURATION -> elapsed >= segmentConfig.durationSeconds.coerceAtLeast(1) * 1_000L
+            NarrationSegmentMode.CHAPTER -> chapterEnded
+            NarrationSegmentMode.CONTINUOUS -> false
+        }
+    }
+
+    private fun enterAwaitingContinuation() {
+        stopSegmentClock()
+        _state.update { it.copy(playing = false, playWhenReady = false, awaitingContinuation = true) }
+        if (segmentConfig.completionSound) output.playCompletionCue()
+        focus.abandon()
+    }
+
+    private fun finishChapterAfterLoad() {
+        if (_state.value.playWhenReady) enterAwaitingContinuation()
+        else chapterBoundaryPending = true
+    }
+
+    private fun advanceSegment() {
+        if (!_state.value.awaitingContinuation || chunkRequest != null) return
+        if (!acceptSegmentAction()) return
+        _state.update { it.copy(awaitingContinuation = false, playWhenReady = true) }
+        segmentStartPending = true
+        if (position >= queue.size) {
+            nextChapter()
+        } else {
+            beginSegment()
+            resume()
+        }
+    }
+
+    fun repeatSegment() = navigateSegment(segmentHistoryIndex)
+
+    fun previousSegment() {
+        if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) skip(-1)
+        else navigateSegment(segmentHistoryIndex - 1)
+    }
+
+    fun nextSegment() {
+        if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) skip(1) else advanceSegment()
+    }
+
+    private fun navigateSegment(target: Int) {
+        if (!_state.value.active || chunkRequest != null) return
+        val locator = segmentHistory.getOrNull(target) ?: return
+        val bookEngine = engine() ?: return
+        if (!acceptSegmentAction()) return
+        val generation = playbackGeneration
+        val request = Any()
+        chunkRequest = request
+        segmentHistoryIndex = target
+        replayingSegment = true
+        segmentStartPending = true
+        chapterBoundaryPending = false
+        stopSegmentClock()
+        output.stop()
+        focus.abandon()
+        _state.update { it.copy(playing = false, awaitingContinuation = false, playWhenReady = true) }
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val chunk = bookEngine.startSpeech(locator, furthestLocator)
+                if (chunkRequest !== request || generation != playbackGeneration || !_state.value.active) return@launch
+                chunkRequest = null
+                if (chunk.resumeFailed) {
+                    stop()
+                    _state.update { it.copy(resumeFailed = true, invalidFurthest = chunk.invalidFurthest) }
+                } else {
+                    load(chunk)
+                }
+            } finally {
+                if (chunkRequest === request) chunkRequest = null
+            }
+        }
+        chunkJob = job
+        job.start()
+    }
+
+    private fun acceptSegmentAction(): Boolean {
+        val now = nowMillis()
+        if (lastSegmentActionAt?.let { now - it in 0 until SegmentActionLockoutMs } == true) return false
+        lastSegmentActionAt = now
+        return true
     }
 }
 
@@ -593,6 +828,9 @@ internal data class SpeechUtterance(
     val resumeCfi: String? = null,
     val progressOrder: Long = 0L,
     val mayAdvanceFurthest: Boolean = true,
+    val startCfi: String? = null,
+    val paragraphBefore: Boolean = pauseBeforeMs > 0,
+    val chapterKey: String? = null,
 ) {
     fun sourceRange(start: Int, end: Int): Pair<Int, Int> = pronounced.sourceRange(sourceOffset + start, sourceOffset + end)
 }
@@ -626,6 +864,9 @@ internal fun SpeechSentence.splitForSpeech(pronouncer: SpeechPronouncer): List<S
             resumeCfi = if (end >= text.length) resumeCfi else null,
             progressOrder = progressOrder,
             mayAdvanceFurthest = mayAdvanceFurthest,
+            startCfi = startCfi,
+            paragraphBefore = start == 0 && paragraphBefore,
+            chapterKey = chapterKey,
         )
         start = end
     }
@@ -637,5 +878,6 @@ private fun firstSpokenWordRange(text: String): IntRange? = SpokenWordRegex.find
 private const val PartSeparator = '#'
 private const val MaxUtteranceChars = 3_000
 private const val LookaheadUtterances = 8
+private const val SegmentActionLockoutMs = 500L
 private val SleepTimerSteps = listOf(0, 15, 30, 60)
 private val SpokenWordRegex = Regex("[\\p{L}\\p{N}]+(?:['’\\-][\\p{L}\\p{N}]+)*")

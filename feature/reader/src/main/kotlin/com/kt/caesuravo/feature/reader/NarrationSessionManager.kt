@@ -161,8 +161,8 @@ class NarrationSessionManager internal constructor(
         when (command) {
             ReadAloudCommand.PLAY -> session.player.play()
             ReadAloudCommand.PAUSE -> session.player.pause()
-            ReadAloudCommand.NEXT -> session.player.skip(1)
-            ReadAloudCommand.PREVIOUS -> session.player.skip(-1)
+            ReadAloudCommand.NEXT -> session.player.nextSegment()
+            ReadAloudCommand.PREVIOUS -> session.player.previousSegment()
             ReadAloudCommand.STOP -> session.player.stop()
         }
     }
@@ -257,21 +257,26 @@ class NarrationSessionManager internal constructor(
         }
 
         fun start(rate: Float, pitch: Float, voiceName: String, fromCfi: String? = null,
-            furthestCfi: String? = null, speechEngine: String = "", wordHighlight: Boolean = true) {
+            furthestCfi: String? = null, speechEngine: String = "", wordHighlight: Boolean = true,
+            segment: NarrationSegmentConfig = NarrationSegmentConfig()) {
             if (owner !== this || player.state.value.active) return
             playbackId = UUID.randomUUID().toString()
-            player.start(rate, pitch, voiceName, fromCfi, furthestCfi, speechEngine, wordHighlight)
+            player.start(rate, pitch, voiceName, fromCfi, furthestCfi, speechEngine, wordHighlight, segment)
             if (!player.state.value.active) playbackId = null
         }
         fun togglePlayback() = ifOwner { togglePlayback() }
         fun pause() = ifOwner { pause() }
         fun play() = ifOwner { play() }
         fun skip(sentences: Int) = ifOwner { skip(sentences) }
+        fun nextSegment() = ifOwner { nextSegment() }
+        fun previousSegment() = ifOwner { previousSegment() }
+        fun repeatSegment() = ifOwner { repeatSegment() }
         fun stop() = ifOwner { stop() }
         fun cycleSleepTimer() = ifOwner { cycleSleepTimer() }
         fun dismissVoiceMissing() = ifOwner { dismissVoiceMissing() }
         fun dismissResumeFailed() = ifOwner { dismissResumeFailed() }
         fun dismissCheckpointFailed() = ifOwner { dismissCheckpointFailed() }
+        fun dismissSpeechFailed() = ifOwner { dismissSpeechFailed() }
         fun setRate(rate: Float) = ifOwner { setRate(rate) }
         fun setPitch(pitch: Float) = ifOwner { setPitch(pitch) }
         fun setVoice(name: String) = ifOwner { setVoice(name) }

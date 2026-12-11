@@ -154,6 +154,11 @@ data class SettingsSnapshot(
     val weekStart: WeekStart = WeekStart.SUNDAY,
     val readAloudRate: Float = 1f,
     val readAloudPitch: Float = 1f,
+    val narrationSegmentMode: NarrationSegmentMode = NarrationSegmentMode.SENTENCE,
+    val narrationSentenceCount: Int = 3,
+    val narrationParagraphCount: Int = 2,
+    val narrationDurationSeconds: Int = 60,
+    val narrationCompletionSound: Boolean = true,
     val readAloudVoiceName: String = "",
     /** Package of the text-to-speech engine to read with; blank uses the phone's default engine. */
     val readAloudEngine: String = "",
@@ -171,6 +176,18 @@ data class SettingsSnapshot(
 }
 
 enum class ReaderFontFamily { SERIF, SANS, MONO }
+
+enum class NarrationSegmentMode { SENTENCE, PARAGRAPH, SENTENCES, PARAGRAPHS, DURATION, CHAPTER, CONTINUOUS }
+
+private val narrationSegmentOptions: List<ChoiceOption<NarrationSegmentMode>> = listOf(
+    ChoiceOption<NarrationSegmentMode>(NarrationSegmentMode.SENTENCE, R.string.narration_segment_sentence),
+    ChoiceOption<NarrationSegmentMode>(NarrationSegmentMode.PARAGRAPH, R.string.narration_segment_paragraph),
+    ChoiceOption<NarrationSegmentMode>(NarrationSegmentMode.SENTENCES, R.string.narration_segment_sentences),
+    ChoiceOption<NarrationSegmentMode>(NarrationSegmentMode.PARAGRAPHS, R.string.narration_segment_paragraphs),
+    ChoiceOption<NarrationSegmentMode>(NarrationSegmentMode.DURATION, R.string.narration_segment_duration),
+    ChoiceOption<NarrationSegmentMode>(NarrationSegmentMode.CHAPTER, R.string.narration_segment_chapter),
+    ChoiceOption<NarrationSegmentMode>(NarrationSegmentMode.CONTINUOUS, R.string.narration_segment_continuous),
+)
 
 /** How paragraphs are aligned; [BOOK] leaves it to the book. */
 enum class ReaderTextAlign { BOOK, JUSTIFIED, LEFT, RIGHT, CENTER }
@@ -561,6 +578,24 @@ object SettingsRegistry {
         range = 0.5f..2f,
         step = 0.1f,
     )
+    val NarrationSegmentMode: ChoiceSetting<com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode> =
+        ChoiceSetting<com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode>(
+            key = "reader.narration_segment_mode",
+            defaultValue = com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode.SENTENCE,
+            titleRes = R.string.settings_narration_segment_mode,
+            subtitleRes = R.string.settings_narration_segment_mode_subtitle,
+            group = SettingsGroup.READER_CONTROLS,
+            options = narrationSegmentOptions,
+        )
+    val NarrationSentenceCount = IntSetting("reader.narration_sentence_count", 3,
+        R.string.settings_narration_sentence_count, null, SettingsGroup.READER_CONTROLS, 1..50, 1)
+    val NarrationParagraphCount = IntSetting("reader.narration_paragraph_count", 2,
+        R.string.settings_narration_paragraph_count, null, SettingsGroup.READER_CONTROLS, 1..20, 1)
+    val NarrationDurationSeconds = IntSetting("reader.narration_duration_seconds", 60,
+        R.string.settings_narration_duration, R.string.settings_narration_duration_subtitle,
+        SettingsGroup.READER_CONTROLS, 10..600, 10)
+    val NarrationCompletionSound = BooleanSetting("reader.narration_completion_sound", true,
+        R.string.settings_narration_completion_sound, null, SettingsGroup.READER_CONTROLS)
     val ReadAloudVoiceName: StringSetting = StringSetting(
         key = "reader.read_aloud_voice_name",
         defaultValue = "",
@@ -785,6 +820,11 @@ object SettingsRegistry {
         ReaderEdgeSwipeLight,
         ReadAloudRate,
         ReadAloudPitch,
+        NarrationSegmentMode,
+        NarrationSentenceCount,
+        NarrationParagraphCount,
+        NarrationDurationSeconds,
+        NarrationCompletionSound,
         ReaderAutoMarkSelection,
         ReaderKeepAwake,
         ReaderPersonalPace,
