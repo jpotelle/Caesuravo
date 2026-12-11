@@ -96,6 +96,93 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun cancelledAndFailedCallbacksCannotCompleteAQueuedSentence() {
+        val output = FakeOutput()
+        val completed = mutableListOf<String>()
+        val base = FakeEngine(listOf(listOf("First sentence.", "Second sentence.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+                listOf(
+                    SpeechSentence("0:0", "First sentence.", resumeCfi = "cfi:1", progressOrder = 1),
+                    SpeechSentence("0:1", "Second sentence.", resumeCfi = "cfi:2", progressOrder = 2),
+                ),
+                endOfBook = true,
+            )
+        }
+        val player = ReadAloudPlayer(
+            output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() },
+        )
+        player.start(rate = 1f, pitch = 1f, voiceName = "")
+        val cancelledId = output.rawQueued[0]
+        val failedId = output.rawQueued[1]
+        val generation = speechPlaybackGeneration(cancelledId)
+
+        output.listener!!.onCancelled(cancelledId, generation)
+        output.listener!!.onFailed(failedId, generation, errorCode = 7)
+        output.listener!!.onCompleted(cancelledId, generation)
+        output.listener!!.onCompleted(failedId, generation)
+
+        assertTrue(completed.isEmpty())
+    }
+
+    @Test
+    fun lateCompletionFromAStoppedGenerationIsIgnored() {
+        val output = FakeOutput()
+        val completed = mutableListOf<String>()
+        val base = FakeEngine(listOf(listOf("First sentence.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+                listOf(SpeechSentence("0:0", "First sentence.", resumeCfi = "cfi:1", progressOrder = 1)),
+                endOfBook = true,
+            )
+        }
+        val player = ReadAloudPlayer(
+            output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() },
+        )
+        player.start(rate = 1f, pitch = 1f, voiceName = "")
+        val oldId = output.rawQueued.single()
+        val oldGeneration = speechPlaybackGeneration(oldId)
+        player.stop()
+
+        output.listener!!.onCompleted(oldId, oldGeneration)
+
+        assertTrue(completed.isEmpty())
+    }
+
+    @Test
+    fun groupedCompletionReportsEachSentenceOnce() {
+        val output = FakeOutput()
+        val completed = mutableListOf<String>()
+        val base = FakeEngine(listOf(listOf("One.", "Two.", "Three.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+                listOf(
+                    SpeechSentence("0:0", "One.", resumeCfi = "cfi:1", progressOrder = 1),
+                    SpeechSentence("0:1", "Two.", resumeCfi = "cfi:2", progressOrder = 2),
+                    SpeechSentence("0:2", "Three.", resumeCfi = "cfi:3", progressOrder = 3),
+                ),
+                endOfBook = true,
+            )
+        }
+        val player = ReadAloudPlayer(
+            output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() },
+        )
+        player.start(rate = 1f, pitch = 1f, voiceName = "")
+        val firstId = output.rawQueued.first()
+        val generation = speechPlaybackGeneration(firstId)
+        output.listener!!.onRangeStart(firstId, generation, 0, 4)
+        player.setRate(1f)
+        val groupedId = output.rawQueued.last()
+        output.listener!!.onCompleted(groupedId, generation)
+        output.listener!!.onCompleted(groupedId, generation)
+
+        assertEquals(listOf("cfi:1", "cfi:2", "cfi:3"), completed)
+    }
+
+    @Test
     fun repeatedPronunciationRangesDoNotRedrawTheSameOriginalWord() {
         val output = FakeOutput()
         val engine = FakeEngine(listOf(listOf("Hermione smiled.")))
@@ -735,6 +822,16 @@ class ReadAloudPlayerTest {
         override var listener: SpeechOutput.Listener?
             get() = actualListener?.let { target ->
                 object : SpeechOutput.Listener {
+                    override fun onStarted(utteranceId: String, playbackGeneration: Long) =
+                        target.onStarted(utteranceId, playbackGeneration)
+                    override fun onCompleted(utteranceId: String, playbackGeneration: Long) =
+                        target.onCompleted(utteranceId, playbackGeneration)
+                    override fun onFailed(utteranceId: String, playbackGeneration: Long, errorCode: Int?) =
+                        target.onFailed(utteranceId, playbackGeneration, errorCode)
+                    override fun onCancelled(utteranceId: String, playbackGeneration: Long) =
+                        target.onCancelled(utteranceId, playbackGeneration)
+                    override fun onRangeStart(utteranceId: String, playbackGeneration: Long, start: Int, end: Int) =
+                        target.onRangeStart(utteranceId, playbackGeneration, start, end)
                     override fun onStart(utteranceId: String) = target.onStart(runtimeId(utteranceId))
                     override fun onDone(utteranceId: String) = target.onDone(runtimeId(utteranceId))
                     override fun onError(utteranceId: String) = target.onError(runtimeId(utteranceId))

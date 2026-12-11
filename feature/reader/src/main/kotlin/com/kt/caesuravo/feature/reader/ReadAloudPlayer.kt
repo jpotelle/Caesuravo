@@ -47,6 +47,7 @@ internal class ReadAloudPlayer(
     private var frenchHonorific = false
     private var pronouncer = SpeechPronouncer(emptyList())
     private var batchesById = mutableMapOf<String, SpeechBatch>()
+    private var completedPartsByBatch = mutableMapOf<String, MutableSet<Int>>()
     private var lastMarkedSource: String? = null
     private var lastMarkedStart = 0
     private var lastMarkedEnd = 0
@@ -132,6 +133,7 @@ internal class ReadAloudPlayer(
         if (current.playing) {
             _state.update { it.copy(playing = false) }
             batchesById.clear()
+            completedPartsByBatch.clear()
             output.stop()
             focus.abandon()
         } else if (queue.isNotEmpty()) {
@@ -183,6 +185,7 @@ internal class ReadAloudPlayer(
         chapterStartProgress = 0f
         _chapterProgress.value = 0f
         batchesById.clear()
+        completedPartsByBatch.clear()
         position = 0
         enqueued = -1
         _state.value = ReadAloudState(rate = _state.value.rate, pitch = _state.value.pitch)
@@ -266,9 +269,9 @@ internal class ReadAloudPlayer(
         output.shutdown()
     }
 
-    override fun onStart(utteranceId: String) {
+    override fun onStarted(utteranceId: String, playbackGeneration: Long) {
         scope.launch {
-            if (!_state.value.playing) return@launch
+            if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@launch
             if (utteranceId.endsWith(":pause")) {
                 // A pause belongs to the upcoming sentence. Pausing/focus loss during it must resume that
                 // sentence, rather than replaying the preceding paragraph. No highlighting occurs here.
@@ -292,9 +295,9 @@ internal class ReadAloudPlayer(
         }
     }
 
-    override fun onRangeStart(utteranceId: String, start: Int, end: Int) {
+    override fun onRangeStart(utteranceId: String, playbackGeneration: Long, start: Int, end: Int) {
         scope.launch {
-            if (!_state.value.playing) return@launch
+            if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@launch
             val batch = batchesById[utteranceId] ?: return@launch
             reportsWordRanges = true
             val safeStart = start.coerceIn(0, batch.text.length)
@@ -308,7 +311,7 @@ internal class ReadAloudPlayer(
                 val localEnd = (safeEnd - part.offset).coerceAtMost(utterance.text.length)
                 if (localStart >= localEnd) continue
                 if (previousUtterance?.sourceId != utterance.sourceId) {
-                    previousUtterance?.takeIf { it.resumeCfi != null }?.let(onSentenceCompleted)
+                    previousUtterance?.let { completeSentence(utteranceId, it) }
                 }
                 val changedSentence = position != part.index
                 position = part.index
@@ -325,29 +328,50 @@ internal class ReadAloudPlayer(
         }
     }
 
-    override fun onDone(utteranceId: String) {
+    override fun onCompleted(utteranceId: String, playbackGeneration: Long) {
         scope.launch {
+            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@launch
             val completed = batchesById.remove(utteranceId) ?: return@launch
+            val completedParts = completedPartsByBatch[utteranceId].orEmpty()
             if (_state.value.playing) {
-                val completedParts = if (reportsWordRanges) {
-                    completed.parts.takeLast(1)
-                } else {
-                    completed.parts
-                }
-                completedParts.forEach { part ->
-                    queue.getOrNull(part.index)?.takeIf { it.resumeCfi != null }?.let(onSentenceCompleted)
-                }
+                completed.parts
+                    .filterNot { it.index in completedParts }
+                    .forEach { part -> queue.getOrNull(part.index)?.let { completeSentence(utteranceId, it) } }
                 if (completed.lastIndex >= position) {
                     updateChapterProgress(completed.lastIndex, queue[completed.lastIndex].text.length)
                 }
                 if (completed.lastIndex == queue.lastIndex) nextChapter()
             }
+            completedPartsByBatch.remove(utteranceId)
         }
     }
 
-    override fun onError(utteranceId: String) {
+    override fun onFailed(utteranceId: String, playbackGeneration: Long, errorCode: Int?) {
         scope.launch {
+            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@launch
             batchesById.remove(utteranceId)
+            completedPartsByBatch.remove(utteranceId)
+        }
+    }
+
+    override fun onCancelled(utteranceId: String, playbackGeneration: Long) {
+        scope.launch {
+            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@launch
+            batchesById.remove(utteranceId)
+            completedPartsByBatch.remove(utteranceId)
+        }
+    }
+
+    private fun isCurrentCallback(utteranceId: String, callbackGeneration: Long): Boolean =
+        callbackGeneration == playbackGeneration &&
+            batchesById.containsKey(utteranceId.removeSuffix(":pause"))
+
+    private fun completeSentence(batchId: String, utterance: SpeechUtterance) {
+        val sourceCfi = utterance.resumeCfi ?: return
+        val completed = completedPartsByBatch.getOrPut(batchId) { mutableSetOf() }
+        val index = queue.indexOfFirst { it === utterance }
+        if (index >= 0 && completed.add(index)) {
+            onSentenceCompleted(utterance.copy(resumeCfi = sourceCfi))
         }
     }
 
@@ -451,6 +475,7 @@ internal class ReadAloudPlayer(
             val utterance = queue[batch.firstIndex]
             val id = "$playbackGeneration-$queueGeneration|${utterance.id}"
             batchesById[id] = batch
+            completedPartsByBatch[id] = mutableSetOf()
             enqueued = batch.lastIndex
             // Do not repeat the paragraph pause when resuming/skipping directly to a sentence. Silence IDs
             // use the upcoming batch's ID, but cannot mark words or advance chapters.

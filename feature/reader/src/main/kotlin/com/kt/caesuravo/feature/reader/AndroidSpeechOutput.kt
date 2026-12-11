@@ -76,15 +76,40 @@ internal interface SpeechOutput {
     fun shutdown()
 
     interface Listener {
-        fun onStart(utteranceId: String)
+        fun onStarted(utteranceId: String, playbackGeneration: Long) {}
 
-        fun onRangeStart(utteranceId: String, start: Int, end: Int)
+        fun onRangeStart(utteranceId: String, playbackGeneration: Long, start: Int, end: Int) {}
 
-        fun onDone(utteranceId: String)
+        fun onCompleted(utteranceId: String, playbackGeneration: Long) {}
 
-        fun onError(utteranceId: String) {}
+        fun onFailed(utteranceId: String, playbackGeneration: Long, errorCode: Int?) {}
+
+        fun onCancelled(utteranceId: String, playbackGeneration: Long) {}
+
+        @Deprecated("Use onStarted with an explicit playback generation.")
+        fun onStart(utteranceId: String) {
+            onStarted(utteranceId, speechPlaybackGeneration(utteranceId))
+        }
+
+        @Deprecated("Use onRangeStart with an explicit playback generation.")
+        fun onRangeStart(utteranceId: String, start: Int, end: Int) {
+            onRangeStart(utteranceId, speechPlaybackGeneration(utteranceId), start, end)
+        }
+
+        @Deprecated("Use onCompleted with an explicit playback generation.")
+        fun onDone(utteranceId: String) {
+            onCompleted(utteranceId, speechPlaybackGeneration(utteranceId))
+        }
+
+        @Deprecated("Use onFailed with an explicit playback generation.")
+        fun onError(utteranceId: String) {
+            onFailed(utteranceId, speechPlaybackGeneration(utteranceId), null)
+        }
     }
 }
+
+internal fun speechPlaybackGeneration(utteranceId: String): Long =
+    utteranceId.substringBefore('-').toLongOrNull() ?: -1L
 
 /** [SpeechOutput] over Android's text-to-speech, with whatever engine and voice the device has set up (offline). */
 internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
@@ -100,6 +125,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     private var speechLocale = Locale.getDefault()
     private var engineVoices: Set<Voice> = emptySet()
     private var preparing = false
+    private val pendingUtterances = mutableSetOf<String>()
     private val readinessCallbacks = mutableListOf<(Boolean) -> Unit>()
     private val _voices = MutableStateFlow<List<SpeechVoiceOption>>(emptyList())
     override val voices: StateFlow<List<SpeechVoiceOption>> = _voices.asStateFlow()
@@ -110,20 +136,26 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
 
     private val progressListener = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String) {
-            listener?.onStart(utteranceId)
+            listener?.onStarted(utteranceId, speechPlaybackGeneration(utteranceId))
         }
 
         override fun onDone(utteranceId: String) {
-            listener?.onDone(utteranceId)
+            if (pendingUtterances.remove(utteranceId)) {
+                listener?.onCompleted(utteranceId, speechPlaybackGeneration(utteranceId))
+            }
         }
 
         override fun onRangeStart(utteranceId: String, start: Int, end: Int, frame: Int) {
-            listener?.onRangeStart(utteranceId, start, end)
+            listener?.onRangeStart(utteranceId, speechPlaybackGeneration(utteranceId), start, end)
         }
 
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String) {
-            listener?.onError(utteranceId)
+            emitFailure(utteranceId, null)
+        }
+
+        override fun onError(utteranceId: String, errorCode: Int) {
+            emitFailure(utteranceId, errorCode)
         }
     }
 
@@ -197,12 +229,16 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
 
     override fun speak(utteranceId: String, text: String, flush: Boolean) {
         if (!ready) return
+        if (flush) cancelPendingUtterances()
         val spoken = speechWithNumberHints(text, speechLocale)
+        pendingUtterances += utteranceId
         tts?.speak(spoken, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, utteranceId)
     }
 
     override fun silence(utteranceId: String, durationMs: Long, flush: Boolean) {
         if (!ready) return
+        if (flush) cancelPendingUtterances()
+        pendingUtterances += utteranceId
         tts?.playSilentUtterance(durationMs, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, utteranceId)
     }
 
@@ -250,6 +286,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     private fun TextToSpeech.installedVoices(): Set<Voice> = runCatching { voices }.getOrNull().orEmpty()
 
     override fun stop() {
+        cancelPendingUtterances()
         tts?.stop()
     }
 
@@ -257,6 +294,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
 
     /** Drops the running engine, its voices and anyone waiting for it; the engine list stays, it is about the phone. */
     private fun releaseEngine() {
+        cancelPendingUtterances()
         tts?.shutdown()
         tts = null
         ready = false
@@ -265,5 +303,19 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
         systemDefaultVoice = null
         engineVoices = emptySet()
         _voices.value = emptyList()
+    }
+
+    private fun cancelPendingUtterances() {
+        val cancelled = pendingUtterances.toList()
+        pendingUtterances.clear()
+        cancelled.forEach { utteranceId ->
+            listener?.onCancelled(utteranceId, speechPlaybackGeneration(utteranceId))
+        }
+    }
+
+    private fun emitFailure(utteranceId: String, errorCode: Int?) {
+        if (pendingUtterances.remove(utteranceId)) {
+            listener?.onFailed(utteranceId, speechPlaybackGeneration(utteranceId), errorCode)
+        }
     }
 }
