@@ -29,7 +29,6 @@ object DatabaseModule {
     @Singleton
     fun provideCaesuravoDatabase(@ApplicationContext context: Context): CaesuravoDatabase =
         Room.databaseBuilder(context, CaesuravoDatabase::class.java, "caesuravo.db")
-
             .addCallback(BookSearchIndexCallback)
             .addCallback(com.kt.caesuravo.core.database.search.EpubPassageIndexCallback)
             .addCallback(FullSyncChangeTrackerCallback)

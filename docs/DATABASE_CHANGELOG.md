@@ -1,6 +1,18 @@
 # Database changelog
 
-Every bump to `DATABASE_VERSION` (`core/database/.../VayanaDatabase.kt`) gets an entry here and a real Room `Migration`.
+Every bump to `DATABASE_VERSION` (`core/database/.../CaesuravoDatabase.kt`) gets an entry here. Historical versions are
+not migrated unless compatibility is explicitly required.
+
+## Version 3
+
+Removes the legacy locator-system classification used to identify ambiguous pre-scan/OCR PDF checkpoints. Scan and OCR
+checkpoints remain independent. No database or backup migration is provided; backups with another database version
+are rejected.
+
+## Version 2
+
+Adds independent OCR narration checkpoints and activity sequence. Migration 1→2 preserves existing
+PDF narration as an unclassified locator system for explicit reader identification; EPUB checkpoints remain native.
 
 ## Version 41
 

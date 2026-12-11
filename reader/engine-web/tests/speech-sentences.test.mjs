@@ -5,6 +5,8 @@ import { test } from 'node:test'
 import { JSDOM } from 'jsdom'
 
 const bridge = await readFile(new URL('../src/main/assets/bridge.js', import.meta.url), 'utf8')
+const cfiSource = (await readFile(new URL('../src/main/assets/foliate/epubcfi.js', import.meta.url), 'utf8'))
+    .replaceAll('export const ', 'const ')
 const source = bridge.slice(bridge.indexOf('const speech ='), bridge.indexOf('// [fromCfi] starts reading'))
 
 function setup(html, { fixedLayout = false, index = 0, existingContext = null } = {}) {
@@ -12,6 +14,7 @@ function setup(html, { fixedLayout = false, index = 0, existingContext = null } 
     const context = existingContext ?? vm.createContext({
         NodeFilter: window.NodeFilter,
         fixedLayout,
+        view: { getCFI: () => 'epubcfi(test)' },
         segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }),
     })
     if (!existingContext) vm.runInContext(source, context)
@@ -226,7 +229,7 @@ test('PDF powers require a smaller raised adjacent span, not merely a higher pos
         span.getBoundingClientRect = () => ({ left, top, right, bottom, width: right - left, height: bottom - top })
         span.style.fontSize = i === 1 ? '14px' : '20px'
     })
-    const context = vm.createContext({ NodeFilter: window.NodeFilter, fixedLayout: true, segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }) })
+    const context = vm.createContext({ NodeFilter: window.NodeFilter, fixedLayout: true, view: { getCFI: () => 'epubcfi(test)' }, segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }) })
     vm.runInContext(source, context)
     assert.equal(context.speechSentencesFor(window.document, 0, null)[0].text, 'Read x squared then y3 ends.')
 })
@@ -282,7 +285,208 @@ test('chapter progress includes the text before a mid-chapter speech start', () 
     from.collapse(true)
     const sentences = context.speechSentencesFor(document, 0, from)
     assert.equal(sentences[0].text, 'Second sentence.')
+    assert.equal(sentences[0].progressOrder, 1)
     assert.ok(vm.runInContext('speech.chapterStartProgress', context) > 0.3)
     context.speechSentencesFor(document, 0, null)
     assert.equal(vm.runInContext('speech.chapterStartProgress', context), 0)
+})
+
+function resumeHarness({ fixedLayout = false, initial = 0 } = {}) {
+    const docs = [
+        new JSDOM(fixedLayout
+            ? '<div class="textLayer"><p>Page one. Another sentence.</p></div>'
+            : '<p>First sentence.  Second sentence. Third sentence.</p>').window.document,
+        new JSDOM(fixedLayout
+            ? '<div class="textLayer"><p>Page two. Last sentence.</p></div>'
+            : '<p>Next chapter. More text.</p>').window.document,
+    ]
+    let active = initial
+    const calls = []
+    const replies = []
+    const reader = {
+        book: { sections: [{}, {}] },
+        lastLocation: null,
+        renderer: { getContents: () => [{ index: active, doc: docs[active] }] },
+        getCFI: (index, range) => `cfi:${index}:${range.startOffset}`,
+        resolveCFI: cfi => {
+            const match = /^cfi:(\d+):(\d+)$/.exec(cfi)
+            if (!match) throw new Error('invalid')
+            const index = Number(match[1])
+            return { index, anchor: doc => {
+                const text = doc.querySelector('p').firstChild
+                const range = doc.createRange()
+                range.setStart(text, Number(match[2]))
+                range.collapse(true)
+                return range
+            } }
+        },
+        goTo: async target => {
+            calls.push(target)
+            active = typeof target === 'number' ? target : Number(target.split(':')[1])
+            const range = docs[active].createRange()
+            range.selectNodeContents(docs[active].querySelector('p'))
+            reader.lastLocation = { range }
+            return { index: active }
+        },
+    }
+    const context = vm.createContext({
+        NodeFilter: docs[0].defaultView.NodeFilter,
+        fixedLayout,
+        speechNavigationDepth: 0,
+        view: reader,
+        currentContent: () => reader.renderer.getContents()[0],
+        whenFixedPageRendered: async () => {},
+        post: (type, payload) => replies.push({ type, payload }),
+        segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }),
+    })
+    const start = bridge.indexOf('const speech =')
+    const end = bridge.indexOf('async function nextSpeechChunk')
+    vm.runInContext(bridge.slice(start, end), context)
+    return { context, docs, calls, replies, reader }
+}
+
+for (const fixedLayout of [false, true]) {
+    test(`${fixedLayout ? 'PDF page' : 'EPUB chapter'} locators resolve in their requested section`, async () => {
+        const h = resumeHarness({ fixedLayout })
+        const text = h.docs[1].querySelector('p').firstChild.data
+        const offset = text.indexOf(fixedLayout ? 'Last' : 'More')
+        await h.context.startSpeech(42, `cfi:1:${offset}`)
+        const reply = h.replies.find(event => event.type === 'reply').payload
+        assert.equal(reply.resumeFailed, undefined)
+        assert.equal(reply.sentences[0].text, fixedLayout ? 'Last sentence.' : 'More text.')
+        assert.equal(reply.sentences[0].progressOrder, 1000001)
+        assert.deepEqual(h.calls, [1, `cfi:1:${offset}`])
+    })
+}
+
+test('same-section locator navigates to the matching sentence instead of the visible page', async () => {
+    const h = resumeHarness()
+    const offset = h.docs[0].querySelector('p').firstChild.data.indexOf('Third')
+    await h.context.startSpeech(1, `cfi:0:${offset}`)
+    const reply = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(reply.sentences[0].text, 'Third sentence.')
+    assert.equal(reply.sentences[0].progressOrder, 2)
+    assert.deepEqual(h.calls, [`cfi:0:${offset}`])
+})
+
+test('opening, narration navigation and delayed layout anchors do not replace visual progress', () => {
+    const start = bridge.indexOf('function preserveVisualPosition(')
+    const end = bridge.indexOf('\n}', start) + 2
+    const context = vm.createContext({ hasOpened: false, speechNavigationDepth: 0 })
+    vm.runInContext(bridge.slice(start, end), context)
+    assert.equal(context.preserveVisualPosition('navigation'), true)
+    context.hasOpened = true
+    assert.equal(context.preserveVisualPosition('anchor'), true)
+    assert.equal(context.preserveVisualPosition('page'), false)
+    context.speechNavigationDepth = 1
+    assert.equal(context.preserveVisualPosition('page'), true)
+})
+
+test('a saved sentence-end CFI round-trips through Foliate and resumes that sentence', async () => {
+    const h = resumeHarness()
+    const cfi = vm.runInContext(`(() => { ${cfiSource}
+        return { fake, joinIndir, fromRange, parse, toRange }
+    })()`, h.context)
+    h.reader.getCFI = (index, range) => cfi.joinIndir(cfi.fake.fromIndex(index), cfi.fromRange(range))
+    h.reader.resolveCFI = value => {
+        const parts = cfi.parse(value)
+        const index = cfi.fake.toIndex((parts.parent ?? parts).shift())
+        return { index, anchor: doc => cfi.toRange(doc, parts) }
+    }
+    h.reader.goTo = async target => {
+        h.calls.push(target)
+        const range = h.docs[0].createRange()
+        range.selectNodeContents(h.docs[0].querySelector('p'))
+        h.reader.lastLocation = { range }
+        return typeof target === 'number' ? { index: target } : h.reader.resolveCFI(target)
+    }
+    const text = h.docs[0].querySelector('p').firstChild
+    const end = h.docs[0].createRange()
+    end.setStart(text, text.data.indexOf('Third') - 1)
+    end.collapse(true)
+    const saved = h.reader.getCFI(0, end)
+    await h.context.startSpeech(1, saved)
+    const reply = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(reply.resumeFailed, undefined)
+    assert.equal(reply.sentences[0].text, 'Second sentence.')
+})
+
+test('invalid furthest locator is reported separately without producing speech', async () => {
+    const h = resumeHarness()
+    await h.context.startSpeech(1, null, 'invalid')
+    const reply = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(reply.resumeFailed, true)
+    assert.equal(reply.invalidFurthest, true)
+    assert.equal(reply.sentences.length, 0)
+})
+
+test('failed cross-section locator validation restores the displayed page', async () => {
+    for (const furthest of [false, true]) {
+        const h = resumeHarness()
+        h.reader.lastLocation = { cfi: 'cfi:0:0' }
+        await h.context.startSpeech(1, furthest ? null : 'cfi:1:999', furthest ? 'cfi:1:999' : null)
+        const reply = h.replies.find(event => event.type === 'reply').payload
+        assert.equal(reply.resumeFailed, true)
+        assert.equal(reply.invalidFurthest, furthest)
+        assert.equal(reply.sentences.length, 0)
+        assert.deepEqual(h.calls, [1, 'cfi:0:0'])
+        assert.equal(h.reader.renderer.getContents()[0].index, 0)
+    }
+})
+
+test('real CFIs prevent earlier sentences from advancing a legacy furthest checkpoint', async () => {
+    for (const [currentSection, furthestSection, expected] of [
+        [0, 0, [false, true, true]],
+        [0, 1, [false, false, false]],
+        [1, 0, [true, true]],
+    ]) {
+        const h = resumeHarness({ initial: currentSection })
+        const cfi = vm.runInContext(`(() => { ${cfiSource}
+            return { fake, joinIndir, fromRange, parse, toRange, compare }
+        })()`, h.context)
+        h.context.EpubCFI = cfi
+        h.reader.getCFI = (index, range) => cfi.joinIndir(cfi.fake.fromIndex(index), cfi.fromRange(range))
+        h.reader.resolveCFI = value => {
+            const parts = cfi.parse(value)
+            const index = cfi.fake.toIndex((parts.parent ?? parts).shift())
+            return { index, anchor: doc => cfi.toRange(doc, parts) }
+        }
+        const goTo = h.reader.goTo
+        h.reader.goTo = target => goTo(typeof target === 'number' ? target : h.reader.resolveCFI(target).index)
+        const initialRange = h.docs[currentSection].createRange()
+        initialRange.setStart(h.docs[currentSection].querySelector('p').firstChild, 0)
+        initialRange.collapse(true)
+        h.reader.lastLocation = { cfi: h.reader.getCFI(currentSection, initialRange) }
+        const text = h.docs[furthestSection].querySelector('p').firstChild
+        const range = h.docs[furthestSection].createRange()
+        range.setStart(text, text.data.indexOf(furthestSection ? 'More' : 'Third') - 1)
+        range.collapse(true)
+        await h.context.startSpeech(1, null, h.reader.getCFI(furthestSection, range))
+        const reply = h.replies.find(event => event.type === 'reply').payload
+        assert.deepEqual(Array.from(reply.sentences, s => s.mayAdvanceFurthest), expected)
+    }
+})
+
+test('a same-section navigation that leaves the saved locator off screen fails safely', async () => {
+    const h = resumeHarness()
+    const text = h.docs[0].querySelector('p').firstChild
+    const visible = h.docs[0].createRange()
+    visible.setStart(text, 0)
+    visible.setEnd(text, text.data.indexOf('Second'))
+    h.reader.lastLocation = { range: visible }
+    h.reader.goTo = async () => ({ index: 0 })
+    await h.context.startSpeech(1, `cfi:0:${text.data.indexOf('Third')}`)
+    const reply = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(reply.resumeFailed, true)
+    assert.equal(reply.sentences.length, 0)
+})
+
+test('invalid and non-sentence locators fail without returning fallback speech', async () => {
+    for (const locator of ['invalid', 'cfi:9:0', 'cfi:0:999', 'cfi:0:16']) {
+        const h = resumeHarness()
+        await h.context.startSpeech(1, locator)
+        const reply = h.replies.find(event => event.type === 'reply').payload
+        assert.equal(reply.resumeFailed, true, locator)
+        assert.equal(reply.sentences.length, 0, locator)
+    }
 })

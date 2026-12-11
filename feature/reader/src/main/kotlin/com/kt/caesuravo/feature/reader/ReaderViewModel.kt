@@ -82,6 +82,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -345,9 +348,18 @@ class ReaderViewModel @Inject constructor(
         onSpeaking = ::onSpeaking,
         onSentenceCompleted = { utterance ->
             utterance.resumeCfi?.let { locator ->
+                val ocr = textView
                 narrationResumeCfi = locator
-                viewModelScope.launch {
-                    bookRepository.recordNarrationCheckpoint(bookId, locator, utterance.progressOrder)
+                if (utterance.mayAdvanceFurthest && utterance.progressOrder >= narrationFurthestOrder) {
+                    narrationFurthestCfi = locator
+                    narrationFurthestOrder = utterance.progressOrder
+                }
+                val pendingVisual = takePendingLocatorWrite()
+                applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    narrationCheckpointMutex.withLock {
+                        if (pendingVisual != null) saveLocator(pendingVisual)
+                        bookRepository.recordNarrationCheckpoint(bookId, locator, utterance.progressOrder, utterance.mayAdvanceFurthest, ocr)
+                    }
                 }
             }
         },
@@ -359,6 +371,9 @@ class ReaderViewModel @Inject constructor(
     private val pronunciationStore = SpeechPronunciationStore(appContext)
     private var pronunciationBookKey: String? = null
     private var narrationResumeCfi: String? = null
+    private var narrationFurthestCfi: String? = null
+    private var narrationFurthestOrder = -1L
+    private val narrationCheckpointMutex = Mutex()
     private val _pronunciations = MutableStateFlow<List<SpeechPronunciation>>(emptyList())
     internal val pronunciations: StateFlow<List<SpeechPronunciation>> = _pronunciations
     internal val readAloudVoices: StateFlow<List<SpeechVoiceOption>> = readAloudPlayer.voices
@@ -384,7 +399,7 @@ class ReaderViewModel @Inject constructor(
         bookOpen = false
 
         engineJobs += viewModelScope.launch {
-            val book = bookRepository.getById(bookId)
+            val book = narrationCheckpointMutex.withLock { bookRepository.getById(bookId) }
             unfinishedWhenOpened = book != null && book.finishedReadingAt == null && book.readingPercent < 1f
             if (book == null) {
                 _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_book_not_found))
@@ -392,7 +407,6 @@ class ReaderViewModel @Inject constructor(
             }
             _bookStyleOverride.value = book.toStyleOverrideOrNull()
             pronunciationBookKey = book.syncId
-            narrationResumeCfi = book.narrationCurrentLocator
             _pronunciations.value = pronunciationStore.load(book.syncId)
             readAloudPlayer.setPronunciations(_pronunciations.value, usesFrenchHonorific(book.tagsCsv))
             _pdfBookPreferences.value = if (book.format == BookFormat.PDF) loadPdfBookPreferences() else null
@@ -421,12 +435,24 @@ class ReaderViewModel @Inject constructor(
                 return@launch
             }
 
+            val restoreOcrNarration = !switchedView && openTarget.isNullOrBlank() && !fromStart &&
+                book.ocrNarrationActivitySequence > maxOf(book.visualActivitySequence, book.narrationActivitySequence)
+            if (restoreOcrNarration) {
+                textView = true
+            }
             // A mark made in the text view opens there. The text view needs the book's text built; else the scan.
             if (openTarget?.startsWith(TextViewLocatorPrefix) == true) textView = true
             val sha256 = book.fileHash
             val textEpub = sha256?.takeIf { textView && book.format == BookFormat.PDF }
                 ?.let { withContext(dispatchers.io) { BookRecognition.store(appContext).textEpub(it) } }
+            if (restoreOcrNarration && textEpub == null) {
+                _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_narration_text_missing))
+                return@launch
+            }
             if (textEpub == null) textView = false
+            narrationResumeCfi = if (textView) book.ocrNarrationCurrentLocator else book.narrationCurrentLocator
+            narrationFurthestCfi = if (textView) book.ocrNarrationFurthestLocator else book.narrationFurthestLocator
+            narrationFurthestOrder = if (textView) book.ocrNarrationFurthestOrder else book.narrationFurthestOrder
             val textPages = if (textView && sha256 != null) withContext(dispatchers.io) { BookRecognition.store(appContext).textPageMap(sha256) } else emptyList()
             if (textView) textViewPages = textPages.size
             val viewTarget = openTarget?.removePrefix(TextViewLocatorPrefix)
@@ -436,19 +462,21 @@ class ReaderViewModel @Inject constructor(
             val source = if (textEpub != null) BookSource(textEpub.absolutePath) else BookSource(localFile.absolutePath, contentSha256 = sha256)
             val savedLocator = book.lastLocator?.takeIf { it.isNotBlank() }
             val initialLocatorString = viewTarget?.takeIf { it.isNotBlank() }
-            val narrationLocator = book.narrationCurrentLocator
+            val narrationSequence = if (textView) book.ocrNarrationActivitySequence else book.narrationActivitySequence
+            val narrationLocator = narrationResumeCfi
                 ?.takeIf {
                     initialLocatorString == null &&
+                        !switchedView &&
                         !fromStart &&
-                        book.narrationActivitySequence > book.visualActivitySequence
+                        narrationSequence > book.visualActivitySequence
                 }
             val resumeLocator = readerResumeLocator(
                 explicitTarget = initialLocatorString,
                 fromStart = fromStart,
-                visualLocator = savedLocator,
+                visualLocator = if (textView) null else savedLocator,
                 visualActivitySequence = book.visualActivitySequence,
-                narrationLocator = book.narrationCurrentLocator,
-                narrationActivitySequence = book.narrationActivitySequence,
+                narrationLocator = narrationLocator,
+                narrationActivitySequence = narrationSequence,
             )?.let {
                 Locator(cfi = it, href = null, progression = book.readingPercent, chapterTitle = null)
             }
@@ -509,6 +537,7 @@ class ReaderViewModel @Inject constructor(
                 _uiState.update { current ->
                     if (current is ReaderUiState.Loaded) current.copy(currentLocator = shown) else current
                 }
+                if (!shouldPersistVisualPosition(shown)) return@collect
                 // the text view's place is kept as the scan's page, so local progress stays on the printed page
                 val locator = if (textView) shown.toScanLocator() ?: return@collect else shown
                 persistReaderLocator(locator)
@@ -1022,11 +1051,11 @@ class ReaderViewModel @Inject constructor(
     }
 
     /** Starts read aloud at the top of the page, or, with [fromSelection], at the sentence holding the selection. */
-    fun startReadAloud(fromSelection: Boolean = false) {
+    fun startReadAloud(fromSelection: Boolean = false, fromVisiblePage: Boolean = false) {
         if (!settings.value.readerAudioFeaturesEnabled) return
         _returnRecap.value = null
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
-        val savedNarrationCfi = if (selectionCfi == null) {
+        val savedNarrationCfi = if (selectionCfi == null && !fromVisiblePage) {
             narrationResumeCfi
         } else {
             null
@@ -1038,6 +1067,7 @@ class ReaderViewModel @Inject constructor(
             pitch = settings.value.readAloudPitch,
             voiceName = settings.value.readAloudVoiceName,
             fromCfi = selectionCfi ?: savedNarrationCfi,
+            furthestCfi = narrationFurthestCfi,
             speechEngine = settings.value.readAloudEngine,
             wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
         )
@@ -1053,6 +1083,26 @@ class ReaderViewModel @Inject constructor(
     fun cycleReadAloudSleepTimer() = readAloudPlayer.cycleSleepTimer()
 
     fun dismissReadAloudVoiceMissing() = readAloudPlayer.dismissVoiceMissing()
+
+    fun dismissReadAloudResumeFailed() = readAloudPlayer.dismissResumeFailed()
+
+    fun startReadAloudFromVisiblePage() {
+        readAloudPlayer.dismissResumeFailed()
+        startReadAloud(fromVisiblePage = true)
+    }
+
+    fun resetInvalidNarrationFurthest() {
+        val expected = narrationFurthestCfi ?: return
+        val ocr = textView
+        viewModelScope.launch {
+            narrationCheckpointMutex.withLock {
+                if (!bookRepository.clearInvalidNarrationFurthest(bookId, expected, ocr)) return@withLock
+                narrationFurthestCfi = null
+                narrationFurthestOrder = -1
+                readAloudPlayer.dismissResumeFailed()
+            }
+        }
+    }
 
     fun updateReadAloudRate(rate: Float) {
         val next = rate.coerceIn(SettingsRegistry.ReadAloudRate.range)
@@ -1393,6 +1443,7 @@ class ReaderViewModel @Inject constructor(
             pitch = settings.value.readAloudPitch,
             voiceName = settings.value.readAloudVoiceName,
             fromCfi = annotation.locator,
+            furthestCfi = narrationFurthestCfi,
             speechEngine = settings.value.readAloudEngine,
             wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
         )
@@ -1645,18 +1696,23 @@ class ReaderViewModel @Inject constructor(
     /** Guarantees the last-seen position is saved immediately, bypassing the debounce, when the
      *  reader is about to go away (backgrounded or destroyed) and might not get another event. */
     private fun flushPendingLocatorWrite() {
-        locatorPersistJob?.cancel()
-        locatorPersistJob = null
-        // Gate on the owed write, never on the debounce job's isActive: onCleared() runs *after* ViewModel.clear()
-        // has already cancelled viewModelScope, so the job is always inactive there and an isActive check would
-        // skip exactly the flush this function exists for.
-        val write = pendingLocatorWrite ?: return
-        pendingLocatorWrite = null
+        val write = takePendingLocatorWrite() ?: return
         // applicationScope, not viewModelScope: same reason - a launch on the cancelled viewModelScope from
         // onCleared() would silently never run its body.
         applicationScope.launch {
             saveLocator(write)
         }
+    }
+
+    private fun takePendingLocatorWrite(): PendingLocatorWrite? {
+        locatorPersistJob?.cancel()
+        locatorPersistJob = null
+        // Gate on the owed write, never on the debounce job's isActive: onCleared() runs *after* ViewModel.clear()
+        // has already cancelled viewModelScope, so the job is always inactive there and an isActive check would
+        // skip exactly the flush this function exists for.
+        val write = pendingLocatorWrite
+        pendingLocatorWrite = null
+        return write
     }
 
     private suspend fun persistReaderLocator(locator: Locator) {
@@ -2119,3 +2175,5 @@ internal fun readerResumeLocator(
     explicitTarget
         ?: if (!fromStart && narrationActivitySequence > visualActivitySequence) narrationLocator ?: visualLocator
         else visualLocator
+
+internal fun shouldPersistVisualPosition(locator: Locator): Boolean = !locator.preserveVisualPosition

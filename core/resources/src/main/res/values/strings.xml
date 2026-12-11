@@ -1339,6 +1339,12 @@
     <string name="reader_read_aloud_sleep_off">Sleep</string>
     <string name="reader_read_aloud_sleep_minutes">%1$d min</string>
     <string name="reader_read_aloud_voice_missing_title">No voice available</string>
+    <string name="reader_read_aloud_resume_failed_title">Unable to resume narration</string>
+    <string name="reader_read_aloud_resume_failed_body">The narration position could not be resolved. Your saved progress has not changed. Select text to choose a starting sentence, or explicitly start from the displayed page. Starting there may skip unread text.</string>
+    <string name="reader_read_aloud_furthest_invalid_body">The saved furthest narration position cannot be resolved. You can keep it or explicitly reset it. Resetting removes that furthest position only; current narration and visual positions are kept.</string>
+    <string name="reader_read_aloud_reset_furthest">Reset furthest position</string>
+    <string name="reader_read_aloud_start_visible_page">Start from displayed page</string>
+    <string name="reader_error_narration_text_missing">The recognized-text view for the saved narration position is unavailable. The saved position has not been changed.</string>
     <string name="reader_read_aloud_voice_missing_body">Install or turn on a text-to-speech voice in Android settings, then try again.</string>
     <string name="reader_read_aloud_voice_missing_open">Open settings</string>
     <string name="reader_footnote_title">Note</string>

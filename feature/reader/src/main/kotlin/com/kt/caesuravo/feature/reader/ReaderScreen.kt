@@ -320,6 +320,25 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
     val footnote by viewModel.footnote.collectAsStateWithLifecycle()
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
+    if (readAloud.resumeFailed) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissReadAloudResumeFailed,
+            title = { Text(stringResource(R.string.reader_read_aloud_resume_failed_title)) },
+            text = { Text(stringResource(if (readAloud.invalidFurthest) R.string.reader_read_aloud_furthest_invalid_body else R.string.reader_read_aloud_resume_failed_body)) },
+            confirmButton = {
+                if (readAloud.invalidFurthest) {
+                    TextButton(onClick = viewModel::resetInvalidNarrationFurthest) {
+                        Text(stringResource(R.string.reader_read_aloud_reset_furthest))
+                    }
+                } else {
+                    TextButton(onClick = viewModel::startReadAloudFromVisiblePage) {
+                        Text(stringResource(R.string.reader_read_aloud_start_visible_page))
+                    }
+                }
+            },
+            dismissButton = { TextButton(onClick = viewModel::dismissReadAloudResumeFailed) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
     val returnRecap by viewModel.returnRecap.collectAsStateWithLifecycle()
     val chapterWords by viewModel.chapterWords.collectAsStateWithLifecycle()
 

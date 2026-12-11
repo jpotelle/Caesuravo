@@ -67,9 +67,37 @@ class NarrationCheckpointDaoTest {
         assertEquals(1L, book.visualActivitySequence)
         assertEquals(3L, book.narrationActivitySequence)
 
+        database.bookDao().recordNarrationCheckpoint(bookId, "earlier:legacy-order", 20L, 350L, false)
+        book = database.bookDao().getById(bookId)!!
+        assertEquals("earlier:legacy-order", book.narrationCurrentLocator)
+        assertEquals(20L, book.narrationCurrentOrder)
+        assertEquals("narration:5", book.narrationFurthestLocator)
+        assertEquals(5L, book.narrationFurthestOrder)
+
+        database.bookDao().recordNarrationCheckpoint(bookId, "narration:later", 21L, 375L, true)
+        book = database.bookDao().getById(bookId)!!
+        assertEquals("narration:later", book.narrationFurthestLocator)
+        assertEquals(21L, book.narrationFurthestOrder)
+
         database.bookDao().updateLocator(bookId, "visual:later", 0.2f, 0.9f, 400L)
         book = database.bookDao().getById(bookId)!!
-        assertEquals(4L, book.visualActivitySequence)
-        assertEquals(3L, book.narrationActivitySequence)
+        assertEquals(6L, book.visualActivitySequence)
+        assertEquals(5L, book.narrationActivitySequence)
+
+        database.bookDao().recordOcrNarrationCheckpoint(bookId, "ocr:far", 900L, 500L, true)
+        database.bookDao().recordOcrNarrationCheckpoint(bookId, "ocr:earlier", 3L, 600L, false)
+        book = database.bookDao().getById(bookId)!!
+        assertEquals("narration:later", book.narrationCurrentLocator)
+        assertEquals("narration:later", book.narrationFurthestLocator)
+        assertEquals("ocr:earlier", book.ocrNarrationCurrentLocator)
+        assertEquals("ocr:far", book.ocrNarrationFurthestLocator)
+        assertEquals(8L, book.ocrNarrationActivitySequence)
+        assertEquals(0, database.bookDao().clearInvalidOcrNarrationFurthest(bookId, "stale"))
+        assertEquals(1, database.bookDao().clearInvalidOcrNarrationFurthest(bookId, "ocr:far"))
+        book = database.bookDao().getById(bookId)!!
+        assertEquals("ocr:earlier", book.ocrNarrationCurrentLocator)
+        assertEquals(null, book.ocrNarrationFurthestLocator)
+        assertEquals("narration:later", book.narrationFurthestLocator)
     }
+
 }

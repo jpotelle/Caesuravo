@@ -16,6 +16,8 @@ data class SpeechSentence(
     val pauseBeforeMs: Long = 0,
     val resumeCfi: String? = null,
     val progressOrder: Long = 0L,
+    /** False when this sentence precedes the furthest locator at the start of playback. */
+    val mayAdvanceFurthest: Boolean = true,
 )
 
 /** Sentences to read aloud next; [endOfBook] means nothing comes after them. */
@@ -24,4 +26,7 @@ data class SpeechChunk(
     val endOfBook: Boolean,
     /** Fraction of the chapter before the first returned sentence, including when starting from a selection. */
     val chapterStartProgress: Float = 0f,
+    /** The requested start location could not be resolved; callers must not advance to another section. */
+    val resumeFailed: Boolean = false,
+    val invalidFurthest: Boolean = false,
 )

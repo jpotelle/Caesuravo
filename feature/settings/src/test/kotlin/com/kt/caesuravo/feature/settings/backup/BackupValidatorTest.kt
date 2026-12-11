@@ -7,6 +7,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +29,21 @@ class BackupValidatorTest {
         val root = backup()
         validateStagedBackup(context, root, DATABASE_VERSION)
         open(root).use { assertEquals(DATABASE_VERSION, it.version) }
+    }
+
+    @Test
+    fun rejectsOlderBackupSchemaWithoutMigratingIt() {
+        val root = backup(version = 1)
+        assertFails { validateStagedBackup(context, root, 1) }
+        open(root).use { db ->
+            assertEquals(1, db.version)
+            db.rawQuery("PRAGMA table_info(books)", null).use { cursor ->
+                val columns = buildSet {
+                    while (cursor.moveToNext()) add(cursor.getString(1))
+                }
+                assertFalse("narrationLocatorSystem" in columns)
+            }
+        }
     }
 
     @Test
@@ -118,7 +134,7 @@ class BackupValidatorTest {
         File(root, "database").mkdirs()
         File(root, "books").mkdirs()
         File(root, "books/book.epub").writeText("book bytes")
-        val schema = JSONObject(File(System.getProperty("caesuravo.test.schemas"), "1.json").readText())
+        val schema = JSONObject(File(System.getProperty("caesuravo.test.schemas"), "$version.json").readText())
             .getJSONObject("database")
         SQLiteDatabase.openOrCreateDatabase(File(root, "database/caesuravo.db"), null).use { db ->
             val entities = schema.getJSONArray("entities")

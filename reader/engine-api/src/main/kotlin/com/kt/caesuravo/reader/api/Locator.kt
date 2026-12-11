@@ -26,6 +26,8 @@ data class Locator(
     val tocPages: Map<String, Int> = emptyMap(),
     /** In a scanned book's text view, the index of the printed page being read; null otherwise. */
     val printedPageIndex: Int? = null,
+    /** A renderer-driven relocation that must not replace the independently saved visual position. */
+    val preserveVisualPosition: Boolean = false,
 )
 
 data class TocEntry(

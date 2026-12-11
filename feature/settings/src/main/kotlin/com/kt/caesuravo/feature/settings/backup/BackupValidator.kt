@@ -14,7 +14,7 @@ import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.database.model.BookFormat
 import java.io.File
 
-/** Validates and migrates only the staged copy, before any live data is closed or moved. */
+/** Validates the staged copy and rejects incompatible schemas before live data is closed or moved. */
 internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVersion: Int) {
     val stagedDb = File(stagingDir, "database/caesuravo.db")
     SQLiteDatabase.openDatabase(stagedDb.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
@@ -34,7 +34,6 @@ internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVe
     }
 
     val validationDb = Room.databaseBuilder(context, CaesuravoDatabase::class.java, stagedDb.absolutePath)
-
         .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
         .build()
     try {

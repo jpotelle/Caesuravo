@@ -232,6 +232,9 @@ class BackupManager @Inject constructor(
                 if (manifest.databaseVersion > DATABASE_VERSION) {
                     return@withContext RestoreOutcome.Incompatible(UiText.Res(R.string.settings_error_backup_data_too_new))
                 }
+                if (manifest.databaseVersion < DATABASE_VERSION) {
+                    return@withContext RestoreOutcome.Incompatible(UiText.Res(R.string.settings_error_backup_database_version_does_not_match))
+                }
 
                 val stagedDb = File(stagingDir, "database/$DatabaseFileName")
                 if (!stagedDb.isFile) {
@@ -431,7 +434,7 @@ class BackupManager @Inject constructor(
     private fun parseManifestJson(text: String): BackupManifest {
         val json = JSONObject(text)
         failUnless(
-            json.getInt("backupFormatVersion") == CurrentBackupFormatVersion && json.optInt("databaseVersion", 0) == DATABASE_VERSION,
+            json.getInt("backupFormatVersion") == CurrentBackupFormatVersion && json.optInt("databaseVersion", 0) > 0,
             R.string.settings_error_backup_manifest_has_invalid_version_information,
         )
         return BackupManifest(

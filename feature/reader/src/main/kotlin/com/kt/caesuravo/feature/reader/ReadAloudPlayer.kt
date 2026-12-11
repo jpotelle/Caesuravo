@@ -20,6 +20,8 @@ data class ReadAloudState(
     val pitch: Float = 1f,
     val sleepTimerMinutes: Int = 0,
     val voiceMissing: Boolean = false,
+    val resumeFailed: Boolean = false,
+    val invalidFurthest: Boolean = false,
 )
 
 /**
@@ -98,6 +100,7 @@ internal class ReadAloudPlayer(
         pitch: Float,
         voiceName: String,
         fromCfi: String? = null,
+        furthestCfi: String? = null,
         speechEngine: String = "",
         wordHighlight: Boolean = true,
     ) {
@@ -118,8 +121,15 @@ internal class ReadAloudPlayer(
                     _state.value = ReadAloudState(rate = rate, pitch = pitch, voiceMissing = true)
                     return@launch
                 }
-                val chunk = bookEngine.startSpeech(fromCfi)
-                if (generation == playbackGeneration && _state.value.active) load(chunk)
+                val chunk = bookEngine.startSpeech(fromCfi, furthestCfi)
+                if (generation == playbackGeneration && _state.value.active) {
+                    if (chunk.resumeFailed) {
+                        stop()
+                        _state.update { it.copy(resumeFailed = true, invalidFurthest = chunk.invalidFurthest) }
+                    } else {
+                        load(chunk)
+                    }
+                }
             }
             initialJob = job
             job.start()
@@ -198,6 +208,10 @@ internal class ReadAloudPlayer(
 
     fun dismissVoiceMissing() {
         _state.update { it.copy(voiceMissing = false) }
+    }
+
+    fun dismissResumeFailed() {
+        _state.update { it.copy(resumeFailed = false, invalidFurthest = false) }
     }
 
     fun setRate(rate: Float) {
@@ -538,6 +552,7 @@ internal data class SpeechUtterance(
     val pronounced: PronouncedSpeechText = PronouncedSpeechText(text),
     val resumeCfi: String? = null,
     val progressOrder: Long = 0L,
+    val mayAdvanceFurthest: Boolean = true,
 ) {
     fun sourceRange(start: Int, end: Int): Pair<Int, Int> = pronounced.sourceRange(sourceOffset + start, sourceOffset + end)
 }
@@ -570,6 +585,7 @@ internal fun SpeechSentence.splitForSpeech(pronouncer: SpeechPronouncer): List<S
             pronounced = pronounced,
             resumeCfi = if (end >= text.length) resumeCfi else null,
             progressOrder = progressOrder,
+            mayAdvanceFurthest = mayAdvanceFurthest,
         )
         start = end
     }

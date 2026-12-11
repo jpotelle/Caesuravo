@@ -126,6 +126,8 @@ interface BookDao {
             "fileAssetId = NULL, fileAssetSha256 = NULL, fileAssetSizeBytes = NULL, fileAssetUploadedAt = NULL, " +
             "coverAssetId = NULL, coverAssetSha256 = NULL, coverAssetSizeBytes = NULL, coverAssetUploadedAt = NULL, " +
             "lastLocator = NULL, narrationCurrentLocator = NULL, narrationCurrentOrder = -1, narrationFurthestLocator = NULL, " +
+            "ocrNarrationCurrentLocator = NULL, ocrNarrationCurrentOrder = -1, ocrNarrationFurthestLocator = NULL, " +
+            "ocrNarrationFurthestOrder = -1, ocrNarrationActivitySequence = 0, " +
             "narrationFurthestOrder = -1, activitySequence = 0, visualActivitySequence = 0, narrationActivitySequence = 0, " +
             "readingPercent = 0, startedReadingAt = NULL, finishedReadingAt = NULL, totalReadingSeconds = 0, " +
             "updatedAt = :updatedAt, lastReadAt = NULL WHERE id = :id",
@@ -159,12 +161,27 @@ interface BookDao {
 
     @Query(
         "UPDATE books SET narrationCurrentLocator = :locator, narrationCurrentOrder = :order, " +
-            "narrationFurthestLocator = CASE WHEN :order >= narrationFurthestOrder THEN :locator ELSE narrationFurthestLocator END, " +
-            "narrationFurthestOrder = MAX(narrationFurthestOrder, :order), " +
+            "narrationFurthestLocator = CASE WHEN :mayAdvanceFurthest AND :order >= narrationFurthestOrder THEN :locator ELSE narrationFurthestLocator END, " +
+            "narrationFurthestOrder = CASE WHEN :mayAdvanceFurthest THEN MAX(narrationFurthestOrder, :order) ELSE narrationFurthestOrder END, " +
             "activitySequence = activitySequence + 1, narrationActivitySequence = activitySequence + 1, " +
             "updatedAt = :updatedAt WHERE id = :id",
     )
-    suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long, updatedAt: Long)
+    suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long, updatedAt: Long, mayAdvanceFurthest: Boolean = true)
+
+    @Query(
+        "UPDATE books SET ocrNarrationCurrentLocator = :locator, ocrNarrationCurrentOrder = :order, " +
+            "ocrNarrationFurthestLocator = CASE WHEN :mayAdvanceFurthest AND :order >= ocrNarrationFurthestOrder THEN :locator ELSE ocrNarrationFurthestLocator END, " +
+            "ocrNarrationFurthestOrder = CASE WHEN :mayAdvanceFurthest THEN MAX(ocrNarrationFurthestOrder, :order) ELSE ocrNarrationFurthestOrder END, " +
+            "activitySequence = activitySequence + 1, ocrNarrationActivitySequence = activitySequence + 1, " +
+            "updatedAt = :updatedAt WHERE id = :id",
+    )
+    suspend fun recordOcrNarrationCheckpoint(id: Long, locator: String, order: Long, updatedAt: Long, mayAdvanceFurthest: Boolean)
+
+    @Query("UPDATE books SET narrationFurthestLocator = NULL, narrationFurthestOrder = -1 WHERE id = :id AND narrationFurthestLocator = :expected")
+    suspend fun clearInvalidNarrationFurthest(id: Long, expected: String): Int
+
+    @Query("UPDATE books SET ocrNarrationFurthestLocator = NULL, ocrNarrationFurthestOrder = -1 WHERE id = :id AND ocrNarrationFurthestLocator = :expected")
+    suspend fun clearInvalidOcrNarrationFurthest(id: Long, expected: String): Int
 
     @Query(
         "UPDATE books SET totalReadingSeconds = totalReadingSeconds + :addedSeconds, " +

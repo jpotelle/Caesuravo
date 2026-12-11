@@ -30,10 +30,10 @@ interface BookEngine {
     fun events(): Flow<EngineEvent>
 
     /**
-     * Sentences from the first one on the current page to the end of its chapter, for read-aloud. With [fromCfi] (a
-     * position on the current page, such as a selection) they start at the sentence holding it instead.
+     * Sentences from the current page to the end of its chapter. A [fromCfi] may identify a position
+     * anywhere in the book; failure to resolve its sentence is reported in [SpeechChunk.resumeFailed].
      */
-    suspend fun startSpeech(fromCfi: String? = null): SpeechChunk
+    suspend fun startSpeech(fromCfi: String? = null, furthestCfi: String? = null): SpeechChunk
 
     /** Moves to the next chapter and returns all of its sentences. */
     suspend fun nextSpeechChunk(): SpeechChunk

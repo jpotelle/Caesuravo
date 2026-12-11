@@ -77,11 +77,15 @@ class BookRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long) {
+    override suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long, mayAdvanceFurthest: Boolean, ocr: Boolean) {
         require(locator.isNotBlank()) { "Narration locator must not be blank" }
         val now = System.currentTimeMillis()
-        bookDao.recordNarrationCheckpoint(id, locator, order, now)
+        if (ocr) bookDao.recordOcrNarrationCheckpoint(id, locator, order, now, mayAdvanceFurthest)
+        else bookDao.recordNarrationCheckpoint(id, locator, order, now, mayAdvanceFurthest)
     }
+
+    override suspend fun clearInvalidNarrationFurthest(id: Long, expected: String, ocr: Boolean): Boolean =
+        (if (ocr) bookDao.clearInvalidOcrNarrationFurthest(id, expected) else bookDao.clearInvalidNarrationFurthest(id, expected)) == 1
 
     override suspend fun addReadingTime(id: Long, addedSeconds: Long) {
         bookDao.addReadingTime(id, addedSeconds, System.currentTimeMillis())
@@ -618,6 +622,11 @@ internal fun BookEntity.toDomain(): Book {
         narrationCurrentOrder = narrationCurrentOrder,
         narrationFurthestLocator = narrationFurthestLocator,
         narrationFurthestOrder = narrationFurthestOrder,
+        ocrNarrationCurrentLocator = ocrNarrationCurrentLocator,
+        ocrNarrationCurrentOrder = ocrNarrationCurrentOrder,
+        ocrNarrationFurthestLocator = ocrNarrationFurthestLocator,
+        ocrNarrationFurthestOrder = ocrNarrationFurthestOrder,
+        ocrNarrationActivitySequence = ocrNarrationActivitySequence,
         activitySequence = activitySequence,
         visualActivitySequence = visualActivitySequence,
         narrationActivitySequence = narrationActivitySequence,

@@ -27,8 +27,8 @@ import com.kt.caesuravo.core.database.entity.VocabularyCardEntity
 import com.kt.caesuravo.core.database.entity.WordLookupStatEntity
 import com.kt.caesuravo.core.database.entity.PendingCloudDeletionEntity
 
-/** Bumping this is a real Room migration + a docs/DATABASE_CHANGELOG.md entry, from day one (docs/PRODUCT_SPEC.md §2). */
-const val DATABASE_VERSION = 1
+/** Bumping this records the exact supported schema; older database versions are not migrated. */
+const val DATABASE_VERSION = 3
 
 @Database(
     entities = [

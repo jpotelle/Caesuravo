@@ -501,8 +501,10 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     private val bridgeRequests = ConcurrentHashMap<Long, CompletableDeferred<JSONObject?>>()
     private val nextBridgeRequestId = AtomicLong()
 
-    override suspend fun startSpeech(fromCfi: String?): SpeechChunk =
-        requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null")?.toSpeechChunk() ?: EndOfBookChunk
+    override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk =
+        requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null",
+            furthestCfi?.let(JSONObject::quote) ?: "null")?.toSpeechChunk()
+            ?: SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
 
     override suspend fun nextSpeechChunk(): SpeechChunk = requestBridge("nextSpeechChunk")?.toSpeechChunk() ?: EndOfBookChunk
 
@@ -697,6 +699,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
             "relocate" -> {
                 val locator = Locator(
                     cfi = payload.optStringOrNull("cfi"),
+                    preserveVisualPosition = payload.optBoolean("preserveVisualPosition"),
                     href = payload.optStringOrNull("tocHref"),
                     progression = payload.optDouble("fraction", 0.0).toFloat(),
                     chapterTitle = payload.optStringOrNull("tocLabel"),
@@ -927,10 +930,12 @@ private fun JSONObject.toSpeechChunk(): SpeechChunk {
                 pauseBeforeMs = obj.optLong("pauseBeforeMs", 0).coerceIn(0, 1_500),
                 resumeCfi = obj.optString("resumeCfi").takeIf { it.isNotBlank() },
                 progressOrder = obj.optLong("progressOrder", 0L),
+                mayAdvanceFurthest = obj.optBoolean("mayAdvanceFurthest", false),
             ))
         }
     }
-    return SpeechChunk(sentences, endOfBook = optBoolean("endOfBook"),
+    return SpeechChunk(sentences, endOfBook = optBoolean("endOfBook"), resumeFailed = optBoolean("resumeFailed"),
+        invalidFurthest = optBoolean("invalidFurthest"),
         chapterStartProgress = optDouble("chapterStartProgress", 0.0).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f)
 }
 

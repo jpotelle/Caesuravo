@@ -4,6 +4,7 @@
 import './foliate/view.js'
 import { Overlayer } from './foliate/overlayer.js'
 import { layoutPageCounts, measureBookPages, pageLayoutKey } from './page-count.js'
+import * as EpubCFI from './foliate/epubcfi.js'
 
 const DefaultAnnotationColor = '#6366f1'
 
@@ -23,6 +24,10 @@ let publishedSelectionDocument = null
 let publishedAnnotationId = null
 let readerSideMarginPercent = 10
 let hasOpened = false
+let speechNavigationDepth = 0
+function preserveVisualPosition(reason) {
+    return !hasOpened || speechNavigationDepth > 0 || reason === 'anchor'
+}
 // Pre-paginated books (PDF) render each page as an image with a text layer on top. Typography cannot reflow, but the
 // text layer still supports selection, annotations, search, lookup, read aloud and the chapter word list.
 let fixedLayout = false
@@ -466,6 +471,7 @@ function nativePdfFile(bookUrl) {
 
 // savedPageCounts: { book, layouts: [{ layout, counts: [[sectionIndex, pages], ...] }] } from Kotlin's per-book store.
 async function open(bookUrl, lastLocatorCfi, savedPageCounts) {
+    hasOpened = false
     speech.pdfMarginPages.clear()
     let phase = 'starting'
     const watchdog = setInterval(() => {
@@ -539,12 +545,13 @@ async function open(bookUrl, lastLocatorCfi, savedPageCounts) {
                 post('selection', null)
             }
             scheduleBadgeLayout()
-            const { cfi, fraction, tocItem, section, time } = e.detail
+            const { cfi, fraction, tocItem, section, time, reason } = e.detail
             const pageStats = bookPageStats(section?.current ?? 0)
             schedulePageCount()
             const tocChanged = pageStats && pageStats.tocRevision !== lastSentTocRevision
             post('relocate', {
                 cfi,
+                preserveVisualPosition: preserveVisualPosition(reason),
                 fraction: fixedLayout ? fixedLayoutFraction(section) ?? fraction : fraction,
                 tocLabel: tocItem?.label?.trim?.() ?? null,
                 tocHref: tocItem?.href ?? null,
@@ -672,7 +679,9 @@ async function open(bookUrl, lastLocatorCfi, savedPageCounts) {
                 post('log', { step: 'view.init failed', message: String(error && error.message || error) })
                 throw error
             })
-        const openSource = await Promise.race([initPromise.then(() => 'init'), firstRender])
+        const openSource = initialLocation
+            ? await initPromise.then(() => 'init')
+            : await Promise.race([initPromise.then(() => 'init'), firstRender])
         if (openSource !== 'init') {
             initPromise.catch(() => {})
             post('log', { step: 'view.init pending', openedBy: openSource })
@@ -1792,7 +1801,7 @@ function inkStyleFor(color) {
     if (!inkMarks) return null
     return InkStyleByColor[String(color).toLowerCase()] ?? 'highlight'
 }
-const speech = { index: -1, sentences: new Map(), markedOverlayer: null, turning: false, pdfMarginPages: new Map() }
+const speech = { index: -1, sentences: new Map(), markedOverlayer: null, turning: false, pdfMarginPages: new Map(), furthestCfi: null }
 
 // Only classify PDF running text at the outer 5% of a page, and only after it repeats on three distinct pages.
 // This avoids removing a chapter title or repeated prose from the reading area. The first two occurrences stay audible.
@@ -2116,6 +2125,7 @@ function speechSentencesFor(doc, index, fromRange) {
     }
     const sentences = []
     let previousStart = -1
+    let sentenceOrdinal = 0
     let boundaryIndex = 0
     const omitted = new Set()
     let exponentIndex = 0
@@ -2136,6 +2146,7 @@ function speechSentencesFor(doc, index, fromRange) {
     }
     for (const { segment, index: segmentStart } of segmenterFor(doc, 'sentence').segment(prepared)) {
         if (!/[\p{L}\p{N}]/u.test(segment)) continue
+        const sentenceIndex = sentenceOrdinal++
         // The sentence spans its first to last non-space character. Skip those that end before the page on screen
         // before doing any per-character work or building a Range for them.
         const start = segmentStart + segment.length - segment.trimStart().length
@@ -2153,7 +2164,6 @@ function speechSentencesFor(doc, index, fromRange) {
         const range = doc.createRange()
         range.setStart(...pointAt(start))
         range.setEnd(...endPoint)
-        const sentenceIndex = sentences.length
         const id = `${index}:${sentenceIndex}`
         let pauseBeforeMs = 0
         while (boundaryIndex < boundaries.length && boundaries[boundaryIndex].start <= start) {
@@ -2175,12 +2185,14 @@ function speechSentencesFor(doc, index, fromRange) {
                 return wordRange
             },
         })
+        const resumeCfi = view.getCFI(index, endRange)
         sentences.push({
             id,
             text: sentenceText,
             pauseBeforeMs,
-            resumeCfi: view.getCFI(index, endRange),
+            resumeCfi,
             progressOrder: index * 1000000 + sentenceIndex,
+            mayAdvanceFurthest: !speech.furthestCfi || EpubCFI.compare(resumeCfi, speech.furthestCfi) >= 0,
         })
     }
     return sentences
@@ -2197,26 +2209,97 @@ function isSpeechNoteReference(link, prefix = '') {
     return link.closest('sup') && /^[\[(]?\d{1,3}[\])]?$/u.test(link.textContent.trim()) && !speechMathBase(prefix, link)
 }
 
-// [fromCfi] starts reading at the sentence holding that position (a selection) instead of at the top of the page.
-async function startSpeech(requestId, fromCfi) {
-    const content = currentContent()
-    if (!content?.doc) {
-        post('reply', { requestId, sentences: [], endOfBook: true })
-        return
-    }
-    if (fixedLayout) await whenFixedPageRendered(content.doc)
-    const visible = view.lastLocation?.range
-    let fromRange = visible?.startContainer?.ownerDocument === content.doc ? visible : null
-    if (fromCfi) {
-        try {
-            const { index, anchor } = view.resolveCFI(fromCfi)
-            const selected = index === content.index ? anchor(content.doc) : null
-            if (selected?.startContainer) fromRange = selected
-        } catch (error) {
-            post('log', { step: 'startSpeech', message: String(error) })
+// [fromCfi] starts reading at the sentence holding that position (a selection or saved checkpoint).
+async function startSpeech(requestId, fromCfi, furthestCfi = null) {
+    speechNavigationDepth++
+    let originalContent
+    let originalCfi
+    let navigated = false
+    let validatingFurthest = false
+    try {
+        originalContent = currentContent()
+        originalCfi = view.lastLocation?.cfi
+        if (furthestCfi) {
+            validatingFurthest = true
+            const furthest = view.resolveCFI(furthestCfi)
+            if (!Number.isInteger(furthest?.index) || !view.book.sections[furthest.index] || typeof furthest.anchor !== 'function')
+                throw new Error('Invalid furthest narration locator')
+            validatingFurthest = false
+            if (currentContent()?.index !== furthest.index) {
+                navigated = true
+                if (!await view.goTo(furthest.index)) throw new Error('Unable to open furthest narration section')
+            }
+            const furthestContent = view.renderer.getContents().find(c => c.index === furthest.index)
+            if (!furthestContent?.doc) throw new Error('Furthest narration section is unavailable')
+            if (fixedLayout) await whenFixedPageRendered(furthestContent.doc)
+            validatingFurthest = true
+            const range = furthest.anchor(furthestContent.doc)
+            if (!range?.startContainer || range.startContainer.ownerDocument !== furthestContent.doc)
+                throw new Error('Unresolvable furthest narration locator')
+            validatingFurthest = false
+            if (!fromCfi && currentContent()?.index !== originalContent?.index) {
+                if (!originalCfi || !await view.goTo(originalCfi) || currentContent()?.index !== originalContent?.index)
+                    throw new Error('Unable to restore the starting page')
+                navigated = false
+            }
         }
+        speech.furthestCfi = furthestCfi
+        let content = currentContent()
+        let fromRange = null
+        if (fromCfi) {
+            const resolved = view.resolveCFI(fromCfi)
+            const { index, anchor } = resolved ?? {}
+            if (!Number.isInteger(index) || !view.book.sections[index] || typeof anchor !== 'function') {
+                throw new Error('Invalid narration locator')
+            }
+            if (content?.index !== index) {
+                navigated = true
+                if (!await view.goTo(index)) throw new Error('Unable to open narration section')
+                content = view.renderer.getContents().find(c => c.index === index)
+            }
+            if (!content?.doc) throw new Error('Narration section is unavailable')
+            if (fixedLayout) await whenFixedPageRendered(content.doc)
+            fromRange = anchor(content.doc)
+            if (!fromRange?.startContainer || fromRange.startContainer.ownerDocument !== content.doc) {
+                throw new Error('Unable to resolve narration locator')
+            }
+            const sentences = speechSentencesFor(content.doc, index, fromRange)
+            const first = sentences[0] && speech.sentences.get(sentences[0].id)?.range
+            if (!first || first.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0) {
+                throw new Error('Narration locator does not match a sentence')
+            }
+            navigated = true
+            if (!await view.goTo(fromCfi) || currentContent()?.index !== index) {
+                throw new Error('Unable to display narration locator')
+            }
+            const visible = view.lastLocation?.range
+            if (!fixedLayout && (!visible ||
+                visible.startContainer?.ownerDocument !== content.doc ||
+                visible.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0)) {
+                throw new Error('Narration locator is not visible')
+            }
+            post('reply', { requestId, sentences, chapterStartProgress: speech.chapterStartProgress, endOfBook: false })
+            return
+        }
+        if (!content?.doc) throw new Error('Reader content is unavailable')
+        if (fixedLayout) await whenFixedPageRendered(content.doc)
+        const visible = view.lastLocation?.range
+        fromRange = visible?.startContainer?.ownerDocument === content.doc ? visible : null
+        post('reply', { requestId, sentences: speechSentencesFor(content.doc, content.index, fromRange), chapterStartProgress: speech.chapterStartProgress, endOfBook: false })
+    } catch (error) {
+        if (navigated && originalCfi) {
+            try {
+                if (!await view.goTo(originalCfi) || currentContent()?.index !== originalContent?.index)
+                    throw new Error('Unable to restore the starting page')
+            } catch (restoreError) {
+                post('log', { step: 'restoreSpeechStart', message: String(restoreError) })
+            }
+        }
+        post('log', { step: 'startSpeech', message: String(error) })
+        post('reply', { requestId, sentences: [], endOfBook: true, resumeFailed: true, invalidFurthest: validatingFurthest })
+    } finally {
+        speechNavigationDepth--
     }
-    post('reply', { requestId, sentences: speechSentencesFor(content.doc, content.index, fromRange), chapterStartProgress: speech.chapterStartProgress, endOfBook: false })
 }
 
 async function nextSpeechChunk(requestId) {
@@ -2229,6 +2312,7 @@ async function nextSpeechChunk(requestId) {
         return
     }
     try {
+        speechNavigationDepth++
         await view.goTo(next)
         const content = view.renderer.getContents().find(c => c.index === next)
         if (fixedLayout) await whenFixedPageRendered(content?.doc)
@@ -2238,6 +2322,8 @@ async function nextSpeechChunk(requestId) {
     } catch (error) {
         post('log', { step: 'nextSpeechChunk', message: String(error) })
         post('reply', { requestId, sentences: [], endOfBook: true })
+    } finally {
+        speechNavigationDepth--
     }
 }
 
@@ -2268,9 +2354,11 @@ async function markSpeech(id, start, end) {
     if (visible?.startContainer?.ownerDocument === range.startContainer.ownerDocument &&
         visible.comparePoint(range.startContainer, range.startOffset) > 0) {
         speech.turning = true
+        speechNavigationDepth++
         try {
             await view.next()
         } finally {
+            speechNavigationDepth--
             speech.turning = false
         }
     }

@@ -28,11 +28,30 @@ class ReadAloudPlayerTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
 
     @Test
+    fun unresolvedNarrationDoesNotStartSpeechOrAdvanceToAnotherChapter() {
+        val output = FakeOutput()
+        val completed = mutableListOf<String>()
+        val base = FakeEngine(listOf(listOf("First."), listOf("Next.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() })
+        player.start(1f, 1f, "", fromCfi = "invalid")
+        assertTrue(player.state.value.resumeFailed)
+        assertFalse(player.state.value.active)
+        assertTrue(output.queued.isEmpty())
+        assertTrue(completed.isEmpty())
+        assertEquals(0, base.nextCalls)
+    }
+
+    @Test
     fun chapterProgressTracksSpeechPauseSkipAndChapterChanges() {
         val output = FakeOutput()
         val base = FakeEngine(listOf(listOf("unused"), listOf("New chapter.")))
         val engine = object : BookEngine by base {
-            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(
                 listOf(SpeechSentence("0:0", "Alpha beta."), SpeechSentence("0:1", "Gamma delta.")),
                 endOfBook = false, chapterStartProgress = 0.5f,
             )
@@ -76,7 +95,7 @@ class ReadAloudPlayerTest {
         val completed = mutableListOf<String>()
         val base = FakeEngine(listOf(listOf("First sentence.", "Second sentence.")))
         val engine = object : BookEngine by base {
-            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(
                 listOf(
                     SpeechSentence("0:0", "First sentence.", resumeCfi = "cfi:1", progressOrder = 1),
                     SpeechSentence("0:1", "Second sentence.", resumeCfi = "cfi:2", progressOrder = 2),
@@ -101,7 +120,7 @@ class ReadAloudPlayerTest {
         val completed = mutableListOf<String>()
         val base = FakeEngine(listOf(listOf("First sentence.", "Second sentence.")))
         val engine = object : BookEngine by base {
-            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(
                 listOf(
                     SpeechSentence("0:0", "First sentence.", resumeCfi = "cfi:1", progressOrder = 1),
                     SpeechSentence("0:1", "Second sentence.", resumeCfi = "cfi:2", progressOrder = 2),
@@ -132,7 +151,7 @@ class ReadAloudPlayerTest {
         val completed = mutableListOf<String>()
         val base = FakeEngine(listOf(listOf("First sentence.")))
         val engine = object : BookEngine by base {
-            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(
                 listOf(SpeechSentence("0:0", "First sentence.", resumeCfi = "cfi:1", progressOrder = 1)),
                 endOfBook = true,
             )
@@ -157,7 +176,7 @@ class ReadAloudPlayerTest {
         val completed = mutableListOf<String>()
         val base = FakeEngine(listOf(listOf("One.", "Two.", "Three.")))
         val engine = object : BookEngine by base {
-            override suspend fun startSpeech(fromCfi: String?) = SpeechChunk(
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(
                 listOf(
                     SpeechSentence("0:0", "One.", resumeCfi = "cfi:1", progressOrder = 1),
                     SpeechSentence("0:1", "Two.", resumeCfi = "cfi:2", progressOrder = 2),
@@ -911,7 +930,7 @@ class ReadAloudPlayerTest {
         var nextDeferred: CompletableDeferred<SpeechChunk>? = null
         var nextCalls = 0
 
-        override suspend fun startSpeech(fromCfi: String?): SpeechChunk {
+        override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
             startedFrom = fromCfi
             return chunk(0)
         }

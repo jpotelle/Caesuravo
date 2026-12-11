@@ -51,7 +51,8 @@ interface BookRepository {
      */
     suspend fun updateLocator(id: Long, locator: String, readingPercent: Float, finishedThreshold: Float)
 
-    suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long)
+    suspend fun recordNarrationCheckpoint(id: Long, locator: String, order: Long, mayAdvanceFurthest: Boolean = true, ocr: Boolean = false)
+    suspend fun clearInvalidNarrationFurthest(id: Long, expected: String, ocr: Boolean): Boolean
 
     suspend fun addReadingTime(id: Long, addedSeconds: Long)
 
