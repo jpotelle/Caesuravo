@@ -5,23 +5,28 @@ import com.kt.caesuravo.reader.api.SpeechChunk
 import com.kt.caesuravo.reader.api.SpeechSentence
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** What the read-aloud bar shows. */
 data class ReadAloudState(
     val active: Boolean = false,
     val playing: Boolean = false,
+    val playWhenReady: Boolean = false,
     val rate: Float = 1f,
     val pitch: Float = 1f,
     val sleepTimerMinutes: Int = 0,
     val voiceMissing: Boolean = false,
     val resumeFailed: Boolean = false,
     val invalidFurthest: Boolean = false,
+    val checkpointFailed: Boolean = false,
 )
 
 /**
@@ -34,7 +39,7 @@ internal class ReadAloudPlayer(
     private val engine: () -> BookEngine?,
     private val onSpeaking: () -> Unit,
     private val focus: PlaybackFocus,
-    private val onSentenceCompleted: (SpeechUtterance) -> Unit = {},
+    private val onSentenceCompleted: suspend (SpeechUtterance) -> Unit = {},
 ) : SpeechOutput.Listener {
     private val _state = MutableStateFlow(ReadAloudState())
     val state: StateFlow<ReadAloudState> = _state
@@ -72,6 +77,7 @@ internal class ReadAloudPlayer(
     }
     private var playbackGeneration = 0L
     private var queueGeneration = 0L
+    private val callbackMutex = Mutex()
 
     /** Index in [queue] of the last utterance handed to the speech engine, which is only ever fed a few ahead. */
     private var enqueued = -1
@@ -110,7 +116,7 @@ internal class ReadAloudPlayer(
         this.wordHighlight = wordHighlight
         reportsWordRanges = false
         output.setEngine(speechEngine)
-        _state.value = ReadAloudState(active = true, rate = rate, pitch = pitch)
+        _state.value = ReadAloudState(active = true, playWhenReady = true, rate = rate, pitch = pitch)
         output.setRate(rate)
         output.setPitch(pitch)
         output.setVoice(voiceName)
@@ -139,34 +145,38 @@ internal class ReadAloudPlayer(
     fun togglePlayback() {
         val current = _state.value
         if (!current.active) return
+        if (current.playWhenReady) pause() else play()
+    }
+
+    fun pause() {
+        if (!_state.value.active) return
         resumeOnFocusGain = false
-        if (current.playing) {
-            _state.update { it.copy(playing = false) }
+        val wasPlaying = _state.value.playing
+        _state.update { it.copy(playing = false, playWhenReady = false) }
+        if (wasPlaying) {
             batchesById.clear()
             completedPartsByBatch.clear()
             output.stop()
             focus.abandon()
-        } else if (queue.isNotEmpty()) {
-            resume()
         }
-    }
-
-    fun pause() {
-        if (_state.value.playing) togglePlayback()
     }
 
     /** Plays if paused, from the sentence that was being read. */
     fun play() {
-        if (_state.value.active && !_state.value.playing) togglePlayback()
+        if (!_state.value.active || _state.value.playing) return
+        resumeOnFocusGain = false
+        _state.update { it.copy(playWhenReady = true) }
+        if (queue.isNotEmpty() && chunkRequest == null) resume()
     }
 
     /** Jumps [sentences] forward (positive) or back (negative) and reads from there; past the chapter's end, moves on. */
     fun skip(sentences: Int) {
-        if (!_state.value.active || queue.isEmpty()) return
+        if (!_state.value.active || queue.isEmpty() || chunkRequest != null) return
         val target = position + sentences
         if (target > queue.lastIndex) {
             if (!endOfBook) {
                 resumeOnFocusGain = false
+                _state.update { it.copy(playWhenReady = true) }
                 output.stop()
                 nextChapter()
             }
@@ -214,18 +224,22 @@ internal class ReadAloudPlayer(
         _state.update { it.copy(resumeFailed = false, invalidFurthest = false) }
     }
 
+    fun dismissCheckpointFailed() {
+        _state.update { it.copy(checkpointFailed = false) }
+    }
+
     fun setRate(rate: Float) {
         output.setRate(rate)
         _state.update { it.copy(rate = rate) }
         // A new rate only applies to what the engine is asked to speak next, so restart the current sentence.
-        if (_state.value.playing) speakFromPosition()
+        if (_state.value.playing && chunkRequest == null) speakFromPosition()
     }
 
     fun setPitch(pitch: Float) {
         output.setPitch(pitch)
         _state.update { it.copy(pitch = pitch) }
         // Android only applies pitch to newly queued speech, so restart the current sentence.
-        if (_state.value.playing) speakFromPosition()
+        if (_state.value.playing && chunkRequest == null) speakFromPosition()
     }
 
     /** Reads with the text-to-speech engine of package [name] (blank: default). A different engine ends any reading in progress. */
@@ -243,7 +257,7 @@ internal class ReadAloudPlayer(
         output.setVoice(name)
         // A different voice may come from an engine that does (or does not) report word ranges; learn it again.
         reportsWordRanges = false
-        if (_state.value.playing) speakFromPosition()
+        if (_state.value.playing && chunkRequest == null) speakFromPosition()
     }
 
     fun setPronunciations(rules: List<SpeechPronunciation>, frenchHonorific: Boolean = this.frenchHonorific) {
@@ -262,7 +276,7 @@ internal class ReadAloudPlayer(
         updateChapterProgress()
         batchesById.clear()
         output.stop()
-        if (_state.value.playing && queue.isNotEmpty()) speakFromPosition()
+        if (_state.value.playing && queue.isNotEmpty() && chunkRequest == null) speakFromPosition()
     }
 
     fun cycleSleepTimer() {
@@ -283,16 +297,20 @@ internal class ReadAloudPlayer(
         output.shutdown()
     }
 
+    private fun handleCallback(block: suspend () -> Unit) {
+        scope.launch { callbackMutex.withLock { block() } }
+    }
+
     override fun onStarted(utteranceId: String, playbackGeneration: Long) {
-        scope.launch {
-            if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@launch
+        handleCallback {
+            if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@handleCallback
             if (utteranceId.endsWith(":pause")) {
                 // A pause belongs to the upcoming sentence. Pausing/focus loss during it must resume that
                 // sentence, rather than replaying the preceding paragraph. No highlighting occurs here.
                 batchesById[utteranceId.removeSuffix(":pause")]?.let { position = it.firstIndex }
-                return@launch
+                return@handleCallback
             }
-            val index = batchesById[utteranceId]?.firstIndex ?: return@launch
+            val index = batchesById[utteranceId]?.firstIndex ?: return@handleCallback
             position = index
             updateChapterProgress()
             // The engine was fed only a few sentences ahead; keep it that far ahead as reading moves on.
@@ -310,22 +328,26 @@ internal class ReadAloudPlayer(
     }
 
     override fun onRangeStart(utteranceId: String, playbackGeneration: Long, start: Int, end: Int) {
-        scope.launch {
-            if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@launch
-            val batch = batchesById[utteranceId] ?: return@launch
+        handleCallback {
+            if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@handleCallback
+            val batch = batchesById[utteranceId] ?: return@handleCallback
             reportsWordRanges = true
             val safeStart = start.coerceIn(0, batch.text.length)
             val safeEnd = end.coerceIn(safeStart, batch.text.length)
-            if (safeStart == safeEnd) return@launch
+            if (safeStart == safeEnd) return@handleCallback
             val previousPosition = position
             var previousUtterance: SpeechUtterance? = null
             for (part in batch.parts) {
+                if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@handleCallback
                 val utterance = queue[part.index]
                 val localStart = (safeStart - part.offset).coerceAtLeast(0)
                 val localEnd = (safeEnd - part.offset).coerceAtMost(utterance.text.length)
                 if (localStart >= localEnd) continue
                 if (previousUtterance?.sourceId != utterance.sourceId) {
-                    previousUtterance?.let { completeSentence(utteranceId, it) }
+                    previousUtterance?.let {
+                        if (!completeSentence(utteranceId, it)) return@handleCallback
+                        if (!isCurrentCallback(utteranceId, playbackGeneration) || !_state.value.playing) return@handleCallback
+                    }
                 }
                 val changedSentence = position != part.index
                 position = part.index
@@ -343,14 +365,18 @@ internal class ReadAloudPlayer(
     }
 
     override fun onCompleted(utteranceId: String, playbackGeneration: Long) {
-        scope.launch {
-            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@launch
-            val completed = batchesById.remove(utteranceId) ?: return@launch
+        handleCallback {
+            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@handleCallback
+            val completed = batchesById.remove(utteranceId) ?: return@handleCallback
+            val completedQueueGeneration = queueGeneration
             val completedParts = completedPartsByBatch[utteranceId].orEmpty()
             if (_state.value.playing) {
-                completed.parts
-                    .filterNot { it.index in completedParts }
-                    .forEach { part -> queue.getOrNull(part.index)?.let { completeSentence(utteranceId, it) } }
+                for (part in completed.parts.filterNot { it.index in completedParts }) {
+                    val utterance = queue.getOrNull(part.index) ?: continue
+                    if (!completeSentence(utteranceId, utterance)) return@handleCallback
+                    if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration ||
+                        completedQueueGeneration != queueGeneration || !_state.value.playing) return@handleCallback
+                }
                 if (completed.lastIndex >= position) {
                     updateChapterProgress(completed.lastIndex, queue[completed.lastIndex].text.length)
                 }
@@ -361,16 +387,16 @@ internal class ReadAloudPlayer(
     }
 
     override fun onFailed(utteranceId: String, playbackGeneration: Long, errorCode: Int?) {
-        scope.launch {
-            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@launch
+        handleCallback {
+            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@handleCallback
             batchesById.remove(utteranceId)
             completedPartsByBatch.remove(utteranceId)
         }
     }
 
     override fun onCancelled(utteranceId: String, playbackGeneration: Long) {
-        scope.launch {
-            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@launch
+        handleCallback {
+            if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@handleCallback
             batchesById.remove(utteranceId)
             completedPartsByBatch.remove(utteranceId)
         }
@@ -380,13 +406,23 @@ internal class ReadAloudPlayer(
         callbackGeneration == playbackGeneration &&
             batchesById.containsKey(utteranceId.removeSuffix(":pause"))
 
-    private fun completeSentence(batchId: String, utterance: SpeechUtterance) {
-        val sourceCfi = utterance.resumeCfi ?: return
+    private suspend fun completeSentence(batchId: String, utterance: SpeechUtterance): Boolean {
+        val sourceCfi = utterance.resumeCfi ?: return true
         val completed = completedPartsByBatch.getOrPut(batchId) { mutableSetOf() }
         val index = queue.indexOfFirst { it === utterance }
         if (index >= 0 && completed.add(index)) {
-            onSentenceCompleted(utterance.copy(resumeCfi = sourceCfi))
+            val generation = playbackGeneration
+            try {
+                onSentenceCompleted(utterance.copy(resumeCfi = sourceCfi))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (generation == playbackGeneration) stop()
+                _state.update { it.copy(checkpointFailed = true) }
+                return false
+            }
         }
+        return true
     }
 
     /** A phonetic replacement can report several spoken words for the same source word. Draw it once. */
@@ -402,10 +438,10 @@ internal class ReadAloudPlayer(
     /** Starts or resumes speaking at [position], unless another app (a call, say) will not give up the audio. */
     private fun resume() {
         if (!focus.request(::onFocusEvent)) {
-            _state.update { it.copy(playing = false) }
+            _state.update { it.copy(playing = false, playWhenReady = false) }
             return
         }
-        _state.update { it.copy(playing = true) }
+        _state.update { it.copy(playing = true, playWhenReady = true) }
         speakFromPosition()
     }
 
@@ -414,14 +450,18 @@ internal class ReadAloudPlayer(
         when (event) {
             PlaybackFocusEvent.LOST_TEMPORARILY -> if (current.playing) {
                 resumeOnFocusGain = true
-                _state.update { it.copy(playing = false) }
+                _state.update { it.copy(playing = false, playWhenReady = false) }
                 batchesById.clear()
                 output.stop()
             }
             PlaybackFocusEvent.LOST, PlaybackFocusEvent.BECOMING_NOISY -> if (current.playing) togglePlayback()
             PlaybackFocusEvent.REGAINED -> if (resumeOnFocusGain && current.active && !current.playing) {
                 resumeOnFocusGain = false
-                resume()
+                if (chunkRequest != null) {
+                    _state.update { it.copy(playWhenReady = true) }
+                } else {
+                    resume()
+                }
             }
         }
     }
@@ -440,7 +480,7 @@ internal class ReadAloudPlayer(
             nextChapter()
             return
         }
-        resume()
+        if (_state.value.playWhenReady) resume()
     }
 
     private fun nextChapter() {

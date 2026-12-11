@@ -131,9 +131,9 @@ internal fun ReadAloudBar(
                 ) {
                     IconButton(onClick = onTogglePlayback) {
                         Icon(
-                            imageVector = if (state.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                            imageVector = if (state.playWhenReady) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                             contentDescription = stringResource(
-                                if (state.playing) R.string.reader_read_aloud_pause else R.string.reader_read_aloud_play,
+                                if (state.playWhenReady) R.string.reader_read_aloud_pause else R.string.reader_read_aloud_play,
                             ),
                         )
                     }

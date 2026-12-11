@@ -56,6 +56,7 @@ import com.kt.caesuravo.core.common.runCatchingCancellable
 import com.kt.caesuravo.core.database.model.VocabularyCard
 import com.kt.caesuravo.core.database.model.isCommunityQuote
 import android.content.Context
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -83,8 +84,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -205,6 +204,7 @@ class ReaderViewModel @Inject constructor(
     private val onlineDictionary: OnlineDictionary,
     private val wordLookupStatRepository: WordLookupStatRepository,
     private val readingSessionRepository: ReadingSessionRepository,
+    private val narrationSessionManager: NarrationSessionManager,
     private val vocabularyCardRepository: VocabularyCardRepository,
     private val dispatchers: DispatcherProvider,
     @ApplicationScope private val applicationScope: CoroutineScope,
@@ -294,6 +294,7 @@ class ReaderViewModel @Inject constructor(
     // A scanned book's text view (docs/SCANNED_PDF_TEXT_PLAN.md): its recognised text as an EPUB, read like any other.
     // Its marks are its own (see ViewAnnotations); its reading position is kept as the scan's page.
     private var textView = false
+    private var narrationViewGeneration = 0L
     // The printed page to open at after switching views, and that the reopen is a switch, not a return to the book.
     private var viewSwitchPage: Int? = null
     private var switchingView = false
@@ -341,29 +342,37 @@ class ReaderViewModel @Inject constructor(
     private val _returnRecap = MutableStateFlow<ReaderRecap?>(null)
     val returnRecap: StateFlow<ReaderRecap?> = _returnRecap
 
-    private val readAloudPlayer = ReadAloudPlayer(
-        output = AndroidSpeechOutput(appContext),
-        scope = viewModelScope,
+    private val readAloudPlayer = narrationSessionManager.attach(
         engine = { boundEngine?.takeIf { bookOpen } },
         onSpeaking = ::onSpeaking,
-        onSentenceCompleted = { utterance ->
+        onSentenceCompleted = { utterance, readingTime ->
             utterance.resumeCfi?.let { locator ->
                 val ocr = textView
-                narrationResumeCfi = locator
-                if (utterance.mayAdvanceFurthest && utterance.progressOrder >= narrationFurthestOrder) {
-                    narrationFurthestCfi = locator
-                    narrationFurthestOrder = utterance.progressOrder
-                }
+                val viewGeneration = narrationViewGeneration
                 val pendingVisual = takePendingLocatorWrite()
-                applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                    narrationCheckpointMutex.withLock {
+                try {
+                    narrationSessionManager.withCheckpoint {
                         if (pendingVisual != null) saveLocator(pendingVisual)
-                        bookRepository.recordNarrationCheckpoint(bookId, locator, utterance.progressOrder, utterance.mayAdvanceFurthest, ocr)
+                        persistNarrationCheckpoint(database, bookRepository, readingSessionRepository, bookId,
+                            utterance, ocr, readingTime)
+                        if (viewGeneration == narrationViewGeneration) {
+                            narrationResumeCfi = locator
+                            if (utterance.mayAdvanceFurthest && utterance.progressOrder >= narrationFurthestOrder) {
+                                narrationFurthestCfi = locator
+                                narrationFurthestOrder = utterance.progressOrder
+                            }
+                        }
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Log.e("ReaderViewModel", "Failed to save narration checkpoint", error)
+                    throw error
                 }
             }
         },
-        focus = AndroidPlaybackFocus(appContext),
+        bookId = bookId,
+        onDetach = ::flushPendingLocatorWrite,
     )
     private var lastSpeechInteractionAt = 0L
     val readAloud: StateFlow<ReadAloudState> = readAloudPlayer.state
@@ -373,7 +382,7 @@ class ReaderViewModel @Inject constructor(
     private var narrationResumeCfi: String? = null
     private var narrationFurthestCfi: String? = null
     private var narrationFurthestOrder = -1L
-    private val narrationCheckpointMutex = Mutex()
+    private var startReadAloudJob: Job? = null
     private val _pronunciations = MutableStateFlow<List<SpeechPronunciation>>(emptyList())
     internal val pronunciations: StateFlow<List<SpeechPronunciation>> = _pronunciations
     internal val readAloudVoices: StateFlow<List<SpeechVoiceOption>> = readAloudPlayer.voices
@@ -386,8 +395,10 @@ class ReaderViewModel @Inject constructor(
 
     /** The locator the debounced write still owes the database, or null once that write has landed. */
     private var pendingLocatorWrite: PendingLocatorWrite? = null
-    private val _activeReadingSessionSeconds = MutableStateFlow(0L)
-    val activeReadingSessionSeconds: StateFlow<Long> = _activeReadingSessionSeconds
+    val activeReadingSessionSeconds: StateFlow<Long> = readAloudPlayer.readingTimeSeconds
+    val readingTimeSaveFailed: StateFlow<Boolean> = narrationSessionManager.readingTimeSaveFailed
+
+    fun dismissReadingTimeSaveFailed() = narrationSessionManager.dismissReadingTimeSaveFailed()
 
     /** Called once the [BookEngine] exists (i.e. once the WebView has been created by the Compose factory). */
     @OptIn(FlowPreview::class)
@@ -399,7 +410,7 @@ class ReaderViewModel @Inject constructor(
         bookOpen = false
 
         engineJobs += viewModelScope.launch {
-            val book = narrationCheckpointMutex.withLock { bookRepository.getById(bookId) }
+            val book = narrationSessionManager.withCheckpoint { bookRepository.getById(bookId) }
             unfinishedWhenOpened = book != null && book.finishedReadingAt == null && book.readingPercent < 1f
             if (book == null) {
                 _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_book_not_found))
@@ -486,7 +497,7 @@ class ReaderViewModel @Inject constructor(
                     bookOpen = true
                     // A reopen after a renderer crash is the same reading session, not a new open.
                     if (restoredCfi == null && !switchedView) viewModelScope.launch { bookRepository.recordBookOpened(bookId) }
-                    if (readerResumed) onResume()
+                    if (readAloudPlayer.isReaderResumed) onResume()
                     applyReaderStyle(engine, effectiveSettings.value)
                     _uiState.value = ReaderUiState.Loaded(
                         // A PDF's embedded title is often a file or tool name; the library's title is the one people set.
@@ -650,7 +661,7 @@ class ReaderViewModel @Inject constructor(
     private fun onRendererGone() {
         val position = (_uiState.value as? ReaderUiState.Loaded)?.currentLocator?.cfi
         bookOpen = false
-        readAloudPlayer.stop()
+        stopReadAloud()
         flushPendingLocatorWrite()
         if (!rendererRestartPolicy.allowRestart(System.currentTimeMillis())) {
             _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_renderer_crashed))
@@ -663,7 +674,7 @@ class ReaderViewModel @Inject constructor(
 
     fun releaseEngine(engine: BookEngine) {
         if (boundEngine === engine) {
-            readAloudPlayer.stop()
+            stopReadAloud()
             cancelEngineJobs()
             boundEngine = null
             bookOpen = false
@@ -1055,36 +1066,49 @@ class ReaderViewModel @Inject constructor(
         if (!settings.value.readerAudioFeaturesEnabled) return
         _returnRecap.value = null
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
-        val savedNarrationCfi = if (selectionCfi == null && !fromVisiblePage) {
-            narrationResumeCfi
-        } else {
-            null
-        }
         // Choosing a new starting point while already reading restarts from there.
-        if (selectionCfi != null) readAloudPlayer.stop()
-        readAloudPlayer.start(
-            rate = settings.value.readAloudRate,
-            pitch = settings.value.readAloudPitch,
-            voiceName = settings.value.readAloudVoiceName,
-            fromCfi = selectionCfi ?: savedNarrationCfi,
-            furthestCfi = narrationFurthestCfi,
-            speechEngine = settings.value.readAloudEngine,
-            wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
-        )
+        if (selectionCfi != null) stopReadAloud()
+        startReadAloudJob?.cancel()
+        startReadAloudJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            narrationSessionManager.withCheckpoint {
+                val savedNarrationCfi = narrationResumeCfi.takeIf { selectionCfi == null && !fromVisiblePage }
+                readAloudPlayer.start(
+                    rate = settings.value.readAloudRate,
+                    pitch = settings.value.readAloudPitch,
+                    voiceName = settings.value.readAloudVoiceName,
+                    fromCfi = selectionCfi ?: savedNarrationCfi,
+                    furthestCfi = narrationFurthestCfi,
+                    speechEngine = settings.value.readAloudEngine,
+                    wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
+                )
+            }
+        }
         if (selectionCfi != null) clearSelection()
     }
 
-    fun toggleReadAloud() = readAloudPlayer.togglePlayback()
+    fun toggleReadAloud() {
+        if (startReadAloudJob?.isActive == true && !readAloud.value.active) stopReadAloud()
+        else readAloudPlayer.togglePlayback()
+    }
 
-    fun pauseReadAloud() = readAloudPlayer.pause()
+    fun pauseReadAloud() {
+        if (startReadAloudJob?.isActive == true && !readAloud.value.active) stopReadAloud()
+        else readAloudPlayer.pause()
+    }
 
-    fun stopReadAloud() = readAloudPlayer.stop()
+    fun stopReadAloud() {
+        startReadAloudJob?.cancel()
+        startReadAloudJob = null
+        readAloudPlayer.stop()
+    }
 
     fun cycleReadAloudSleepTimer() = readAloudPlayer.cycleSleepTimer()
 
     fun dismissReadAloudVoiceMissing() = readAloudPlayer.dismissVoiceMissing()
 
     fun dismissReadAloudResumeFailed() = readAloudPlayer.dismissResumeFailed()
+
+    fun dismissReadAloudCheckpointFailed() = readAloudPlayer.dismissCheckpointFailed()
 
     fun startReadAloudFromVisiblePage() {
         readAloudPlayer.dismissResumeFailed()
@@ -1095,8 +1119,8 @@ class ReaderViewModel @Inject constructor(
         val expected = narrationFurthestCfi ?: return
         val ocr = textView
         viewModelScope.launch {
-            narrationCheckpointMutex.withLock {
-                if (!bookRepository.clearInvalidNarrationFurthest(bookId, expected, ocr)) return@withLock
+            narrationSessionManager.withCheckpoint {
+                if (!bookRepository.clearInvalidNarrationFurthest(bookId, expected, ocr)) return@withCheckpoint
                 narrationFurthestCfi = null
                 narrationFurthestOrder = -1
                 readAloudPlayer.dismissResumeFailed()
@@ -1375,7 +1399,8 @@ class ReaderViewModel @Inject constructor(
         val shown = (uiState.value as? ReaderUiState.Loaded)?.currentLocator
         val page = if (textView) shown?.printedPageIndex else shown?.currentPage?.minus(1)
         flushPendingLocatorWrite()
-        readAloudPlayer.stop()
+        stopReadAloud()
+        narrationViewGeneration++
         textView = text
         viewSwitchPage = page
         switchingView = true
@@ -1437,7 +1462,7 @@ class ReaderViewModel @Inject constructor(
         if (!settings.value.readerAudioFeaturesEnabled) return
         val annotation = activeHighlight() ?: return
         _returnRecap.value = null
-        readAloudPlayer.stop()
+        stopReadAloud()
         readAloudPlayer.start(
             rate = settings.value.readAloudRate,
             pitch = settings.value.readAloudPitch,
@@ -1576,13 +1601,6 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    private val readingTimeTracker = ReadingSessionContinuationStore.take(bookId) ?: ReadingTimeTracker(
-        idleTimeoutMillis = IdleSessionTimeoutMs,
-        continuationGraceMillis = SessionContinuationGraceMs,
-    )
-    private var readerResumed = false
-    private var trackingJob: Job? = null
-
     init {
         viewModelScope.launch {
             // Start from what earlier reading measured, then save a few seconds after it last changed: every page
@@ -1595,112 +1613,49 @@ class ReaderViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            combine(readAloud, uiState) { playback, readerState ->
+            uiState.map { readerState ->
                 val loaded = readerState as? ReaderUiState.Loaded
-                // Progress only matters while reading aloud; when idle the snapshot must not change with every page.
-                if (!playback.active) {
-                    ReadAloudNotificationSnapshot.Inactive
-                } else {
-                    ReadAloudNotificationSnapshot(
-                        active = true,
-                        playing = playback.playing,
-                        bookTitle = loaded?.bookTitle,
-                        progressPercent = readAloudProgressPercent(loaded?.currentLocator?.progression),
-                    )
-                }
+                loaded?.bookTitle to readAloudProgressPercent(loaded?.currentLocator?.progression)
             }
                 .distinctUntilChanged()
-                .collectLatest { notification ->
-                    if (notification.active) {
-                        ReadAloudForegroundService.show(
-                            context = appContext,
-                            playing = notification.playing,
-                            bookTitle = notification.bookTitle,
-                            progressPercent = notification.progressPercent,
-                        )
-                    } else {
-                        ReadAloudForegroundService.stop(appContext)
-                    }
+                .collectLatest { (title, progress) ->
+                    readAloudPlayer.updatePresentation(title, progress)
                 }
-        }
-        viewModelScope.launch {
-            // Listening is timed while the voice plays, screen on or off; when it stops with the reader in the
-            // background, the session pauses as leaving the reader would have.
-            readAloud.map { it.playing }.distinctUntilChanged().drop(1).collect { playing ->
-                val now = System.currentTimeMillis()
-                persistReadingTime(readingTimeTracker.setListening(now, playing))
-                if (playing) {
-                    startReadingTimeTicker()
-                } else if (!readerResumed) {
-                    persistReadingTime(readingTimeTracker.pause(now))
-                    trackingJob?.cancel()
-                    trackingJob = null
-                }
-            }
-        }
-        viewModelScope.launch {
-            ReadAloudNotificationCommands.commands.collect { command ->
-                when (command) {
-                    ReadAloudCommand.PLAY -> readAloudPlayer.play()
-                    ReadAloudCommand.PAUSE -> readAloudPlayer.pause()
-                    ReadAloudCommand.NEXT -> readAloudPlayer.skip(1)
-                    ReadAloudCommand.PREVIOUS -> readAloudPlayer.skip(-1)
-                    ReadAloudCommand.STOP -> readAloudPlayer.stop()
-                }
-            }
         }
         viewModelScope.launch {
             settings
                 .map { it.readerAudioFeaturesEnabled }
                 .distinctUntilChanged()
                 .collectLatest { enabled ->
-                    if (!enabled) readAloudPlayer.stop()
+                    if (!enabled) stopReadAloud()
                 }
         }
-        viewModelScope.launch {
-            ReadingSessionContinuationStore.drainExpired(System.currentTimeMillis()).forEach { (expiredBookId, update) ->
-                update.checkpoint?.let { session ->
-                    readingSessionRepository.recordCheckpoint(
-                        bookId = expiredBookId,
-                        syncId = session.syncId,
-                        startedAt = session.startedAt,
-                        endedAt = session.endedAt,
-                        durationSeconds = session.durationSeconds,
-                        listenedSeconds = session.listenedSeconds,
-                    )
-                }
-            }
-        }
-        _activeReadingSessionSeconds.value = readingTimeTracker.elapsedSeconds
     }
 
     fun onResume() {
-        readerResumed = true
         // Time away is not time reading.
         paceTracker.reset()
-        persistReadingTime(readingTimeTracker.flush(System.currentTimeMillis()))
+        readAloudPlayer.readerResumed()
     }
 
     fun onPause() {
-        readerResumed = false
         paceTracker.reset()
-        persistReadingTime(readingTimeTracker.pause(System.currentTimeMillis()))
-        // Read aloud playing on with the screen off is still reading time: its ticker keeps saving it.
-        if (!readingTimeTracker.isListening) {
-            trackingJob?.cancel()
-            trackingJob = null
-        }
+        readAloudPlayer.readerPaused()
         flushPendingLocatorWrite()
     }
 
     /** Guarantees the last-seen position is saved immediately, bypassing the debounce, when the
      *  reader is about to go away (backgrounded or destroyed) and might not get another event. */
     private fun flushPendingLocatorWrite() {
+        if (!readAloudPlayer.isOwner) {
+            takePendingLocatorWrite()
+            return
+        }
         val write = takePendingLocatorWrite() ?: return
         // applicationScope, not viewModelScope: same reason - a launch on the cancelled viewModelScope from
         // onCleared() would silently never run its body.
-        applicationScope.launch {
-            saveLocator(write)
+        applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            narrationSessionManager.withCheckpoint { saveLocator(write) }
         }
     }
 
@@ -1716,6 +1671,7 @@ class ReaderViewModel @Inject constructor(
     }
 
     private suspend fun persistReaderLocator(locator: Locator) {
+        if (!readAloudPlayer.isOwner) return
         locator.cfi?.let { cfi ->
             // The WebView bridge can fire several 'relocate' events for a single page turn in
             // quick succession; debounce so each one doesn't hit Room.
@@ -1724,7 +1680,7 @@ class ReaderViewModel @Inject constructor(
             locatorPersistJob?.cancel()
             locatorPersistJob = viewModelScope.launch {
                 delay(LocatorPersistDebounceMillis)
-                saveLocator(write)
+                narrationSessionManager.withCheckpoint { saveLocator(write) }
                 if (pendingLocatorWrite === write) pendingLocatorWrite = null
             }
         }
@@ -1736,62 +1692,19 @@ class ReaderViewModel @Inject constructor(
     }
 
     fun onReaderInteraction() {
-        if (!readerResumed || !bookOpen) return
-        persistReadingTime(readingTimeTracker.interact(System.currentTimeMillis()))
-        startReadingTimeTicker()
-    }
-
-    private fun startReadingTimeTicker() {
-        trackingJob?.cancel()
-        trackingJob = viewModelScope.launch {
-            while (true) {
-                delay(10_000L)
-                persistReadingTime(readingTimeTracker.flush(System.currentTimeMillis()))
-                if (!readingTimeTracker.isTimingActive) break
-            }
-            trackingJob = null
-        }
-    }
-
-    private fun persistReadingTime(update: ReadingTimeUpdate) {
-        if (update.checkpoint == null) return
-        // A pause can be immediately followed by ViewModel disposal. The captured checkpoint
-        // must outlive that ViewModel, including the final seconds before leaving the reader.
-        applicationScope.launch {
-            persistReadingTimeNow(update)
-        }
-    }
-
-    private suspend fun persistReadingTimeNow(update: ReadingTimeUpdate) {
-        _activeReadingSessionSeconds.value = update.activeSessionSeconds
-        update.checkpoint?.let { session ->
-            readingSessionRepository.recordCheckpoint(bookId, session.syncId, session.startedAt, session.endedAt, session.durationSeconds,
-                session.listenedSeconds)
-        }
+        if (bookOpen) readAloudPlayer.readerInteraction()
     }
 
     override fun onCleared() {
-        trackingJob?.cancel()
-        trackingJob = null
-        // viewModelScope's Job is already cancelled by the time onCleared() runs (androidx.lifecycle.ViewModel.clear()
-        // closes it before invoking onCleared()), so a viewModelScope.launch here would never run its body. Use the
-        // process-lifetime applicationScope instead so this final flush actually reaches the database.
-        val now = System.currentTimeMillis()
         settleLookupCandidate(nextSelection = null)
-        readingTimeTracker.setListening(now, listening = false)
-        val finalUpdate = readingTimeTracker.pause(now)
-        ReadingSessionContinuationStore.put(bookId, readingTimeTracker)
-        if (finalUpdate.checkpoint != null) {
-            persistReadingTime(finalUpdate)
-        }
         flushPendingLocatorWrite()
         cancelEngineJobs()
         boundEngine?.close()
         boundEngine = null
         dictionaryLookupJob?.cancel()
         dictionaryInstallJob?.cancel()
+        startReadAloudJob?.cancel()
         readAloudPlayer.release()
-        ReadAloudForegroundService.stop(appContext)
     }
 
     private fun showReturnRecap(previousReadAt: Long?) {
@@ -2132,23 +2045,10 @@ private const val MaxPdfThumbnailCache = 72
 private const val PdfPreferencesFile = "pdf_reader_preferences"
 
 /** No page turn for this long ends the current reading session (PROMPT: idle stops a session). */
-private const val IdleSessionTimeoutMs = 5 * 60 * 1000L
-private const val SessionContinuationGraceMs = 60 * 1000L
 
 private const val SearchDebounceMillis = 400L
 // Letters and the marks joined to them: Malayalam and Tamil vowel signs (and viramas) are marks, not letters.
 private val DictionarySelectionWordRegex = Regex("^[\\p{L}\\p{M}]+(?:['’\\-][\\p{L}\\p{M}]+)*$")
-
-private data class ReadAloudNotificationSnapshot(
-    val active: Boolean,
-    val playing: Boolean,
-    val bookTitle: String?,
-    val progressPercent: Int?,
-) {
-    companion object {
-        val Inactive = ReadAloudNotificationSnapshot(active = false, playing = false, bookTitle = null, progressPercent = null)
-    }
-}
 
 internal fun readAloudProgressPercent(progression: Float?): Int? =
     progression?.times(100)?.roundToInt()?.coerceIn(0, 100)

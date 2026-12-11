@@ -820,6 +820,376 @@ class ReadAloudPlayerTest {
         assertEquals(listOf("1:0"), output.queued)
     }
 
+    @Test
+    fun pauseDuringPreparationWaitsForExplicitPlay() {
+        val output = FakeOutput(deferPreparation = true)
+        val player = ReadAloudPlayer(output, scope, { FakeEngine(listOf(listOf("First."))) }, {}, PlaybackFocus.Unmanaged)
+
+        player.start(1f, 1f, "")
+        player.pause()
+        output.completePreparation(0)
+
+        assertFalse(player.state.value.playing)
+        assertTrue(output.queued.isEmpty())
+        player.play()
+        assertTrue(player.state.value.playing)
+        assertEquals(listOf("0:0"), output.queued)
+    }
+
+    @Test
+    fun pauseDuringChapterLoadDoesNotResumeWhenItCompletes() {
+        val output = FakeOutput()
+        val engine = FakeEngine(listOf(listOf("Last.")))
+        engine.nextDeferred = CompletableDeferred()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+
+        player.start(1f, 1f, "")
+        output.sendRawDone(output.rawQueued.single())
+        player.pause()
+        engine.nextDeferred!!.complete(SpeechChunk(listOf(SpeechSentence("1:0", "Next.")), endOfBook = false))
+
+        assertFalse(player.state.value.playing)
+        assertEquals(listOf("0:0"), output.queued)
+        player.play()
+        assertEquals(listOf("1:0"), output.queued)
+    }
+
+    @Test
+    fun focusRegainDuringChapterLoadDoesNotReplayThePreviousChapter() {
+        val output = FakeOutput()
+        val focus = FakeFocus()
+        val engine = FakeEngine(listOf(listOf("Last.")))
+        engine.nextDeferred = CompletableDeferred()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, focus)
+
+        player.start(1f, 1f, "")
+        output.sendRawDone(output.rawQueued.single())
+        focus.send(PlaybackFocusEvent.LOST_TEMPORARILY)
+        focus.send(PlaybackFocusEvent.REGAINED)
+
+        assertFalse(player.state.value.playing)
+        assertEquals(1, output.spoken.size)
+        engine.nextDeferred!!.complete(SpeechChunk(listOf(SpeechSentence("1:0", "Next.")), endOfBook = false))
+        assertTrue(player.state.value.playing)
+        assertEquals(listOf("1:0"), output.queued)
+    }
+
+    @Test
+    fun controlsDuringChapterLoadDoNotReplayThePreviousChapter() {
+        val output = FakeOutput()
+        val engine = FakeEngine(listOf(listOf("Last.")))
+        engine.nextDeferred = CompletableDeferred()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+
+        player.start(1f, 1f, "")
+        output.sendRawDone(output.rawQueued.single())
+        player.skip(-1)
+        player.setRate(1.2f)
+        player.setPitch(1.1f)
+        player.setVoice("voice")
+        player.setPronunciations(emptyList(), frenchHonorific = true)
+
+        assertEquals(1, output.spoken.size)
+        engine.nextDeferred!!.complete(SpeechChunk(listOf(SpeechSentence("1:0", "Next.")), endOfBook = false))
+        assertEquals(listOf("1:0"), output.queued)
+    }
+
+    @Test
+    fun sessionOwnerRejectsStaleCommandsAndOldReaderCleanup() {
+        val outputs = mutableListOf<FakeOutput>()
+        val manager = NarrationSessionManager(
+            scope = scope,
+            createOutput = { FakeOutput().also(outputs::add) },
+            createFocus = { PlaybackFocus.Unmanaged },
+            showService = {},
+            stopService = {},
+        )
+        val engine = FakeEngine(listOf(listOf("First.")))
+        val first = manager.attach({ engine }, {}, { _, _ -> })
+        first.start(1f, 1f, "")
+        val oldId = first.id
+        val oldUtterance = outputs.first().rawQueued.single()
+        val second = manager.attach({ engine }, {}, { _, _ -> })
+        second.start(1f, 1f, "")
+
+        manager.command(oldId, ReadAloudCommand.PAUSE)
+        first.stop()
+        first.release()
+        manager.serviceDestroyed(oldId)
+        outputs.first().sendRawDone(oldUtterance)
+        assertTrue(second.state.value.playing)
+        assertEquals(second.id, manager.serviceState.value?.sessionId)
+
+        manager.command(second.id, ReadAloudCommand.PAUSE)
+        assertFalse(second.state.value.playing)
+        manager.command(second.id, ReadAloudCommand.PLAY)
+        assertTrue(second.state.value.playing)
+        manager.command(second.id, ReadAloudCommand.STOP)
+        assertFalse(second.state.value.active)
+        manager.command(second.id, ReadAloudCommand.PLAY)
+        assertFalse(second.state.value.active)
+        second.release()
+    }
+
+    @Test
+    fun newProcessCoordinatorDoesNotResumeFromOldMediaCommand() {
+        val output = FakeOutput()
+        val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged }, {}, {})
+        manager.command("old-process-session", ReadAloudCommand.PLAY)
+        assertTrue(output.queued.isEmpty())
+        assertEquals(null, manager.serviceState.value)
+    }
+
+    @Test
+    fun restartedPlaybackRejectsPreviousNotificationAndServiceDestruction() {
+        val output = FakeOutput()
+        val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged }, {}, {})
+        val session = manager.attach({ FakeEngine(listOf(listOf("First."))) }, {}, { _, _ -> })
+        session.start(1f, 1f, "")
+        val oldId = session.id
+        session.stop()
+        session.start(1f, 1f, "")
+
+        assertTrue(oldId != session.id)
+        manager.command(oldId, ReadAloudCommand.PAUSE)
+        manager.serviceDestroyed(oldId)
+        assertTrue(session.state.value.playing)
+        assertEquals(session.id, manager.serviceState.value?.sessionId)
+        session.release()
+    }
+
+    @Test
+    fun serviceStartsOncePerPlaybackRatherThanOncePerStateUpdate() {
+        val shown = mutableListOf<String>()
+        var stopped = 0
+        val output = FakeOutput()
+        val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged },
+            { shown += it }, { stopped++ })
+        val session = manager.attach({ FakeEngine(listOf(listOf("First."))) }, {}, { _, _ -> })
+        session.start(1f, 1f, "")
+        val firstId = session.id
+        session.pause()
+        session.play()
+        session.updatePresentation("Book", 20)
+        assertEquals(listOf(firstId), shown)
+        session.stop()
+        assertEquals(1, stopped)
+        session.start(1f, 1f, "")
+        assertEquals(listOf(firstId, session.id), shown)
+        session.release()
+    }
+
+    @Test
+    fun replacingReaderTransfersOneReadingSessionAndFencesTheOldOwner() {
+        var now = 1_000L
+        val saved = mutableListOf<ReadingTimeCheckpoint>()
+        val manager = NarrationSessionManager(scope, { FakeOutput() }, { PlaybackFocus.Unmanaged }, {}, {},
+            now = { now }, persistReadingTime = { _, checkpoint -> saved += checkpoint })
+        val first = manager.attach({ null }, {}, { _, _ -> }, bookId = 42)
+        first.readerResumed()
+        first.readerInteraction()
+        now = 11_000L
+        val second = manager.attach({ null }, {}, { _, _ -> }, bookId = 42)
+        assertEquals(10L, saved.last().durationSeconds)
+        val id = saved.last().syncId
+
+        now = 16_000L
+        first.readerResumed()
+        first.readerInteraction()
+        first.readerPaused()
+        first.release()
+        second.readerResumed()
+        second.readerInteraction()
+        now = 26_000L
+        second.readerPaused()
+
+        assertEquals(id, saved.last().syncId)
+        assertEquals(20L, saved.last().durationSeconds)
+        assertEquals(setOf(id), saved.map { it.syncId }.toSet())
+        second.release()
+    }
+
+    @Test
+    fun replacingReaderFlushesItsPendingPositionBeforeRevokingOwnership() {
+        val manager = NarrationSessionManager(scope, { FakeOutput() }, { PlaybackFocus.Unmanaged }, {}, {})
+        var detachments = 0
+        lateinit var first: NarrationSessionManager.Session
+        first = manager.attach({ null }, {}, { _, _ -> }, bookId = 42, onDetach = {
+            assertTrue(first.isOwner)
+            detachments++
+        })
+        val second = manager.attach({ null }, {}, { _, _ -> }, bookId = 42)
+
+        assertEquals(1, detachments)
+        assertFalse(first.isOwner)
+        assertTrue(second.isOwner)
+        first.release()
+        assertEquals(1, detachments)
+        second.release()
+    }
+
+    @Test
+    fun listeningTimeContinuesWithReaderPausedAndStopsWithPlayback() {
+        var now = 1_000L
+        val saved = mutableListOf<ReadingTimeCheckpoint>()
+        val output = FakeOutput()
+        val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged }, {}, {},
+            now = { now }, persistReadingTime = { _, checkpoint -> saved += checkpoint })
+        val session = manager.attach({ FakeEngine(listOf(listOf("First."))) }, {}, { _, _ -> }, bookId = 42)
+        session.readerResumed()
+        session.readerInteraction()
+        session.start(1f, 1f, "")
+        now = 6_000L
+        session.readerPaused()
+        now = 11_000L
+        session.pause()
+        assertEquals(10L, saved.last().durationSeconds)
+        assertEquals(10L, saved.last().listenedSeconds)
+        now = 21_000L
+        session.readerPaused()
+        assertEquals(10L, saved.last().durationSeconds)
+        session.release()
+    }
+
+    @Test
+    fun readingTimeWriteOutlivesReaderReplacementAndReportsFailure() {
+        var now = 1_000L
+        val gate = CompletableDeferred<Unit>()
+        val saved = mutableListOf<ReadingTimeCheckpoint>()
+        val manager = NarrationSessionManager(scope, { FakeOutput() }, { PlaybackFocus.Unmanaged }, {}, {},
+            now = { now }, persistReadingTime = { _, checkpoint -> gate.await(); saved += checkpoint })
+        val first = manager.attach({ null }, {}, { _, _ -> }, bookId = 42)
+        first.readerResumed()
+        first.readerInteraction()
+        now = 11_000L
+        val second = manager.attach({ null }, {}, { _, _ -> }, bookId = 42)
+        assertTrue(saved.isEmpty())
+        gate.complete(Unit)
+        assertEquals(10L, saved.single().durationSeconds)
+        second.release()
+
+        var failure: Throwable? = null
+        val failing = NarrationSessionManager(scope, { FakeOutput() }, { PlaybackFocus.Unmanaged }, {}, {},
+            now = { now }, persistReadingTime = { _, _ -> error("storage unavailable") },
+            reportReadingTimeFailure = { failure = it })
+        val reader = failing.attach({ null }, {}, { _, _ -> }, bookId = 42)
+        reader.readerResumed()
+        reader.readerInteraction()
+        now += 10_000L
+        reader.readerPaused()
+        assertTrue(failing.readingTimeSaveFailed.value)
+        assertEquals("storage unavailable", failure?.message)
+        failing.dismissReadingTimeSaveFailed()
+        assertFalse(failing.readingTimeSaveFailed.value)
+        reader.release()
+    }
+
+    @Test
+    fun failedReadingTimeCheckpointIsRetriedOnNextActivity() {
+        var now = 1_000L
+        var fail = true
+        val saved = mutableListOf<ReadingTimeCheckpoint>()
+        val manager = NarrationSessionManager(scope, { FakeOutput() }, { PlaybackFocus.Unmanaged }, {}, {},
+            now = { now }, persistReadingTime = { _, checkpoint ->
+                if (fail) error("storage unavailable")
+                saved += checkpoint
+            })
+        val reader = manager.attach({ null }, {}, { _, _ -> }, bookId = 42)
+        reader.readerResumed()
+        reader.readerInteraction()
+        now = 11_000L
+        reader.readerPaused()
+        assertTrue(manager.readingTimeSaveFailed.value)
+        assertTrue(saved.isEmpty())
+
+        fail = false
+        reader.readerResumed()
+        assertEquals(10L, saved.last().durationSeconds)
+        reader.release()
+    }
+
+    @Test
+    fun releasingAnIdleReaderPersistsTheCompletedSession() {
+        var now = 1_000L
+        val saved = mutableListOf<ReadingTimeCheckpoint>()
+        val manager = NarrationSessionManager(scope, { FakeOutput() }, { PlaybackFocus.Unmanaged }, {}, {},
+            now = { now }, persistReadingTime = { _, checkpoint -> saved += checkpoint })
+        val reader = manager.attach({ null }, {}, { _, _ -> }, bookId = 42)
+        reader.readerResumed()
+        reader.readerInteraction()
+        now = 401_000L
+        reader.release()
+        assertEquals(300L, saved.last().durationSeconds)
+    }
+
+    @Test
+    fun checkpointAcknowledgementsAreOrderedAndStoppedCallbacksStayStale() {
+        val output = FakeOutput()
+        val base = FakeEngine(listOf(listOf("One.", "Two.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(
+                listOf(
+                    SpeechSentence("0:0", "One.", resumeCfi = "one", progressOrder = 1),
+                    SpeechSentence("0:1", "Two.", resumeCfi = "two", progressOrder = 2),
+                ), endOfBook = true,
+            )
+        }
+        val gate = CompletableDeferred<Unit>()
+        val committed = mutableListOf<String>()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = {
+                if (it.resumeCfi == "one") gate.await()
+                committed += it.resumeCfi.orEmpty()
+            })
+        player.start(1f, 1f, "")
+        val ids = output.rawQueued.toList()
+        output.sendRawDone(ids[0])
+        output.sendRawDone(ids[1])
+        assertTrue(committed.isEmpty())
+
+        player.stop()
+        gate.complete(Unit)
+        assertEquals(listOf("one"), committed)
+        assertFalse(player.state.value.active)
+    }
+
+    @Test
+    fun failedCheckpointStopsPlaybackAndSurfacesFailure() {
+        val output = FakeOutput()
+        val base = FakeEngine(listOf(listOf("One.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(listOf(SpeechSentence("0:0", "One.", resumeCfi = "one")), endOfBook = true)
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { error("database unavailable") })
+        player.start(1f, 1f, "")
+        output.sendRawDone(output.rawQueued.single())
+        assertFalse(player.state.value.active)
+        assertTrue(player.state.value.checkpointFailed)
+    }
+
+    @Test
+    fun lateCheckpointFailureDoesNotStopANewPlaybackGeneration() {
+        val output = FakeOutput()
+        val base = FakeEngine(listOf(listOf("One.")))
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(listOf(SpeechSentence("0:0", "One.", resumeCfi = "one")), endOfBook = true)
+        }
+        val gate = CompletableDeferred<Unit>()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { gate.await() })
+        player.start(1f, 1f, "")
+        output.sendRawDone(output.rawQueued.single())
+        player.stop()
+        player.start(1f, 1f, "")
+        gate.completeExceptionally(IllegalStateException("database unavailable"))
+
+        assertTrue(player.state.value.playing)
+        assertTrue(player.state.value.checkpointFailed)
+    }
+
     private class FakeFocus(private val granted: Boolean = true) : PlaybackFocus {
         private var onEvent: ((PlaybackFocusEvent) -> Unit)? = null
         var abandoned = 0
@@ -836,7 +1206,7 @@ class ReadAloudPlayerTest {
         fun send(event: PlaybackFocusEvent) = onEvent!!.invoke(event)
     }
 
-    private class FakeOutput(private val available: Boolean = true, private val deferPreparation: Boolean = false) : SpeechOutput {
+    internal class FakeOutput(private val available: Boolean = true, private val deferPreparation: Boolean = false) : SpeechOutput {
         private var actualListener: SpeechOutput.Listener? = null
         override var listener: SpeechOutput.Listener?
             get() = actualListener?.let { target ->

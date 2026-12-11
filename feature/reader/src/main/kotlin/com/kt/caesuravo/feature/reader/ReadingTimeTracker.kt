@@ -172,30 +172,3 @@ internal data class ReadingTimeCheckpoint(
     val durationSeconds: Long,
     val listenedSeconds: Long = 0L,
 )
-
-internal object ReadingSessionContinuationStore {
-    private val trackers = mutableMapOf<Long, ReadingTimeTracker>()
-
-    @Synchronized
-    fun take(bookId: Long): ReadingTimeTracker? = trackers.remove(bookId)
-
-    @Synchronized
-    fun put(bookId: Long, tracker: ReadingTimeTracker) {
-        if (tracker.hasSession) trackers[bookId] = tracker
-    }
-
-    @Synchronized
-    fun drainExpired(now: Long): List<Pair<Long, ReadingTimeUpdate>> {
-        val updates = mutableListOf<Pair<Long, ReadingTimeUpdate>>()
-        val iterator = trackers.entries.iterator()
-        while (iterator.hasNext()) {
-            val entry = iterator.next()
-            val update = entry.value.flush(now)
-            if (update.session != null || !entry.value.hasSession) {
-                iterator.remove()
-                updates += entry.key to update
-            }
-        }
-        return updates
-    }
-}

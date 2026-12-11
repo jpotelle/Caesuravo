@@ -320,6 +320,31 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
     val footnote by viewModel.footnote.collectAsStateWithLifecycle()
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
+    val readingTimeSaveFailed by viewModel.readingTimeSaveFailed.collectAsStateWithLifecycle()
+    if (readingTimeSaveFailed) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissReadingTimeSaveFailed,
+            title = { Text(stringResource(R.string.reader_time_save_failed_title)) },
+            text = { Text(stringResource(R.string.reader_time_save_failed_body)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::dismissReadingTimeSaveFailed) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
+    }
+    if (readAloud.checkpointFailed) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissReadAloudCheckpointFailed,
+            title = { Text(stringResource(R.string.reader_read_aloud_save_failed_title)) },
+            text = { Text(stringResource(R.string.reader_read_aloud_save_failed_body)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::dismissReadAloudCheckpointFailed) {
+                    Text(stringResource(android.R.string.ok))
+                }
+            },
+        )
+    }
     if (readAloud.resumeFailed) {
         AlertDialog(
             onDismissRequest = viewModel::dismissReadAloudResumeFailed,
@@ -935,7 +960,7 @@ private fun ReaderScreen(
     val onReaderInteractionState = rememberUpdatedState(onReaderInteraction)
     val onPauseState = rememberUpdatedState(onPause)
     val onResumeState = rememberUpdatedState(onResume)
-    val readAloudPlayingState = rememberUpdatedState(readAloud.playing)
+    val readAloudPlayingState = rememberUpdatedState(readAloud.playWhenReady)
     val lifecycleOwner = LocalLifecycleOwner.current
     val rootView = LocalView.current
     val focusRequester = remember { FocusRequester() }
@@ -945,7 +970,7 @@ private fun ReaderScreen(
         // The WebView reports annotation hits after ACTION_UP. Its short arbitration delay below lets this state
         // update first, so a highlight in a side tap-zone opens its card instead of also turning the page.
         if (activeHighlightCard != null) return@rememberUpdatedState
-        if (shouldPauseReadAloudOnReaderTap(readAloud.playing)) {
+        if (shouldPauseReadAloudOnReaderTap(readAloud.playWhenReady)) {
             onPauseReadAloud()
             return@rememberUpdatedState
         }
@@ -1001,12 +1026,12 @@ private fun ReaderScreen(
         readerDocumentReady,
         settings.readerControlsTapMode,
         chromeVisible,
-        readAloud.playing,
+        readAloud.playWhenReady,
     ) {
         if (!readerDocumentReady) return@LaunchedEffect
         webViewRef?.evaluateJavascript(
             "window.CaesuravoReader && window.CaesuravoReader.setReaderControlsGesture(" +
-                "${settings.readerControlsTapMode.tapCount}, $chromeVisible, ${readAloud.playing})",
+                "${settings.readerControlsTapMode.tapCount}, $chromeVisible, ${readAloud.playWhenReady})",
             null,
         )
     }
@@ -1024,7 +1049,7 @@ private fun ReaderScreen(
                 true
             }
         } else if (keyCode == AndroidKeyEvent.KEYCODE_VOLUME_UP || keyCode == AndroidKeyEvent.KEYCODE_VOLUME_DOWN) {
-            if (!shouldInterceptReaderVolumeKey(readAloud.playing, settings.readerVolumeKeys, chromeVisible)) {
+            if (!shouldInterceptReaderVolumeKey(readAloud.playWhenReady, settings.readerVolumeKeys, chromeVisible)) {
                 false
             } else if (chromeVisible) {
                 if (action == AndroidKeyEvent.ACTION_UP) {
@@ -1215,7 +1240,7 @@ private fun ReaderScreen(
                     }
                     true
                 } else if (event.key == Key.VolumeUp || event.key == Key.VolumeDown) {
-                    if (!shouldInterceptReaderVolumeKey(readAloud.playing, settings.readerVolumeKeys, chromeVisible)) {
+                    if (!shouldInterceptReaderVolumeKey(readAloud.playWhenReady, settings.readerVolumeKeys, chromeVisible)) {
                         return@onPreviewKeyEvent false
                     }
                     if (chromeVisible) {

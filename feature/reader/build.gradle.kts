@@ -4,6 +4,7 @@ plugins {
 
 android {
     namespace = "com.kt.caesuravo.feature.reader"
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {

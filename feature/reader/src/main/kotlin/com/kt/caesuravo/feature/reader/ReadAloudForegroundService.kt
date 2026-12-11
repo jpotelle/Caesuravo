@@ -12,19 +12,27 @@ import android.graphics.drawable.Icon
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import android.net.Uri
 import android.os.IBinder
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import kotlinx.coroutines.flow.MutableSharedFlow
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Keeps read-aloud alive while the reader activity is paused or the screen is locked, and exposes it as media: a
  * [MediaSession] so the lock screen, headset and Bluetooth buttons and the notification can play, pause and skip.
  */
+@AndroidEntryPoint
 class ReadAloudForegroundService : Service() {
-    private var playing = false
-    private var bookTitle: String? = null
-    private var progressPercent: Int? = null
+    @Inject lateinit var narration: NarrationSessionManager
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var sessionId: String? = null
     private var mediaSession: MediaSession? = null
 
     // Notification text in the language chosen in Settings (before Android 13 the system does not apply it).
@@ -45,43 +53,59 @@ class ReadAloudForegroundService : Service() {
         mediaSession = MediaSession(this, MediaSessionTag).apply {
             setCallback(
                 object : MediaSession.Callback() {
-                    override fun onPlay() = ReadAloudNotificationCommands.send(ReadAloudCommand.PLAY)
+                    override fun onPlay() = command(ReadAloudCommand.PLAY)
 
-                    override fun onPause() = ReadAloudNotificationCommands.send(ReadAloudCommand.PAUSE)
+                    override fun onPause() = command(ReadAloudCommand.PAUSE)
 
-                    override fun onSkipToNext() = ReadAloudNotificationCommands.send(ReadAloudCommand.NEXT)
+                    override fun onSkipToNext() = command(ReadAloudCommand.NEXT)
 
-                    override fun onSkipToPrevious() = ReadAloudNotificationCommands.send(ReadAloudCommand.PREVIOUS)
+                    override fun onSkipToPrevious() = command(ReadAloudCommand.PREVIOUS)
 
-                    override fun onStop() = ReadAloudNotificationCommands.send(ReadAloudCommand.STOP)
+                    override fun onStop() = command(ReadAloudCommand.STOP)
                 },
             )
             isActive = true
         }
+        serviceScope.launch {
+            narration.serviceState.collect { state ->
+                if (state != null && state.sessionId == sessionId) {
+                    publishSessionState(state)
+                    startForeground(NotificationId, buildNotification(state))
+                }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ActionUpdate -> {
-                playing = intent.getBooleanExtra(ExtraPlaying, false)
-                bookTitle = intent.getStringExtra(ExtraBookTitle)
-                progressPercent = intent
-                    .takeIf { it.hasExtra(ExtraProgressPercent) }
-                    ?.getIntExtra(ExtraProgressPercent, 0)
-                    ?.coerceIn(0, 100)
-            }
-            ActionCommand -> intent.getStringExtra(ExtraCommand)
-                ?.let { name -> ReadAloudCommand.entries.firstOrNull { it.name == name } }
-                ?.let(ReadAloudNotificationCommands::send)
+        val requestedId = intent?.getStringExtra(ExtraSessionId)
+        val state = narration.serviceState.value
+        if (state == null) {
+            startForeground(NotificationId, buildClosingNotification())
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
-        publishSessionState()
-        startForeground(NotificationId, buildNotification())
+        sessionId = state.sessionId
+        publishSessionState(state)
+        startForeground(NotificationId, buildNotification(state))
+        if (state.sessionId != requestedId) return START_NOT_STICKY
+        if (intent.action == ActionCommand) {
+            intent.getStringExtra(ExtraCommand)
+                ?.let { name -> ReadAloudCommand.entries.firstOrNull { it.name == name } }
+                ?.let { narration.command(state.sessionId, it) }
+        }
+        val current = narration.serviceState.value
+        if (current != null && current.sessionId == requestedId) {
+            publishSessionState(current)
+            startForeground(NotificationId, buildNotification(current))
+        }
         return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        serviceScope.cancel()
+        sessionId?.let(narration::serviceDestroyed)
         mediaSession?.run {
             isActive = false
             release()
@@ -90,12 +114,24 @@ class ReadAloudForegroundService : Service() {
         super.onDestroy()
     }
 
-    private fun displayTitle(): String =
-        bookTitle?.takeIf(String::isNotBlank) ?: getString(R.string.read_aloud_notification_title)
+    private fun command(command: ReadAloudCommand) {
+        sessionId?.let { narration.command(it, command) }
+    }
 
-    private fun publishSessionState() {
+    private fun displayTitle(state: NarrationServiceState): String =
+        state.bookTitle?.takeIf(String::isNotBlank) ?: getString(R.string.read_aloud_notification_title)
+
+    private fun buildClosingNotification(): Notification =
+        Notification.Builder(this, NotificationChannelId)
+            .setSmallIcon(R.drawable.ic_notification_read_aloud)
+            .setContentTitle(getString(R.string.read_aloud_notification_channel))
+            .setContentText(getString(R.string.read_aloud_notification_closing))
+            .setOnlyAlertOnce(true)
+            .build()
+
+    private fun publishSessionState(state: NarrationServiceState) {
         val session = mediaSession ?: return
-        val title = displayTitle()
+        val title = displayTitle(state)
         session.setMetadata(
             MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
@@ -106,44 +142,44 @@ class ReadAloudForegroundService : Service() {
             PlaybackState.Builder()
                 .setActions(SessionActions)
                 .setState(
-                    if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                    if (state.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                     PlaybackState.PLAYBACK_POSITION_UNKNOWN,
-                    if (playing) 1f else 0f,
+                    if (state.playing) 1f else 0f,
                 )
                 .build(),
         )
     }
 
-    private fun buildNotification(): Notification {
-        val playPause = when (readAloudNotificationPlaybackAction(playing)) {
+    private fun buildNotification(state: NarrationServiceState): Notification {
+        val playPause = when (readAloudNotificationPlaybackAction(state.playing)) {
             ReadAloudNotificationPlaybackAction.PAUSE ->
-                action(ReadAloudCommand.PAUSE, R.drawable.ic_notification_pause, R.string.read_aloud_notification_pause)
+                action(state.sessionId, ReadAloudCommand.PAUSE, R.drawable.ic_notification_pause, R.string.read_aloud_notification_pause)
             ReadAloudNotificationPlaybackAction.PLAY ->
-                action(ReadAloudCommand.PLAY, R.drawable.ic_notification_play, R.string.read_aloud_notification_play)
+                action(state.sessionId, ReadAloudCommand.PLAY, R.drawable.ic_notification_play, R.string.read_aloud_notification_play)
         }
         val style = Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2)
         mediaSession?.let { style.setMediaSession(it.sessionToken) }
         val builder = Notification.Builder(this, NotificationChannelId)
             .setSmallIcon(R.drawable.ic_notification_read_aloud)
-            .setContentTitle(displayTitle())
+            .setContentTitle(displayTitle(state))
             .setContentText(
-                progressPercent?.let { getString(R.string.read_aloud_notification_progress, it) }
+                state.progressPercent?.let { getString(R.string.read_aloud_notification_progress, it) }
                     ?: getString(R.string.read_aloud_notification_text),
             )
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setOngoing(true)
             .setShowWhen(false)
-            .addAction(action(ReadAloudCommand.PREVIOUS, R.drawable.ic_notification_previous, R.string.read_aloud_notification_previous))
+            .addAction(action(state.sessionId, ReadAloudCommand.PREVIOUS, R.drawable.ic_notification_previous, R.string.read_aloud_notification_previous))
             .addAction(playPause)
-            .addAction(action(ReadAloudCommand.NEXT, R.drawable.ic_notification_next, R.string.read_aloud_notification_next))
+            .addAction(action(state.sessionId, ReadAloudCommand.NEXT, R.drawable.ic_notification_next, R.string.read_aloud_notification_next))
             .setStyle(style)
             .setOnlyAlertOnce(true)
-        progressPercent?.let { builder.setProgress(100, it, false) }
+        state.progressPercent?.let { builder.setProgress(100, it, false) }
         return builder.build()
     }
 
-    private fun action(command: ReadAloudCommand, @DrawableRes icon: Int, @StringRes label: Int): Notification.Action {
-        val intent = commandIntent(this, command)
+    private fun action(sessionId: String, command: ReadAloudCommand, @DrawableRes icon: Int, @StringRes label: Int): Notification.Action {
+        val intent = commandIntent(this, sessionId, command)
         val pending = PendingIntent.getService(
             this,
             CommandRequestCodeBase + command.ordinal,
@@ -154,12 +190,10 @@ class ReadAloudForegroundService : Service() {
     }
 
     companion object {
-        fun show(context: Context, playing: Boolean, bookTitle: String?, progressPercent: Int?) {
+        internal fun show(context: Context, sessionId: String) {
             val intent = Intent(context, ReadAloudForegroundService::class.java)
                 .setAction(ActionUpdate)
-                .putExtra(ExtraPlaying, playing)
-                .putExtra(ExtraBookTitle, bookTitle)
-            progressPercent?.let { intent.putExtra(ExtraProgressPercent, it) }
+                .putExtra(ExtraSessionId, sessionId)
             context.startForegroundService(intent)
         }
 
@@ -167,9 +201,11 @@ class ReadAloudForegroundService : Service() {
             context.stopService(Intent(context, ReadAloudForegroundService::class.java))
         }
 
-        internal fun commandIntent(context: Context, command: ReadAloudCommand): Intent =
+        internal fun commandIntent(context: Context, sessionId: String, command: ReadAloudCommand): Intent =
             Intent(context, ReadAloudForegroundService::class.java)
                 .setAction(ActionCommand)
+                .setData(Uri.Builder().scheme("caesuravo-narration").authority(sessionId).appendPath(command.name).build())
+                .putExtra(ExtraSessionId, sessionId)
                 .putExtra(ExtraCommand, command.name)
 
         private const val NotificationChannelId = "read_aloud"
@@ -178,9 +214,7 @@ class ReadAloudForegroundService : Service() {
         private const val MediaSessionTag = "CaesuravoReadAloud"
         private const val ActionUpdate = "com.caesuravo.feature.reader.action.UPDATE_READ_ALOUD"
         private const val ActionCommand = "com.caesuravo.feature.reader.action.READ_ALOUD_COMMAND"
-        private const val ExtraPlaying = "playing"
-        private const val ExtraBookTitle = "book_title"
-        private const val ExtraProgressPercent = "progress_percent"
+        private const val ExtraSessionId = "session_id"
         private const val ExtraCommand = "command"
         private const val SessionActions = PlaybackState.ACTION_PLAY or
             PlaybackState.ACTION_PAUSE or
@@ -198,11 +232,3 @@ internal fun readAloudNotificationPlaybackAction(playing: Boolean): ReadAloudNot
 
 /** What the notification, lock screen or a headset asks read-aloud to do. */
 internal enum class ReadAloudCommand { PLAY, PAUSE, NEXT, PREVIOUS, STOP }
-
-internal object ReadAloudNotificationCommands {
-    val commands = MutableSharedFlow<ReadAloudCommand>(extraBufferCapacity = 4)
-
-    fun send(command: ReadAloudCommand) {
-        commands.tryEmit(command)
-    }
-}

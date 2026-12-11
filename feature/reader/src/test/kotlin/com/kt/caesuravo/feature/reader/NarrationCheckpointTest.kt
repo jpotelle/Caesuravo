@@ -1,0 +1,123 @@
+package com.kt.caesuravo.feature.reader
+
+import android.content.Context
+import androidx.room.Room
+import com.kt.caesuravo.core.database.CaesuravoDatabase
+import com.kt.caesuravo.core.database.entity.BookEntity
+import com.kt.caesuravo.core.database.repository.BookRepository
+import com.kt.caesuravo.core.database.repository.BookRepositoryImpl
+import com.kt.caesuravo.core.database.repository.ReadingSessionRepositoryImpl
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.runBlocking
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28])
+class NarrationCheckpointTest {
+    @Test
+    fun narrationAndListeningTimeCommitTogetherAndSurviveReopen() = runBlocking {
+        val name = "checkpoint-${UUID.randomUUID()}.db"
+        fun open() = Room.databaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java, name,
+        ).allowMainThreadQueries().build()
+        var db = open()
+        val id = db.bookDao().insert(book())
+        db.bookDao().recordNarrationCheckpoint(id, "scan", 8, 100)
+        val (books, sessions) = repositories(db)
+        persistNarrationCheckpoint(db, books, sessions, id, utterance(), true, readingTime())
+        db.close()
+
+        db = open()
+        val saved = db.bookDao().getById(id)!!
+        assertEquals("scan", saved.narrationCurrentLocator)
+        assertEquals("ocr", saved.ocrNarrationCurrentLocator)
+        assertEquals("ocr", saved.ocrNarrationFurthestLocator)
+        assertEquals(4L, saved.totalReadingSeconds)
+        assertEquals(4L, db.readingSessionDao().findBySyncId("session-test")!!.listenedSeconds)
+        db.close()
+    }
+
+    @Test
+    fun checkpointFailureRollsBackListeningTime() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java,
+        ).allowMainThreadQueries().build()
+        val id = db.bookDao().insert(book())
+        val (books, sessions) = repositories(db)
+        val failing = object : BookRepository by books {
+            override suspend fun recordNarrationCheckpoint(
+                id: Long, locator: String, order: Long, mayAdvanceFurthest: Boolean, ocr: Boolean,
+            ) {
+                error("checkpoint failed")
+            }
+        }
+        assertFailsWith<IllegalStateException> {
+            persistNarrationCheckpoint(db, failing, sessions, id, utterance(), true, readingTime())
+        }
+        assertEquals(0L, db.bookDao().getById(id)!!.totalReadingSeconds)
+        assertNull(db.readingSessionDao().findBySyncId("session-test"))
+        db.close()
+    }
+
+    @Test
+    fun managerCommitsVisualTimeBeforeDatabaseReopen() = runBlocking {
+        val name = "session-${UUID.randomUUID()}.db"
+        fun open() = Room.databaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java, name,
+        ).allowMainThreadQueries().build()
+        var db = open()
+        val id = db.bookDao().insert(book())
+        val (_, sessions) = repositories(db)
+        var now = 1_000L
+        var syncId = ""
+        val manager = NarrationSessionManager(CoroutineScope(coroutineContext),
+            { ReadAloudPlayerTest.FakeOutput() }, { PlaybackFocus.Unmanaged }, {}, {},
+            now = { now }, persistReadingTime = { bookId, checkpoint ->
+                syncId = checkpoint.syncId
+                sessions.recordCheckpoint(bookId, checkpoint.syncId, checkpoint.startedAt, checkpoint.endedAt,
+                    checkpoint.durationSeconds, checkpoint.listenedSeconds)
+            })
+        val reader = manager.attach({ null }, {}, { _, _ -> }, bookId = id)
+        reader.readerResumed()
+        reader.readerInteraction()
+        now = 11_000L
+        reader.readerPaused()
+        manager.withCheckpoint { }
+        reader.release()
+        manager.withCheckpoint { }
+        db.close()
+
+        db = open()
+        assertEquals(10L, db.bookDao().getById(id)!!.totalReadingSeconds)
+        assertEquals(10L, db.readingSessionDao().findBySyncId(syncId)!!.durationSeconds)
+        db.close()
+    }
+
+    private fun repositories(db: CaesuravoDatabase): Pair<BookRepository, ReadingSessionRepositoryImpl> =
+        BookRepositoryImpl(db, db.bookDao(), db.bookAliasDao(), db.tombstoneDao(), db.readingSessionDao(),
+            db.vocabularyCardDao()) to ReadingSessionRepositoryImpl(
+            db, db.readingSessionDao(), db.bookDao(), db.tombstoneDao(),
+        )
+
+    private fun book() = BookEntity(
+        title = "Fixture", author = null, series = null, seriesNumber = null, description = null,
+        coverPath = null, filePath = "fixture.pdf", format = "PDF", fileHash = "fixture",
+        lastLocator = null, readingPercent = 0f, rating = 0f, groupId = null, isDeleted = false,
+        wordCount = null, pageEstimate = null, createdAt = 1, updatedAt = 1, lastReadAt = null,
+    )
+
+    private fun utterance() = SpeechUtterance(
+        id = "sentence", text = "Sentence.", sourceId = "sentence", sourceOffset = 0,
+        resumeCfi = "ocr", progressOrder = 2,
+    )
+
+    private fun readingTime() = ReadingTimeCheckpoint("session-test", 1_000, 5_000, 4, 4)
+}

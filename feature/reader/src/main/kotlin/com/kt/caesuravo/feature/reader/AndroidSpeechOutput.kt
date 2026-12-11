@@ -125,6 +125,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     private var speechLocale = Locale.getDefault()
     private var engineVoices: Set<Voice> = emptySet()
     private var preparing = false
+    private val pendingLock = Any()
     private val pendingUtterances = mutableSetOf<String>()
     private val readinessCallbacks = mutableListOf<(Boolean) -> Unit>()
     private val _voices = MutableStateFlow<List<SpeechVoiceOption>>(emptyList())
@@ -132,7 +133,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     private val _engines = MutableStateFlow<List<SpeechEngineOption>>(emptyList())
     override val engines: StateFlow<List<SpeechEngineOption>> = _engines.asStateFlow()
 
-    override var listener: SpeechOutput.Listener? = null
+    @Volatile override var listener: SpeechOutput.Listener? = null
 
     private val progressListener = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String) {
@@ -140,7 +141,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
         }
 
         override fun onDone(utteranceId: String) {
-            if (pendingUtterances.remove(utteranceId)) {
+            if (synchronized(pendingLock) { pendingUtterances.remove(utteranceId) }) {
                 listener?.onCompleted(utteranceId, speechPlaybackGeneration(utteranceId))
             }
         }
@@ -231,14 +232,14 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
         if (!ready) return
         if (flush) cancelPendingUtterances()
         val spoken = speechWithNumberHints(text, speechLocale)
-        pendingUtterances += utteranceId
+        synchronized(pendingLock) { pendingUtterances += utteranceId }
         tts?.speak(spoken, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, utteranceId)
     }
 
     override fun silence(utteranceId: String, durationMs: Long, flush: Boolean) {
         if (!ready) return
         if (flush) cancelPendingUtterances()
-        pendingUtterances += utteranceId
+        synchronized(pendingLock) { pendingUtterances += utteranceId }
         tts?.playSilentUtterance(durationMs, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, utteranceId)
     }
 
@@ -306,15 +307,16 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     }
 
     private fun cancelPendingUtterances() {
-        val cancelled = pendingUtterances.toList()
-        pendingUtterances.clear()
+        val cancelled = synchronized(pendingLock) {
+            pendingUtterances.toList().also { pendingUtterances.clear() }
+        }
         cancelled.forEach { utteranceId ->
             listener?.onCancelled(utteranceId, speechPlaybackGeneration(utteranceId))
         }
     }
 
     private fun emitFailure(utteranceId: String, errorCode: Int?) {
-        if (pendingUtterances.remove(utteranceId)) {
+        if (synchronized(pendingLock) { pendingUtterances.remove(utteranceId) }) {
             listener?.onFailed(utteranceId, speechPlaybackGeneration(utteranceId), errorCode)
         }
     }
