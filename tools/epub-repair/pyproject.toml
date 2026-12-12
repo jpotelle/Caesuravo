@@ -1,0 +1,19 @@
+[project]
+name = "caesuravo-epub-repair"
+version = "0.1.0"
+description = "Repair synchronized Abogen EPUBs using finalized MP3 or Ogg Opus narration"
+requires-python = ">=3.12,<3.14"
+dependencies = ["imageio-ffmpeg>=0.6,<0.7", "lxml>=6.0,<7"]
+
+[project.scripts]
+epub-repair = "caesuravo_epub_repair.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "SIM"]
