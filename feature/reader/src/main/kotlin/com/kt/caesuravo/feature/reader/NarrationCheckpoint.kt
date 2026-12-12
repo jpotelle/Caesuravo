@@ -24,16 +24,19 @@ internal class OcrCheckpointRecoveryGate {
     }
 }
 
-internal fun encodeOcrNarrationLocator(revision: String, locator: String): String {
+internal fun encodeOcrNarrationLocator(revision: String, locator: String, scan: Boolean = false): String {
     require(OcrRevisionPattern.matches(revision)) { "OCR text revision must be a SHA-256 digest" }
     require(locator.isNotBlank()) { "OCR narration locator must not be blank" }
-    return "$OcrNarrationLocatorPrefix$revision:$locator"
+    val prefix = if (scan) ScanOcrNarrationLocatorPrefix else OcrNarrationLocatorPrefix
+    return "$prefix$revision:$locator"
 }
 
-internal fun validateOcrNarrationLocator(stored: String?, revision: String?): ValidatedOcrNarrationLocator {
+private fun validateOcrNarrationLocator(
+    stored: String?, revision: String?, prefix: String,
+): ValidatedOcrNarrationLocator {
     if (stored.isNullOrBlank()) return ValidatedOcrNarrationLocator(null, false)
-    if (revision == null || !stored.startsWith(OcrNarrationLocatorPrefix)) return ValidatedOcrNarrationLocator(null, true)
-    val value = stored.removePrefix(OcrNarrationLocatorPrefix)
+    if (revision == null || !stored.startsWith(prefix)) return ValidatedOcrNarrationLocator(null, true)
+    val value = stored.removePrefix(prefix)
     val separator = value.indexOf(':')
     if (separator != 64 || value.substring(0, separator) != revision) {
         return ValidatedOcrNarrationLocator(null, true)
@@ -43,9 +46,12 @@ internal fun validateOcrNarrationLocator(stored: String?, revision: String?): Va
         ?: ValidatedOcrNarrationLocator(null, true)
 }
 
+internal fun validateOcrNarrationLocator(stored: String?, revision: String?): ValidatedOcrNarrationLocator =
+    validateOcrNarrationLocator(stored, revision, OcrNarrationLocatorPrefix)
+
 internal fun validateScanNarrationLocator(stored: String?, revision: String?): ValidatedOcrNarrationLocator =
-    if (revision != null || stored?.startsWith(OcrNarrationLocatorPrefix) == true) {
-        validateOcrNarrationLocator(stored, revision)
+    if (revision != null || stored?.startsWith(OcrNarrationLocatorFamilyPrefix) == true) {
+        validateOcrNarrationLocator(stored, revision, ScanOcrNarrationLocatorPrefix)
     } else {
         ValidatedOcrNarrationLocator(stored, false)
     }
@@ -63,7 +69,7 @@ internal suspend fun persistNarrationCheckpoint(
     val locator = requireNotNull(utterance.resumeCfi)
     val storedLocator = if (ocr || ocrRevision != null) encodeOcrNarrationLocator(requireNotNull(ocrRevision) {
         "OCR text revision is required for narration checkpoints"
-    }, locator) else locator
+    }, locator, scan = !ocr) else locator
     database.withTransaction {
         readingTime?.let {
             sessions.recordCheckpoint(bookId, it.syncId, it.startedAt, it.endedAt, it.durationSeconds, it.listenedSeconds)
@@ -72,5 +78,7 @@ internal suspend fun persistNarrationCheckpoint(
     }
 }
 
+private const val OcrNarrationLocatorFamilyPrefix = "caesuravo-ocr-"
 private const val OcrNarrationLocatorPrefix = "caesuravo-ocr-v1:"
+private const val ScanOcrNarrationLocatorPrefix = "caesuravo-ocr-v2:"
 private val OcrRevisionPattern = Regex("[0-9a-f]{64}")

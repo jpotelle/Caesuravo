@@ -687,7 +687,7 @@ function recognizedHarness(pages) {
     }))
     const contents = pages.map(makeItems)
     const docs = contents.map(items => {
-        const doc = new JSDOM('<!doctype html><html><head></head><body><div id="canvas"></div><div class="textLayer"></div><div class="annotationLayer"></div></body></html>').window.document
+        const doc = new JSDOM('<!doctype html><html><head></head><body><div id="canvas"></div><div class="vayana-marks"></div><div class="textLayer"></div><div class="annotationLayer"></div></body></html>').window.document
         const layer = doc.querySelector('.textLayer')
         for (const item of items) {
             const span = doc.createElement('span')
@@ -751,6 +751,77 @@ function recognizedHarness(pages) {
     vm.runInContext(bridge.slice(navStart, markEnd), context)
     return { context, reader, docs, replies, marks }
 }
+
+test('PDF shell and detached OCR keep exact CFI offsets while marks are drawn and redrawn', async () => {
+    const shell = await readFile(new URL('../src/main/assets/pdf-page.html', import.meta.url), 'utf8')
+    const doc = new JSDOM(shell).window.document
+    const items = ['A ', 'notebook', ' ', 'on', ' ', 'a', ' ', 'shelf', '.'].map(str => ({ str }))
+    const layer = doc.querySelector('.textLayer')
+    for (const { str } of items) {
+        const span = doc.createElement('span')
+        span.textContent = str
+        layer.append(span)
+    }
+    const end = doc.createElement('div')
+    end.className = 'endOfContent'
+    layer.append(end)
+    const h = recognizedHarness([[{ text: 'Placeholder.' }]])
+    const detached = h.context.recognizedSpeechDocument(doc, { items })
+    const cfi = vm.runInContext(`(() => { ${cfiSource}
+        return { fromRange, parse, toRange }
+    })()`, h.context)
+    const marks = doc.querySelector('.vayana-marks')
+    assert.equal(layer.previousElementSibling, marks)
+    assert.equal(detached.querySelector('.textLayer').previousElementSibling.className, 'vayana-marks')
+    Object.defineProperty(marks, 'offsetWidth', { value: 100 })
+    marks.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100 })
+    const draw = vm.createContext({
+        FixedMarkLayerClass: 'vayana-marks', fixedPageColors: null,
+        activeAnnotationsList: [], fixedSearchQuery: null,
+        fixedSpeechMark: { doc, range: { getClientRects: () => [{ left: 1, top: 2, width: 12, height: 5 }] } },
+        markColor: color => color, SpeechHighlightColor: 'yellow',
+    })
+    const begin = bridge.indexOf('function fixedMarkLayer(doc)')
+    const finish = bridge.indexOf('function markFixedLayoutSpeech(range)', begin)
+    vm.runInContext(bridge.slice(begin, finish), draw)
+
+    const verify = () => {
+        for (const [source, target] of [[doc, detached], [detached, doc]]) {
+            const spans = source.querySelectorAll('.textLayer span')
+            const selected = source.createRange()
+            selected.setStart(spans[1].firstChild, 0)
+            selected.setEnd(spans[7].firstChild, 5)
+            const selectionCfi = cfi.fromRange(selected)
+            assert.equal(selectionCfi, 'epubcfi(/4/6,/4/1:0,/16/1:5)')
+            const resolved = cfi.toRange(target, cfi.parse(selectionCfi))
+            assert.equal(resolved.toString(), 'notebook on a shelf')
+            assert.equal(resolved.startContainer.data, 'notebook')
+            assert.equal(resolved.startOffset, 0)
+            assert.equal(resolved.endContainer.data, 'shelf')
+            assert.equal(resolved.endOffset, 5)
+
+            const checkpoint = source.createRange()
+            checkpoint.setStart(spans[8].firstChild, 1)
+            checkpoint.collapse(true)
+            const checkpointCfi = cfi.fromRange(checkpoint)
+            assert.equal(checkpointCfi, 'epubcfi(/4/6/18/1:1)')
+            const restored = cfi.toRange(target, cfi.parse(checkpointCfi))
+            assert.equal(restored.collapsed, true)
+            assert.equal(restored.startContainer.data, '.')
+            assert.equal(restored.startOffset, 1)
+        }
+    }
+    verify()
+    draw.drawFixedLayoutMarks(doc, 0)
+    assert.equal(marks.children.length, 1)
+    verify()
+    const firstMark = marks.firstElementChild
+    draw.drawFixedLayoutMarks(doc, 0)
+    assert.equal(layer.previousElementSibling, marks)
+    assert.equal(marks.children.length, 1)
+    assert.notEqual(marks.firstElementChild, firstMark)
+    verify()
+})
 
 test('recognized sentences span pages with exact highlight and replay locators', async () => {
     const h = recognizedHarness([

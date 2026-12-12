@@ -1340,8 +1340,8 @@
     <string name="reader_read_aloud_sleep_minutes">%1$d min</string>
     <string name="reader_read_aloud_voice_missing_title">No voice available</string>
     <string name="reader_read_aloud_resume_failed_title">Unable to resume narration</string>
-    <string name="reader_ocr_checkpoint_recovery_title">Narration text changed</string>
-    <string name="reader_ocr_checkpoint_recovery_body">The recognized text changed, so the saved narration location can no longer be trusted. Your visual reading position is unchanged. Continue from the displayed page to explicitly discard only the stale OCR narration positions, or cancel to decide later.</string>
+    <string name="reader_ocr_checkpoint_recovery_title">Narration position needs recovery</string>
+    <string name="reader_ocr_checkpoint_recovery_body">The saved narration location cannot be trusted because the recognized text or its locator format changed. Your visual reading position is unchanged. Continue from the displayed page to explicitly discard only the affected narration positions, or cancel to decide later.</string>
     <string name="reader_ocr_checkpoint_recovery_continue">Continue from displayed page</string>
     <string name="reader_ocr_checkpoint_recovery_failed">The narration positions could not be safely confirmed. Close and reopen the book before trying again.</string>
     <string name="reader_ocr_content_changed">Recognized text changed or could not be verified while this book was open. Narration is stopped; your saved positions are unchanged. Reload the book to review them, or cancel to keep reading visually.</string>

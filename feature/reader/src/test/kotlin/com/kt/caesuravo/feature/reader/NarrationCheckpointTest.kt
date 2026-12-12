@@ -144,6 +144,42 @@ class NarrationCheckpointTest {
     }
 
     @Test
+    fun legacyScanCheckpointsRequireExplicitRecoveryWithoutChangingTextProgress() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(
+            RuntimeEnvironment.getApplication() as Context, CaesuravoDatabase::class.java,
+        ).allowMainThreadQueries().build()
+        val id = db.bookDao().insert(book())
+        val (books, sessions) = repositories(db)
+        persistNarrationCheckpoint(db, books, sessions, id, utterance().copy(resumeCfi = "text"), true, null, ocrRevision())
+        val legacy = encodeOcrNarrationLocator(ocrRevision(), "legacy-scan")
+        db.bookDao().recordNarrationCheckpoint(id, legacy, 8, 100, true)
+        val before = db.bookDao().getById(id)!!
+
+        assertEquals(true, validateScanNarrationLocator(legacy, ocrRevision()).invalid)
+        assertEquals(true, validateScanNarrationLocator(legacy, null).invalid)
+        assertEquals("legacy-scan", validateOcrNarrationLocator(legacy, ocrRevision()).locator)
+        assertEquals(true, books.clearInvalidOcrNarrationCheckpoints(id, legacy, null, false))
+        val currentCleared = db.bookDao().getById(id)!!
+        assertNull(currentCleared.narrationCurrentLocator)
+        assertEquals(legacy, currentCleared.narrationFurthestLocator)
+        assertEquals(8L, currentCleared.narrationFurthestOrder)
+        assertEquals(before.ocrNarrationCurrentLocator, currentCleared.ocrNarrationCurrentLocator)
+        assertEquals(before.ocrNarrationFurthestLocator, currentCleared.ocrNarrationFurthestLocator)
+
+        assertEquals(true, books.clearInvalidOcrNarrationCheckpoints(id, null, legacy, false))
+        persistNarrationCheckpoint(db, books, sessions, id, utterance().copy(resumeCfi = "later", progressOrder = 8), false, null, ocrRevision())
+        persistNarrationCheckpoint(db, books, sessions, id, utterance().copy(resumeCfi = "earlier", progressOrder = 2), false, null, ocrRevision())
+        val fresh = db.bookDao().getById(id)!!
+        assertEquals("earlier", validateScanNarrationLocator(fresh.narrationCurrentLocator, ocrRevision()).locator)
+        assertEquals("later", validateScanNarrationLocator(fresh.narrationFurthestLocator, ocrRevision()).locator)
+        assertEquals(8L, fresh.narrationFurthestOrder)
+        assertEquals(true, validateScanNarrationLocator(fresh.narrationCurrentLocator, "b".repeat(64)).invalid)
+        assertEquals(true, validateOcrNarrationLocator(fresh.narrationCurrentLocator, ocrRevision()).invalid)
+        assertEquals(before.ocrNarrationCurrentLocator, fresh.ocrNarrationCurrentLocator)
+        db.close()
+    }
+
+    @Test
     fun crossPageCheckpointPersists() = runBlocking {
         val name = "x-${UUID.randomUUID()}.db"
         fun open() = Room.databaseBuilder(

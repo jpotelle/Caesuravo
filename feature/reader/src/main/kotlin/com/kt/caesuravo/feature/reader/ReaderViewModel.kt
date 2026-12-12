@@ -1198,7 +1198,7 @@ class ReaderViewModel @Inject constructor(
         return ocrCheckpointRecovery.allowPlayback()
     }
 
-    /** Discards only OCR locators proven stale by their content revision; visual progress remains untouched. */
+    /** Discards only invalid OCR locators after explicit confirmation; visual progress remains untouched. */
     fun recoverOcrCheckpointFromVisiblePage() {
         if (ocrContentReloadRequired) {
             _ocrCheckpointRecoveryRequired.value = false
@@ -1267,7 +1267,7 @@ class ReaderViewModel @Inject constructor(
         if (!ensureOcrCheckpointResolved()) return
         val expected = narrationFurthestCfi ?: return
         val ocr = textView
-        val storedExpected = narrationOcrRevision?.let { encodeOcrNarrationLocator(it, expected) } ?: expected
+        val storedExpected = narrationOcrRevision?.let { encodeOcrNarrationLocator(it, expected, scan = !ocr) } ?: expected
         viewModelScope.launch {
             narrationSessionManager.withCheckpoint {
                 if (!bookRepository.clearInvalidNarrationFurthest(bookId, storedExpected, ocr)) return@withCheckpoint

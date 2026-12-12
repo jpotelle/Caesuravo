@@ -2308,11 +2308,13 @@ function recognizedSpeechDocument(template, content) {
     doc.documentElement.dir = template.documentElement.dir
     const canvas = doc.createElement('div')
     canvas.id = 'canvas'
+    const marks = doc.createElement('div')
+    marks.className = 'vayana-marks'
     const layer = doc.createElement('div')
     layer.className = 'textLayer'
     const annotations = doc.createElement('div')
     annotations.className = 'annotationLayer'
-    doc.body.append(canvas, layer, annotations)
+    doc.body.append(canvas, marks, layer, annotations)
     for (const item of content.items) {
         if (item.str) {
             const span = doc.createElement('span')
@@ -4200,12 +4202,9 @@ function setPageColors(background, foreground) {
 function fixedMarkLayer(doc) {
     const textLayer = doc.querySelector('.textLayer')
     if (!textLayer) return null
-    let layer = doc.querySelector(`.${FixedMarkLayerClass}`)
-    if (!layer) {
-        layer = doc.createElement('div')
-        layer.className = FixedMarkLayerClass
-        textLayer.before(layer)
-    }
+    const layer = textLayer.previousElementSibling
+    if (!layer?.classList.contains(FixedMarkLayerClass))
+        throw new Error('PDF marks layer is missing from the page shell')
     const dark = fixedPageColors ? (relativeLuminance(fixedPageColors.background) ?? 1) < 0.2 : false
     Object.assign(layer.style, {
         position: 'absolute',
