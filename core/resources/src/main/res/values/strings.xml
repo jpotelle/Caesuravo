@@ -1350,6 +1350,7 @@
     <string name="reader_read_aloud_furthest_invalid_body">The saved furthest narration position cannot be resolved. You can keep it or explicitly reset it. Resetting removes that furthest position only; current narration and visual positions are kept.</string>
     <string name="reader_read_aloud_reset_furthest">Reset furthest position</string>
     <string name="reader_read_aloud_start_visible_page">Start from displayed page</string>
+    <string name="reader_read_aloud_resume_from_furthest">Resume from furthest</string>
     <string name="reader_read_aloud_save_failed_title">Unable to save narration progress</string>
     <string name="reader_read_aloud_save_failed_body">A narration position could not be saved. Check available storage before continuing.</string>
     <string name="reader_read_aloud_navigation_failed_title">Unable to continue narration</string>

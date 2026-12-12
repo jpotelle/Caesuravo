@@ -192,6 +192,19 @@ sealed interface DictionaryLookupState {
 
 enum class OnlineLookupStatus { LOOKING_UP, NOT_FOUND, FAILED }
 
+internal fun narrationStartCfi(
+    selectionCfi: String?,
+    fromVisiblePage: Boolean,
+    fromFurthest: Boolean,
+    savedNarrationCfi: String?,
+    furthestCfi: String?,
+): String? = when {
+    fromFurthest -> furthestCfi
+    selectionCfi != null -> selectionCfi
+    fromVisiblePage -> null
+    else -> savedNarrationCfi
+}
+
 @HiltViewModel
 class ReaderViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
@@ -370,6 +383,7 @@ class ReaderViewModel @Inject constructor(
                             narrationResumeCfi = locator
                             if (utterance.mayAdvanceFurthest && utterance.progressOrder >= narrationFurthestOrder) {
                                 narrationFurthestCfi = locator
+                                _hasNarrationFurthestCheckpoint.value = epubFurthestResumeSupported
                                 narrationFurthestOrder = utterance.progressOrder
                             }
                         }
@@ -393,6 +407,9 @@ class ReaderViewModel @Inject constructor(
     private var pronunciationBookKey: String? = null
     private var narrationResumeCfi: String? = null
     private var narrationFurthestCfi: String? = null
+    private var epubFurthestResumeSupported = false
+    private val _hasNarrationFurthestCheckpoint = MutableStateFlow(false)
+    val hasNarrationFurthestCheckpoint: StateFlow<Boolean> = _hasNarrationFurthestCheckpoint
     private var narrationFurthestOrder = -1L
     private var narrationOcrRevision: String? = null
     private var startReadAloudJob: Job? = null
@@ -424,6 +441,9 @@ class ReaderViewModel @Inject constructor(
         bookOpen = false
 
         engineJobs += viewModelScope.launch {
+            narrationFurthestCfi = null
+            epubFurthestResumeSupported = false
+            _hasNarrationFurthestCheckpoint.value = false
             _ocrCheckpointRecoveryRequired.value = false
             _ocrCheckpointRecoveryFailed.value = false
             _ocrContentChanged.value = false
@@ -437,6 +457,7 @@ class ReaderViewModel @Inject constructor(
                 _uiState.value = ReaderUiState.Failed(UiText.Res(R.string.reader_error_book_not_found))
                 return@launch
             }
+            epubFurthestResumeSupported = book.format == BookFormat.EPUB
             _bookStyleOverride.value = book.toStyleOverrideOrNull()
             pronunciationBookKey = book.syncId
             _pronunciations.value = pronunciationStore.load(book.syncId)
@@ -508,6 +529,7 @@ class ReaderViewModel @Inject constructor(
             narrationOcrRevision = ocrTextRevision
             narrationResumeCfi = ocrCurrent.locator
             narrationFurthestCfi = ocrFurthest.locator
+            _hasNarrationFurthestCheckpoint.value = epubFurthestResumeSupported && ocrFurthest.locator != null
             narrationFurthestOrder = if (ocrFurthest.invalid) -1L
             else if (textView) book.ocrNarrationFurthestOrder else book.narrationFurthestOrder
             ocrCheckpointRecovery.current = storedCurrent?.takeIf { ocrCurrent.invalid }
@@ -1133,11 +1155,17 @@ class ReaderViewModel @Inject constructor(
     }
 
     /** Starts read aloud at the top of the page, or, with [fromSelection], at the sentence holding the selection. */
-    fun startReadAloud(fromSelection: Boolean = false, fromVisiblePage: Boolean = false) {
+    fun startReadAloud(
+        fromSelection: Boolean = false,
+        fromVisiblePage: Boolean = false,
+        fromFurthest: Boolean = false,
+    ) {
         if (!settings.value.readerAudioFeaturesEnabled || !ensureOcrCheckpointResolved()) return
+        val requestedFurthestCfi = narrationFurthestCfi
+        if (fromFurthest && (!epubFurthestResumeSupported || requestedFurthestCfi == null)) return
         _returnRecap.value = null
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
-        // Choosing a new starting point while already reading restarts from there.
+        // Selection changes keep the existing stop-before-start behavior. Furthest restarts in the player.
         if (selectionCfi != null) stopReadAloud()
         startReadAloudJob?.cancel()
         startReadAloudJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
@@ -1147,8 +1175,11 @@ class ReaderViewModel @Inject constructor(
                     rate = settings.value.readAloudRate,
                     pitch = settings.value.readAloudPitch,
                     voiceName = settings.value.readAloudVoiceName,
-                    fromCfi = selectionCfi ?: savedNarrationCfi,
-                    furthestCfi = narrationFurthestCfi,
+                    fromCfi = narrationStartCfi(
+                        selectionCfi, fromVisiblePage, fromFurthest, savedNarrationCfi, requestedFurthestCfi,
+                    ),
+                    furthestCfi = requestedFurthestCfi,
+                    restartActiveSession = fromFurthest,
                     speechEngine = settings.value.readAloudEngine,
                     wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
                     segment = settings.value.narrationSegmentConfig(),
@@ -1234,6 +1265,7 @@ class ReaderViewModel @Inject constructor(
                     if (expectedCurrent != null) narrationResumeCfi = null
                     if (expectedFurthest != null) {
                         narrationFurthestCfi = null
+                        _hasNarrationFurthestCheckpoint.value = false
                         narrationFurthestOrder = -1L
                     }
                     ocrCheckpointRecovery.current = null
@@ -1272,6 +1304,7 @@ class ReaderViewModel @Inject constructor(
             narrationSessionManager.withCheckpoint {
                 if (!bookRepository.clearInvalidNarrationFurthest(bookId, storedExpected, ocr)) return@withCheckpoint
                 narrationFurthestCfi = null
+                _hasNarrationFurthestCheckpoint.value = false
                 narrationFurthestOrder = -1
                 readAloudPlayer.dismissResumeFailed()
             }

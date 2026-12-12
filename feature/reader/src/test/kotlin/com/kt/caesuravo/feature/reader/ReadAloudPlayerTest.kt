@@ -1370,6 +1370,101 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun furthestRestartReplacesAnActivePausedSessionAndSelectsItsLocator() {
+        val output = FakeOutput()
+        val requests = mutableListOf<Pair<String?, String?>>()
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
+                requests += fromCfi to furthestCfi
+                return SpeechChunk(
+                    listOf(SpeechSentence("0:0", "Restored sentence.")),
+                    endOfBook = false,
+                )
+            }
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        val current = "epubcfi(/6/2!/4/2:8)"
+        val furthest = "epubcfi(/6/4!/4/2:12)"
+        player.start(1f, 1f, "", fromCfi = current, furthestCfi = furthest)
+        player.pause()
+
+        player.start(
+            1f, 1f, "",
+            fromCfi = furthest,
+            furthestCfi = furthest,
+            restartActiveSession = true,
+        )
+
+        assertEquals(listOf<Pair<String?, String?>>(current to furthest, furthest to furthest), requests)
+        assertTrue(player.state.value.active)
+    }
+
+    @Test
+    fun furthestRestartReplacesAnActiveWaitingSessionAndSelectsItsLocator() {
+        val output = FakeOutput()
+        val requests = mutableListOf<Pair<String?, String?>>()
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
+                requests += fromCfi to furthestCfi
+                return SpeechChunk(
+                    listOf(SpeechSentence("0:0", "Restored sentence.")),
+                    endOfBook = false,
+                )
+            }
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        val current = "epubcfi(/6/2!/4/2:8)"
+        val furthest = "epubcfi(/6/4!/4/2:12)"
+        val sentenceSegment = NarrationSegmentConfig(NarrationSegmentMode.SENTENCES, sentenceCount = 1)
+        player.start(1f, 1f, "", fromCfi = current, furthestCfi = furthest, segment = sentenceSegment)
+        output.sendRawDone(output.rawQueued.single())
+        assertTrue(player.state.value.awaitingContinuation)
+
+        player.start(
+            1f, 1f, "",
+            fromCfi = furthest,
+            furthestCfi = furthest,
+            restartActiveSession = true,
+            segment = sentenceSegment,
+        )
+
+        assertEquals(listOf<Pair<String?, String?>>(current to furthest, furthest to furthest), requests)
+        assertFalse(player.state.value.awaitingContinuation)
+        assertTrue(player.state.value.active)
+    }
+
+    @Test
+    fun sessionManagerAllowsAnExplicitFurthestRestartWhilePaused() {
+        val output = FakeOutput()
+        val requests = mutableListOf<Pair<String?, String?>>()
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk {
+                requests += fromCfi to furthestCfi
+                return SpeechChunk(listOf(SpeechSentence("0:0", "Restored sentence.")), endOfBook = false)
+            }
+        }
+        val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged }, {}, {})
+        val session = manager.attach({ engine }, {}, { _, _ -> }, bookId = 99L)
+        val current = "epubcfi(/6/2!/4/2:8)"
+        val furthest = "epubcfi(/6/4!/4/2:12)"
+        session.start(1f, 1f, "", fromCfi = current, furthestCfi = furthest)
+        session.pause()
+
+        session.start(
+            1f, 1f, "",
+            fromCfi = furthest,
+            furthestCfi = furthest,
+            restartActiveSession = true,
+        )
+
+        assertEquals(listOf<Pair<String?, String?>>(current to furthest, furthest to furthest), requests)
+        session.release()
+    }
+
+    @Test
     fun failedReplayNavigationRetriesTheSameSegmentStart() {
         val output = FakeOutput()
         val requests = mutableListOf<String?>()

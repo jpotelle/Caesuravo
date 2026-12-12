@@ -150,11 +150,15 @@ internal class ReadAloudPlayer(
         voiceName: String,
         fromCfi: String? = null,
         furthestCfi: String? = null,
+        restartActiveSession: Boolean = false,
         speechEngine: String = "",
         wordHighlight: Boolean = true,
         segment: NarrationSegmentConfig = NarrationSegmentConfig(mode = NarrationSegmentMode.CONTINUOUS),
     ) {
-        if (_state.value.active) return
+        if (_state.value.active) {
+            if (!restartActiveSession) return
+            stop()
+        }
         val bookEngine = engine() ?: return
         val generation = ++playbackGeneration
         this.wordHighlight = wordHighlight

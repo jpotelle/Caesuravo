@@ -295,18 +295,24 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
             viewModel.installEnglishDictionary(uri.toString())
         }
     }
-    var readAloudFromSelectionPending by remember { mutableStateOf(false) }
+    var pendingReadAloudStart by remember { mutableStateOf(ReadAloudStartMode.CURRENT) }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         // Notification permission controls visibility only; declining it must not prevent read-aloud itself.
-        viewModel.startReadAloud(fromSelection = readAloudFromSelectionPending)
+        viewModel.startReadAloud(
+            fromSelection = pendingReadAloudStart == ReadAloudStartMode.SELECTION,
+            fromFurthest = pendingReadAloudStart == ReadAloudStartMode.FURTHEST,
+        )
     }
-    val startReadAloud = { fromSelection: Boolean ->
+    val startReadAloud = { mode: ReadAloudStartMode ->
         val permissionGranted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (needsNotificationPermission(Build.VERSION.SDK_INT, permissionGranted)) {
-            readAloudFromSelectionPending = fromSelection
+            pendingReadAloudStart = mode
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            viewModel.startReadAloud(fromSelection)
+            viewModel.startReadAloud(
+                fromSelection = mode == ReadAloudStartMode.SELECTION,
+                fromFurthest = mode == ReadAloudStartMode.FURTHEST,
+            )
         }
     }
 
@@ -323,6 +329,7 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
     val footnote by viewModel.footnote.collectAsStateWithLifecycle()
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
+    val hasNarrationFurthestCheckpoint by viewModel.hasNarrationFurthestCheckpoint.collectAsStateWithLifecycle()
     if (readAloud.speechFailed) {
         AlertDialog(
             onDismissRequest = viewModel::dismissReadAloudSpeechFailed,
@@ -521,8 +528,10 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
                 onOpenFootnote = viewModel::openFootnoteTarget,
                 readAloud = readAloud,
                 readAloudChapterProgress = viewModel.readAloudChapterProgress,
-                onStartReadAloud = { startReadAloud(false) },
-                onReadAloudFromSelection = { startReadAloud(true) },
+                onStartReadAloud = { startReadAloud(ReadAloudStartMode.CURRENT) },
+                onResumeFromFurthest = { startReadAloud(ReadAloudStartMode.FURTHEST) },
+                onReadAloudFromSelection = { startReadAloud(ReadAloudStartMode.SELECTION) },
+                hasNarrationFurthestCheckpoint = hasNarrationFurthestCheckpoint,
                 onReadAloudFromHighlight = viewModel::startReadAloudFromActiveHighlight,
                 onToggleReadAloud = viewModel::toggleReadAloud,
                 onPauseReadAloud = viewModel::pauseReadAloud,
@@ -644,8 +653,10 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
         onOpenFootnote = viewModel::openFootnoteTarget,
         readAloud = readAloud,
         readAloudChapterProgress = viewModel.readAloudChapterProgress,
-        onStartReadAloud = { startReadAloud(false) },
-        onReadAloudFromSelection = { startReadAloud(true) },
+        onStartReadAloud = { startReadAloud(ReadAloudStartMode.CURRENT) },
+        onResumeFromFurthest = { startReadAloud(ReadAloudStartMode.FURTHEST) },
+        onReadAloudFromSelection = { startReadAloud(ReadAloudStartMode.SELECTION) },
+        hasNarrationFurthestCheckpoint = hasNarrationFurthestCheckpoint,
         onReadAloudFromHighlight = viewModel::startReadAloudFromActiveHighlight,
         onToggleReadAloud = viewModel::toggleReadAloud,
         onPauseReadAloud = viewModel::pauseReadAloud,
@@ -920,6 +931,8 @@ private data class SelectionShare(
 
 private enum class ReaderPanel { CONTENTS, BOOKMARKS, NOTES, PROGRESS, STYLE, READ_ALOUD, SEARCH, WORDS }
 
+private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST }
+
 internal enum class HighlightColor(val key: String, val labelRes: Int, val swatch: Color) {
     YELLOW("yellow", R.string.reader_selection_highlight_yellow, Color(0xFFF6C453)),
     GREEN("green", R.string.reader_selection_highlight_green, Color(0xFF7BAE7F)),
@@ -1000,6 +1013,8 @@ private fun ReaderScreen(
     readAloud: ReadAloudState,
     readAloudChapterProgress: kotlinx.coroutines.flow.StateFlow<Float>,
     onStartReadAloud: () -> Unit,
+    onResumeFromFurthest: () -> Unit,
+    hasNarrationFurthestCheckpoint: Boolean,
     onReadAloudFromSelection: () -> Unit,
     onReadAloudFromHighlight: () -> Unit,
     onToggleReadAloud: () -> Unit,
@@ -1637,6 +1652,11 @@ private fun ReaderScreen(
                     chromeVisible = false
                     onStartReadAloud()
                 },
+                onResumeFromFurthest = {
+                    chromeVisible = false
+                    onResumeFromFurthest()
+                },
+                hasNarrationFurthestCheckpoint = hasNarrationFurthestCheckpoint,
                 chapterWords = chapterWords,
                 onLoadChapterWords = onLoadChapterWords,
                 onChapterWordClick = onLookupWord,
@@ -1819,6 +1839,8 @@ private fun ReaderScreen(
                 state = readAloud,
                 chapterProgress = readAloudChapterProgress,
                 onTogglePlayback = onToggleReadAloud,
+                hasFurthestCheckpoint = hasNarrationFurthestCheckpoint,
+                onResumeFromFurthest = onResumeFromFurthest,
                 onNextSegment = readAloudVoiceControls.onNextSegment,
                 onPreviousSegment = readAloudVoiceControls.onPreviousSegment,
                 onRepeatSegment = readAloudVoiceControls.onRepeatSegment,
@@ -2286,6 +2308,8 @@ private fun ReaderChrome(
     onSearchResultClick: (com.kt.caesuravo.reader.api.SearchResult) -> Unit,
     onClearSearch: () -> Unit,
     onStartReadAloud: () -> Unit,
+    onResumeFromFurthest: () -> Unit,
+    hasNarrationFurthestCheckpoint: Boolean,
     chapterWords: ChapterWordsState,
     onLoadChapterWords: () -> Unit,
     onChapterWordClick: (String) -> Unit,
@@ -2483,6 +2507,8 @@ private fun ReaderChrome(
                         settings = settings,
                         controls = readAloudVoiceControls,
                         onStartReading = onStartReadAloud,
+                        onResumeFromFurthest = onResumeFromFurthest,
+                        hasFurthestCheckpoint = hasNarrationFurthestCheckpoint,
                         onRateChange = onReadAloudRateChange,
                         onPitchChange = onReadAloudPitchChange,
                     )
@@ -3144,6 +3170,8 @@ private fun ReadAloudSettingsPage(
     settings: SettingsSnapshot,
     controls: ReadAloudVoiceControls,
     onStartReading: () -> Unit,
+    onResumeFromFurthest: () -> Unit,
+    hasFurthestCheckpoint: Boolean,
     onRateChange: (Float) -> Unit,
     onPitchChange: (Float) -> Unit,
 ) {
@@ -3202,6 +3230,13 @@ private fun ReadAloudSettingsPage(
                 text = stringResource(R.string.settings_read_aloud_start),
                 modifier = Modifier.padding(start = Spacing.sm),
             )
+        }
+        TextButton(
+            onClick = onResumeFromFurthest,
+            enabled = hasFurthestCheckpoint,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.reader_read_aloud_resume_from_furthest))
         }
 
         Text(text = stringResource(R.string.settings_read_aloud_engine_title), style = MaterialTheme.typography.labelLarge)

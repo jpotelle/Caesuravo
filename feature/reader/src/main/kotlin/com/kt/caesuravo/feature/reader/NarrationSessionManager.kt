@@ -260,10 +260,12 @@ class NarrationSessionManager internal constructor(
 
         fun start(rate: Float, pitch: Float, voiceName: String, fromCfi: String? = null,
             furthestCfi: String? = null, speechEngine: String = "", wordHighlight: Boolean = true,
-            segment: NarrationSegmentConfig = NarrationSegmentConfig()) {
-            if (owner !== this || player.state.value.active || !canPlay()) return
+            segment: NarrationSegmentConfig = NarrationSegmentConfig(), restartActiveSession: Boolean = false) {
+            if (owner !== this || (player.state.value.active && !restartActiveSession) || !canPlay()) return
             playbackId = UUID.randomUUID().toString()
-            player.start(rate, pitch, voiceName, fromCfi, furthestCfi, speechEngine, wordHighlight, segment)
+            player.start(
+                rate, pitch, voiceName, fromCfi, furthestCfi, restartActiveSession, speechEngine, wordHighlight, segment,
+            )
             if (!player.state.value.active) playbackId = null
         }
         fun togglePlayback() = ifOwner { if (state.value.playing || canPlay()) togglePlayback() }

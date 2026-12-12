@@ -85,6 +85,8 @@ internal fun ReadAloudBar(
     state: ReadAloudState,
     chapterProgress: StateFlow<Float>,
     onTogglePlayback: () -> Unit,
+    hasFurthestCheckpoint: Boolean,
+    onResumeFromFurthest: () -> Unit,
     onNextSegment: () -> Unit,
     onPreviousSegment: () -> Unit,
     onRepeatSegment: () -> Unit,
@@ -147,6 +149,13 @@ internal fun ReadAloudBar(
                     IconButton(onClick = onNextSegment, enabled = state.awaitingContinuation) {
                         Icon(Icons.Outlined.SkipNext, contentDescription = stringResource(R.string.reader_narration_next))
                     }
+                }
+                TextButton(
+                    onClick = onResumeFromFurthest,
+                    enabled = hasFurthestCheckpoint,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Text(stringResource(R.string.reader_read_aloud_resume_from_furthest))
                 }
                 Row(
                     modifier = Modifier
