@@ -24,6 +24,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 
 class ReadAloudPlayerTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
@@ -1462,6 +1465,68 @@ class ReadAloudPlayerTest {
 
         assertEquals(listOf<Pair<String?, String?>>(current to furthest, furthest to furthest), requests)
         session.release()
+    }
+
+    @Test
+    fun furthestRestartPreservesTheSleepTimerDeadline() = runTest {
+        val output = FakeOutput()
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(listOf(SpeechSentence("0:0", "Restored sentence.")), endOfBook = false)
+        }
+        val player = ReadAloudPlayer(
+            output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { testScheduler.currentTime },
+        )
+        val furthest = "epubcfi(/6/4!/4/2:12)"
+        player.start(1f, 1f, "", fromCfi = "epubcfi(/6/2!/4/2:8)", furthestCfi = furthest)
+        runCurrent()
+        player.cycleSleepTimer()
+        runCurrent()
+        advanceTimeBy(5 * 60_000L)
+
+        player.start(
+            1f, 1f, "",
+            fromCfi = furthest,
+            furthestCfi = furthest,
+            restartActiveSession = true,
+        )
+        runCurrent()
+        assertEquals(15, player.state.value.sleepTimerMinutes)
+
+        advanceTimeBy(10 * 60_000L - 1)
+        runCurrent()
+        assertTrue(player.state.value.playWhenReady)
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(player.state.value.playWhenReady)
+        assertEquals(0, player.state.value.sleepTimerMinutes)
+    }
+
+    @Test
+    fun ordinaryStopCancelsSleepTimerBeforeNextSession() = runTest {
+        val output = FakeOutput()
+        val base = FakeEngine(emptyList())
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(listOf(SpeechSentence("0:0", "Sentence.")), endOfBook = false)
+        }
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "")
+        runCurrent()
+        player.cycleSleepTimer()
+        runCurrent()
+        player.stop()
+        player.start(1f, 1f, "")
+        runCurrent()
+
+        advanceTimeBy(15 * 60_000L)
+        runCurrent()
+
+        assertTrue(player.state.value.active)
+        assertTrue(player.state.value.playWhenReady)
+        assertEquals(0, player.state.value.sleepTimerMinutes)
     }
 
     @Test

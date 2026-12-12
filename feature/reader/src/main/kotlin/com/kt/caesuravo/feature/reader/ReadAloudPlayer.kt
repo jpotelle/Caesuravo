@@ -155,9 +155,10 @@ internal class ReadAloudPlayer(
         wordHighlight: Boolean = true,
         segment: NarrationSegmentConfig = NarrationSegmentConfig(mode = NarrationSegmentMode.CONTINUOUS),
     ) {
+        val sleepTimerMinutes = _state.value.sleepTimerMinutes.takeIf { restartActiveSession } ?: 0
         if (_state.value.active) {
             if (!restartActiveSession) return
-            stop()
+            stop(preserveSleepTimer = true)
         }
         val bookEngine = engine() ?: return
         val generation = ++playbackGeneration
@@ -178,7 +179,13 @@ internal class ReadAloudPlayer(
         resetSegmentCounters()
         reportsWordRanges = false
         output.setEngine(speechEngine)
-        _state.value = ReadAloudState(active = true, playWhenReady = true, rate = rate, pitch = pitch)
+        _state.value = ReadAloudState(
+            active = true,
+            playWhenReady = true,
+            rate = rate,
+            pitch = pitch,
+            sleepTimerMinutes = sleepTimerMinutes,
+        )
         output.setRate(rate)
         output.setPitch(pitch)
         output.setVoice(voiceName)
@@ -186,7 +193,12 @@ internal class ReadAloudPlayer(
             val job = scope.launch(start = CoroutineStart.LAZY) {
                 if (generation != playbackGeneration || !_state.value.active) return@launch
                 if (!available) {
-                    _state.value = ReadAloudState(rate = rate, pitch = pitch, voiceMissing = true)
+                    _state.value = ReadAloudState(
+                        rate = rate,
+                        pitch = pitch,
+                        sleepTimerMinutes = sleepTimerMinutes,
+                        voiceMissing = true,
+                    )
                     return@launch
                 }
                 requestSpeechStart(bookEngine, fromCfi, furthestCfi)
@@ -261,9 +273,14 @@ internal class ReadAloudPlayer(
         resume()
     }
 
-    fun stop() {
+    fun stop() = stop(preserveSleepTimer = false)
+
+    private fun stop(preserveSleepTimer: Boolean) {
         ++playbackGeneration
-        sleepJob?.cancel()
+        if (!preserveSleepTimer) {
+            sleepJob?.cancel()
+            sleepJob = null
+        }
         initialJob?.cancel()
         initialJob = null
         chunkJob?.cancel()
@@ -291,7 +308,11 @@ internal class ReadAloudPlayer(
         completedPartsByBatch.clear()
         position = 0
         enqueued = -1
-        _state.value = ReadAloudState(rate = _state.value.rate, pitch = _state.value.pitch)
+        _state.value = ReadAloudState(
+            rate = _state.value.rate,
+            pitch = _state.value.pitch,
+            sleepTimerMinutes = _state.value.sleepTimerMinutes.takeIf { preserveSleepTimer } ?: 0,
+        )
         if (wasActive) {
             val stoppedGeneration = playbackGeneration
             val bookEngine = engine()

@@ -1161,15 +1161,17 @@ class ReaderViewModel @Inject constructor(
         fromFurthest: Boolean = false,
     ) {
         if (!settings.value.readerAudioFeaturesEnabled || !ensureOcrCheckpointResolved()) return
-        val requestedFurthestCfi = narrationFurthestCfi
-        if (fromFurthest && (!epubFurthestResumeSupported || requestedFurthestCfi == null)) return
-        _returnRecap.value = null
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
         // Selection changes keep the existing stop-before-start behavior. Furthest restarts in the player.
         if (selectionCfi != null) stopReadAloud()
         startReadAloudJob?.cancel()
         startReadAloudJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             narrationSessionManager.withCheckpoint {
+                val requestedFurthestCfi = narrationFurthestCfi
+                if (fromFurthest && (!epubFurthestResumeSupported || requestedFurthestCfi == null)) {
+                    return@withCheckpoint
+                }
+                _returnRecap.value = null
                 val savedNarrationCfi = narrationResumeCfi.takeIf { selectionCfi == null && !fromVisiblePage }
                 readAloudPlayer.start(
                     rate = settings.value.readAloudRate,
