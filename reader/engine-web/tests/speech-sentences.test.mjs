@@ -96,6 +96,7 @@ test('versus and examples can precede proper names', () => {
 test('paragraphs, headings and scene breaks have pauses but ordinary sentences do not', () => {
     const { sentences } = setup('<p>One. Two.</p><p>Three.</p><h2>Chapter Two</h2><p>Four.</p><hr><p>Five.</p>')
     assert.deepEqual(Array.from(sentences, s => s.pauseBeforeMs), [0, 0, 250, 600, 600, 900])
+    assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, false, true, true, true, true])
 })
 
 test('sentence start locators point to the beginning of each source range', () => {
@@ -170,10 +171,57 @@ test('Crime and Punishment Chapter I opening has no stops at printed wraps or ab
     }
 })
 
-test('soft line separators join prose while blank lines and explicit paragraphs keep their boundaries', () => {
+test('soft line separators and blank lines do not create paragraph boundaries inside a paragraph', () => {
     const { sentences } = setup('<p>She walked\u2028into the room.\n  \nHe stayed.<br><br>She returned.</p><p>Next paragraph.</p>')
     assert.deepEqual(Array.from(sentences, s => s.text), ['She walked into the room.', 'He stayed.', 'She returned.', 'Next paragraph.'])
-    assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, true, true, true])
+    assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, false, false, true])
+})
+
+test('blank source lines and single or repeated BR elements do not create paragraph boundaries', () => {
+    const { sentences } = setup('<p>First sentence.\n\nSecond sentence.<br>Third sentence.<br><br>Fourth sentence.</p>')
+    assert.deepEqual(Array.from(sentences, sentence => sentence.paragraphBefore), [false, false, false, false])
+})
+
+test('empty spacers preserve explicit prose paragraphs without adding extra boundaries', () => {
+    const { sentences } = setup(
+        '<div class="prose"><div>First paragraph without punctuation</div>' +
+        '<div class="spacer" style="height: 2em"></div>' +
+        '<div>Second paragraph without punctuation</div><div>Third paragraph.</div></div>',
+    )
+    assert.deepEqual(Array.from(sentences, sentence => sentence.paragraphBefore), [false, true, true])
+})
+
+test('adjacent punctuation-free p elements remain separate logical paragraphs', () => {
+    const { sentences } = setup('<p>First unfinished paragraph</p><p>Second unfinished paragraph</p>')
+    assert.deepEqual(Array.from(sentences, sentence => sentence.paragraphBefore), [false, true])
+})
+
+test('leaf div prose is distinguished from generic layout wrappers and source-code blocks', () => {
+    const prose = setup(
+        '<div class="prose"><div>First paragraph without punctuation</div>' +
+        '<div>Second paragraph without punctuation</div></div>',
+    )
+    assert.deepEqual(Array.from(prose.sentences, sentence => sentence.paragraphBefore), [false, true])
+
+    const layout = setup(
+        '<section><div class="layout"><span>First sentence.</span></div></section>' +
+        '<section><div class="layout"><span>Second sentence.</span></div></section>' +
+        '<div class="code"><pre>line one\nline two\nline three</pre></div>',
+    )
+    assert.deepEqual(Array.from(layout.sentences, sentence => sentence.paragraphBefore), [false, false, false])
+    assert.deepEqual(Array.from(layout.sentences, sentence => sentence.pauseBeforeMs), [0, 250, 250])
+
+    const marked = setup('<div role="paragraph">First.</div><div epub:type="paragraph">Second.</div>')
+    assert.deepEqual(Array.from(marked.sentences, sentence => sentence.paragraphBefore), [false, true])
+})
+
+test('headings, list items and explicit scene breaks remain logical paragraph boundaries', () => {
+    const { sentences } = setup(
+        '<h2>Chapter heading</h2><p>Opening paragraph.</p>' +
+        '<ul><li>First list item without punctuation</li><li>Second list item without punctuation</li></ul>' +
+        '<hr><p>After the scene break.</p>',
+    )
+    assert.deepEqual(Array.from(sentences, sentence => sentence.paragraphBefore), [false, true, true, true, true])
 })
 
 test('OCR paragraph markers split punctuation-free paragraphs but ordinary wrapped lines stay together', () => {

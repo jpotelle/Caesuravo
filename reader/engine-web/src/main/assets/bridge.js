@@ -1915,6 +1915,24 @@ function speechParagraphBreak(gap) {
     return /\n\s*\n/u.test(gap.replace(/\r\n?/g, '\n'))
 }
 
+const speechParagraphBlockSelector =
+    'p, [role="paragraph"], [epub\\:type~="paragraph"], li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, td, th, figcaption'
+
+// Treat divs as prose paragraphs only when they are leaf text blocks beside another semantic/prose block.
+function speechDivParagraphBlocks(root) {
+    const leafProseDivs = new Set()
+    for (const div of root.querySelectorAll('div')) {
+        if (!div.textContent.trim()) continue
+        const nestedBlocks = div.querySelectorAll(`${speechParagraphBlockSelector}, div, section, pre, code`)
+        if (Array.from(nestedBlocks).some(block => block.textContent.trim())) continue
+        leafProseDivs.add(div)
+    }
+    return new Set(Array.from(leafProseDivs).filter(div =>
+        Array.from(div.parentElement?.children ?? []).some(sibling => sibling !== div &&
+            sibling.textContent.trim() &&
+            (sibling.matches(speechParagraphBlockSelector) || leafProseDivs.has(sibling)))))
+}
+
 function speechTextWithoutAbbreviationStops(text) {
     const withoutStop = (match, gap) => speechParagraphBreak(gap)
         ? match : match.slice(0, -gap.length - 1) + ' ' + gap.replace(/[\r\n]/g, ' ')
@@ -2108,13 +2126,16 @@ function speechSentencesFor(doc, index, fromRange) {
     // On a PDF page only the text layer holds the words (the link layer can carry form text).
     const root = fixedLayout ? doc.querySelector('.textLayer') ?? doc.body : doc.body
     const ignoredMargins = fixedLayout ? repeatedPdfSpeechMargins(root, index) : new Set()
+    const divParagraphBlocks = fixedLayout ? new Set() : speechDivParagraphBlocks(root)
     const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
     const pieces = []
     const superscripts = new Map()
     const fractions = new Map()
     const boundaries = []
+    const paragraphBoundaries = []
     let text = ''
     let lastBlock = null
+    let lastParagraphBlock = null
     let pendingPause = 0
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         if (node.nodeType === 1) {
@@ -2123,6 +2144,7 @@ function speechSentencesFor(doc, index, fromRange) {
                 if (text) {
                     text += '\n\n'
                     boundaries.push({ start: text.length, pause: 900 })
+                    paragraphBoundaries.push({ start: text.length })
                 }
             }
             // Keep printed line breaks until speech cleanup can distinguish word wraps from compound hyphens.
@@ -2136,7 +2158,10 @@ function speechSentencesFor(doc, index, fromRange) {
         if (parent?.closest('[role="doc-pageheader"], [role="doc-pagefooter"]')) continue
         if (fixedLayout && Array.from(ignoredMargins).some(span => span.contains(node))) continue
         if (parent?.closest('[data-paragraph-before]')) {
-            if (text.trim()) text += '\n\n'
+            if (text.trim()) {
+                text += '\n\n'
+                paragraphBoundaries.push({ start: text.length })
+            }
             boundaries.push({ start: text.length, pause: 250 })
         }
         // Separate blocks so a paragraph without closing punctuation doesn't run into the next one.
@@ -2147,8 +2172,15 @@ function speechSentencesFor(doc, index, fromRange) {
             const heading = /^h[1-6]$/.test(block?.localName ?? '') || /^h[1-6]$/.test(lastBlock.localName)
             const sceneBreak = /^[*#•\-—\s]{3,}$/u.test(lastBlock.textContent ?? '')
             boundaries.push({ start: text.length, pause: Math.max(pendingPause, sceneBreak ? 900 : heading ? 600 : 250) })
+            if (sceneBreak) paragraphBoundaries.push({ start: text.length })
             pendingPause = 0
         }
+        const paragraphBlock = parent?.closest(speechParagraphBlockSelector) ??
+            (divParagraphBlocks.has(parent?.closest('div')) ? parent.closest('div') : null)
+        if (paragraphBlock && lastParagraphBlock && paragraphBlock !== lastParagraphBlock) {
+            paragraphBoundaries.push({ start: text.length })
+        }
+        if (paragraphBlock) lastParagraphBlock = paragraphBlock
         lastBlock = block
         const power = parent?.closest('msup')?.children[1]
         const sup = parent?.closest('sup') ?? (power?.contains(node) ? power : null) ??
@@ -2208,6 +2240,7 @@ function speechSentencesFor(doc, index, fromRange) {
     let previousEnd = -1
     let sentenceOrdinal = 0
     let boundaryIndex = 0
+    let paragraphBoundaryIndex = 0
     const omitted = new Set()
     let exponentIndex = 0
     let prepared = speechTextWithoutAbbreviationStops(text)
@@ -2251,8 +2284,20 @@ function speechSentencesFor(doc, index, fromRange) {
             const boundary = boundaries[boundaryIndex++]
             if (boundary.start > previousStart) pauseBeforeMs = Math.max(pauseBeforeMs, boundary.pause)
         }
-        const paragraphBefore = pauseBeforeMs > 0 ||
-            (sentences.length > 0 && speechParagraphBreak(text.slice(previousEnd, start)))
+        // EPUB pacing boundaries also include layout wrappers; only semantic boundaries end paragraph mode.
+        let paragraphBefore = false
+        if (fixedLayout) {
+            paragraphBefore = pauseBeforeMs > 0 ||
+                (sentences.length > 0 && speechParagraphBreak(text.slice(previousEnd, start)))
+        } else {
+            while (paragraphBoundaryIndex < paragraphBoundaries.length &&
+                paragraphBoundaries[paragraphBoundaryIndex].start <= start) {
+                if (sentences.length > 0 && paragraphBoundaries[paragraphBoundaryIndex].start > previousEnd) {
+                    paragraphBefore = true
+                }
+                paragraphBoundaryIndex++
+            }
+        }
         if (!sentences.length) pauseBeforeMs = 0
         previousStart = start
         previousEnd = segmentStart + segment.trimEnd().length
