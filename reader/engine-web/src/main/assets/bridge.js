@@ -2166,8 +2166,10 @@ function speechSentencesFor(doc, index, fromRange) {
         }
         // Separate blocks so a paragraph without closing punctuation doesn't run into the next one.
         const block = parent?.closest('p, li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, td, figcaption, div, section')
-        if (!node.data.trim() && (!block || block !== lastBlock)) continue
-        if (lastBlock && block !== lastBlock) {
+        const hasText = node.data.trim().length > 0
+        if (!hasText && (!block || block !== lastBlock)) continue
+        const blockChanged = lastBlock && block !== lastBlock
+        if (blockChanged) {
             text += '\n\n'
             const heading = /^h[1-6]$/.test(block?.localName ?? '') || /^h[1-6]$/.test(lastBlock.localName)
             const sceneBreak = /^[*#•\-—\s]{3,}$/u.test(lastBlock.textContent ?? '')
@@ -2175,12 +2177,17 @@ function speechSentencesFor(doc, index, fromRange) {
             if (sceneBreak) paragraphBoundaries.push({ start: text.length })
             pendingPause = 0
         }
-        const paragraphBlock = parent?.closest(speechParagraphBlockSelector) ??
-            (divParagraphBlocks.has(parent?.closest('div')) ? parent.closest('div') : null)
-        if (paragraphBlock && lastParagraphBlock && paragraphBlock !== lastParagraphBlock) {
-            paragraphBoundaries.push({ start: text.length })
+        if (!fixedLayout && hasText) {
+            const paragraphBlock = parent?.closest(speechParagraphBlockSelector) ??
+                (divParagraphBlocks.has(parent?.closest('div')) ? parent.closest('div') : null)
+            // Entering or leaving a semantic block counts. Two unmarked wrappers both resolve to null.
+            if (pieces.length && paragraphBlock !== lastParagraphBlock) {
+                // Bare text and inline paragraph roles may have no block separator for the segmenter.
+                if (!blockChanged) text += '\n\n'
+                paragraphBoundaries.push({ start: text.length })
+            }
+            lastParagraphBlock = paragraphBlock
         }
-        if (paragraphBlock) lastParagraphBlock = paragraphBlock
         lastBlock = block
         const power = parent?.closest('msup')?.children[1]
         const sup = parent?.closest('sup') ?? (power?.contains(node) ? power : null) ??

@@ -224,6 +224,26 @@ test('headings, list items and explicit scene breaks remain logical paragraph bo
     assert.deepEqual(Array.from(sentences, sentence => sentence.paragraphBefore), [false, true, true, true, true])
 })
 
+test('headings end before opening prose in a layout wrapper', () => {
+    const { sentences } = setup('<h2>Chapter One</h2><section><div>Opening sentence.</div></section>')
+    assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, true])
+    assert.deepEqual(Array.from(sentences, s => s.pauseBeforeMs), [0, 600])
+})
+
+test('entering and leaving a paragraph counts, but changing layout wrappers alone does not', () => {
+    const { sentences } = setup(
+        '<p>First.</p><section>Second.</section><section>Still second.</section><p>Third.</p>',
+    )
+    assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, true, false, true])
+    assert.deepEqual(Array.from(sentences, s => s.pauseBeforeMs), [0, 250, 250, 250])
+})
+
+test('unwrapped prose stays separate from adjacent paragraphs without punctuation', () => {
+    const { sentences } = setup('Opening words<p>Middle paragraph</p>Closing words')
+    assert.deepEqual(Array.from(sentences, s => s.text), ['Opening words', 'Middle paragraph', 'Closing words'])
+    assert.deepEqual(Array.from(sentences, s => s.paragraphBefore), [false, true, true])
+})
+
 test('OCR paragraph markers split punctuation-free paragraphs but ordinary wrapped lines stay together', () => {
     const { sentences } = setup(
         '<div class="textLayer"><span>Unfinished paragraph</span><span> continues on the next line</span><span data-paragraph-before>Another paragraph without a stop</span></div>',
