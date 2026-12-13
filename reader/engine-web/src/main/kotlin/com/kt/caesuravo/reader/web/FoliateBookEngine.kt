@@ -29,6 +29,7 @@ import com.kt.caesuravo.reader.api.SpeechChunk
 import com.kt.caesuravo.reader.api.SpeechSentence
 import com.kt.caesuravo.reader.api.NavTarget
 import com.kt.caesuravo.reader.api.OpenBook
+import com.kt.caesuravo.reader.api.OpusNarration
 import com.kt.caesuravo.reader.api.ReadTheme
 import com.kt.caesuravo.reader.api.ReaderAnnotation
 import com.kt.caesuravo.reader.api.ReaderAnnotationType
@@ -522,6 +523,17 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     private val nextBridgeRequestId = AtomicLong()
     private val speechNavigationMutex = Mutex()
     private var speechSectionIndex = -1
+
+    override suspend fun opusNarration(sectionIndex: Int?): OpusNarration? {
+        val file = currentBookFile ?: return null
+        if (closed || openResult != null) return null
+        val overlay = requestBridge("opusNarration", sectionIndex.toString())?.optJSONObject("overlay")
+            ?: return null
+        val result = withContext(Dispatchers.IO) { readOpusNarration(file, overlay) }
+        return result?.takeIf {
+            !closed && currentBookFile === file && (sectionIndex == null || it.sectionIndex == sectionIndex)
+        }
+    }
 
     override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk =
         speechNavigationMutex.withLock {

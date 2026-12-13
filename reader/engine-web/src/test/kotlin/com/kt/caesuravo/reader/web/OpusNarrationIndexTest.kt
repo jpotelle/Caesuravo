@@ -1,0 +1,81 @@
+package com.kt.caesuravo.reader.web
+
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+
+class OpusNarrationIndexTest {
+    @TempDir lateinit var dir: File
+
+    private val recording = "Audio/narration.ogg"
+    // Only the identification page is probed. The remaining audio need not be decoded.
+    private val opus = ByteArray(128).apply {
+        "OggS".toByteArray().copyInto(this)
+        this[5] = 2
+        this[26] = 1
+        this[27] = 19
+        "OpusHead".toByteArray().copyInto(this, 28)
+        this[36] = 1
+        this[37] = 1
+    }
+
+    private fun book(bytes: ByteArray = opus, name: String = recording): File {
+        val file = File(dir, "book.epub")
+        ZipOutputStream(file.outputStream()).use {
+            it.putNextEntry(ZipEntry(name))
+            it.write(bytes)
+        }
+        return file
+    }
+
+    private fun clip(start: Long, end: Long, entry: String = recording) = JSONObject()
+        .put("audioEntry", entry).put("startMs", start).put("endMs", end)
+        .put("targetId", "s$start").put("startCfi", "epubcfi(/6/2!/4/2/1:0)")
+        .put("endCfi", "epubcfi(/6/2!/4/2/1:7)").put("paragraphBefore", false).put("decorative", false)
+
+    private fun section(vararg clips: JSONObject) = JSONObject()
+        .put("sectionIndex", 2).put("clips", JSONArray(clips.toList()))
+
+    @Test
+    fun timestampsStayAbsoluteForSharedRecordings() {
+        val result = readOpusNarration(book(), section(clip(8275, 9200), clip(9200, 10000)))
+        assertNotNull(result)
+        assertEquals(2, result!!.sectionIndex)
+        assertEquals(listOf(8275L, 9200L), result.clips.map { it.startMs })
+        assertEquals("s9200", result.clips.last().targetId)
+    }
+
+    @Test
+    fun fileExtensionAndOggMagicAloneNeverQualifyARecording() {
+        for (bytes in listOf(
+            "ID3".repeat(40).toByteArray(), opus.copyOf(38),
+            opus.clone().apply { "vorbis".toByteArray().copyInto(this, 29) },
+            opus.clone().apply { this[5] = 0 }, opus.clone().apply { this[37] = 0 },
+            opus.clone().apply { this[27] = 8 },
+        )) assertNull(readOpusNarration(book(bytes), section(clip(0, 100))))
+    }
+
+    @Test
+    fun missingRecordingsAndUnsafeEntryPathsInvalidateTheWholeSection() {
+        assertNull(readOpusNarration(book(), section(clip(0, 100), clip(100, 200, "absent.ogg"))))
+        for (path in listOf("../other.ogg", "/root.ogg", "file:other.ogg", "a\\b.ogg")) {
+            assertNull(readOpusNarration(book(name = path), section(clip(0, 100, path))))
+        }
+    }
+
+    @Test
+    fun inconsistentRepliesCannotCreatePartialIndexes() {
+        val file = book()
+        for (reply in listOf(
+            JSONObject(), section(), section(clip(0, 30), JSONObject()),
+            section(clip(-1, 30)), section(clip(20, 20)), section(clip(0, 30), clip(25, 40)),
+        )) assertNull(readOpusNarration(file, reply))
+    }
+}

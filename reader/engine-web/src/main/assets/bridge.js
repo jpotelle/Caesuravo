@@ -2,6 +2,7 @@
 // evaluateJavascript, and forwards foliate-js events to Android via the injected
 // `AndroidBridge` @JavascriptInterface (see FoliateBookEngine.kt).
 import './foliate/view.js'
+import { indexOpusSection } from './opus-overlay.js'
 import { Overlayer } from './foliate/overlayer.js'
 import { layoutPageCounts, measureBookPages, pageLayoutKey } from './page-count.js'
 import * as EpubCFI from './foliate/epubcfi.js'
@@ -2914,6 +2915,15 @@ function stopSpeech() {
     speech.turning = false
 }
 
+// Inspect a section without navigating, mutating speech state, or loading audio into the WebView.
+async function opusNarration(requestId, sectionIndex) {
+    const reader = view
+    const index = sectionIndex ?? currentContent()?.index
+    const overlay = fixedLayout ? null :
+        await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks)
+    post('reply', { requestId, overlay: view === reader ? overlay : null })
+}
+
 const MaxChapterWordKinds = 20000
 
 // How often each all-letter word of at least [minLength] letters appears (as written) in the chapter on screen, for
@@ -4491,7 +4501,7 @@ function reportPageText(index) {
         .catch(() => {})
 }
 
-window.CaesuravoReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, startSpeech, nextSpeechChunk, cancelSpeechNavigation, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
+window.CaesuravoReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, opusNarration, startSpeech, nextSpeechChunk, cancelSpeechNavigation, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
 addEventListener('resize', () => {
     resetPageEstimate()
     applyReaderMargin(readerSideMarginPercent)

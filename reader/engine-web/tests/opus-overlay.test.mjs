@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { test } from 'node:test'
+import vm from 'node:vm'
+import { JSDOM } from 'jsdom'
+
+const assets = new URL('../src/main/assets/', import.meta.url)
+const source = name => readFile(new URL(name, assets), 'utf8')
+const moduleUrl = code => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
+const { DOMParser, NodeFilter } = new JSDOM('').window
+Object.assign(globalThis, { DOMParser, NodeFilter })
+const cfiUrl = moduleUrl(await source('foliate/epubcfi.js'))
+const cfi = await import(cfiUrl)
+const { EPUB } = await import(moduleUrl((await source('foliate/epub.js')).replace('./epubcfi.js', cfiUrl)))
+const { indexOpusSection } = await import(moduleUrl(await source('opus-overlay.js')))
+const bridge = await source('bridge.js')
+const policy = bridge.slice(bridge.indexOf('const speechParagraphBlockSelector'), bridge.indexOf('function speechTextWithoutAbbreviationStops'))
+const query = bridge.slice(bridge.indexOf('async function opusNarration('), bridge.indexOf('const MaxChapterWordKinds'))
+
+const body = '<p><span id="a">First. Still first.</span> <span id="b">Second.</span></p>' +
+    '<div id="rule">-----</div><p><span id="c">Next <i>paragraph</i>.</span></p>'
+function par(id, begin, end, file = '../audio/voice%201.ogg') {
+    return '<par><text src="../text/ch.xhtml#' + id + '"/><audio src="' + file +
+        '" clipBegin="' + begin + '" clipEnd="' + end + '"/></par>'
+}
+const sequence = par('a', '00:01:01.250', '62s') + par('b', '62000ms', '01:03') +
+    par('rule', '63', '63.5') + par('c', '64s', '65s')
+
+async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; codecs=opus', overlay = true } = {}) {
+    const files = {
+        'META-INF/container.xml': '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>' +
+            '<rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
+        'OPS/package.opf': '<package xmlns="http://www.idpf.org/2007/opf" version="3.0">' +
+            '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Demo</dc:title></metadata><manifest>' +
+            '<item id="ch" href="text/ch.xhtml" media-type="application/xhtml+xml"' + (overlay ? ' media-overlay="mo"' : '') + '/>' +
+            '<item id="mo" href="smil/ch.smil" media-type="application/smil+xml"/>' +
+            '<item id="sound" href="audio/voice%201.ogg" media-type="' + mime + '"/>' +
+            '<item id="second" href="audio/other.opus" media-type="audio/opus"/>' +
+            '</manifest><spine><itemref idref="ch"/></spine></package>',
+        'OPS/text/ch.xhtml': '<html xmlns="http://www.w3.org/1999/xhtml"><body>' + html + '</body></html>',
+        'OPS/smil/ch.smil': '<smil xmlns="http://www.w3.org/ns/SMIL" version="3.0"><body><seq>' + timing + '</seq></body></smil>',
+    }
+    const book = await new EPUB({ loadText: href => files[href], getSize: href => files[href]?.length }).init()
+    const reader = { book, getCFI: (index, range) => cfi.joinIndir(book.sections[index].cfi, cfi.fromRange(range)) }
+    const replies = []
+    const context = vm.createContext({
+        indexOpusSection, view: reader, fixedLayout: false, currentContent: () => ({ index: 0 }),
+        post: (type, value) => replies.push({ type, ...value }),
+    })
+    vm.runInContext(policy + query, context)
+    async function inspect(index = null) {
+        await context.opusNarration(7, index)
+        const reply = replies.shift()
+        assert.equal(reply.type, 'reply')
+        assert.equal(reply.requestId, 7)
+        return reply.overlay
+    }
+    return { book, context, inspect }
+}
+
+test('the reader bridge returns Opus clips in SMIL order with resolvable text boundaries', async () => {
+    const { book, inspect } = await fixture()
+    const { clips, sectionIndex } = await inspect()
+    assert.equal(sectionIndex, 0)
+    assert.deepEqual(clips.map(c => [c.startMs, c.endMs]), [[61250, 62000], [62000, 63000], [63000, 63500], [64000, 65000]])
+    assert.deepEqual(clips.map(c => c.paragraphBefore), [false, false, false, true])
+    assert.deepEqual(clips.map(c => c.decorative), [false, false, true, false])
+    const doc = await book.sections[0].createDocument()
+    for (const clip of clips) {
+        assert.equal(clip.audioEntry, 'OPS/audio/voice 1.ogg')
+        for (const point of [clip.startCfi, clip.endCfi]) {
+            const resolved = book.resolveCFI(point)
+            assert.equal(resolved.index, 0)
+            assert.ok(doc.getElementById(clip.targetId).contains(resolved.anchor(doc).startContainer))
+        }
+    }
+})
+
+test('spacing, inline wrappers and archived hidden text cannot create extra stops', async () => {
+    const html = '<section><span id="a">A</span></section><div> </div><section><b id="b">B</b></section>' +
+        '<pre hidden="hidden">Original text</pre><div role="paragraph" id="c">C</div>'
+    const timing = par('a', '0', '1') + par('b', '1', '2') + par('c', '2', '3')
+    const { inspect } = await fixture({ html, timing, mime: 'audio/ogg' })
+    assert.deepEqual((await inspect(0)).clips.map(c => c.paragraphBefore), [false, false, true])
+})
+
+test('ordinary EPUB, non-Opus declarations, PDF and stale reader fall back without navigation', async () => {
+    for (const options of [{ overlay: false }, { mime: 'audio/mpeg' }, { mime: 'audio/ogg; codecs=vorbis' }]) {
+        assert.equal(await (await fixture(options)).inspect(), null)
+    }
+    const { context, inspect } = await fixture()
+    assert.equal(await inspect(1), null)
+    context.fixedLayout = true
+    assert.equal(await inspect(), null)
+    context.fixedLayout = false
+    const pending = inspect()
+    context.view = null
+    assert.equal(await pending, null)
+})
+
+test('a second recording may restart at zero and nested sequences preserve document order', async () => {
+    const html = '<h1 id="title">Title</h1><p id="body">Story.</p>'
+    const timing = par('title', '10s', '12s') + '<seq>' +
+        par('body', '0', '1.4s', '../audio/other.opus').replace(' clipBegin="0"', '') + '</seq>'
+    const { inspect } = await fixture({ html, timing })
+    const { clips } = await inspect()
+    assert.equal(clips[1].audioEntry, 'OPS/audio/other.opus')
+    assert.equal(clips[1].startMs, 0)
+    assert.equal(clips[1].paragraphBefore, true)
+})
+
+test('one broken pair rejects the entire section instead of skipping text', async () => {
+    for (const [original, replacement] of [
+        ['62s', '01:60'], ['62s', '62.001s'], ['62s', 'bad'], ['62s', '61.25'],
+        ['#a', '#missing'], ['#b', '#a'], ['ch.xhtml', 'other.xhtml'],
+        ['../audio/', 'https://example.org/'], ['../audio/', '../../../OPS/audio/'],
+        ['voice%201', 'absent'], ['%20', '%ZZ'], ['</par>', ''], ['</par>', '</par><audio/>'],
+    ]) {
+        const { inspect } = await fixture({ timing: sequence.replace(original, replacement) })
+        assert.equal(await inspect(), null, replacement)
+    }
+    const { inspect } = await fixture({ html: body + '<p>Unrecorded prose.</p>' })
+    assert.equal(await inspect(), null)
+})

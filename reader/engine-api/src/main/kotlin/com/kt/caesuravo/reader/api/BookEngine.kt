@@ -29,6 +29,10 @@ interface BookEngine {
     suspend fun clearSearch()
     fun events(): Flow<EngineEvent>
 
+    /** Opus clips in reading order for the requested spine section (default: visible section).
+     * Returns null for missing or unsupported overlays. Does not move the reader or begin playback. */
+    suspend fun opusNarration(sectionIndex: Int? = null): OpusNarration? = null
+
     /**
      * Sentences from the current page to the end of its chapter. A [fromCfi] may identify a position
      * anywhere in the book; failure to resolve its sentence is reported in [SpeechChunk.resumeFailed].
