@@ -1895,9 +1895,7 @@
     <string name="settings_narration_duration">Segment duration in seconds</string>
     <string name="settings_narration_duration_subtitle">Stops after the first sentence completed at or after this duration.</string>
     <string name="settings_narration_completion_sound">Play a sound when a segment ends</string>
-    <string name="reader_narration_embedded">Embedded audio</string>
-    <string name="reader_narration_android_tts">Android TTS</string>
-    <string name="reader_narration_waiting">%1$s · Waiting for continuation</string>
+    <string name="reader_narration_waiting">Waiting for continuation</string>
     <string name="reader_narration_next">Next segment</string>
     <string name="reader_narration_previous">Previous segment</string>
     <string name="reader_narration_repeat">Repeat segment</string>

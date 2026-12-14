@@ -20,8 +20,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-enum class NarrationSource { EMBEDDED, ANDROID_TTS }
-
 /** What the read-aloud bar shows. */
 data class ReadAloudState(
     val active: Boolean = false,
@@ -40,7 +38,6 @@ data class ReadAloudState(
     val canRepeatSegment: Boolean = false,
     val canPlayPreviousSegment: Boolean = false,
     val canSkipCurrentSegment: Boolean = false,
-    val narrationSource: NarrationSource? = null,
 ) {
     val canPlayNextSegment: Boolean get() = awaitingContinuation || canSkipCurrentSegment
 }
@@ -619,9 +616,7 @@ internal class ReadAloudPlayer(
             _state.update { it.copy(playing = false, playWhenReady = false) }
             return
         }
-        val source = if (queue.getOrNull(position)?.recording != null) NarrationSource.EMBEDDED
-            else NarrationSource.ANDROID_TTS
-        _state.update { it.copy(playing = true, playWhenReady = true, narrationSource = source) }
+        _state.update { it.copy(playing = true, playWhenReady = true) }
         speakFromPosition()
     }
 
