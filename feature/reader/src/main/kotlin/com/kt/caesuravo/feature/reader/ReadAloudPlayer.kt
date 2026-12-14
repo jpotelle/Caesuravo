@@ -37,9 +37,9 @@ data class ReadAloudState(
     val awaitingContinuation: Boolean = false,
     val canRepeatSegment: Boolean = false,
     val canPlayPreviousSegment: Boolean = false,
-    val canSkipRecording: Boolean = false,
+    val canSkipCurrentSegment: Boolean = false,
 ) {
-    val canPlayNextSegment: Boolean get() = awaitingContinuation || canSkipRecording
+    val canPlayNextSegment: Boolean get() = awaitingContinuation || canSkipCurrentSegment
 }
 
 internal data class NarrationSegmentConfig(
@@ -123,6 +123,7 @@ internal class ReadAloudPlayer(
     private var segmentChapterKey: String? = null
     private var chapterBoundaryPending = false
     private var paragraphSectionEndPending = false
+    private var seekingNextParagraph = false
     private var furthestLocator: String? = null
     private var lastSegmentActionAt: Long? = null
 
@@ -307,6 +308,7 @@ internal class ReadAloudPlayer(
         pendingSegmentEndSourceId = null
         navigationRetryPending = false
         chapterBoundaryPending = false
+        seekingNextParagraph = false
         val wasActive = _state.value.active
         queue = emptyList()
         sourceSentences = emptyList()
@@ -563,7 +565,7 @@ internal class ReadAloudPlayer(
             if (batchesById.remove(batchId) == null) return@handleCallback
             completedPartsByBatch.remove(batchId)
             pause()
-            _state.update { it.copy(speechFailed = true, canSkipRecording = false) }
+            _state.update { it.copy(speechFailed = true, canSkipCurrentSegment = false) }
         }
     }
 
@@ -672,6 +674,15 @@ internal class ReadAloudPlayer(
         position = 0
         enqueued = -1
         endOfBook = chunk.endOfBook
+        if (seekingNextParagraph) {
+            // A page or section can continue the paragraph interrupted by Next.
+            position = nextParagraphStart(0)
+            if (position == queue.size) {
+                nextChapter()
+                return
+            }
+            seekingNextParagraph = false
+        }
         if (paragraphSectionEndPending && (queue.isNotEmpty() || endOfBook)) {
             paragraphSectionEndPending = false
             val atEnd = queue.isEmpty() && endOfBook
@@ -709,7 +720,7 @@ internal class ReadAloudPlayer(
         val request = Any()
         pendingSpeechStart = fromCfi to furthestCfi
         chunkRequest = request
-        _state.update { it.copy(canSkipRecording = false) }
+        _state.update { it.copy(canSkipCurrentSegment = false) }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val chunk = bookEngine.startSpeech(fromCfi, furthestCfi)
@@ -745,7 +756,7 @@ internal class ReadAloudPlayer(
         val request = Any()
         val generation = playbackGeneration
         chunkRequest = request
-        _state.update { it.copy(canSkipRecording = false) }
+        _state.update { it.copy(canSkipCurrentSegment = false) }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val chunk = bookEngine.nextSpeechChunk()
@@ -777,6 +788,10 @@ internal class ReadAloudPlayer(
         if (queue.getOrNull(position)?.recording != null) {
             if (enqueued < position && _state.value.playing) enqueueRecording()
             return
+        }
+        if (flush && segmentConfig.mode == NarrationSegmentMode.PARAGRAPH) {
+            val canSkip = !endOfBook || nextParagraphStart(position + 1) < queue.size
+            _state.update { it.copy(canSkipCurrentSegment = canSkip) }
         }
         val last = if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) {
             minOf(position + LookaheadUtterances - 1, queue.lastIndex)
@@ -838,7 +853,7 @@ internal class ReadAloudPlayer(
             NarrationSegmentMode.CHAPTER -> enqueued < queue.lastIndex
             else -> false
         }
-        _state.update { it.copy(canSkipRecording = bounded && (enqueued < queue.lastIndex || !endOfBook)) }
+        _state.update { it.copy(canSkipCurrentSegment = bounded && (enqueued < queue.lastIndex || !endOfBook)) }
         output.playRecording(items)
     }
 
@@ -905,7 +920,7 @@ internal class ReadAloudPlayer(
         }
         pendingSegmentEndLocator = null
         pendingSegmentEndSourceId = null
-        _state.update { it.copy(playing = false, playWhenReady = false, awaitingContinuation = true, canSkipRecording = false) }
+        _state.update { it.copy(playing = false, playWhenReady = false, awaitingContinuation = true, canSkipCurrentSegment = false) }
         if (segmentConfig.completionSound) output.playCompletionCue()
         focus.abandon()
     }
@@ -915,23 +930,31 @@ internal class ReadAloudPlayer(
         else chapterBoundaryPending = true
     }
 
+    private fun nextParagraphStart(from: Int): Int =
+        (from until queue.size).firstOrNull { queue[it].paragraphBefore } ?: queue.size
+
     private fun advanceSegment() {
         val state = _state.value
         if (!state.canPlayNextSegment || chunkRequest != null || callbackMutex.isLocked) return
         if (!acceptSegmentAction()) return
         if (!state.awaitingContinuation) {
-            // Next interrupts the entire timed segment. A manual pause retains its end.
-            // Invalidate late decoder callbacks before stopping, without a cue or checkpoint.
+            // Invalidate late callbacks before stopping, without a cue or checkpoint.
             stopSegmentClock()
             resumeOnFocusGain = false
             batchesById.clear()
             completedPartsByBatch.clear()
             output.stop()
             focus.abandon()
-            position = enqueued + 1
+            // Recordings queue a full segment. Android TTS queues one utterance at a time.
+            if (queue[position].recording != null) {
+                position = enqueued + 1
+            } else {
+                position = nextParagraphStart(position + 1)
+                seekingNextParagraph = position == queue.size
+            }
         }
         navigationRetryPending = false
-        _state.update { it.copy(playing = false, awaitingContinuation = false, canSkipRecording = false,
+        _state.update { it.copy(playing = false, awaitingContinuation = false, canSkipCurrentSegment = false,
             navigationFailed = false, playWhenReady = true) }
         segmentStartPending = true
         if (position >= queue.size) {
@@ -964,6 +987,7 @@ internal class ReadAloudPlayer(
         segmentStartPending = true
         chapterBoundaryPending = false
         paragraphSectionEndPending = false
+        seekingNextParagraph = false
         stopSegmentClock()
         output.stop()
         focus.abandon()

@@ -42,6 +42,65 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun nextDuringTtsParagraphSkipsBeyondFurthestWithoutSavingSkippedSpeech() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.", "Four.", "Five.")),
+            paragraphStarts = setOf("0:3", "0:4"))
+        val saved = mutableListOf<String?>()
+        var clock = 0L
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { saved += it.resumeCfi }, nowMillis = { clock })
+        player.start(1f, 1f, "", furthestCfi = "end:0:0",
+            segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        output.sendRawDone(output.rawQueued.last())
+        val interrupted = output.rawQueued.last()
+        output.sendRawStart(interrupted)
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        output.sendRawDone(interrupted)
+        assertEquals(listOf("One.", "Two.", "Four."), output.spoken)
+        assertEquals(listOf("end:0:0"), saved.toList())
+        assertEquals(0, output.cues)
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(1, output.cues)
+        assertTrue(player.state.value.awaitingContinuation)
+        clock += 1000
+        player.nextSegment()
+        assertEquals("Five.", output.spoken.last())
+    }
+
+    @Test
+    fun nextDuringTtsPauseSkipsContinuationsAcrossChunks() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("A.", "B."), listOf("Continued."), listOf("Still.", "Next.")),
+            paragraphStarts = setOf("2:1"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        player.pause()
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        assertEquals(listOf("A.", "Next."), output.spoken)
+        assertEquals(0, output.cues)
+    }
+
+    @Test
+    fun nextDuringTtsIgnoresFormattingPausesAndDisablesAtKnownLastParagraph() {
+        val output = FakeOutput()
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(listOf(
+                SpeechSentence("a", "First."),
+                SpeechSentence("b", "Same paragraph.", pauseBeforeMs = 300, paragraphBefore = false),
+                SpeechSentence("c", "Last.", paragraphBefore = true),
+            ), endOfBook = true)
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        player.nextSegment()
+        assertEquals(listOf("First.", "Last."), output.spoken)
+        assertFalse(player.state.value.canPlayNextSegment)
+    }
+
+    @Test
     fun nextDuringRecordedParagraphSkipsRemainingClipsWithoutAFalseCheckpoint() {
         val output = FakeOutput()
         val section = recordedSection()
