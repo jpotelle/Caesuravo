@@ -9,6 +9,8 @@ import com.kt.caesuravo.reader.api.Locator
 import com.kt.caesuravo.reader.api.MergedRange
 import com.kt.caesuravo.reader.api.NavTarget
 import com.kt.caesuravo.reader.api.OpenBook
+import com.kt.caesuravo.reader.api.OpusClip
+import com.kt.caesuravo.reader.api.RecordedSpeech
 import com.kt.caesuravo.reader.api.ReadTheme
 import com.kt.caesuravo.reader.api.ReaderAnnotation
 import com.kt.caesuravo.reader.api.SpeechChunk
@@ -30,6 +32,101 @@ import kotlinx.coroutines.test.runTest
 
 class ReadAloudPlayerTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
+
+    private fun recordedSection() = (0..2).map { i ->
+        val clip = OpusClip("audio.ogg", 8_000L + 500 * i, 8_500L + 500 * i,
+            "t$i", "start$i", "end$i", paragraphBefore = i != 1, decorative = false)
+        SpeechSentence("opus:0:$i", "Span $i.", startCfi = clip.startCfi, resumeCfi = clip.endCfi,
+            progressOrder = i.toLong(), paragraphBefore = clip.paragraphBefore, mayAdvanceFurthest = i == 2,
+            recording = RecordedSpeech(java.io.File("book.epub"), listOf(clip)))
+    }
+
+    @Test
+    fun recordingUsesTimedParagraphsWithoutAVoiceAndReplaysTheSameBoundary() {
+        val output = FakeOutput(available = false)
+        val base = FakeEngine(emptyList())
+        val section = recordedSection()
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(section.dropWhile { fromCfi != null && it.startCfi != fromCfi }, true)
+        }
+        val completed = mutableListOf<Pair<String?, Boolean>>()
+        var clock = 0L
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi to it.mayAdvanceFurthest }, nowMillis = { clock })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        assertTrue(output.spoken.isEmpty())
+        assertFalse(player.state.value.voiceMissing)
+        val listener = output.listener!!
+        val cursor = RecordingCursor(recordingWindows(output.recordings.single()).single())
+        assertEquals(8_000L, cursor.startMs)
+        assertEquals(9_000L, cursor.endMs)
+        cursor.advance(0, false, listener)
+        cursor.advance(499, false, listener)
+        assertTrue(completed.isEmpty())
+        cursor.advance(500, false, listener)
+        assertEquals(listOf(MarkedSpeech("opus:0:0", 0, 7), MarkedSpeech("opus:0:1", 0, 7)), base.marked)
+        assertEquals(1, completed.size)
+        assertEquals(0, output.cues)
+        cursor.advance(1_000, true, listener)
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("end0", "end1"), completed.map { it.first })
+        assertTrue(completed.none { it.second })
+        assertEquals(1, output.cues)
+        player.repeatSegment()
+        assertEquals(2, output.recordings.last().size)
+        RecordingCursor(recordingWindows(output.recordings.last()).single()).advance(1_000, true, listener)
+        assertEquals(2, output.cues)
+        clock += 1_000
+        player.nextSegment()
+        assertEquals(9_000L, output.recordings.last().single().speech.clips.single().startMs)
+        RecordingCursor(recordingWindows(output.recordings.last()).single()).advance(500, true, listener)
+        assertTrue(completed.last().second)
+        assertEquals(3, output.cues)
+    }
+
+    @Test
+    fun recordedPlaybackDiscardsCallbacksAfterFocusLossSkipAndError() {
+        val output = FakeOutput()
+        val focus = FakeFocus()
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(recordedSection(), true)
+        }
+        val saved = mutableListOf<String?>()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, focus,
+            onSentenceCompleted = { saved += it.resumeCfi })
+        player.start(1f, 1f, "")
+        val cursor = RecordingCursor(recordingWindows(output.recordings.single()).single())
+        cursor.advance(510, false, output.listener!!)
+        focus.send(PlaybackFocusEvent.LOST_TEMPORARILY)
+        assertFalse(player.state.value.playing)
+        focus.send(PlaybackFocusEvent.REGAINED)
+        assertEquals(2, output.recordings.last().size)
+        cursor.advance(1_500, true, output.listener!!)
+        assertEquals(listOf("end0"), saved.toList())
+        player.skip(1)
+        val id = output.recordings.last().single().id
+        output.listener!!.onFailed(id, speechPlaybackGeneration(id), null)
+        output.sendRawDone(id)
+        assertTrue(player.state.value.speechFailed)
+        assertFalse(player.state.value.playing)
+        assertEquals(1, saved.size)
+    }
+
+    @Test
+    fun aPlainChapterAfterRecordedAudioPreparesAndUsesTts() {
+        val output = FakeOutput(deferPreparation = true)
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(recordedSection(), false)
+            override suspend fun nextSpeechChunk() = SpeechChunk(listOf(SpeechSentence("1:0", "Plain.")), true)
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "")
+        RecordingCursor(recordingWindows(output.recordings.single()).single()).advance(1_500, true, output.listener!!)
+        assertTrue(output.spoken.isEmpty())
+        output.completePreparation(0)
+        assertEquals(listOf("Plain."), output.spoken.toList())
+    }
 
     @Test
     fun unresolvedNarrationDoesNotStartSpeechOrAdvanceToAnotherChapter() {
@@ -2072,6 +2169,9 @@ class ReadAloudPlayerTest {
             engineName = next
             return true
         }
+
+        val recordings = mutableListOf<List<RecordedItem>>()
+        override fun playRecording(items: List<RecordedItem>) { recordings += items }
 
         override fun stop() = Unit
 

@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":format:ocr"))
     implementation(project(":core:database"))
     implementation(libs.room.ktx)
+    implementation(libs.media3.exoplayer)
     implementation(project(":core:datastore"))
     implementation(project(":core:filesystem"))
     implementation(project(":dictionary:api"))

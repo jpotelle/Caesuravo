@@ -2,7 +2,7 @@
 // evaluateJavascript, and forwards foliate-js events to Android via the injected
 // `AndroidBridge` @JavascriptInterface (see FoliateBookEngine.kt).
 import './foliate/view.js'
-import { indexOpusSection } from './opus-overlay.js'
+import { indexOpusSection, targetRange } from './opus-overlay.js'
 import { Overlayer } from './foliate/overlayer.js'
 import { layoutPageCounts, measureBookPages, pageLayoutKey } from './page-count.js'
 import * as EpubCFI from './foliate/epubcfi.js'
@@ -2541,6 +2541,44 @@ async function recognizedSpeechChunk(index, fromCfi, isCurrent) {
     return { sentences, chapterStartProgress: progress, endOfBook: false, sectionIndex: page.index }
 }
 
+// Keep the ordinary speech ranges available until native code verifies the audio headers.
+// A recorded span may cross several ICU sentences, or cover only part of one.
+async function speechOverlay(doc, index, fromRange, explicit, isCurrent) {
+    if (fixedLayout || !view.book.sections?.[index]?.mediaOverlay) return null
+    const reader = view
+    const overlay = await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks)
+    if (!overlay || view !== reader || !isCurrent()) return null
+    try {
+        let first = -1
+        const ranges = []
+        for (const [ordinal, clip] of overlay.clips.entries()) {
+            const range = targetRange(doc, doc.getElementById(clip.targetId))
+            if (!range) return null
+            if (first === -1 && (!fromRange || range.comparePoint(fromRange.startContainer, fromRange.startOffset) <= 0)) {
+                if (explicit && range.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0) return null
+                first = ordinal
+            }
+            const start = range.cloneRange()
+            start.collapse(true)
+            const end = range.cloneRange()
+            end.collapse(false)
+            const toc = reader.getProgressOf?.(index, start)?.tocItem
+            clip.startCfi = reader.getCFI(index, start)
+            clip.endCfi = reader.getCFI(index, end)
+            clip.id = `opus:${index}:${ordinal}`
+            clip.text = range.toString()
+            clip.chapterKey = toc?.id != null ? `toc:${toc.id}` : `section:${index}`
+            clip.mayAdvanceFurthest = !speech.furthestCfi || EpubCFI.compare(clip.endCfi, speech.furthestCfi) >= 0
+            ranges.push([clip.id, { range, recorded: true }])
+        }
+        if (first < 0 || !overlay.clips.slice(first).some(clip => !clip.decorative)) return null
+        for (const [id, entry] of ranges) speech.sentences.set(id, entry)
+        return { ...overlay, first }
+    } catch {
+        return null
+    }
+}
+
 // [fromCfi] starts reading at the sentence holding that position (a selection or saved checkpoint).
 function startSpeech(requestId, fromCfi, furthestCfi = null) {
     speech.markEpoch++
@@ -2635,7 +2673,15 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
             }
             const sentences = speechSentencesFor(content.doc, index, fromRange)
             const first = sentences[0] && speech.sentences.get(sentences[0].id)?.range
-            if (!first || first.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0) {
+            const ttsMatch = first && first.comparePoint(fromRange.startContainer, fromRange.startOffset) === 0
+            const overlay = await speechOverlay(content.doc, index, fromRange, true,
+                () => isCurrentSpeechNavigation(requestId, epoch))
+            if (!isCurrentSpeechNavigation(requestId, epoch)) {
+                restoreSpeechState(previousSpeechState, epoch)
+                postStaleSpeechNavigation(requestId)
+                return
+            }
+            if (!ttsMatch && !overlay) {
                 throw new Error('Narration locator does not match a sentence')
             }
             navigated = true
@@ -2671,7 +2717,7 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
             }
             post('reply', {
                 requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
-                endOfBook: false, sectionIndex: index,
+                endOfBook: false, sectionIndex: index, overlay, requiresOverlay: !ttsMatch,
             })
             return
         }
@@ -2709,9 +2755,16 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
                 return
             }
         }
+        const overlay = await speechOverlay(content.doc, content.index, fromRange, false,
+            () => isCurrentSpeechNavigation(requestId, epoch))
+        if (!isCurrentSpeechNavigation(requestId, epoch)) {
+            restoreSpeechState(previousSpeechState, epoch)
+            postStaleSpeechNavigation(requestId)
+            return
+        }
         post('reply', {
             requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
-            endOfBook: false, sectionIndex: content.index,
+            endOfBook: false, sectionIndex: content.index, overlay,
         })
     } catch (error) {
         restoreSpeechState(previousSpeechState, epoch)
@@ -2810,6 +2863,8 @@ async function nextSpeechChunkOperation(requestId, afterIndex, epoch) {
         const sentences = speechSentencesFor(content.doc, next, null)
         // A reflowable section starts a new document; fixed-layout OCR pages carry their own boundary metadata.
         if (!fixedLayout && sentences.length) sentences[0].paragraphBefore = true
+        const overlay = await speechOverlay(content.doc, next, null, false,
+            () => isCurrentSpeechNavigation(requestId, epoch))
         if (!isCurrentSpeechNavigation(requestId, epoch)) {
             restoreSpeechState(previousSpeechState, epoch)
             postStaleSpeechNavigation(requestId)
@@ -2818,7 +2873,7 @@ async function nextSpeechChunkOperation(requestId, afterIndex, epoch) {
         speech.index = next
         post('reply', {
             requestId, sentences, chapterStartProgress: speech.chapterStartProgress,
-            endOfBook: false, sectionIndex: next,
+            endOfBook: false, sectionIndex: next, overlay,
         })
     } catch (error) {
         restoreSpeechState(previousSpeechState, epoch)
@@ -2864,7 +2919,7 @@ async function markSpeech(id, start, end) {
         speechNavigationQueue = run.catch(error => post('log', { step: 'markSpeech', message: String(error) }))
         return speechNavigationQueue
     }
-    const range = sentence?.rangeForOffsets(start, end) ?? sentence?.range
+    const range = sentence?.rangeForOffsets?.(start, end) ?? sentence?.range
     if (!range || !view) return
     // Drawn straight onto the section's overlay from the Range already in hand. Going through view.addAnnotation would
     // build a CFI for it and resolve that back to a Range, twice per word (again to remove it).
@@ -2886,12 +2941,16 @@ async function markSpeech(id, start, end) {
     // so only one turn is in flight at a time; the next word re-checks against the new page.
     if (speech.turning) return
     const visible = view.lastLocation?.range
-    if (visible?.startContainer?.ownerDocument === range.startContainer.ownerDocument &&
-        visible.comparePoint(range.startContainer, range.startOffset) > 0) {
+    if (visible?.startContainer?.ownerDocument !== range.startContainer.ownerDocument) return
+    const side = visible.comparePoint(range.startContainer, range.startOffset)
+    if (side > 0 || (sentence?.recorded && side < 0 && visible.comparePoint(range.endContainer, range.endOffset) < 0)) {
         speech.turning = true
         speechNavigationDepth++
         try {
-            await view.next()
+            // A single timed target can span pages, and Previous can go backwards.
+            // Navigate to the target without adding every highlight to the reader's history.
+            if (sentence?.recorded) await view.renderer.goTo({ index: speech.index, anchor: () => range })
+            else await view.next()
         } finally {
             speechNavigationDepth--
             speech.turning = false

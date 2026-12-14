@@ -44,6 +44,29 @@ class OpusNarrationIndexTest {
         .put("sectionIndex", 2).put("clips", JSONArray(clips.toList()))
 
     @Test
+    fun playbackKeepsSeparatorAudioWithoutAddingAStopOrCheckpoint() {
+        val file = book()
+        val overlay = section(
+            clip(0, 100).put("id", "opus:2:0").put("text", "One."),
+            clip(100, 200).put("decorative", true),
+            clip(200, 350).put("id", "opus:2:2").put("text", "Two.").put("mayAdvanceFurthest", true),
+        ).put("first", 0)
+        val reply = JSONObject().put("sectionIndex", 2).put("overlay", overlay)
+        val sentences = recordedChunk(file, reply)!!.sentences
+        assertEquals(listOf("One.", "Two."), sentences.map { it.text })
+        assertEquals(listOf(2, 1), sentences.map { it.recording!!.clips.size })
+        assertEquals(listOf(false, true), sentences.map { it.mayAdvanceFurthest })
+        overlay.put("first", 2)
+        val resumed = recordedChunk(file, reply)!!.sentences.single()
+        assertEquals(2_000_002L, resumed.progressOrder)
+        assertEquals(200L, resumed.recording!!.clips.first().startMs)
+        reply.put("sentences", JSONArray().put(JSONObject().put("progressOrder", 2_000_015L)))
+        assertEquals(2_000_018L, recordedChunk(file, reply)!!.sentences.single().progressOrder)
+        assertNull(recordedChunk(file, reply.put("sectionIndex", 1)))
+        assertNull(recordedChunk(book(ByteArray(128)), reply.put("sectionIndex", 2)))
+    }
+
+    @Test
     fun timestampsStayAbsoluteForSharedRecordings() {
         val result = readOpusNarration(book(), section(clip(8275, 9200), clip(9200, 10000)))
         assertNotNull(result)

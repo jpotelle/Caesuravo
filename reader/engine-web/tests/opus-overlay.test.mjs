@@ -12,7 +12,7 @@ Object.assign(globalThis, { DOMParser, NodeFilter })
 const cfiUrl = moduleUrl(await source('foliate/epubcfi.js'))
 const cfi = await import(cfiUrl)
 const { EPUB } = await import(moduleUrl((await source('foliate/epub.js')).replace('./epubcfi.js', cfiUrl)))
-const { indexOpusSection } = await import(moduleUrl(await source('opus-overlay.js')))
+const { indexOpusSection, targetRange } = await import(moduleUrl(await source('opus-overlay.js')))
 const bridge = await source('bridge.js')
 const policy = bridge.slice(bridge.indexOf('const speechParagraphBlockSelector'), bridge.indexOf('function speechTextWithoutAbbreviationStops'))
 const query = bridge.slice(bridge.indexOf('async function opusNarration('), bridge.indexOf('const MaxChapterWordKinds'))
@@ -44,10 +44,10 @@ async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; code
     const reader = { book, getCFI: (index, range) => cfi.joinIndir(book.sections[index].cfi, cfi.fromRange(range)) }
     const replies = []
     const context = vm.createContext({
-        indexOpusSection, view: reader, fixedLayout: false, currentContent: () => ({ index: 0 }),
+        indexOpusSection, targetRange, EpubCFI: cfi, speech: { sentences: new Map() }, view: reader, fixedLayout: false, currentContent: () => ({ index: 0 }),
         post: (type, value) => replies.push({ type, ...value }),
     })
-    vm.runInContext(policy + query, context)
+    vm.runInContext(policy + query + playback, context)
     async function inspect(index = null) {
         await context.opusNarration(7, index)
         const reply = replies.shift()
@@ -121,4 +121,51 @@ test('one broken pair rejects the entire section instead of skipping text', asyn
     }
     const { inspect } = await fixture({ html: body + '<p>Unrecorded prose.</p>' })
     assert.equal(await inspect(), null)
+})
+
+const playback = bridge.slice(bridge.indexOf('async function speechOverlay('), bridge.indexOf('// [fromCfi] starts reading'))
+
+test('recorded highlighting and replay use whole timed targets across sentence and inline boundaries', async () => {
+    const { book, context, inspect } = await fixture()
+    const { clips } = await inspect()
+    const doc = await book.sections[0].createDocument()
+    context.speech.furthestCfi = clips[3].endCfi
+    const start = book.resolveCFI(clips[0].endCfi).anchor(doc)
+    const overlay = await context.speechOverlay(doc, 0, start, true, () => true)
+    assert.equal(overlay.first, 0)
+    assert.equal(overlay.clips[0].mayAdvanceFurthest, false)
+    assert.equal(overlay.clips[3].mayAdvanceFurthest, true)
+    assert.equal(context.speech.sentences.get('opus:0:0').range.toString(), 'First. Still first.')
+    assert.equal(context.speech.sentences.get('opus:0:3').range.toString(), 'Next paragraph.')
+    const second = book.resolveCFI(clips[1].startCfi).anchor(doc)
+    assert.equal((await context.speechOverlay(doc, 0, second, true, () => true)).first, 1)
+})
+
+test('a canceled recording lookup cannot install stale highlight ranges', async () => {
+    const { book, context } = await fixture()
+    const doc = await book.sections[0].createDocument()
+    assert.equal(await context.speechOverlay(doc, 0, null, false, () => false), null)
+    assert.equal(context.speech.sentences.size, 0)
+})
+
+test('recorded highlighting can return to a previous page without adding navigation history', async () => {
+    const { book, context } = await fixture()
+    const doc = await book.sections[0].createDocument()
+    const jumps = []
+    const overlayer = { add: () => {} }
+    Object.assign(context, {
+        clearSpeechMark: () => {}, SpeechMarkKey: 'speech', speechNavigationDepth: 0,
+    })
+    context.speech.index = 0
+    context.view.renderer = {
+        getContents: () => [{ index: 0, doc, overlayer }],
+        goTo: async ({ anchor }) => jumps.push(anchor().toString()),
+    }
+    context.view.lastLocation = { range: doc.createRange() }
+    context.view.lastLocation.range.selectNodeContents(doc.getElementById('c'))
+    await context.speechOverlay(doc, 0, null, false, () => true)
+    vm.runInContext(bridge.slice(bridge.indexOf('async function markSpeech('), bridge.indexOf('function clearSpeechMark()')), context)
+    await context.markSpeech('opus:0:0', 0, 1)
+    assert.deepEqual(jumps, ['First. Still first.'])
+    assert.equal(context.speechNavigationDepth, 0)
 })

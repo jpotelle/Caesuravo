@@ -3,8 +3,10 @@ package com.kt.caesuravo.feature.reader
 import com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode
 import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
 import com.kt.caesuravo.reader.api.BookEngine
+import com.kt.caesuravo.reader.api.RecordedSpeech
 import com.kt.caesuravo.reader.api.SpeechChunk
 import com.kt.caesuravo.reader.api.SpeechSentence
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CancellationException
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -120,10 +123,12 @@ internal class ReadAloudPlayer(
     private var furthestLocator: String? = null
     private var lastSegmentActionAt: Long? = null
 
-    /** Index in [queue] of the last utterance handed to the speech engine, which is only ever fed a few ahead. */
+    /** Last queued TTS utterance or final target in the active recording window. */
     private var enqueued = -1
     private var endOfBook = false
     private var navigationRetryPending = false
+
+    private var ttsReady = false
 
     /** Set once the speech engine sends a word range; not every engine does. */
     private var reportsWordRanges = false
@@ -161,7 +166,7 @@ internal class ReadAloudPlayer(
             stop(preserveSleepTimer = true)
         }
         val bookEngine = engine() ?: return
-        val generation = ++playbackGeneration
+        ++playbackGeneration
         this.wordHighlight = wordHighlight
         segmentConfig = segment
         furthestLocator = furthestCfi
@@ -189,23 +194,23 @@ internal class ReadAloudPlayer(
         output.setRate(rate)
         output.setPitch(pitch)
         output.setVoice(voiceName)
-        output.prepare { available ->
-            val job = scope.launch(start = CoroutineStart.LAZY) {
-                if (generation != playbackGeneration || !_state.value.active) return@launch
-                if (!available) {
-                    _state.value = ReadAloudState(
-                        rate = rate,
-                        pitch = pitch,
-                        sleepTimerMinutes = sleepTimerMinutes,
-                        voiceMissing = true,
-                    )
-                    return@launch
-                }
-                requestSpeechStart(bookEngine, fromCfi, furthestCfi)
-            }
-            initialJob = job
-            job.start()
+        ttsReady = false
+        requestSpeechStart(bookEngine, fromCfi, furthestCfi)
+    }
+
+    // An EPUB with its own narration can play even on a device without a TTS voice.
+    private suspend fun prepareChunk(chunk: SpeechChunk): Boolean {
+        if (chunk.navigationFailed || chunk.resumeFailed || chunk.sentences.isEmpty() ||
+            chunk.sentences.first().recording != null || ttsReady) return true
+        ttsReady = suspendCancellableCoroutine { continuation ->
+            output.prepare { available -> if (continuation.isActive) continuation.resume(available) }
         }
+        return ttsReady
+    }
+
+    private fun voiceUnavailable() {
+        stop()
+        _state.update { it.copy(voiceMissing = true) }
     }
 
     fun togglePlayback() {
@@ -288,6 +293,7 @@ internal class ReadAloudPlayer(
         chunkRequest = null
         pendingSpeechStart = null
         output.stop()
+        output.clearRecording()
         focus.abandon()
         resumeOnFocusGain = false
         stopSegmentClock()
@@ -367,6 +373,7 @@ internal class ReadAloudPlayer(
 
     fun setVoice(name: String) {
         output.setVoice(name)
+        if (queue.firstOrNull()?.recording != null) return
         // A different voice may come from an engine that does (or does not) report word ranges; learn it again.
         reportsWordRanges = false
         if (_state.value.playing && chunkRequest == null) speakFromPosition()
@@ -378,6 +385,7 @@ internal class ReadAloudPlayer(
         pronunciations = next
         this.frenchHonorific = frenchHonorific
         pronouncer = SpeechPronouncer(next, frenchHonorific)
+        if (queue.firstOrNull()?.recording != null) return
         val afterChapter = position >= queue.size
         val current = queue.getOrNull(position)
         val sourceStart = current?.sourceRange(0, 1)?.first ?: 0
@@ -435,7 +443,9 @@ internal class ReadAloudPlayer(
             val utterance = queue[index]
             // Until the engine has proven it reports word timings, highlight the whole sentence: engines that never
             // send them would otherwise show only the first word. Word timings then narrow it as they arrive.
-            val range = if (wordHighlight && reportsWordRanges) firstSpokenWordRange(utterance.text) else 0 until utterance.text.length
+            val range = if (utterance.recording == null && wordHighlight && reportsWordRanges) {
+                firstSpokenWordRange(utterance.text)
+            } else 0 until utterance.text.length
             if (range != null && !range.isEmpty()) {
                 val sourceRange = utterance.sourceRange(range.first, range.last + 1)
                 markSpeech(utterance.sourceId, sourceRange.first, sourceRange.second)
@@ -644,7 +654,16 @@ internal class ReadAloudPlayer(
 
         chapterStartProgress = chunk.chapterStartProgress.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         sourceSentences = chunk.sentences
-        queue = sourceSentences.flatMap { it.splitForSpeech(pronouncer) }
+        queue = sourceSentences.flatMap { sentence ->
+            if (sentence.recording == null) sentence.splitForSpeech(pronouncer)
+            else listOf(SpeechUtterance(
+                id = sentence.id, text = sentence.text, sourceId = sentence.id, sourceOffset = 0,
+                resumeCfi = sentence.resumeCfi, progressOrder = sentence.progressOrder,
+                mayAdvanceFurthest = sentence.mayAdvanceFurthest, startCfi = sentence.startCfi,
+                paragraphBefore = sentence.paragraphBefore, chapterKey = sentence.chapterKey,
+                recording = sentence.recording,
+            ))
+        }
         rebuildProgressOffsets()
         batchesById.clear()
         position = 0
@@ -690,9 +709,12 @@ internal class ReadAloudPlayer(
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val chunk = bookEngine.startSpeech(fromCfi, furthestCfi)
+                val available = prepareChunk(chunk)
                 if (chunkRequest !== request || generation != playbackGeneration || !_state.value.active) return@launch
                 chunkRequest = null
-                if (chunk.resumeFailed) {
+                if (!available) {
+                    voiceUnavailable()
+                } else if (chunk.resumeFailed) {
                     pendingSpeechStart = null
                     stop()
                     _state.update { it.copy(resumeFailed = true, invalidFurthest = chunk.invalidFurthest) }
@@ -722,9 +744,10 @@ internal class ReadAloudPlayer(
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val chunk = bookEngine.nextSpeechChunk()
+                val available = prepareChunk(chunk)
                 if (chunkRequest !== request || generation != playbackGeneration || !_state.value.active) return@launch
                 chunkRequest = null
-                load(chunk)
+                if (available) load(chunk) else voiceUnavailable()
             } finally {
                 if (chunkRequest === request) chunkRequest = null
             }
@@ -738,6 +761,7 @@ internal class ReadAloudPlayer(
         updateChapterProgress()
         ++queueGeneration
         batchesById.clear()
+        completedPartsByBatch.clear()
         lastMarkedSource = null
         enqueued = position - 1
         enqueueAhead(flush = true)
@@ -745,6 +769,10 @@ internal class ReadAloudPlayer(
 
     /** Tops the engine's queue up to [LookaheadUtterances] utterances from [position]; [flush] drops what it held. */
     private fun enqueueAhead(flush: Boolean = false) {
+        if (queue.getOrNull(position)?.recording != null) {
+            if (enqueued < position && _state.value.playing) enqueueRecording()
+            return
+        }
         val last = if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) {
             minOf(position + LookaheadUtterances - 1, queue.lastIndex)
         } else {
@@ -772,6 +800,32 @@ internal class ReadAloudPlayer(
             output.speak(id, batch.text, flush = first)
             first = false
         }
+    }
+
+    // Bound the decoder at the actual stop. Consecutive clips within it play as one
+    // stream, even while a previous checkpoint is being written to disk.
+    private fun enqueueRecording() {
+        val items = mutableListOf<RecordedItem>()
+        var paragraphs = segmentParagraphs
+        for (i in position..queue.lastIndex) {
+            val utterance = queue[i]
+            val id = "$playbackGeneration-$queueGeneration|${utterance.id}"
+            batchesById[id] = speechBatch(queue, i, i, false)
+            items += RecordedItem(id, requireNotNull(utterance.recording))
+            enqueued = i
+            val next = queue.getOrNull(i + 1) ?: break
+            val boundary = activeSegmentHistory
+            if (boundary?.endLocator != null) {
+                if (boundary.endLocator == utterance.resumeCfi || boundary.endSourceId == utterance.sourceId) break
+                continue
+            }
+            if (next.paragraphBefore) paragraphs++
+            // Elapsed-time mode decides after each completed target, including any focus interruptions.
+            if (segmentConfig.mode == NarrationSegmentMode.DURATION ||
+                segmentComplete(next.paragraphBefore, next.chapterKey != utterance.chapterKey,
+                    segmentSentences + items.size, paragraphs)) break
+        }
+        output.playRecording(items)
     }
 
     private fun resetSegmentCounters() {
@@ -809,13 +863,18 @@ internal class ReadAloudPlayer(
         _state.update { it.copy(canRepeatSegment = segmentHistoryIndex >= 0, canPlayPreviousSegment = segmentHistoryIndex > 0) }
     }
 
-    private fun segmentComplete(paragraphEnded: Boolean, chapterEnded: Boolean): Boolean {
+    private fun segmentComplete(
+        paragraphEnded: Boolean,
+        chapterEnded: Boolean,
+        sentences: Int = segmentSentences,
+        paragraphs: Int = segmentParagraphs,
+    ): Boolean {
         val elapsed = segmentElapsedMs + (segmentPlayingSince?.let { (nowMillis() - it).coerceAtLeast(0) } ?: 0L)
         return when (segmentConfig.mode) {
             NarrationSegmentMode.SENTENCE -> true
-            NarrationSegmentMode.SENTENCES -> segmentSentences >= segmentConfig.sentenceCount.coerceAtLeast(1)
+            NarrationSegmentMode.SENTENCES -> sentences >= segmentConfig.sentenceCount.coerceAtLeast(1)
             NarrationSegmentMode.PARAGRAPH -> paragraphEnded
-            NarrationSegmentMode.PARAGRAPHS -> paragraphEnded && segmentParagraphs >= segmentConfig.paragraphCount.coerceAtLeast(1)
+            NarrationSegmentMode.PARAGRAPHS -> paragraphEnded && paragraphs >= segmentConfig.paragraphCount.coerceAtLeast(1)
             NarrationSegmentMode.DURATION -> elapsed >= segmentConfig.durationSeconds.coerceAtLeast(1) * 1_000L
             NarrationSegmentMode.CHAPTER -> chapterEnded
             NarrationSegmentMode.CONTINUOUS -> false
@@ -951,6 +1010,7 @@ internal data class SpeechUtterance(
     val startCfi: String? = null,
     val paragraphBefore: Boolean = pauseBeforeMs > 0,
     val chapterKey: String? = null,
+    val recording: RecordedSpeech? = null,
 ) {
     fun sourceRange(start: Int, end: Int): Pair<Int, Int> = pronounced.sourceRange(sourceOffset + start, sourceOffset + end)
 }

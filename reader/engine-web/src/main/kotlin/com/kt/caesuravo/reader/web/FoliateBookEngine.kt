@@ -535,17 +535,29 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         }
     }
 
+    private suspend fun JSONObject.playableChunk(): SpeechChunk? {
+        val file = currentBookFile
+        if (file != null && !isNull("overlay")) {
+            val recorded = withContext(Dispatchers.IO) { recordedChunk(file, this@playableChunk) }
+            if (closed || currentBookFile !== file) return null
+            if (recorded != null) return recorded
+        }
+        // Never advance to unrelated text when only the recorded target matched a saved locator.
+        if (optBoolean("requiresOverlay")) return null
+        return toSpeechChunk()
+    }
+
     override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk =
         speechNavigationMutex.withLock {
             val chunk = requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null",
-                furthestCfi?.let(JSONObject::quote) ?: "null")?.toSpeechChunk()
+                furthestCfi?.let(JSONObject::quote) ?: "null")?.playableChunk()
                 ?: SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
             if (!chunk.resumeFailed && !chunk.navigationFailed) chunk.sectionIndex?.let { speechSectionIndex = it }
             chunk
         }
 
     override suspend fun nextSpeechChunk(): SpeechChunk = speechNavigationMutex.withLock {
-        val chunk = requestBridge("nextSpeechChunk", speechSectionIndex.toString())?.toSpeechChunk()
+        val chunk = requestBridge("nextSpeechChunk", speechSectionIndex.toString())?.playableChunk()
             ?: NavigationFailedChunk
         if (!chunk.navigationFailed && !chunk.endOfBook) chunk.sectionIndex?.let { speechSectionIndex = it }
         chunk

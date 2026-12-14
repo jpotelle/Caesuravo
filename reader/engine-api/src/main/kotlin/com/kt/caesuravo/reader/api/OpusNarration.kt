@@ -18,3 +18,6 @@ data class OpusClip(
     val paragraphBefore: Boolean,
     val decorative: Boolean,
 )
+
+/** One timed text span plus any adjacent separator audio. The archive is supplied by the native reader. */
+data class RecordedSpeech(val archive: java.io.File, val clips: List<OpusClip>)

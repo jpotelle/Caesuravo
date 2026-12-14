@@ -1,6 +1,7 @@
 package com.kt.caesuravo.feature.reader
 
 import android.content.Context
+import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -59,6 +60,10 @@ internal interface SpeechOutput {
     fun speak(utteranceId: String, text: String, flush: Boolean)
 
     fun silence(utteranceId: String, durationMs: Long, flush: Boolean)
+
+    fun playRecording(items: List<RecordedItem>)
+
+    fun clearRecording() {}
 
     fun playCompletionCue() {}
 
@@ -119,6 +124,8 @@ private const val CompletionEarcon = "[caesuravo-segment-complete]"
 /** [SpeechOutput] over Android's text-to-speech, with whatever engine and voice the device has set up (offline). */
 internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     private val appContext = context.applicationContext
+    private var opus: AndroidOpusOutput? = null
+    private var cue: MediaPlayer? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var tts: TextToSpeech? = null
     private var ready = false
@@ -241,6 +248,7 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     }
 
     override fun speak(utteranceId: String, text: String, flush: Boolean) {
+        stopCue()
         if (!ready) return
         if (flush) cancelPendingUtterances()
         val spoken = speechWithNumberHints(text, speechLocale)
@@ -259,7 +267,40 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
         }
     }
 
+    override fun playRecording(items: List<RecordedItem>) {
+        stopCue()
+        val output = opus ?: AndroidOpusOutput(appContext).also { opus = it }
+        output.play(items, rate, pitch, requireNotNull(listener))
+    }
+
+    override fun clearRecording() {
+        opus?.clear()
+        opus = null
+    }
+
+    private fun stopCue() {
+        cue?.release()
+        cue = null
+    }
+
     override fun playCompletionCue() {
+        // Recorded narration does not initialise TTS. Play the same local cue independently.
+        if (opus != null) {
+            stopCue()
+            try {
+                cue = MediaPlayer.create(appContext, R.raw.narration_segment_ding)
+                cue?.setOnCompletionListener { if (it === cue) stopCue() }
+                cue?.setOnErrorListener { player, _, _ ->
+                    if (player === cue) stopCue()
+                    true
+                }
+                cue?.start()
+            } catch (error: Exception) {
+                stopCue()
+                Log.e("AndroidSpeechOutput", "Unable to play narration completion sound", error)
+            }
+            return
+        }
         val engine = tts
         if (!ready || engine == null || engine.playEarcon(CompletionEarcon, TextToSpeech.QUEUE_ADD, null, CompletionEarcon) != TextToSpeech.SUCCESS) {
             Log.e("AndroidSpeechOutput", "Unable to play narration completion sound")
@@ -310,11 +351,17 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     private fun TextToSpeech.installedVoices(): Set<Voice> = runCatching { voices }.getOrNull().orEmpty()
 
     override fun stop() {
+        opus?.stop()
+        stopCue()
         cancelPendingUtterances()
         tts?.stop()
     }
 
-    override fun shutdown() = releaseEngine()
+    override fun shutdown() {
+        clearRecording()
+        stopCue()
+        releaseEngine()
+    }
 
     /** Drops the running engine, its voices and anyone waiting for it; the engine list stays, it is about the phone. */
     private fun releaseEngine() {

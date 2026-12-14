@@ -1,0 +1,106 @@
+package com.kt.caesuravo.feature.reader
+
+import com.kt.caesuravo.reader.api.OpusClip
+import com.kt.caesuravo.reader.api.RecordedSpeech
+import java.io.File
+import java.util.zip.ZipFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+
+internal data class RecordedItem(val id: String, val speech: RecordedSpeech)
+
+internal data class TimedPart(val id: String, val clip: OpusClip, val first: Boolean, val last: Boolean)
+
+/** Decode adjacent targets together. Never play unreferenced audio in a gap or across a file switch. */
+internal fun recordingWindows(items: List<RecordedItem>): List<List<TimedPart>> {
+    val windows = mutableListOf<MutableList<TimedPart>>()
+    for ((id, speech) in items) {
+        speech.clips.forEachIndexed { i, clip ->
+            val previous = windows.lastOrNull()?.last()?.clip
+            if (previous?.audioEntry != clip.audioEntry || previous.endMs != clip.startMs) {
+                windows.add(mutableListOf())
+            }
+            windows.last().add(TimedPart(id, clip, i == 0, i == speech.clips.lastIndex))
+        }
+    }
+    return windows
+}
+
+/** Compare SMIL times with the decoder's media clock, independent of speed, buffering and wall time. */
+internal class RecordingCursor(private val parts: List<TimedPart>) {
+    private var index = 0
+    private var started = false
+    val currentId get() = parts[index.coerceAtMost(parts.lastIndex)].id
+    val startMs = parts.first().clip.startMs
+    val endMs = parts.last().clip.endMs
+
+    fun advance(positionMs: Long, ended: Boolean, listener: SpeechOutput.Listener) {
+        val position = startMs + positionMs
+        while (index < parts.size) {
+            val part = parts[index]
+            if (position < part.clip.startMs && !ended) return
+            val generation = speechPlaybackGeneration(part.id)
+            if (!started && part.first) listener.onStarted(part.id, generation)
+            started = true
+            // The final checkpoint must wait for the decoder to drain, including at high speed.
+            if (!ended && (position < part.clip.endMs || index == parts.lastIndex)) return
+            if (part.last) listener.onCompleted(part.id, generation)
+            index++
+            started = false
+        }
+    }
+}
+
+/** One seekable, app-private recording per active book. Never use an EPUB path as a local filename. */
+internal class RecordingCache(private val directory: File) {
+    private var cached: File? = null
+    private var key: Pair<File, String>? = null
+
+    suspend fun open(archive: File, entry: String): File {
+        val requested = archive to entry
+        cached?.takeIf { key == requested && it.isFile }?.let { return it }
+        clear()
+        var partial: File? = null
+        try {
+            val file = withContext(Dispatchers.IO) {
+                ZipFile(archive).use { zip ->
+                    val source = requireNotNull(zip.getEntry(entry))
+                    require(source.size in 1..MaxRecordingBytes)
+                    val temp = File.createTempFile("narration-", ".ogg", directory)
+                    partial = temp
+                    zip.getInputStream(source).use { input ->
+                        temp.outputStream().buffered().use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            var copied = 0L
+                            while (true) {
+                                ensureActive()
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                copied += count
+                                require(copied <= source.size)
+                                output.write(buffer, 0, count)
+                            }
+                            require(copied == source.size)
+                        }
+                    }
+                    temp
+                }
+            }
+            cached = file
+            key = requested
+            partial = null
+            return file
+        } finally {
+            partial?.delete()
+        }
+    }
+
+    fun clear() {
+        cached?.delete()
+        cached = null
+        key = null
+    }
+}
+
+private const val MaxRecordingBytes = 2L * 1024 * 1024 * 1024

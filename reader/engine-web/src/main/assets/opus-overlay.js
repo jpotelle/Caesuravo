@@ -32,7 +32,7 @@ function entryPath(base, ref) {
     return parts.join('/')
 }
 
-function targetRange(doc, element) {
+export function targetRange(doc, element) {
     if (!element || element.closest(hidden) || element.querySelector(hidden)) return null
     const walker = doc.createTreeWalker(element, NodeFilter.SHOW_TEXT)
     let first, last

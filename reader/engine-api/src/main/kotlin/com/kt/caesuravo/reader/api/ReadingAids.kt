@@ -23,6 +23,8 @@ data class SpeechSentence(
     val paragraphBefore: Boolean = pauseBeforeMs > 0,
     /** Stable table-of-contents entry, or a section fallback when none is available. */
     val chapterKey: String? = null,
+    /** Present only for a validated EPUB media overlay. */
+    val recording: RecordedSpeech? = null,
 )
 
 /** Sentences to read aloud next; [endOfBook] means nothing comes after them. */
