@@ -146,7 +146,7 @@ internal fun ReadAloudBar(
                     IconButton(onClick = onRepeatSegment, enabled = state.canRepeatSegment) {
                         Icon(Icons.Outlined.Repeat, contentDescription = stringResource(R.string.reader_narration_repeat))
                     }
-                    IconButton(onClick = onNextSegment, enabled = state.awaitingContinuation) {
+                    IconButton(onClick = onNextSegment, enabled = state.canPlayNextSegment) {
                         Icon(Icons.Outlined.SkipNext, contentDescription = stringResource(R.string.reader_narration_next))
                     }
                 }

@@ -33,12 +33,103 @@ import kotlinx.coroutines.test.runTest
 class ReadAloudPlayerTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
 
-    private fun recordedSection() = (0..2).map { i ->
+    private fun recordedSection(count: Int = 3) = (0 until count).map { i ->
         val clip = OpusClip("audio.ogg", 8_000L + 500 * i, 8_500L + 500 * i,
             "t$i", "start$i", "end$i", paragraphBefore = i != 1, decorative = false)
         SpeechSentence("opus:0:$i", "Span $i.", startCfi = clip.startCfi, resumeCfi = clip.endCfi,
             progressOrder = i.toLong(), paragraphBefore = clip.paragraphBefore, mayAdvanceFurthest = i == 2,
             recording = RecordedSpeech(java.io.File("book.epub"), listOf(clip)))
+    }
+
+    @Test
+    fun nextDuringRecordedParagraphSkipsRemainingClipsWithoutAFalseCheckpoint() {
+        val output = FakeOutput()
+        val section = recordedSection()
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(section.dropWhile { fromCfi != null && it.startCfi != fromCfi }, true)
+        }
+        val saved = mutableListOf<String?>()
+        var clock = 0L
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { saved += it.resumeCfi }, nowMillis = { clock })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        val first = output.recordings.single()
+        output.sendRawStart(first.first().id)
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        assertEquals(2, output.recordings.size)
+        val next = output.recordings.last().single()
+        assertEquals(9_000L, next.speech.clips.single().startMs)
+        first.forEach { output.sendRawDone(it.id) }
+        player.nextSegment()
+        assertEquals(2, output.recordings.size)
+        assertTrue(saved.isEmpty())
+        assertEquals(0, output.cues)
+        output.sendRawDone(next.id)
+        assertEquals(listOf("end2"), saved.toList())
+        assertEquals(1, output.cues)
+        clock += 1_000
+        player.previousSegment()
+        assertEquals(2, output.recordings.last().size)
+    }
+
+    @Test
+    fun nextDuringManualPauseAndAfterDingUseDifferentRecordedParagraphBoundaries() {
+        val output = FakeOutput()
+        val section = recordedSection(4)
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(section, true)
+        }
+        var clock = 0L
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { clock })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        player.pause()
+        assertFalse(player.state.value.awaitingContinuation)
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        val third = output.recordings.last().single()
+        assertTrue(third.id.endsWith("|opus:0:2"))
+        output.sendRawDone(third.id)
+        assertTrue(player.state.value.canPlayNextSegment)
+        assertTrue(player.state.value.awaitingContinuation)
+        clock += 1_000
+        player.nextSegment()
+        assertTrue(output.recordings.last().single().id.endsWith("|opus:0:3"))
+        assertEquals(1, output.cues)
+    }
+
+    @Test
+    fun nextCannotOvertakeRecordedCheckpointOrStartTwoChapterLoads() {
+        val output = FakeOutput()
+        val saved = CompletableDeferred<Unit>()
+        val next = CompletableDeferred<SpeechChunk>()
+        var loads = 0
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(recordedSection(2), false)
+            override suspend fun nextSpeechChunk(): SpeechChunk {
+                loads++
+                return next.await()
+            }
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { saved.await() })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        val first = output.recordings.single()
+        output.sendRawDone(first.first().id)
+        player.nextSegment()
+        assertEquals(0, loads)
+        saved.complete(Unit)
+        player.nextSegment()
+        assertFalse(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        output.sendRawDone(first.last().id)
+        assertEquals(1, loads)
+        val newChapter = recordedSection().last().copy(id = "opus:1:0", startCfi = "chapter2")
+        next.complete(SpeechChunk(listOf(newChapter), true))
+        assertTrue(output.recordings.last().single().id.endsWith("|opus:1:0"))
+        assertEquals(0, output.cues)
     }
 
     @Test
