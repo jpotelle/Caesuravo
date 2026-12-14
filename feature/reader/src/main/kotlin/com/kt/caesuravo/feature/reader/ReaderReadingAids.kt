@@ -111,9 +111,15 @@ internal fun ReadAloudBar(
             border = readingAidBorder(),
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                if (state.awaitingContinuation) {
+                state.narrationSource?.let { source ->
+                    val label = stringResource(when (source) {
+                        NarrationSource.EMBEDDED -> R.string.reader_narration_embedded
+                        NarrationSource.ANDROID_TTS -> R.string.reader_narration_android_tts
+                    })
                     Text(
-                        text = stringResource(R.string.reader_narration_waiting),
+                        text = if (state.awaitingContinuation) {
+                            stringResource(R.string.reader_narration_waiting, label)
+                        } else label,
                         modifier = Modifier.padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.xs),
                         style = MaterialTheme.typography.labelLarge,
                     )

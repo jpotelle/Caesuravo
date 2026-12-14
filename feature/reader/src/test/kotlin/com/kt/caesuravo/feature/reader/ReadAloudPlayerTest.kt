@@ -272,10 +272,14 @@ class ReadAloudPlayerTest {
         }
         val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
         player.start(1f, 1f, "")
+        assertEquals(NarrationSource.EMBEDDED, player.state.value.narrationSource)
         RecordingCursor(recordingWindows(output.recordings.single()).single()).advance(1_500, true, output.listener!!)
         assertTrue(output.spoken.isEmpty())
         output.completePreparation(0)
         assertEquals(listOf("Plain."), output.spoken.toList())
+        assertEquals(NarrationSource.ANDROID_TTS, player.state.value.narrationSource)
+        player.stop()
+        assertEquals(null, player.state.value.narrationSource)
     }
 
     @Test
