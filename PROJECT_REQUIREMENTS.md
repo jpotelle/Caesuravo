@@ -42,7 +42,9 @@ Existing inherited functionality does not constitute proof that a requirement is
 | Physical and headset controls | Support appropriate media controls and supported device buttons. |
 | Language support | Preserve foreign-language book content and narration through compatible voices and engines, independently of the English application UI. |
 
-The neural TTS engine is not yet selected. Candidate engines include Kokoro, Piper, or another suitable local engine. Retain the functioning Android TTS path until an alternative is verified. Do not imply that every supported language has a suitable installed voice.
+Prefer embedded Ogg Opus narration for EPUB 3 books with compatible Media Overlays. The recording can be generated offline on a desktop, for example using Kokoro. Preserve Android TTS for ordinary EPUBs and content without a usable recording. Do not assume every language has an installed voice.
+
+Full-length narrated EPUBs must open without loading the entire archive into WebView. Support both stored and ZIP-compressed Opus entries. Use the same segment controls, checkpoints and inactivity rules for both narration sources.
 
 ## 3. Controlled narration and segment configuration
 
@@ -78,6 +80,8 @@ Before a preceding segment exists, Previous does nothing. Repeated or overlappin
 queue or skip segments. Completion cues are enabled by default and use the narration audio route. Manual pauses,
 interruptions, failures and continuous narration do not trigger them. An unanswered waiting state ends the session after
 a configurable reaction timeout (default 15 seconds; see section 5.1).
+
+When a book ends partway through a configured group, completing the remaining text counts as one completed segment. Play the configured cue once and preserve that final group for Bedtime Mode.
 
 The playback engine must enforce boundaries before queuing or playing audio. Pre-synthesis or prefetching may be used for responsiveness, but must not cause the next segment to play automatically or count as narrated progress.
 
@@ -185,7 +189,7 @@ Preferred: an undo-navigation action to recover from accidental advancement or r
 
 - Play narration through the selected audio output. In the normal absence of headphones or another selected external output, use the device's built-in speakers.
 - Support Bluetooth headphones and their compatible media controls, as well as other audio outputs exposed by Android.
-- On unexpected headphone disconnection during active narration, pause and save position to avoid an unintended transition to loudspeaker playback. The user can deliberately resume through the device speakers or another available output. This safety behavior is not a requirement to have headphones connected.
+- On unexpected headphone disconnection during active narration, pause and save position to avoid an unintended transition to loudspeaker playback. The user can deliberately resume through the device speakers or another available output. If disconnection or permanent focus loss occurs during a temporary interruption, returning focus must leave narration paused until the user resumes.
 - Handle phone calls, competing audio, and audio-focus loss without losing narration progress. Prefer pausing over silently skipping content.
 - Do not automatically restart an ended or expired session following audio focus changes, device reconnection, or media-button input.
 - Preferred: optional brief audio cues for controlled segment completion and session termination, and optional spoken feedback for important actions. Keep these configurable and distinct from book narration.
@@ -306,7 +310,7 @@ Required:
 
 - Local book storage and library management.
 - Local reading and narration positions, preferences, and reading history.
-- Backup and restoration, including the independent visual/current/furthest narration positions and relevant listening settings.
+- Backup and restoration include the independent visual, current and furthest narration positions, listening settings, and each book’s Bedtime Mode preference and saved reminder (start, mode and group size). Restore the EPUB itself with its embedded recordings. Omit temporary playback files.
 - Ability to transfer supported data between devices using backups.
 - Preserve existing local backup and restoration functionality during scope reduction.
 - The current release uses fresh-install-only persistence contracts. Database files, preference stores, backup archives, serialized navigation routes, deep links, WorkManager names and OCR selection state from Vayana, Narrata or earlier Caesuravo development builds are intentionally not compatible.
@@ -405,7 +409,8 @@ The following scenarios should be covered by automated tests where practical and
 | Audio-focus interruption | Pauses as appropriate without losing saved position. |
 | Process restart | Recovers saved positions without unsolicited playback. |
 | Multiple books | Maintains independent visual, current narration and furthest narration positions. |
-| Backup/restore | Restores supported data and narration positions correctly. |
+| Backup/restore | Restores supported data and narration positions correctly. A restored Bedtime book opens silently and Next replays its saved group. |
+| Full-length narrated EPUB | Import a book larger than 300 MiB locally or over OPDS, open it, and start embedded narration near the end without copying the whole book into WebView. |
 | Offline use | Imported books and installed voices remain usable without Internet access. |
 | PDF/OCR and other formats | Existing supported reading and extraction capabilities survive scope reduction. |
 | E Ink operation | Essential controls remain legible and accessible without unnecessary refreshes. |

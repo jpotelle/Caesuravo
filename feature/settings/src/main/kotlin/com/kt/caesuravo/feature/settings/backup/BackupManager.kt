@@ -21,6 +21,7 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -37,7 +38,7 @@ import org.json.JSONObject
 
 /**
  * Everything that makes a backup restorable on a fresh install: the database (books,
- * annotations, word-lookup stats), settings, book/cover files, imported fonts and pronunciation corrections - as one zip,
+ * annotations, word-lookup stats), settings, book/cover files, imported fonts, pronunciation corrections and bedtime reminders - as one zip,
  * so restoring is "pick the file" with no server, account, or network involved (the product specification §4.9).
  *
  * Restore is stash-then-commit: every live path it's about to overwrite is first moved aside
@@ -214,7 +215,10 @@ class BackupManager @Inject constructor(
         return total
     }
 
-    suspend fun restoreBackup(source: Uri): RestoreOutcome = withContext(dispatchers.io) {
+    suspend fun restoreBackup(source: Uri): RestoreOutcome = restoreBackup(source, ::restartApp)
+
+    // Tests can exercise the complete file swap without terminating the test VM.
+    internal suspend fun restoreBackup(source: Uri, restart: () -> Unit): RestoreOutcome = withContext(dispatchers.io) {
         operationMutex.withLock {
             val stagingDir = File(context.cacheDir, "restore-staging")
             try {
@@ -280,7 +284,7 @@ class BackupManager @Inject constructor(
 
                     stashed.forEach { discardStash(it) }
                     stagingDir.deleteRecursively()
-                    restartApp()
+                    restart()
                     RestoreOutcome.Success
                 } catch (throwable: Throwable) {
                     // Deliberately catches everything, cancellation included: the live database
@@ -290,7 +294,7 @@ class BackupManager @Inject constructor(
                         runCatching { stashed.forEach { unstash(it) } }
                         runCatching { originalCustomizations?.restore(context, settingsRepository) }
                         stagingDir.deleteRecursively()
-                        restartApp()
+                        restart()
                         RestoreOutcome.Failed(
                             UiText.Res(
                                 R.string.settings_error_restore_rolled_back,
@@ -367,13 +371,26 @@ class BackupManager @Inject constructor(
         data.fonts.forEach { font -> writeFile(zip, File(storageRoots.fontsDir, font.fileName), "fonts/${font.fileName}") }
     }
 
-    private fun writeFile(zip: ZipOutputStream, file: File, entryName: String) {
+    private suspend fun writeFile(zip: ZipOutputStream, file: File, entryName: String) {
+        // EPUB is already a ZIP container. Stream it once without recompressing hours of audio.
+        val epub = file.extension.equals("epub", ignoreCase = true)
+        if (epub) zip.setLevel(Deflater.NO_COMPRESSION)
         zip.putNextEntry(ZipEntry(entryName))
-        file.inputStream().use { it.copyTo(zip) }
+        val context = currentCoroutineContext()
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                context.ensureActive()
+                val read = input.read(buffer)
+                if (read < 0) break
+                zip.write(buffer, 0, read)
+            }
+        }
         zip.closeEntry()
+        if (epub) zip.setLevel(Deflater.DEFAULT_COMPRESSION)
     }
 
-    private fun writeDirectory(zip: ZipOutputStream, directory: File, entryPrefix: String) {
+    private suspend fun writeDirectory(zip: ZipOutputStream, directory: File, entryPrefix: String) {
         if (!directory.isDirectory) return
         directory.walkTopDown().filter { it.isFile }.forEach { file ->
             val relative = file.relativeTo(directory).path.replace(File.separatorChar, '/')

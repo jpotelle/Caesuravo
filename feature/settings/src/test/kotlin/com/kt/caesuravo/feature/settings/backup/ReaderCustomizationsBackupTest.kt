@@ -3,6 +3,7 @@ package com.kt.caesuravo.feature.settings.backup
 import android.content.Context
 import android.net.Uri
 import com.kt.caesuravo.core.common.DefaultDispatcherProvider
+import com.kt.caesuravo.core.common.Hashing
 import com.kt.caesuravo.core.database.di.DatabaseModule
 import com.kt.caesuravo.core.datastore.settings.DataStoreSettingsRepository
 import com.kt.caesuravo.core.datastore.settings.ImportedFont
@@ -47,6 +48,10 @@ class ReaderCustomizationsBackupTest {
             settings.updateReaderCustomFontId(font.id)
             context.getSharedPreferences("reader_pronunciations", Context.MODE_PRIVATE)
                 .edit().putString("stable-book-sync-id", rules).commit()
+            val bedtime = context.getSharedPreferences("reader_bedtime_books", Context.MODE_PRIVATE)
+            bedtime.edit().clear().putString("active", "epubcfi(/6/4!/4/2:0)").putString("active.mode", "PARAGRAPHS")
+                .putInt("active.size", 3).putString("new", "").commit()
+            val bedtimeSnapshot = bedtime.all.toMap()
             val archive = File(temp.root, "backup.zip")
             val manager = BackupManager(context, database, settings, roots, DefaultDispatcherProvider())
 
@@ -76,8 +81,11 @@ class ReaderCustomizationsBackupTest {
                 settings.updateReaderCustomFontId(oldFont.id)
                 context.getSharedPreferences("reader_pronunciations", Context.MODE_PRIVATE)
                     .edit().clear().putString("unrelated-old-book", "[]").commit()
+                bedtime.edit().clear().putString("old", "").commit()
                 val beforeRestore = ReaderCustomizationsBackup.capture(context, settings)
                 restored.restore(context, settings)
+                assertEquals(bedtimeSnapshot, bedtime.all.toMap())
+                assertEquals(3, bedtime.getInt("active.size", 0))
                 assertEquals(listOf(font), settings.snapshot.first().readerImportedFonts)
                 assertEquals(font.id, settings.snapshot.first().readerCustomFontId)
                 val preferences = context.getSharedPreferences("reader_pronunciations", Context.MODE_PRIVATE)
@@ -85,6 +93,11 @@ class ReaderCustomizationsBackupTest {
                 assertNull(preferences.getString("unrelated-old-book", null))
 
                 // The rollback snapshot restores the previous customizations, including preference removals.
+                beforeRestore.restore(context, settings)
+                assertEquals(setOf("old"), bedtime.all.keys)
+                json.remove("bedtimeBooks")
+                ReaderCustomizationsBackup.parse(json.toString()).restore(context, settings)
+                assertTrue(bedtime.all.isEmpty())
                 beforeRestore.restore(context, settings)
                 assertEquals(listOf(oldFont), settings.snapshot.first().readerImportedFonts)
                 assertEquals(oldFont.id, settings.snapshot.first().readerCustomFontId)
@@ -110,6 +123,43 @@ class ReaderCustomizationsBackupTest {
             assertTrue(manager.inspectBackup(Uri.fromFile(missingMetadata)) is InspectOutcome.Failed)
             assertTrue(database.openHelper.writableDatabase.isOpen)
         } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun restoresNarratedBookAndCompletedBedtimeGroupTogether() = runBlocking {
+        val context: Context = RuntimeEnvironment.getApplication()
+        val database = DatabaseModule.provideCaesuravoDatabase(context)
+        val settings = DataStoreSettingsRepository(context)
+        val roots = StorageRoots(context)
+        val book = File(roots.booksDir, "novel.epub")
+        val prefs = context.getSharedPreferences("reader_bedtime_books", Context.MODE_PRIVATE)
+        val archive = Uri.fromFile(File(temp.root, "with-audio.zip"))
+        val manager = BackupManager(context, database, settings, roots, DefaultDispatcherProvider())
+        try {
+            // Exercise multiple transfer buffers with an EPUB-shaped ZIP, without shipping a recording.
+            ZipOutputStream(book.outputStream()).use { zip ->
+                zip.putNextEntry(ZipEntry("mimetype"))
+                zip.write("application/epub+zip".toByteArray())
+                zip.putNextEntry(ZipEntry("OPS/narration.ogg"))
+                zip.write(kotlin.random.Random(42).nextBytes(200_003))
+            }
+            val digest = Hashing.sha256(book.inputStream())
+            prefs.edit().clear().putString("novel", "epubcfi(/6/4!/4/2:0)").putString("novel.mode", "PARAGRAPHS")
+                .putInt("novel.size", 3).commit()
+            val expected = prefs.all.toMap()
+            assertEquals(BackupOutcome.Success, manager.createBackup(archive))
+            assertTrue(manager.inspectBackup(archive) is InspectOutcome.Success)
+            book.writeText("different edition")
+            prefs.edit().clear().putString("other", "").commit()
+            var restarts = 0
+            assertEquals(RestoreOutcome.Success, manager.restoreBackup(archive) { restarts++ })
+            assertEquals(1, restarts)
+            assertEquals(expected, prefs.all)
+            assertEquals(digest, Hashing.sha256(book.inputStream()))
+        } finally {
+            prefs.edit().clear().commit()
             database.close()
         }
     }
@@ -145,6 +195,20 @@ class ReaderCustomizationsBackupTest {
         assertFails { valid.copy(fonts = listOf(font, font)).validateFonts(directory) }
         File(directory, "font.ttf").writeBytes(byteArrayOf())
         assertFails { valid.validateFonts(directory) }
+    }
+
+    @Test
+    fun invalidBedtimeRemindersAreRejectedBeforeRestore() {
+        val json = JSONObject(ReaderCustomizationsBackup(emptyList(), null, emptyMap()).toJson())
+        fun invalid(data: JSONObject) {
+            assertFails { ReaderCustomizationsBackup.parse(json.put("bedtimeBooks", data).toString()) }
+        }
+        invalid(JSONObject().put("book", "position"))
+        invalid(JSONObject().put("orphan.mode", "PARAGRAPH"))
+        invalid(JSONObject().put("book", 9))
+        invalid(JSONObject().put("book", "here").put("book.mode", "CONTINUOUS").put("book.size", 1))
+        invalid(JSONObject().put("book", "here").put("book.mode", "SENTENCES").put("book.size", "3"))
+        invalid(JSONObject().put("book", "here").put("book.mode", "PARAGRAPHS").put("book.size", 0))
     }
 
     @Test
