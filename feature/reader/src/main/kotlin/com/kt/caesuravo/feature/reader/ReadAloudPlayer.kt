@@ -259,6 +259,7 @@ internal class ReadAloudPlayer(
 
     fun pause() {
         if (expireIfDue() || !_state.value.active) return
+        val interrupted = resumeOnFocusGain
         resumeOnFocusGain = false
         val wasPlaying = _state.value.playing
         if (wasPlaying) stopSegmentClock()
@@ -267,8 +268,8 @@ internal class ReadAloudPlayer(
             batchesById.clear()
             completedPartsByBatch.clear()
             output.stop()
-            focus.abandon()
         }
+        if (wasPlaying || interrupted) focus.abandon()
     }
 
     /** Plays if paused, from the sentence that was being read. */
@@ -604,7 +605,7 @@ internal class ReadAloudPlayer(
                         if (paragraphEnded) segmentParagraphs++
                         val chapterEnded = next != null && next.chapterKey != queue[last].chapterKey
                         if (activeSegmentHistory?.endLocator == null &&
-                            (segmentComplete(paragraphEnded, chapterEnded) || (paragraphMode && next == null && endOfBook))) {
+                            (segmentComplete(paragraphEnded, chapterEnded) || (next == null && endOfBook))) {
                             position = last + 1
                             enterAwaitingContinuation()
                             completedPartsByBatch.remove(utteranceId)
@@ -689,14 +690,17 @@ internal class ReadAloudPlayer(
         if (expireIfDue()) return
         val current = _state.value
         when (event) {
-            PlaybackFocusEvent.LOST_TEMPORARILY -> if (current.playing) {
+            PlaybackFocusEvent.LOST_TEMPORARILY -> if (current.playWhenReady || current.playing) {
                 stopSegmentClock()
                 resumeOnFocusGain = true
                 _state.update { it.copy(playing = false, playWhenReady = false) }
                 batchesById.clear()
+                completedPartsByBatch.clear()
                 output.stop()
             }
-            PlaybackFocusEvent.LOST, PlaybackFocusEvent.BECOMING_NOISY -> if (current.playing) togglePlayback()
+            // An unplug or permanent loss can follow a transient loss, while already paused.
+            PlaybackFocusEvent.LOST, PlaybackFocusEvent.BECOMING_NOISY ->
+                if (current.playing || current.playWhenReady || resumeOnFocusGain) pause()
             PlaybackFocusEvent.REGAINED -> if (resumeOnFocusGain && current.active && !current.playing) {
                 resumeOnFocusGain = false
                 if (chunkRequest != null) {
@@ -763,7 +767,9 @@ internal class ReadAloudPlayer(
             }
         }
         if (queue.isEmpty()) {
-            if (endOfBook && segmentConfig.mode == NarrationSegmentMode.CHAPTER &&
+            // A final group can be shorter than its configured count or duration. Some engines
+            // report EOF only on this empty read. Next after the cue must not finish it twice.
+            if (endOfBook && segmentConfig.mode != NarrationSegmentMode.CONTINUOUS &&
                 !segmentStartPending && segmentSentences > 0) {
                 finishChapterAfterLoad()
                 return

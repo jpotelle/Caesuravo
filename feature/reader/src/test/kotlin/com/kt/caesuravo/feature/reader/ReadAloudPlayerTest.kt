@@ -896,6 +896,26 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun unplugOrPermanentLossDuringAnInterruptionCancelsAutomaticResume() {
+        for (event in listOf(PlaybackFocusEvent.BECOMING_NOISY, PlaybackFocusEvent.LOST)) {
+            val output = FakeOutput()
+            val focus = FakeFocus()
+            val engine = FakeEngine(listOf(listOf("One.")))
+            val player = ReadAloudPlayer(output, scope, { engine }, {}, focus)
+            player.start(rate = 1f, pitch = 1f, voiceName = "")
+            focus.send(PlaybackFocusEvent.LOST_TEMPORARILY)
+            focus.send(event)
+            focus.send(PlaybackFocusEvent.REGAINED)
+            assertFalse(player.state.value.playing, event.name)
+            assertFalse(player.state.value.playWhenReady)
+            assertEquals(1, focus.abandoned)
+            player.play()
+            assertTrue(player.state.value.playing)
+            player.stop()
+        }
+    }
+
+    @Test
     fun pausesWhenTheHeadphonesAreUnplugged() {
         val output = FakeOutput()
         val focus = FakeFocus()
@@ -2457,6 +2477,23 @@ class ReadAloudPlayerTest {
         assertEquals(listOf("First chapter."), output.spoken)
         player.nextSegment()
         assertEquals("Second chapter.", output.spoken.last())
+    }
+
+    @Test
+    fun shortFinalGroupFinishesOnceEvenWhenTheBookEndsBeforeTheTarget() {
+        for (mode in listOf(NarrationSegmentMode.SENTENCES, NarrationSegmentMode.DURATION, NarrationSegmentMode.PARAGRAPHS)) {
+            val output = FakeOutput()
+            val engine = SegmentEngine(listOf(listOf("Last sentence.")))
+            val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+            player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode, sentenceCount = 3,
+                paragraphCount = 3, durationSeconds = 120))
+            output.sendRawDone(output.rawQueued.last())
+            assertTrue(player.state.value.awaitingContinuation, mode.name)
+            assertEquals(1, output.cues)
+            player.nextSegment()
+            assertFalse(player.state.value.active)
+            assertEquals(1, output.cues)
+        }
     }
 
     @Test
