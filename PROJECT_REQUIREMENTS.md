@@ -11,7 +11,7 @@
 
 Caesuravo is a private, audio-first, but not audio-only, Android ebook reader. It is designed for high-quality spoken narration, precise user-controlled advancement, accessible visual navigation, and independent ownership of books and reading history.
 
-The primary use case is listening to books, including while resting or falling asleep. The application must limit unintended narration progress, preserve the listener's place, and make recovery and resumption straightforward. Visual reading remains a first-class capability, particularly for locating passages and selecting narration starting points.
+The primary use case is a listener lying in bed, hearing narration through the device's built-in speakers and possibly falling asleep during narration. Headphones and Bluetooth remain supported but are secondary. Routine narration controls must be operable with minimal or no visual interaction. The application must limit unintended narration progress, preserve the listener's place, and make recovery and resumption straightforward. Visual reading remains a first-class capability, particularly for locating passages and selecting narration starting points.
 
 Narration quality takes precedence over specialized pacing functionality. EPUB is the primary book format, but the application must retain flexibility in supported formats. The primary device target is provisionally the BOOX Palma 3, with continued usability on conventional Android devices.
 
@@ -76,7 +76,8 @@ Waiting for continuation is distinct from a manual pause. Next starts the next u
 current or most recently completed segment; Previous replays the preceding segment from the current session history.
 Before a preceding segment exists, Previous does nothing. Repeated or overlapping advancement commands must not
 queue or skip segments. Completion cues are enabled by default and use the narration audio route. Manual pauses,
-interruptions, failures and continuous narration do not trigger them. Inactivity timeouts remain deferred.
+interruptions, failures and continuous narration do not trigger them. An unanswered waiting state ends the session after
+a configurable reaction timeout (default 15 seconds; see section 5.1).
 
 The playback engine must enforce boundaries before queuing or playing audio. Pre-synthesis or prefetching may be used for responsiveness, but must not cause the next segment to play automatically or count as narrated progress.
 
@@ -113,22 +114,22 @@ The final screen layout and physical/headset button mapping remain open. Do not 
 
 ## 5. Inactivity timeout, sleep, and accidental activation prevention
 
-### 5.1 Waiting-state inactivity timeout
+### 5.1 Reaction timeout (waiting-state inactivity timeout)
 
-The controlled stopping state must support an inactivity timeout. This is separate from an ordinary sleep timer: it measures how long the listener has not responded after a controlled segment ends, not the total duration of the listening session.
+The controlled stopping state has a reaction timeout (approved). This is separate from the continuous-mode sleep timer: it measures how long the listener has not responded after a controlled segment ends, not the total duration of the listening session.
 
-| Event or setting | Required or proposed behavior |
+| Event or setting | Required behavior |
 |---|---|
-| Timer start | Start when the application enters the automatic waiting state after completing a controlled segment. |
-| Initial default | Proposed: 5 minutes. |
-| Configuration | Proposed: user-selectable 1–60 minutes, with a disabled option. |
-| Active narration | The waiting-state timer must not run while a segment is being narrated. |
-| Accepted advancement or repeat | Cancel the waiting timer while playback is active; start a new timer at the next controlled stopping point. |
-| No response before expiry | Persist session and book state, terminate narration, cancel pending audio, release audio resources, and close the application UI. |
-| After expiry | Subsequent physical, touchscreen, or headset media input must not silently restart the expired narration session. |
-| Reopening | Require deliberate user action to start or resume narration. |
+| Sequence | Finish the segment; persist completed progress; play the completion sound once if enabled; enter the waiting state; start the timeout. |
+| Default | 15 seconds. |
+| Configuration | Whole seconds (0–120, step 5); 0 disables the timeout. Persisted in settings (`reader.narration_reaction_timeout_seconds`). |
+| Active narration | The timer must not run while a segment is being narrated. A manual pause during narration is not an automatic stop and does not start it. |
+| Accepted advancement or repeat | A valid command that resumes narration cancels the timer; a new timer starts at the next controlled stopping point. |
+| Deadline | A monotonic deadline is recorded when the timer starts. Every command is validated against it, so the lockout is effective at the deadline even if the scheduled expiry has not yet run. |
+| No response before expiry | Invalidate the session at once; reject touchscreen, hardware, headset, notification, media-session and late callbacks belonging to it; preserve current and furthest progress; cancel pending audio; stop the playback service; release audio focus, media session and screen-awake request; finish the application's activity. |
+| After expiry | Subsequent input must not restart the expired session. Deliberate application reactivation is required to start another session. |
 
-On Android, close the application's activities and stop the playback service as appropriate. Do not forcibly kill the process merely to simulate closing an application. The application can prevent its own expired session from resuming, but cannot guarantee that Android or another app will ignore system-wide hardware input or prevent a user from reopening the application.
+On Android, close the application's activities and stop the playback service. Do not forcibly kill the process. Turning the display off at the instant of expiry requires device-administrator (`lockNow`) or accessibility-service privileges, which Caesuravo does not request; after the activity finishes and the screen-awake request is released, the display turns off after the system screen timeout. The application can prevent its own expired session from resuming, but cannot guarantee that Android or another app will ignore system-wide hardware input or prevent a user from reopening the application.
 
 ### 5.2 Accidental input prevention
 
@@ -409,7 +410,7 @@ The following are not fixed implementation choices:
 | Voice model distribution | Bundled or separately downloadable; assess size and device resources. |
 | Audio caching | None, temporary or persistent; evaluate latency, storage and privacy. |
 | Segment timing options | Time-targeted segmentation stops at a sentence boundary; evaluate useful duration choices. |
-| Waiting timeout | Proposed 5 minutes, configurable 1–60 minutes or disabled. |
+| Reaction timeout | Approved default 15 seconds, configurable in seconds or disabled (0). |
 | Input lockout | Proposed optional 500 ms; test usability. |
 | Resume overlap | Proposed configurable replay of one or two preceding sentences. |
 | Listening screen | Dedicated listening-session interface; exact layout and visual passage presentation open. |

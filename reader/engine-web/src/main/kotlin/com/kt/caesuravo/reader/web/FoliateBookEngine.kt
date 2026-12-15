@@ -529,16 +529,20 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         if (closed || openResult != null) return null
         val overlay = requestBridge("opusNarration", sectionIndex.toString())?.optJSONObject("overlay")
             ?: return null
-        val result = withContext(Dispatchers.IO) { readOpusNarration(file, overlay) }
+        val result = withContext(Dispatchers.IO) { readOpusNarration(file, overlay, ::logEmbeddedRejection) }
         return result?.takeIf {
             !closed && currentBookFile === file && (sectionIndex == null || it.sectionIndex == sectionIndex)
         }
     }
 
+    private fun logEmbeddedRejection(reason: String) {
+        if (Log.isLoggable(LogTag, Log.DEBUG)) Log.d(LogTag, "Embedded narration unavailable, using Android TTS: $reason")
+    }
+
     private suspend fun JSONObject.playableChunk(): SpeechChunk? {
         val file = currentBookFile
         if (file != null && !isNull("overlay")) {
-            val recorded = withContext(Dispatchers.IO) { recordedChunk(file, this@playableChunk) }
+            val recorded = withContext(Dispatchers.IO) { recordedChunk(file, this@playableChunk, ::logEmbeddedRejection) }
             if (closed || currentBookFile !== file) return null
             if (recorded != null) return recorded
         }

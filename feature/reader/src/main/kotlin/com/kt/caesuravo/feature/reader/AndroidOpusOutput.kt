@@ -2,6 +2,8 @@ package com.kt.caesuravo.feature.reader
 
 import android.content.Context
 import android.net.Uri
+import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -21,11 +23,12 @@ import kotlinx.coroutines.launch
 /** The session already owns audio focus, the foreground service and the media controls. */
 internal class AndroidOpusOutput(private val context: Context) {
     private val scope = CoroutineScope(Dispatchers.Main.immediate)
-    private val cache = RecordingCache(context.cacheDir)
+    private val cache = RecordingCache(context.cacheDir, staleBefore = processStartMillis())
     private var playback: Job? = null
 
     fun play(items: List<RecordedItem>, rate: Float, pitch: Float, listener: SpeechOutput.Listener) {
         stop()
+        val requestedAt = SystemClock.elapsedRealtime()
         val job = scope.launch(start = CoroutineStart.LAZY) {
             var cursor: RecordingCursor? = null
             var player: ExoPlayer? = null
@@ -35,11 +38,13 @@ internal class AndroidOpusOutput(private val context: Context) {
                 decoder.setAudioAttributes(AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), false)
                 decoder.playbackParameters = PlaybackParameters(rate, pitch)
+                var firstSound = true
                 for (parts in recordingWindows(items)) {
                     ensureActive()
                     val window = RecordingCursor(parts)
                     cursor = window
                     val file = cache.open(items.first().speech.archive, parts.first().clip.audioEntry)
+                    val readyAt = SystemClock.elapsedRealtime()
                     val bounds = MediaItem.ClippingConfiguration.Builder()
                         .setStartPositionMs(window.startMs).setEndPositionMs(window.endMs).build()
                     decoder.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(file))
@@ -51,6 +56,12 @@ internal class AndroidOpusOutput(private val context: Context) {
                         decoder.playerError?.let { throw it }
                         val ended = decoder.playbackState == Player.STATE_ENDED
                         if (decoder.isPlaying || ended) {
+                            if (firstSound) {
+                                firstSound = false
+                                val now = SystemClock.elapsedRealtime()
+                                Log.d("AndroidOpusOutput", "Embedded narration audible ${now - requestedAt} ms after " +
+                                    "request (recording ready ${readyAt - requestedAt} ms, decoder ${now - readyAt} ms)")
+                            }
                             val position = decoder.currentPosition
                             // A truncated recording must not complete every remaining checkpoint.
                             if (ended) check(position + 50 >= window.endMs - window.startMs)
@@ -84,3 +95,6 @@ internal class AndroidOpusOutput(private val context: Context) {
         cache.clear()
     }
 }
+
+private fun processStartMillis(): Long =
+    System.currentTimeMillis() - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime())

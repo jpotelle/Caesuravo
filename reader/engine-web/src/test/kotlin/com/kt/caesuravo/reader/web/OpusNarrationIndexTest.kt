@@ -8,6 +8,7 @@ import org.json.JSONObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
@@ -91,6 +92,19 @@ class OpusNarrationIndexTest {
         for (path in listOf("../other.ogg", "/root.ogg", "file:other.ogg", "a\\b.ogg")) {
             assertNull(readOpusNarration(book(name = path), section(clip(0, 100, path))))
         }
+    }
+
+    @Test
+    fun everyRejectionNamesItsReasonAndAcceptedSectionsStaySilent() {
+        val reasons = mutableListOf<String>()
+        assertNull(readOpusNarration(book(), section(clip(0, 100), clip(100, 200, "absent.ogg")), reasons::add))
+        assertNull(readOpusNarration(book(ByteArray(128)), section(clip(0, 100)), reasons::add))
+        assertNull(readOpusNarration(book(), JSONObject(), reasons::add))
+        assertEquals(3, reasons.size)
+        assertTrue(reasons.all { it.isNotBlank() })
+        reasons.clear()
+        assertNotNull(readOpusNarration(book(), section(clip(0, 100)), reasons::add))
+        assertTrue(reasons.isEmpty())
     }
 
     @Test

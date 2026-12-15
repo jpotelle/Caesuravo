@@ -13,11 +13,15 @@ import org.json.JSONException
 import org.json.JSONObject
 
 /** Validate the entire section before exposing any clips. No file extraction or media decoding. */
-internal fun readOpusNarration(file: File, overlay: JSONObject): OpusNarration? {
+internal fun readOpusNarration(file: File, overlay: JSONObject, reject: (String) -> Unit = {}): OpusNarration? {
+    fun fail(reason: String): OpusNarration? {
+        reject(reason)
+        return null
+    }
     try {
         val index = overlay.getInt("sectionIndex")
         val items = overlay.getJSONArray("clips")
-        if (index < 0 || items.length() == 0) return null
+        if (index < 0 || items.length() == 0) return fail("section $index has no clips")
         val ends = mutableMapOf<String, Long>()
         val clips = ArrayList<OpusClip>(items.length())
         ZipFile(file).use { zip ->
@@ -34,17 +38,23 @@ internal fun readOpusNarration(file: File, overlay: JSONObject): OpusNarration? 
                     decorative = item.getBoolean("decorative"),
                 )
                 val previousEnd = ends[clip.audioEntry]
-                if (previousEnd == null && !zip.hasOpusHeader(clip.audioEntry)) return null
+                if (previousEnd == null && !zip.hasOpusHeader(clip.audioEntry)) {
+                    return fail("section $index: ${clip.audioEntry} is not a valid Ogg Opus recording")
+                }
                 if (clip.startMs < (previousEnd ?: 0L) || clip.endMs <= clip.startMs ||
-                    clip.targetId.isBlank() || clip.startCfi.isBlank() || clip.endCfi.isBlank()) return null
+                    clip.targetId.isBlank() || clip.startCfi.isBlank() || clip.endCfi.isBlank()) {
+                    return fail("section $index: clip $i has invalid times or locators")
+                }
                 ends[clip.audioEntry] = clip.endMs
                 clips.add(clip)
             }
         }
         return OpusNarration(index, clips)
-    } catch (_: IOException) {
+    } catch (error: IOException) {
+        reject("unreadable archive: $error")
         return null
-    } catch (_: JSONException) {
+    } catch (error: JSONException) {
+        reject("malformed overlay reply: $error")
         return null
     }
 }
@@ -68,13 +78,19 @@ private fun ZipFile.hasOpusHeader(path: String): Boolean {
 }
 
 /** Reuse the regular speech queue, with exactly one checkpoint per timed prose target. */
-internal fun recordedChunk(file: File, reply: JSONObject): SpeechChunk? {
+internal fun recordedChunk(file: File, reply: JSONObject, reject: (String) -> Unit = {}): SpeechChunk? {
     val overlay = reply.optJSONObject("overlay") ?: return null
-    val section = readOpusNarration(file, overlay) ?: return null
-    if (section.sectionIndex != reply.optInt("sectionIndex", -1)) return null
+    val section = readOpusNarration(file, overlay, reject) ?: return null
+    if (section.sectionIndex != reply.optInt("sectionIndex", -1)) {
+        reject("overlay section ${section.sectionIndex} does not match the requested section")
+        return null
+    }
     val clips = section.clips
     val first = overlay.optInt("first", -1)
-    if (first !in clips.indices) return null
+    if (first !in clips.indices) {
+        reject("start clip $first is outside the section")
+        return null
+    }
     val items = overlay.getJSONArray("clips")
     // An existing TTS checkpoint may have a larger sentence ordinal than its corresponding
     // clip. Keep recorded orders above the section's TTS orders. The live CFI comparison
@@ -84,7 +100,10 @@ internal fun recordedChunk(file: File, reply: JSONObject): SpeechChunk? {
         sentences.optJSONObject(sentences.length() - 1)?.optLong("progressOrder")
     }
     val firstOrder = if (lastTtsOrder != null && lastTtsOrder >= sectionBase) lastTtsOrder + 1 else sectionBase
-    if (firstOrder !in sectionBase..(sectionBase + 1_000_000L - clips.size)) return null
+    if (firstOrder !in sectionBase..(sectionBase + 1_000_000L - clips.size)) {
+        reject("section ${section.sectionIndex} has too many clips for checkpoint ordering")
+        return null
+    }
     val sentences = mutableListOf<SpeechSentence>()
     var start = first
     for (i in first..clips.lastIndex) {
@@ -95,7 +114,10 @@ internal fun recordedChunk(file: File, reply: JSONObject): SpeechChunk? {
         val item = items.getJSONObject(i)
         val id = "opus:${section.sectionIndex}:$i"
         val text = item.optString("text").trim()
-        if (text.isEmpty() || item.optString("id") != id) return null
+        if (text.isEmpty() || item.optString("id") != id) {
+            reject("clip $i has no text or a mismatched id")
+            return null
+        }
         sentences += SpeechSentence(
             id = id, text = text, startCfi = clip.startCfi, resumeCfi = clip.endCfi,
             progressOrder = firstOrder + i,
@@ -106,7 +128,10 @@ internal fun recordedChunk(file: File, reply: JSONObject): SpeechChunk? {
         )
         start = end
     }
-    if (sentences.isEmpty()) return null
+    if (sentences.isEmpty()) {
+        reject("section ${section.sectionIndex} has no spoken clips after the start position")
+        return null
+    }
     return SpeechChunk(sentences, endOfBook = false, sectionIndex = section.sectionIndex,
         chapterStartProgress = first.toFloat() / clips.size)
 }

@@ -264,6 +264,51 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun staleRecordingCursorAfterRepeatNeitherCompletesNorSignalsTheParagraph() {
+        val output = FakeOutput(available = false)
+        val base = FakeEngine(emptyList())
+        val section = recordedSection()
+        val engine = object : BookEngine by base {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(section.dropWhile { fromCfi != null && it.startCfi != fromCfi }, true)
+        }
+        val completed = mutableListOf<String?>()
+        var clock = 0L
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi }, nowMillis = { clock })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH))
+        val stale = RecordingCursor(recordingWindows(output.recordings.single()).single())
+        stale.advance(250, false, output.listener!!)
+        clock += 1_000
+        player.repeatSegment()
+        stale.advance(1_000, true, output.listener!!)
+        assertTrue(completed.isEmpty())
+        assertEquals(0, output.cues)
+        assertFalse(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun recordedPlaybackFailureAllowsExplicitRetryWithoutAFalseCheckpoint() {
+        val output = FakeOutput(available = false)
+        val section = recordedSection()
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(section, true)
+        }
+        val completed = mutableListOf<String?>()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi })
+        player.start(1f, 1f, "")
+        val id = output.recordings.single().first().id
+        output.listener!!.onFailed(id, speechPlaybackGeneration(id), null)
+        assertTrue(player.state.value.speechFailed)
+        assertFalse(player.state.value.playing)
+        assertTrue(completed.isEmpty())
+        player.play()
+        assertEquals(2, output.recordings.size)
+        assertTrue(completed.isEmpty())
+    }
+
+    @Test
     fun aPlainChapterAfterRecordedAudioPreparesAndUsesTts() {
         val output = FakeOutput(deferPreparation = true)
         val engine = object : BookEngine by FakeEngine(emptyList()) {
@@ -1501,6 +1546,140 @@ class ReadAloudPlayerTest {
         now = 501
         player.nextSegment()
         assertEquals("Three.", output.spoken.last())
+    }
+
+    @Test
+    fun waitingTimeoutEndsOnlyAnUnansweredWaitingSessionAndLateAdvancementIsRejected() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
+        val completed = mutableListOf<String>()
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onSentenceCompleted = { completed += it.resumeCfi.orEmpty() },
+            nowMillis = { testScheduler.currentTime })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(reactionTimeoutSeconds = 60))
+        runCurrent()
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        assertTrue(player.state.value.awaitingContinuation)
+        advanceTimeBy(59_999)
+        runCurrent()
+        assertTrue(player.state.value.awaitingContinuation)
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(player.state.value.active)
+        assertTrue(player.state.value.expired)
+        player.nextSegment()
+        player.play()
+        runCurrent()
+        assertFalse(player.state.value.active)
+        assertEquals(listOf("One."), output.spoken)
+        assertEquals(listOf("end:0:0"), completed)
+    }
+
+    @Test
+    fun reactionDeadlineRejectsInputEvenBeforeTheTimerCoroutineRuns() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
+        var now = 0L
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { now })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(reactionTimeoutSeconds = 15))
+        runCurrent()
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        assertTrue(player.state.value.awaitingContinuation)
+        now = 14_999
+        player.nextSegment()
+        runCurrent()
+        assertEquals(listOf("One.", "Two."), output.spoken)
+        assertFalse(player.state.value.expired)
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        // The timer was restarted at the new stop, so a command exactly at its deadline is rejected.
+        now += 15_000
+        player.nextSegment()
+        player.togglePlayback()
+        player.repeatSegment()
+        player.previousSegment()
+        runCurrent()
+        assertEquals(listOf("One.", "Two."), output.spoken)
+        assertFalse(player.state.value.active)
+        assertTrue(player.state.value.expired)
+    }
+
+    @Test
+    fun expiredSessionIgnoresLateCallbacksAndANewSessionStartsClean() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { testScheduler.currentTime })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(reactionTimeoutSeconds = 15))
+        runCurrent()
+        val lateRaw = output.rawQueued.last()
+        output.sendRawDone(lateRaw)
+        runCurrent()
+        advanceTimeBy(15_000)
+        runCurrent()
+        assertTrue(player.state.value.expired)
+        output.sendRawDone(lateRaw)
+        runCurrent()
+        assertFalse(player.state.value.active)
+
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(reactionTimeoutSeconds = 15))
+        runCurrent()
+        assertTrue(player.state.value.active)
+        assertFalse(player.state.value.expired)
+        advanceTimeBy(600_000)
+        runCurrent()
+        assertTrue(player.state.value.active)
+    }
+
+    @Test
+    fun zeroReactionTimeoutNeverExpires() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.")))
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { testScheduler.currentTime })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(reactionTimeoutSeconds = 0))
+        runCurrent()
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        advanceTimeBy(3_600_000)
+        runCurrent()
+        assertTrue(player.state.value.awaitingContinuation)
+        assertFalse(player.state.value.expired)
+        player.nextSegment()
+        runCurrent()
+        assertEquals(listOf("One.", "Two."), output.spoken)
+    }
+
+    @Test
+    fun waitingTimeoutRestartsAtEachStopAndDoesNotRunDuringNarration() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { testScheduler.currentTime })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(reactionTimeoutSeconds = 60))
+        runCurrent()
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        advanceTimeBy(50_000)
+        runCurrent()
+        player.nextSegment()
+        runCurrent()
+        advanceTimeBy(600_000)
+        runCurrent()
+        assertTrue(player.state.value.active)
+        assertTrue(player.state.value.playWhenReady)
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        assertTrue(player.state.value.awaitingContinuation)
+        advanceTimeBy(59_999)
+        runCurrent()
+        assertTrue(player.state.value.awaitingContinuation)
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(player.state.value.active)
     }
 
     @Test

@@ -53,9 +53,16 @@ internal class RecordingCursor(private val parts: List<TimedPart>) {
 }
 
 /** One seekable, app-private recording per active book. Never use an EPUB path as a local filename. */
-internal class RecordingCache(private val directory: File) {
+internal class RecordingCache(private val directory: File, staleBefore: Long = Long.MIN_VALUE) {
     private var cached: File? = null
     private var key: Pair<File, String>? = null
+
+    init {
+        // A killed process cannot clean up. Its recording may be hundreds of megabytes.
+        directory.listFiles { file -> file.name.startsWith(TempPrefix) && file.name.endsWith(TempSuffix) }
+            ?.filter { it.lastModified() < staleBefore }
+            ?.forEach { it.delete() }
+    }
 
     suspend fun open(archive: File, entry: String): File {
         val requested = archive to entry
@@ -67,7 +74,7 @@ internal class RecordingCache(private val directory: File) {
                 ZipFile(archive).use { zip ->
                     val source = requireNotNull(zip.getEntry(entry))
                     require(source.size in 1..MaxRecordingBytes)
-                    val temp = File.createTempFile("narration-", ".ogg", directory)
+                    val temp = File.createTempFile(TempPrefix, TempSuffix, directory)
                     partial = temp
                     zip.getInputStream(source).use { input ->
                         temp.outputStream().buffered().use { output ->
@@ -104,3 +111,5 @@ internal class RecordingCache(private val directory: File) {
 }
 
 private const val MaxRecordingBytes = 2L * 1024 * 1024 * 1024
+private const val TempPrefix = "narration-"
+private const val TempSuffix = ".ogg"

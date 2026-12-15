@@ -38,6 +38,8 @@ data class ReadAloudState(
     val canRepeatSegment: Boolean = false,
     val canPlayPreviousSegment: Boolean = false,
     val canSkipCurrentSegment: Boolean = false,
+    /** The reaction timeout ended the session; cleared by the next [ReadAloudPlayer.start]. */
+    val expired: Boolean = false,
 ) {
     val canPlayNextSegment: Boolean get() = awaitingContinuation || canSkipCurrentSegment
 }
@@ -48,6 +50,8 @@ internal data class NarrationSegmentConfig(
     val paragraphCount: Int = 2,
     val durationSeconds: Int = 60,
     val completionSound: Boolean = true,
+    /** How long a finished segment may go unanswered before the session ends; 0 disables the timeout. */
+    val reactionTimeoutSeconds: Int = 15,
 )
 
 internal fun SettingsSnapshot.narrationSegmentConfig() = NarrationSegmentConfig(
@@ -56,6 +60,7 @@ internal fun SettingsSnapshot.narrationSegmentConfig() = NarrationSegmentConfig(
     paragraphCount = narrationParagraphCount,
     durationSeconds = narrationDurationSeconds,
     completionSound = narrationCompletionSound,
+    reactionTimeoutSeconds = narrationReactionTimeoutSeconds,
 )
 
 /**
@@ -140,6 +145,8 @@ internal class ReadAloudPlayer(
     /** Off for E-Ink: a highlight that moves every word is a partial panel refresh every few hundred ms. */
     private var wordHighlight = true
     private var sleepJob: Job? = null
+    private var waitingJob: Job? = null
+    private var waitingDeadline: Long? = null
     private var initialJob: Job? = null
     private var chunkJob: Job? = null
     private var chunkRequest: Any? = null
@@ -218,13 +225,14 @@ internal class ReadAloudPlayer(
     }
 
     fun togglePlayback() {
+        if (expireIfDue()) return
         val current = _state.value
         if (!current.active) return
         if (current.playWhenReady) pause() else play()
     }
 
     fun pause() {
-        if (!_state.value.active) return
+        if (expireIfDue() || !_state.value.active) return
         resumeOnFocusGain = false
         val wasPlaying = _state.value.playing
         if (wasPlaying) stopSegmentClock()
@@ -239,7 +247,7 @@ internal class ReadAloudPlayer(
 
     /** Plays if paused, from the sentence that was being read. */
     fun play() {
-        if (!_state.value.active || _state.value.playing) return
+        if (expireIfDue() || !_state.value.active || _state.value.playing) return
         if (navigationRetryPending) {
             navigationRetryPending = false
             _state.update { it.copy(navigationFailed = false, playing = false, playWhenReady = true) }
@@ -266,7 +274,7 @@ internal class ReadAloudPlayer(
 
     /** Jumps [sentences] forward (positive) or back (negative) and reads from there; past the chapter's end, moves on. */
     fun skip(sentences: Int) {
-        if (!_state.value.active || queue.isEmpty() || chunkRequest != null) return
+        if (expireIfDue() || !_state.value.active || queue.isEmpty() || chunkRequest != null) return
         val target = position + sentences
         if (target > queue.lastIndex) {
             if (!endOfBook) {
@@ -286,6 +294,7 @@ internal class ReadAloudPlayer(
 
     private fun stop(preserveSleepTimer: Boolean) {
         ++playbackGeneration
+        cancelWaitingTimeout()
         if (!preserveSleepTimer) {
             sleepJob?.cancel()
             sleepJob = null
@@ -621,6 +630,7 @@ internal class ReadAloudPlayer(
     }
 
     private fun onFocusEvent(event: PlaybackFocusEvent) {
+        if (expireIfDue()) return
         val current = _state.value
         when (event) {
             PlaybackFocusEvent.LOST_TEMPORARILY -> if (current.playing) {
@@ -923,6 +933,47 @@ internal class ReadAloudPlayer(
         _state.update { it.copy(playing = false, playWhenReady = false, awaitingContinuation = true, canSkipCurrentSegment = false) }
         if (segmentConfig.completionSound) output.playCompletionCue()
         focus.abandon()
+        startWaitingTimeout()
+    }
+
+    // Unlike the sleep timer, this measures only how long the listener has left a finished segment unanswered.
+    // The monotonic deadline, not the coroutine, is authoritative: every command checks it before acting.
+    private fun startWaitingTimeout() {
+        cancelWaitingTimeout()
+        val timeoutMs = segmentConfig.reactionTimeoutSeconds.coerceAtLeast(0) * 1_000L
+        if (timeoutMs <= 0) return
+        val deadline = nowMillis() + timeoutMs
+        waitingDeadline = deadline
+        val generation = playbackGeneration
+        waitingJob = scope.launch {
+            while (true) {
+                val remaining = deadline - nowMillis()
+                if (remaining <= 0) break
+                delay(remaining)
+            }
+            callbackMutex.withLock {
+                if (generation == playbackGeneration && _state.value.awaitingContinuation) expire()
+            }
+        }
+    }
+
+    private fun cancelWaitingTimeout() {
+        waitingJob?.cancel()
+        waitingJob = null
+        waitingDeadline = null
+    }
+
+    /** Ends the session at once if the reaction deadline has passed, so no later input can restart playback. */
+    private fun expireIfDue(): Boolean {
+        val deadline = waitingDeadline ?: return false
+        if (!_state.value.active || !_state.value.awaitingContinuation || nowMillis() < deadline) return false
+        expire()
+        return true
+    }
+
+    private fun expire() {
+        stop()
+        _state.update { it.copy(expired = true) }
     }
 
     private fun finishChapterAfterLoad() {
@@ -937,6 +988,7 @@ internal class ReadAloudPlayer(
         val state = _state.value
         if (!state.canPlayNextSegment || chunkRequest != null || callbackMutex.isLocked) return
         if (!acceptSegmentAction()) return
+        cancelWaitingTimeout()
         if (!state.awaitingContinuation) {
             // Invalidate late callbacks before stopping, without a cue or checkpoint.
             stopSegmentClock()
@@ -965,14 +1017,19 @@ internal class ReadAloudPlayer(
         }
     }
 
-    fun repeatSegment() = navigateSegment(segmentHistoryIndex)
+    fun repeatSegment() {
+        if (expireIfDue()) return
+        navigateSegment(segmentHistoryIndex)
+    }
 
     fun previousSegment() {
+        if (expireIfDue()) return
         if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) skip(-1)
         else navigateSegment(segmentHistoryIndex - 1)
     }
 
     fun nextSegment() {
+        if (expireIfDue()) return
         if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) skip(1) else advanceSegment()
     }
 
@@ -981,6 +1038,7 @@ internal class ReadAloudPlayer(
         val locator = segmentHistory.getOrNull(target)?.startLocator ?: return
         val bookEngine = engine() ?: return
         if (!acceptSegmentAction()) return
+        cancelWaitingTimeout()
         navigationRetryPending = false
         segmentHistoryIndex = target
         replayingSegment = true

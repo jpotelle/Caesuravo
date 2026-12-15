@@ -1269,6 +1269,7 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.NarrationParagraphCount -> narrationParagraphCount
     SettingsRegistry.NarrationDurationSeconds -> narrationDurationSeconds
     SettingsRegistry.NarrationCompletionSound -> narrationCompletionSound
+    SettingsRegistry.NarrationReactionTimeout -> narrationReactionTimeoutSeconds
     SettingsRegistry.ReaderBrightness -> readerBrightnessPercent
     SettingsRegistry.ReaderWarmLight -> readerWarmLightPercent
     SettingsRegistry.ReaderEdgeSwipeLight -> readerEdgeSwipeLight

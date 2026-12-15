@@ -7,7 +7,9 @@ import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -114,7 +116,9 @@ internal fun ReadAloudBar(
                 if (state.awaitingContinuation) {
                     Text(
                         text = stringResource(R.string.reader_narration_waiting),
-                        modifier = Modifier.padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.xs),
+                        modifier = Modifier
+                            .semantics { liveRegion = LiveRegionMode.Polite }
+                            .padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.xs),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }

@@ -25,6 +25,7 @@ import com.kt.caesuravo.feature.library.PhysicalReadingTimerNotification
 import com.kt.caesuravo.feature.library.PhysicalReadingTimerController
 import com.kt.caesuravo.feature.library.PhysicalReadingTimerService
 import com.kt.caesuravo.feature.library.PhysicalTimerPhase
+import com.kt.caesuravo.feature.reader.NarrationSessionManager
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var homeLibrarySync: HomeLibrarySync
     @Inject lateinit var physicalReadingTimer: PhysicalReadingTimerController
     @Inject lateinit var physicalReadingTimerNotification: PhysicalReadingTimerNotification
+    @Inject lateinit var narrationSessions: NarrationSessionManager
 
     private var notificationPermissionSession: String? = null
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -56,6 +58,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             CaesuravoAppRoot()
         }
+        // Runs while the activity exists, even stopped (screen off), so an expired listening session still closes it.
+        lifecycleScope.launch { narrationSessions.sessionExpirations.collect { finish() } }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 physicalReadingTimer.session.collect { timer ->

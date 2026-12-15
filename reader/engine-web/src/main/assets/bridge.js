@@ -2546,7 +2546,8 @@ async function recognizedSpeechChunk(index, fromCfi, isCurrent) {
 async function speechOverlay(doc, index, fromRange, explicit, isCurrent) {
     if (fixedLayout || !view.book.sections?.[index]?.mediaOverlay) return null
     const reader = view
-    const overlay = await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks)
+    const overlay = await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks,
+        reason => post('log', { step: 'opusFallback', message: reason }))
     if (!overlay || view !== reader || !isCurrent()) return null
     try {
         let first = -1
@@ -2555,7 +2556,13 @@ async function speechOverlay(doc, index, fromRange, explicit, isCurrent) {
             const range = targetRange(doc, doc.getElementById(clip.targetId))
             if (!range) return null
             if (first === -1 && (!fromRange || range.comparePoint(fromRange.startContainer, fromRange.startOffset) <= 0)) {
-                if (explicit && range.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0) return null
+                if (explicit && range.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0) {
+                    // A saved point may sit in the whitespace between targets, e.g. after a sentence that ends in a space.
+                    const gap = doc.createRange()
+                    gap.setStart(fromRange.startContainer, fromRange.startOffset)
+                    gap.setEnd(range.startContainer, range.startOffset)
+                    if (gap.toString().trim()) return null
+                }
                 first = ordinal
             }
             const start = range.cloneRange()
@@ -2979,7 +2986,8 @@ async function opusNarration(requestId, sectionIndex) {
     const reader = view
     const index = sectionIndex ?? currentContent()?.index
     const overlay = fixedLayout ? null :
-        await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks)
+        await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks,
+            reason => post('log', { step: 'opusFallback', message: reason }))
     post('reply', { requestId, overlay: view === reader ? overlay : null })
 }
 

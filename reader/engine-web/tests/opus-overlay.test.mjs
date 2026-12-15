@@ -43,9 +43,10 @@ async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; code
     const book = await new EPUB({ loadText: href => files[href], getSize: href => files[href]?.length }).init()
     const reader = { book, getCFI: (index, range) => cfi.joinIndir(book.sections[index].cfi, cfi.fromRange(range)) }
     const replies = []
+    const logs = []
     const context = vm.createContext({
         indexOpusSection, targetRange, EpubCFI: cfi, speech: { sentences: new Map() }, view: reader, fixedLayout: false, currentContent: () => ({ index: 0 }),
-        post: (type, value) => replies.push({ type, ...value }),
+        post: (type, value) => (type === 'log' ? logs : replies).push({ type, ...value }),
     })
     vm.runInContext(policy + query + playback, context)
     async function inspect(index = null) {
@@ -55,7 +56,7 @@ async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; code
         assert.equal(reply.requestId, 7)
         return reply.overlay
     }
-    return { book, context, inspect }
+    return { book, context, inspect, logs }
 }
 
 test('the reader bridge returns Opus clips in SMIL order with resolvable text boundaries', async () => {
@@ -125,6 +126,29 @@ test('one broken pair rejects the entire section instead of skipping text', asyn
 
 const playback = bridge.slice(bridge.indexOf('async function speechOverlay('), bridge.indexOf('// [fromCfi] starts reading'))
 
+test('a section that falls back to Android TTS reports why, and a clean section reports nothing', async () => {
+    const clean = await fixture()
+    assert.ok(await clean.inspect())
+    assert.deepEqual(clean.logs, [])
+    for (const [options, reason] of [
+        [{ timing: sequence.replace('#a', '#missing') }, /#missing is missing/],
+        [{ html: body + '<p>Unrecorded prose.</p>' }, /Unrecorded prose/],
+        [{ timing: sequence.replace('62s', 'bad') }, /invalid or overlapping times/],
+        [{ mime: 'audio/mpeg' }, /undeclared, not Ogg\/Opus/],
+    ]) {
+        const { inspect, logs } = await fixture(options)
+        assert.equal(await inspect(), null)
+        assert.equal(logs.length, 1)
+        assert.equal(logs[0].step, 'opusFallback')
+        assert.match(logs[0].message, reason)
+        assert.match(logs[0].message, /^section 0: /)
+    }
+    const smil2 = await fixture({ })
+    smil2.book.sections[0].mediaOverlay.href = 'smil/missing.smil'
+    assert.equal(await smil2.inspect(), null)
+    assert.match(smil2.logs[0].message, /SMIL/)
+})
+
 test('recorded highlighting and replay use whole timed targets across sentence and inline boundaries', async () => {
     const { book, context, inspect } = await fixture()
     const { clips } = await inspect()
@@ -139,6 +163,26 @@ test('recorded highlighting and replay use whole timed targets across sentence a
     assert.equal(context.speech.sentences.get('opus:0:3').range.toString(), 'Next paragraph.')
     const second = book.resolveCFI(clips[1].startCfi).anchor(doc)
     assert.equal((await context.speechOverlay(doc, 0, second, true, () => true)).first, 1)
+})
+
+test('a resume point in whitespace between targets starts the next target, not Android TTS', async () => {
+    const { book, context } = await fixture()
+    const doc = await book.sections[0].createDocument()
+    const gap = doc.getElementById('a').nextSibling
+    assert.equal(gap.nodeValue, ' ')
+    const point = doc.createRange()
+    point.setStart(gap, 1)
+    point.collapse(true)
+    assert.equal((await context.speechOverlay(doc, 0, point, true, () => true)).first, 1)
+    const text = doc.createRange()
+    text.setStart(doc.getElementById('a').firstChild, 3)
+    text.collapse(true)
+    assert.equal((await context.speechOverlay(doc, 0, text, true, () => true)).first, 0)
+    const prose = book.sections[0].createDocument ? await book.sections[0].createDocument() : doc
+    const before = prose.createRange()
+    before.setStart(prose.body, 0)
+    before.collapse(true)
+    assert.equal((await context.speechOverlay(prose, 0, before, true, () => true)).first, 0)
 })
 
 test('a canceled recording lookup cannot install stale highlight ranges', async () => {

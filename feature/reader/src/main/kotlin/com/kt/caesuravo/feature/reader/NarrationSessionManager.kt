@@ -16,6 +16,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -60,6 +62,10 @@ class NarrationSessionManager internal constructor(
     internal val serviceState: StateFlow<NarrationServiceState?> = _serviceState
     private val _readingTimeSaveFailed = MutableStateFlow(false)
     internal val readingTimeSaveFailed: StateFlow<Boolean> = _readingTimeSaveFailed
+    private val _sessionExpirations = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emits when the reaction timeout ends a session, so the app can close its listening UI. */
+    val sessionExpirations: SharedFlow<Unit> = _sessionExpirations
 
     internal fun dismissReadingTimeSaveFailed() {
         _readingTimeSaveFailed.value = false
@@ -105,8 +111,13 @@ class NarrationSessionManager internal constructor(
             owner = session
             session.observer = scope.launch {
                 var wasPlaying = false
+                var wasExpired = false
                 player.state.collect { state ->
                     if (owner !== session) return@collect
+                    if (state.expired != wasExpired) {
+                        wasExpired = state.expired
+                        if (wasExpired) _sessionExpirations.tryEmit(Unit)
+                    }
                     if (state.playing != wasPlaying) {
                         wasPlaying = state.playing
                         session.setListening(state.playing)

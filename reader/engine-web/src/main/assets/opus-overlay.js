@@ -48,40 +48,45 @@ export function targetRange(doc, element) {
     return range
 }
 
-export async function indexOpusSection(reader, index, paragraphSelector, divParagraphBlocks) {
+export async function indexOpusSection(reader, index, paragraphSelector, divParagraphBlocks, report = null) {
     const book = reader?.book
     const section = book?.sections?.[index]
     const overlay = section?.mediaOverlay
     if (!Number.isInteger(index) || section?.linear === 'no' || overlay?.mediaType !== 'application/smil+xml')
         return null
+    // Why a section that has an overlay falls back to Android TTS. Sections without one are not reported.
+    const reject = reason => {
+        report?.(`section ${index}: ${reason}`)
+        return null
+    }
 
     try {
         const source = await book.loadText(overlay.href)
-        if (!source) return null
+        if (!source) return reject('SMIL file is empty or missing')
         const smil = new DOMParser().parseFromString(source, 'application/xml')
         const root = smil.documentElement
         if (root.namespaceURI !== SMIL || root.localName !== 'smil' || root.getAttribute('version') !== '3.0')
-            return null
+            return reject('SMIL is not a version 3.0 document in the EPUB 3 namespace')
         const bodies = Array.from(root.children).filter(el => el.namespaceURI === SMIL && el.localName === 'body')
-        if (bodies.length !== 1) return null
+        if (bodies.length !== 1) return reject('SMIL must contain exactly one body')
         // Follow sequential containers in document order. Never drop an unsupported branch.
         const pars = []
         const walker = smil.createTreeWalker(bodies[0], NodeFilter.SHOW_ELEMENT, {
             acceptNode: el => el.parentNode.localName === 'par' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
         })
         for (let el; (el = walker.nextNode());) {
-            if (el.namespaceURI !== SMIL) return null
+            if (el.namespaceURI !== SMIL) return reject('SMIL element outside the SMIL namespace')
             if (el.localName === 'par') pars.push(el)
-            else if (el.localName !== 'seq') return null
+            else if (el.localName !== 'seq') return reject(`unsupported SMIL element <${el.localName}>`)
         }
-        if (!pars.length) return null
+        if (!pars.length) return reject('SMIL has no par elements')
 
         const audio = new Set(book.resources.manifest.filter(item =>
             /^audio\/(?:ogg|opus)(?:\s*;\s*codecs\s*=\s*(?:opus|"opus"))?$/i.test(item.mediaType?.trim())
         ).map(item => item.href))
-        if (!audio.size) return null
+        if (!audio.size) return reject('manifest declares no audio/ogg or audio/opus resource')
         const doc = await section.createDocument()
-        if (!doc?.body || doc.querySelector('parsererror')) return null
+        if (!doc?.body || doc.querySelector('parsererror')) return reject('section document is unreadable')
         const divs = divParagraphBlocks(doc.body)
         const clips = []
         const ends = new Map()
@@ -91,21 +96,25 @@ export async function indexOpusSection(reader, index, paragraphSelector, divPara
             const [text, sound] = par.children
             if (par.children.length !== 2 || text.childElementCount || sound.childElementCount ||
                 text.namespaceURI !== SMIL || text.localName !== 'text' ||
-                sound.namespaceURI !== SMIL || sound.localName !== 'audio') return null
+                sound.namespaceURI !== SMIL || sound.localName !== 'audio')
+                return reject(`par ${par.getAttribute('id') ?? '?'} is not exactly one text and one audio`)
             const [href, hash, extra] = (text.getAttribute('src') ?? '').split('#')
-            if (!hash || extra != null || entryPath(overlay.href, href) !== section.id) return null
+            if (!hash || extra != null || entryPath(overlay.href, href) !== section.id)
+                return reject(`text reference does not address this section: ${text.getAttribute('src')}`)
             const targetId = decodeURIComponent(hash)
             const target = doc.getElementById(targetId)
             const range = targetRange(doc, target)
             if (!range || !doc.body.contains(target) || targets.has(target) ||
-                previousEnd?.comparePoint(range.startContainer, range.startOffset) < 0) return null
+                previousEnd?.comparePoint(range.startContainer, range.startOffset) < 0)
+                return reject(`target #${targetId} is missing, hidden, textless, repeated or out of order`)
             targets.add(target)
 
             const audioEntry = entryPath(overlay.href, sound.getAttribute('src'))
             const startMs = clockMs(sound.getAttribute('clipBegin') ?? '0')
             const endMs = clockMs(sound.getAttribute('clipEnd'))
             if (!audio.has(audioEntry) || startMs == null || endMs == null ||
-                endMs <= startMs || startMs < (ends.get(audioEntry) ?? 0)) return null
+                endMs <= startMs || startMs < (ends.get(audioEntry) ?? 0))
+                return reject(`audio ${sound.getAttribute('src')} is undeclared, not Ogg/Opus, or has invalid or overlapping times`)
             ends.set(audioEntry, endMs)
 
             // Keep separator audio in sequence without giving it its own paragraph or cue.
@@ -130,11 +139,11 @@ export async function indexOpusSection(reader, index, paragraphSelector, divPara
             if (!/[\p{L}\p{N}]/u.test(node.data) || node.parentElement.closest(hidden)) continue
             let parent = node.parentElement
             while (parent && !targets.has(parent)) parent = parent.parentElement
-            if (!parent) return null
+            if (!parent) return reject(`prose outside the timed targets: ${node.data.trim().slice(0, 40)}`)
         }
-        return hasProse ? { sectionIndex: index, clips } : null
-    } catch {
+        return hasProse ? { sectionIndex: index, clips } : reject('no spoken text')
+    } catch (error) {
         // Missing ZIP entries, malformed escapes or unresolvable CFIs leave TTS available.
-        return null
+        return reject(`unreadable overlay: ${error}`)
     }
 }

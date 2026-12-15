@@ -50,6 +50,22 @@ class RecordedPlaybackTest {
     }
 
     @Test
+    fun staleRecordingsFromAKilledProcessArePurgedButOtherFilesAreKept() {
+        val dir = createTempDirectory("caesuravo-opus").toFile()
+        try {
+            val stale = File(dir, "narration-1.ogg").apply { writeText("x"); setLastModified(1_000) }
+            val fresh = File(dir, "narration-2.ogg").apply { writeText("x"); setLastModified(9_000) }
+            val other = File(dir, "other.ogg").apply { writeText("x"); setLastModified(1_000) }
+            RecordingCache(dir, staleBefore = 5_000)
+            assertFalse(stale.exists())
+            assertTrue(fresh.exists())
+            assertTrue(other.exists())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun cacheReusesOneRecordingAndDeletesItOnReplacementOrEnd() = runTest {
         val dir = createTempDirectory("caesuravo-opus").toFile()
         try {

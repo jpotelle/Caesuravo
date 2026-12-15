@@ -159,6 +159,8 @@ data class SettingsSnapshot(
     val narrationParagraphCount: Int = 2,
     val narrationDurationSeconds: Int = 60,
     val narrationCompletionSound: Boolean = true,
+    /** Seconds a finished narration segment may wait for the listener before the session ends; 0 turns it off. */
+    val narrationReactionTimeoutSeconds: Int = 15,
     val readAloudVoiceName: String = "",
     /** Package of the text-to-speech engine to read with; blank uses the phone's default engine. */
     val readAloudEngine: String = "",
@@ -596,6 +598,9 @@ object SettingsRegistry {
         SettingsGroup.READER_CONTROLS, 10..600, 10)
     val NarrationCompletionSound = BooleanSetting("reader.narration_completion_sound", true,
         R.string.settings_narration_completion_sound, null, SettingsGroup.READER_CONTROLS)
+    val NarrationReactionTimeout = IntSetting("reader.narration_reaction_timeout_seconds", 15,
+        R.string.settings_narration_reaction_timeout, R.string.settings_narration_reaction_timeout_subtitle,
+        SettingsGroup.READER_CONTROLS, 0..120, 5)
     val ReadAloudVoiceName: StringSetting = StringSetting(
         key = "reader.read_aloud_voice_name",
         defaultValue = "",
@@ -825,6 +830,7 @@ object SettingsRegistry {
         NarrationParagraphCount,
         NarrationDurationSeconds,
         NarrationCompletionSound,
+        NarrationReactionTimeout,
         ReaderAutoMarkSelection,
         ReaderKeepAwake,
         ReaderPersonalPace,

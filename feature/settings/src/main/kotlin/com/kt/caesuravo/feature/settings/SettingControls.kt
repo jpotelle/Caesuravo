@@ -191,6 +191,7 @@ private fun IntSetting.intDisplay(): (Int) -> String = when (this) {
     SettingsRegistry.ReaderFooterGap -> { value -> "${value}dp" }
     SettingsRegistry.DailyReadingGoalMinutes -> { value -> value.toString() }
     SettingsRegistry.YearlyBooksGoal -> { value -> value.toString() }
+    SettingsRegistry.NarrationReactionTimeout -> { value -> if (value == 0) "Off" else "${value}s" }
     else -> { value -> value.toString() }
 }
 
