@@ -40,6 +40,7 @@ data class ReadAloudState(
     val canSkipCurrentSegment: Boolean = false,
     /** The reaction timeout ended the session; cleared by the next [ReadAloudPlayer.start]. */
     val expired: Boolean = false,
+    val bedtime: Boolean = false,
 ) {
     val canPlayNextSegment: Boolean get() = awaitingContinuation || canSkipCurrentSegment
 }
@@ -52,10 +53,12 @@ internal data class NarrationSegmentConfig(
     val completionSound: Boolean = true,
     /** How long a finished segment may go unanswered before the session ends; 0 disables the timeout. */
     val reactionTimeoutSeconds: Int = 15,
+    val bedtime: Boolean = false,
 )
 
-internal fun SettingsSnapshot.narrationSegmentConfig() = NarrationSegmentConfig(
-    mode = narrationSegmentMode,
+internal fun SettingsSnapshot.narrationSegmentConfig(bedtime: Boolean = false) = NarrationSegmentConfig(
+    bedtime = bedtime,
+    mode = if (bedtime) NarrationSegmentMode.PARAGRAPH else narrationSegmentMode,
     sentenceCount = narrationSentenceCount,
     paragraphCount = narrationParagraphCount,
     durationSeconds = narrationDurationSeconds,
@@ -201,6 +204,7 @@ internal class ReadAloudPlayer(
         output.setEngine(speechEngine)
         _state.value = ReadAloudState(
             active = true,
+            bedtime = segment.bedtime,
             playWhenReady = true,
             rate = rate,
             pitch = pitch,

@@ -1,6 +1,7 @@
 package com.kt.caesuravo.feature.reader
 
 import com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode
+import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
 import com.kt.caesuravo.reader.api.BookEngine
 import com.kt.caesuravo.reader.api.BookSource
 import com.kt.caesuravo.reader.api.BookStyle
@@ -1574,6 +1575,42 @@ class ReadAloudPlayerTest {
         assertFalse(player.state.value.active)
         assertEquals(listOf("One."), output.spoken)
         assertEquals(listOf("end:0:0"), completed)
+    }
+
+    @Test
+    fun bedtimeUsesOneParagraphGuardsDoubleTapAndClearsOnExpiry() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.", "Four.")),
+            paragraphStarts = setOf("0:2", "0:3"))
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { testScheduler.currentTime })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.CONTINUOUS)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig(bedtime = true))
+        runCurrent()
+        assertTrue(player.state.value.bedtime)
+        repeat(2) {
+            output.sendRawDone(output.rawQueued.last())
+            runCurrent()
+        }
+        assertEquals(listOf("One.", "Two."), output.spoken)
+        assertTrue(player.state.value.awaitingContinuation)
+        player.nextSegment()
+        player.nextSegment()
+        runCurrent()
+        assertEquals(listOf("One.", "Two.", "Three."), output.spoken)
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        advanceTimeBy(15_000)
+        runCurrent()
+        assertTrue(player.state.value.expired)
+        assertFalse(player.state.value.bedtime)
+        player.nextSegment()
+        runCurrent()
+        assertFalse(player.state.value.active)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig())
+        runCurrent()
+        assertTrue(player.state.value.active)
+        assertFalse(player.state.value.bedtime)
     }
 
     @Test

@@ -1159,6 +1159,7 @@ class ReaderViewModel @Inject constructor(
         fromSelection: Boolean = false,
         fromVisiblePage: Boolean = false,
         fromFurthest: Boolean = false,
+        bedtime: Boolean = false,
     ) {
         if (!settings.value.readerAudioFeaturesEnabled || !ensureOcrCheckpointResolved()) return
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
@@ -1184,7 +1185,7 @@ class ReaderViewModel @Inject constructor(
                     restartActiveSession = fromFurthest,
                     speechEngine = settings.value.readAloudEngine,
                     wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
-                    segment = settings.value.narrationSegmentConfig(),
+                    segment = settings.value.narrationSegmentConfig(bedtime),
                 )
             }
         }

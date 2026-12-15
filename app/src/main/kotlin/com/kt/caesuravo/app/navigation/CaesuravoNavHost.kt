@@ -367,6 +367,12 @@ fun CaesuravoNavHost(
         composable<ReaderRoute> {
             ReaderScreenRoute(
                 onBack = { navController.popBackStack() },
+                onEndListening = {
+                    if (!navController.popBackStack(TopLevelRoute.Library, inclusive = false)) {
+                        navController.popBackStack()
+                        navController.openLibraryFromDesk()
+                    }
+                },
                 onReviewVocabulary = { navController.navigate(VocabularyReviewRoute) },
             )
         }

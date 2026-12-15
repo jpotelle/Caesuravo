@@ -1,0 +1,163 @@
+package com.kt.caesuravo.feature.reader
+
+import android.view.WindowManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import com.kt.caesuravo.core.resources.R
+
+private val Amber = Color(0xFFFFCB91)
+private val ControlText = Color(0xFFE1DAD1)
+private val ControlSurface = Color(0xFF242220)
+
+/** Keep the reader and its playback engine alive. Only the listening window is dimmed. */
+@Composable
+internal fun BedtimeListeningDialog(
+    state: ReadAloudState,
+    title: String,
+    chapter: String?,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onRepeat: () -> Unit,
+    onTogglePlayback: () -> Unit,
+    onEnd: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onEnd,
+        properties = DialogProperties(
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val keepAwake = state.playWhenReady || state.awaitingContinuation
+        DisposableEffect(window, keepAwake) {
+            val brightness = window?.attributes?.screenBrightness
+            window?.apply {
+                attributes = attributes.apply { screenBrightness = 0.06f }
+                if (keepAwake) addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            onDispose {
+                window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                if (window != null && brightness != null) {
+                    window.attributes = window.attributes.apply { screenBrightness = brightness }
+                }
+            }
+        }
+        Column(
+            modifier = Modifier.fillMaxSize().background(Color.Black).guardBedtimeTouches()
+                .safeDrawingPadding().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = ControlText, style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!chapter.isNullOrBlank()) {
+                        Text(chapter, color = ControlText, style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                BedtimeControl(stringResource(R.string.reader_bedtime_end), onEnd)
+            }
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                    .background(Color(0xFF231A13))
+                    .clickable(enabled = state.canPlayNextSegment, role = Role.Button, onClick = onNext),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.reader_bedtime_next),
+                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold,
+                    color = if (state.canPlayNextSegment) Amber else ControlText.copy(alpha = 0.5f))
+                Text(
+                    stringResource(when {
+                        state.awaitingContinuation -> R.string.reader_narration_waiting
+                        state.playing -> R.string.reader_bedtime_playing
+                        state.playWhenReady -> R.string.reader_bedtime_loading
+                        else -> R.string.reader_bedtime_paused
+                    }),
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 8.dp),
+                    color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                BedtimeControl(stringResource(R.string.reader_bedtime_previous), onPrevious,
+                    Modifier.weight(1f), state.canPlayPreviousSegment)
+                BedtimeControl(stringResource(R.string.reader_bedtime_repeat), onRepeat,
+                    Modifier.weight(1f), state.canRepeatSegment)
+                BedtimeControl(stringResource(if (state.playWhenReady) R.string.reader_read_aloud_pause
+                    else R.string.reader_read_aloud_play), onTogglePlayback, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BedtimeControl(label: String, action: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Box(
+        modifier = modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp))
+            .background(ControlSurface).clickable(enabled = enabled, role = Role.Button, onClick = action)
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (enabled) ControlText else ControlText.copy(alpha = 0.5f),
+            textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+
+// Cancel the entire touch sequence before child buttons see an accidental release.
+// Keyboard and accessibility activations still use the buttons' normal click actions.
+private fun Modifier.guardBedtimeTouches() = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val start = down.position
+        val startTime = down.uptimeMillis
+        var rejected = false
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val point = event.changes.singleOrNull()
+            if (point == null || point.id != down.id ||
+                point.uptimeMillis - startTime >= viewConfiguration.longPressTimeoutMillis ||
+                (point.position - start).getDistance() > viewConfiguration.touchSlop
+            ) rejected = true
+            if (rejected) event.changes.forEach { it.consume() }
+        } while (event.changes.any { it.pressed })
+    }
+}

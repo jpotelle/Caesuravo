@@ -1897,6 +1897,14 @@
     <string name="settings_narration_completion_sound">Play a sound when a segment ends</string>
     <string name="settings_narration_reaction_timeout">Reaction timeout in seconds</string>
     <string name="settings_narration_reaction_timeout_subtitle">After a segment ends, listening stops and the app closes if you do not continue within this time. 0 turns the timeout off.</string>
+    <string name="reader_start_bedtime">Start Bedtime Mode</string>
+    <string name="reader_bedtime_end">End session</string>
+    <string name="reader_bedtime_next">Next</string>
+    <string name="reader_bedtime_previous">Previous</string>
+    <string name="reader_bedtime_repeat">Repeat</string>
+    <string name="reader_bedtime_playing">Reading one paragraph</string>
+    <string name="reader_bedtime_loading">Preparing narration</string>
+    <string name="reader_bedtime_paused">Paused</string>
     <string name="reader_narration_waiting">Waiting for continuation</string>
     <string name="reader_narration_next">Next segment</string>
     <string name="reader_narration_previous">Previous segment</string>

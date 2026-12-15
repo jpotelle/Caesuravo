@@ -93,6 +93,7 @@ import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -229,7 +230,12 @@ import androidx.compose.material.icons.outlined.Translate
 import com.kt.caesuravo.reader.api.Footnote
 
 @Composable
-fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocabulary: () -> Unit = {}) {
+fun ReaderRoute(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onReviewVocabulary: () -> Unit = {},
+    onEndListening: () -> Unit = onBack,
+) {
     val viewModel: ReaderViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val settings by viewModel.effectiveSettings.collectAsStateWithLifecycle()
@@ -295,13 +301,17 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
             viewModel.installEnglishDictionary(uri.toString())
         }
     }
-    var pendingReadAloudStart by remember { mutableStateOf(ReadAloudStartMode.CURRENT) }
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        // Notification permission controls visibility only; declining it must not prevent read-aloud itself.
+    var pendingReadAloudStart by rememberSaveable { mutableStateOf(ReadAloudStartMode.CURRENT) }
+    fun startListening(mode: ReadAloudStartMode) {
         viewModel.startReadAloud(
-            fromSelection = pendingReadAloudStart == ReadAloudStartMode.SELECTION,
-            fromFurthest = pendingReadAloudStart == ReadAloudStartMode.FURTHEST,
+            fromSelection = mode == ReadAloudStartMode.SELECTION,
+            fromFurthest = mode == ReadAloudStartMode.FURTHEST,
+            bedtime = mode == ReadAloudStartMode.BEDTIME,
         )
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Notification permission controls visibility only.
+        startListening(pendingReadAloudStart)
     }
     val startReadAloud = { mode: ReadAloudStartMode ->
         val permissionGranted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -309,10 +319,7 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
             pendingReadAloudStart = mode
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
-            viewModel.startReadAloud(
-                fromSelection = mode == ReadAloudStartMode.SELECTION,
-                fromFurthest = mode == ReadAloudStartMode.FURTHEST,
-            )
+            startListening(mode)
         }
     }
 
@@ -330,6 +337,22 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
     val hasNarrationFurthestCheckpoint by viewModel.hasNarrationFurthestCheckpoint.collectAsStateWithLifecycle()
+    if (readAloud.active && readAloud.bedtime) {
+        val book = uiState as? ReaderUiState.Loaded
+        BedtimeListeningDialog(
+            state = readAloud,
+            title = book?.bookTitle.orEmpty(),
+            chapter = book?.currentLocator?.chapterTitle,
+            onNext = viewModel::nextNarrationSegment,
+            onPrevious = viewModel::previousNarrationSegment,
+            onRepeat = viewModel::repeatNarrationSegment,
+            onTogglePlayback = viewModel::toggleReadAloud,
+            onEnd = {
+                viewModel.stopReadAloud()
+                onEndListening()
+            },
+        )
+    }
     if (readAloud.speechFailed) {
         AlertDialog(
             onDismissRequest = viewModel::dismissReadAloudSpeechFailed,
@@ -528,7 +551,7 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
                 onOpenFootnote = viewModel::openFootnoteTarget,
                 readAloud = readAloud,
                 readAloudChapterProgress = viewModel.readAloudChapterProgress,
-                onStartReadAloud = { startReadAloud(ReadAloudStartMode.CURRENT) },
+                onStartReadAloud = startReadAloud,
                 onResumeFromFurthest = { startReadAloud(ReadAloudStartMode.FURTHEST) },
                 onReadAloudFromSelection = { startReadAloud(ReadAloudStartMode.SELECTION) },
                 hasNarrationFurthestCheckpoint = hasNarrationFurthestCheckpoint,
@@ -653,7 +676,7 @@ fun ReaderRoute(onBack: () -> Unit, modifier: Modifier = Modifier, onReviewVocab
         onOpenFootnote = viewModel::openFootnoteTarget,
         readAloud = readAloud,
         readAloudChapterProgress = viewModel.readAloudChapterProgress,
-        onStartReadAloud = { startReadAloud(ReadAloudStartMode.CURRENT) },
+        onStartReadAloud = startReadAloud,
         onResumeFromFurthest = { startReadAloud(ReadAloudStartMode.FURTHEST) },
         onReadAloudFromSelection = { startReadAloud(ReadAloudStartMode.SELECTION) },
         hasNarrationFurthestCheckpoint = hasNarrationFurthestCheckpoint,
@@ -931,7 +954,7 @@ private data class SelectionShare(
 
 private enum class ReaderPanel { CONTENTS, BOOKMARKS, NOTES, PROGRESS, STYLE, READ_ALOUD, SEARCH, WORDS }
 
-private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST }
+private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST, BEDTIME }
 
 internal enum class HighlightColor(val key: String, val labelRes: Int, val swatch: Color) {
     YELLOW("yellow", R.string.reader_selection_highlight_yellow, Color(0xFFF6C453)),
@@ -1012,7 +1035,7 @@ private fun ReaderScreen(
     onOpenFootnote: () -> Unit,
     readAloud: ReadAloudState,
     readAloudChapterProgress: kotlinx.coroutines.flow.StateFlow<Float>,
-    onStartReadAloud: () -> Unit,
+    onStartReadAloud: (ReadAloudStartMode) -> Unit,
     onResumeFromFurthest: () -> Unit,
     hasNarrationFurthestCheckpoint: Boolean,
     onReadAloudFromSelection: () -> Unit,
@@ -1136,7 +1159,7 @@ private fun ReaderScreen(
                 true
             }
         } else if (keyCode == AndroidKeyEvent.KEYCODE_VOLUME_UP || keyCode == AndroidKeyEvent.KEYCODE_VOLUME_DOWN) {
-            if (!shouldInterceptReaderVolumeKey(readAloud.playWhenReady, settings.readerVolumeKeys, chromeVisible)) {
+            if (!shouldInterceptReaderVolumeKey(readAloud.playWhenReady || readAloud.bedtime, settings.readerVolumeKeys, chromeVisible)) {
                 false
             } else if (chromeVisible) {
                 if (action == AndroidKeyEvent.ACTION_UP) {
@@ -1308,7 +1331,7 @@ private fun ReaderScreen(
         einkFlashVisible = false
     }
 
-    val readAloudPanelVisible = audioFeaturesEnabled && readAloud.active && !chromeVisible
+    val readAloudPanelVisible = audioFeaturesEnabled && readAloud.active && !readAloud.bedtime && !chromeVisible
     var readAloudPanelHeightPx by remember { mutableIntStateOf(0) }
     var webViewBounds by remember { mutableStateOf<Rect?>(null) }
     val readAloudPanelHeight = with(LocalDensity.current) { readAloudPanelHeightPx.toDp() }
@@ -1327,7 +1350,7 @@ private fun ReaderScreen(
                     }
                     true
                 } else if (event.key == Key.VolumeUp || event.key == Key.VolumeDown) {
-                    if (!shouldInterceptReaderVolumeKey(readAloud.playWhenReady, settings.readerVolumeKeys, chromeVisible)) {
+                    if (!shouldInterceptReaderVolumeKey(readAloud.playWhenReady || readAloud.bedtime, settings.readerVolumeKeys, chromeVisible)) {
                         return@onPreviewKeyEvent false
                     }
                     if (chromeVisible) {
@@ -1648,9 +1671,10 @@ private fun ReaderScreen(
                     onSearchResultClick(it)
                 },
                 onClearSearch = onClearSearch,
-                onStartReadAloud = {
+                readAloudActive = readAloud.active,
+                onStartReadAloud = { mode ->
                     chromeVisible = false
-                    onStartReadAloud()
+                    onStartReadAloud(mode)
                 },
                 onResumeFromFurthest = {
                     chromeVisible = false
@@ -2307,7 +2331,8 @@ private fun ReaderChrome(
     onSearchQueryChange: (String) -> Unit,
     onSearchResultClick: (com.kt.caesuravo.reader.api.SearchResult) -> Unit,
     onClearSearch: () -> Unit,
-    onStartReadAloud: () -> Unit,
+    readAloudActive: Boolean,
+    onStartReadAloud: (ReadAloudStartMode) -> Unit,
     onResumeFromFurthest: () -> Unit,
     hasNarrationFurthestCheckpoint: Boolean,
     chapterWords: ChapterWordsState,
@@ -2506,7 +2531,10 @@ private fun ReaderChrome(
                     ReaderPanel.READ_ALOUD -> ReadAloudSettingsPage(
                         settings = settings,
                         controls = readAloudVoiceControls,
-                        onStartReading = onStartReadAloud,
+                        onStartReading = { onStartReadAloud(ReadAloudStartMode.CURRENT) },
+                        onStartBedtime = if (readAloudActive) null else {
+                            { onStartReadAloud(ReadAloudStartMode.BEDTIME) }
+                        },
                         onResumeFromFurthest = onResumeFromFurthest,
                         hasFurthestCheckpoint = hasNarrationFurthestCheckpoint,
                         onRateChange = onReadAloudRateChange,
@@ -3170,6 +3198,7 @@ private fun ReadAloudSettingsPage(
     settings: SettingsSnapshot,
     controls: ReadAloudVoiceControls,
     onStartReading: () -> Unit,
+    onStartBedtime: (() -> Unit)?,
     onResumeFromFurthest: () -> Unit,
     hasFurthestCheckpoint: Boolean,
     onRateChange: (Float) -> Unit,
@@ -3230,6 +3259,12 @@ private fun ReadAloudSettingsPage(
                 text = stringResource(R.string.settings_read_aloud_start),
                 modifier = Modifier.padding(start = Spacing.sm),
             )
+        }
+        if (onStartBedtime != null) {
+            FilledTonalButton(onClick = onStartBedtime, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Outlined.Bedtime, contentDescription = null)
+                Text(stringResource(R.string.reader_start_bedtime), modifier = Modifier.padding(start = Spacing.sm))
+            }
         }
         TextButton(
             onClick = onResumeFromFurthest,
