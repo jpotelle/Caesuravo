@@ -16,7 +16,6 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
-import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Job
@@ -143,38 +142,21 @@ class OpdsClient @Inject constructor(
         onProgress: (Float) -> Unit,
     ): File = withContext(dispatchers.io) {
         val directory = File(context.cacheDir, CacheDirectory).apply { mkdirs() }
-        val target = File(directory, "${fileStem(entry)}.${acquisition.format.extension}")
-        val part = File(directory, "${target.name}.part")
-        part.delete()
+        // Each request owns its files, even if a cancelled download is still draining its socket.
+        val part = File.createTempFile("${fileStem(entry)}-".padEnd(3, '-'), ".part", directory)
+        val target = File(directory, "${part.nameWithoutExtension}.${acquisition.format.extension}")
         try {
             withConnection(catalog, acquisition.url) { connection ->
-                val total = acquisition.sizeBytes ?: connection.contentLengthLong.takeIf { it > 0 } ?: -1L
-                if (total > MaxBookBytes) throw IOException("Book is too large")
+                val length = connection.contentLengthLong.takeIf { it >= 0 && connection.contentEncoding == null }
                 connection.inputStream.use { input ->
                     FileOutputStream(part).use { output ->
-                        val buffer = ByteArray(DownloadBufferBytes)
-                        var done = 0L
-                        var reported = -1
-                        while (true) {
-                            currentCoroutineContext().ensureActive()
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            done += read
-                            if (done > MaxBookBytes) throw IOException("Book is too large")
-                            output.write(buffer, 0, read)
-                            // Whole percents only: a big book would otherwise update the screen hundreds of times.
-                            val percent = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else -1
-                            if (percent > reported) {
-                                reported = percent
-                                if (percent >= 0) onProgress(percent / 100f)
-                            }
-                        }
+                        acquisition.copyBook(input, output, length, directory.usableSpace, onProgress)
                     }
                 }
             }
-            if (part.length() == 0L) throw IOException("Empty download")
-            target.delete()
+            currentCoroutineContext().ensureActive()
             if (!part.renameTo(target)) throw IOException("Could not save the book")
+            onProgress(1f)
             target
         } catch (error: Throwable) {
             // Cancelled, offline or too large: a half-written book must not sit in the cache.
@@ -271,8 +253,7 @@ class OpdsClient @Inject constructor(
 
     private fun fileStem(entry: OpdsEntry): String {
         val readable = entry.title.replace(Regex("[^\\p{L}\\p{N} ._-]"), "").trim().take(60).ifEmpty { "book" }
-        val digest = MessageDigest.getInstance("SHA-256").digest(entry.id.toByteArray()).joinToString("") { "%02x".format(it) }
-        return "$readable-${digest.take(8)}"
+        return readable
     }
 
     private class CachedFeed(val fetchedAt: Long, val feed: OpdsFeed)
@@ -285,8 +266,6 @@ class OpdsClient @Inject constructor(
         private val RedirectCodes = setOf(301, 302, 303, 307, 308)
         private const val MaxFeedBytes = 5 * 1024 * 1024
         private const val MaxCoverBytes = 3 * 1024 * 1024
-        private const val MaxBookBytes = 300L * 1024 * 1024
-        private const val DownloadBufferBytes = 64 * 1024
         private const val CoverCacheBytes = 16 * 1024 * 1024
         private const val MaxCoverEdge = 400
         private const val BytesPerPixel = 4
