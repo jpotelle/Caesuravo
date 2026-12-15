@@ -75,6 +75,8 @@ internal class ReadAloudPlayer(
     private val focus: PlaybackFocus,
     private val onSentenceCompleted: suspend (SpeechUtterance) -> Unit = {},
     private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000L },
+    // Android supplies elapsedRealtime for deadlines, independently of active narration duration.
+    private val reactionClock: () -> Long = nowMillis,
 ) : SpeechOutput.Listener {
     private val _state = MutableStateFlow(ReadAloudState())
     val state: StateFlow<ReadAloudState> = _state
@@ -171,6 +173,8 @@ internal class ReadAloudPlayer(
         wordHighlight: Boolean = true,
         segment: NarrationSegmentConfig = NarrationSegmentConfig(mode = NarrationSegmentMode.CONTINUOUS),
     ) {
+        // Resume Furthest restarts playback and would otherwise cancel an overdue timer.
+        if (expireIfDue() || (restartActiveSession && _state.value.expired)) return
         val sleepTimerMinutes = _state.value.sleepTimerMinutes.takeIf { restartActiveSession } ?: 0
         if (_state.value.active) {
             if (!restartActiveSession) return
@@ -942,12 +946,12 @@ internal class ReadAloudPlayer(
         cancelWaitingTimeout()
         val timeoutMs = segmentConfig.reactionTimeoutSeconds.coerceAtLeast(0) * 1_000L
         if (timeoutMs <= 0) return
-        val deadline = nowMillis() + timeoutMs
+        val deadline = reactionClock() + timeoutMs
         waitingDeadline = deadline
         val generation = playbackGeneration
         waitingJob = scope.launch {
             while (true) {
-                val remaining = deadline - nowMillis()
+                val remaining = deadline - reactionClock()
                 if (remaining <= 0) break
                 delay(remaining)
             }
@@ -964,9 +968,9 @@ internal class ReadAloudPlayer(
     }
 
     /** Ends the session at once if the reaction deadline has passed, so no later input can restart playback. */
-    private fun expireIfDue(): Boolean {
+    internal fun expireIfDue(): Boolean {
         val deadline = waitingDeadline ?: return false
-        if (!_state.value.active || !_state.value.awaitingContinuation || nowMillis() < deadline) return false
+        if (!_state.value.active || !_state.value.awaitingContinuation || reactionClock() < deadline) return false
         expire()
         return true
     }

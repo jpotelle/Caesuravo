@@ -1,6 +1,7 @@
 package com.kt.caesuravo.feature.reader
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import com.kt.caesuravo.core.database.repository.ReadingSessionRepository
 import com.kt.caesuravo.reader.api.BookEngine
@@ -40,10 +41,12 @@ class NarrationSessionManager internal constructor(
     private val now: () -> Long = System::currentTimeMillis,
     private val persistReadingTime: suspend (Long, ReadingTimeCheckpoint) -> Unit = { _, _ -> },
     private val reportReadingTimeFailure: (Throwable) -> Unit = {},
+    private val reactionClock: () -> Long = now,
 ) {
     @Inject constructor(@ApplicationContext context: Context, sessions: ReadingSessionRepository) : this(
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         createOutput = { AndroidSpeechOutput(context) },
+        reactionClock = SystemClock::elapsedRealtime,
         createFocus = { AndroidPlaybackFocus(context) },
         showService = { ReadAloudForegroundService.show(context, it) },
         stopService = { ReadAloudForegroundService.stop(context) },
@@ -98,6 +101,7 @@ class NarrationSessionManager internal constructor(
             engine = engine,
             onSpeaking = { if (owner?.leaseId == id) onSpeaking() },
             focus = createFocus(),
+            reactionClock = reactionClock,
             onSentenceCompleted = {
                 if (owner === session) onSentenceCompleted(it, session.captureReadingTime())
             },
@@ -244,7 +248,8 @@ class NarrationSessionManager internal constructor(
         }
 
         fun readerResumed() {
-            if (owner !== this) return
+            // Android may suspend coroutine delays while asleep. Check before accepting input on wake.
+            if (owner !== this || player.expireIfDue()) return
             readerResumed = true
             record(tracker.flush(now()))
         }

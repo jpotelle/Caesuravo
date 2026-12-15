@@ -1577,6 +1577,72 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun furthestRestartBeforeReactionDeadlineIsAccepted() = checkFurthestRestart(14_999, accepted = true)
+
+    @Test
+    fun furthestRestartAtReactionDeadlineIsRejected() = checkFurthestRestart(15_000, accepted = false)
+
+    private fun checkFurthestRestart(atMillis: Long, accepted: Boolean) = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.")), paragraphStarts = setOf("0:1"))
+        var now = 0L
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { now })
+        val config = NarrationSegmentConfig(mode = NarrationSegmentMode.PARAGRAPH)
+        player.start(1f, 1f, "", segment = config)
+        runCurrent()
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        assertTrue(player.state.value.awaitingContinuation)
+
+        // Simulate an input arriving before the delayed timer has a chance to run.
+        now = atMillis
+        fun restart() = player.start(1f, 1f, "", fromCfi = "end:0:1", furthestCfi = "end:0:1",
+            restartActiveSession = true, segment = config)
+        restart()
+        runCurrent()
+        assertEquals(accepted, player.state.value.active)
+        assertEquals(!accepted, player.state.value.expired)
+        if (!accepted) {
+            restart() // An already dispatched request must not reopen the expired session.
+            runCurrent()
+            assertTrue(player.state.value.expired)
+        }
+        assertEquals(if (accepted) listOf("One.", "Two.") else listOf("One."), output.spoken)
+    }
+
+    @Test
+    fun readerWakeExpiresWaitingSessionBeforeCoroutineCanRun() = checkSuspendedTimeout(resumeReader = true)
+
+    @Test
+    fun mediaKeyAfterDeepSleepExpiresSessionWhileScreenIsOff() = checkSuspendedTimeout(resumeReader = false)
+
+    private fun checkSuspendedTimeout(resumeReader: Boolean) = runTest {
+        var elapsed = 1_000L
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.")))
+        val manager = NarrationSessionManager(backgroundScope, { output }, { PlaybackFocus.Unmanaged },
+            {}, {}, reactionClock = { elapsed })
+        val session = manager.attach({ engine }, {}, { _, _ -> })
+        session.readerResumed()
+        session.start(1f, 1f, "")
+        runCurrent()
+        output.sendRawDone(output.rawQueued.last())
+        runCurrent()
+        assertTrue(session.state.value.awaitingContinuation)
+        val id = session.id
+        session.readerPaused()
+        // Elapsed time moves forward while the coroutine scheduler remains suspended.
+        elapsed += 45_000
+        if (resumeReader) session.readerResumed() else manager.command(id, ReadAloudCommand.PLAY)
+        assertTrue(session.state.value.expired)
+        manager.command(id, ReadAloudCommand.NEXT)
+        runCurrent()
+        assertEquals(null, manager.serviceState.value)
+        assertEquals(listOf("One."), output.spoken)
+    }
+
+    @Test
     fun reactionDeadlineRejectsInputEvenBeforeTheTimerCoroutineRuns() = runTest {
         val output = FakeOutput()
         val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
