@@ -195,7 +195,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         }
         .build()
 
-    /** Streams either the complete book or the single byte range requested by PDF.js. */
+    /** Streams either the complete book or the single byte range requested by zip.js or PDF.js. */
     private fun serveBook(request: WebResourceRequest): WebResourceResponse? {
         val file = currentBookFile ?: return null
         val length = file.length()
@@ -701,7 +701,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
             }
         }
 
-        /** Metadata only: bridge.js uses it to expose PDFs as a range-backed file without copying their bytes. */
+        /** Metadata only: bridge.js uses it to expose large EPUBs and PDFs as range-backed files without copying their bytes. */
         @JavascriptInterface
         fun bookInfo(): String {
             val file = currentBookFile ?: return "{}"

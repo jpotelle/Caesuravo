@@ -78,13 +78,13 @@ class RecordedPlaybackTest {
             }
             val cache = RecordingCache(dir)
             val first = cache.open(book, "audio/a.ogg")
-            assertContentEquals("audio/a.ogg".toByteArray(), first.readBytes())
+            assertContentEquals("audio/a.ogg".toByteArray(), first.file.readBytes())
             assertEquals(first, cache.open(book, "audio/a.ogg"))
             val second = cache.open(book, "audio/b.ogg")
-            assertFalse(first.exists())
-            assertTrue(second.isFile)
+            assertFalse(first.file.exists())
+            assertTrue(second.file.isFile)
             cache.clear()
-            assertFalse(second.exists())
+            assertFalse(second.file.exists())
             assertFailsWith<IllegalArgumentException> { cache.open(book, "absent") }
             assertEquals(listOf(book), dir.listFiles()!!.toList())
         } finally {

@@ -10,7 +10,9 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -43,12 +45,20 @@ internal class AndroidOpusOutput(private val context: Context) {
                     ensureActive()
                     val window = RecordingCursor(parts)
                     cursor = window
-                    val file = cache.open(items.first().speech.archive, parts.first().clip.audioEntry)
+                    val source = cache.open(items.first().speech.archive, parts.first().clip.audioEntry)
                     val readyAt = SystemClock.elapsedRealtime()
                     val bounds = MediaItem.ClippingConfiguration.Builder()
                         .setStartPositionMs(window.startMs).setEndPositionMs(window.endMs).build()
-                    decoder.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(file))
-                        .setClippingConfiguration(bounds).build())
+                    val entry = source.storedEntry
+                    if (entry == null) {
+                        decoder.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(source.file))
+                            .setClippingConfiguration(bounds).build())
+                    } else {
+                        val factory = DataSource.Factory { StoredOpusDataSource(source.file, entry) }
+                        val item = MediaItem.Builder().setUri("epub:///narration.ogg")
+                            .setClippingConfiguration(bounds).build()
+                        decoder.setMediaSource(DefaultMediaSourceFactory(factory).createMediaSource(item))
+                    }
                     decoder.prepare()
                     decoder.play()
                     while (true) {

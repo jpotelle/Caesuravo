@@ -155,8 +155,8 @@ test('native PDFs request only the selected byte range', async () => {
             return { ok: true, status: 206, statusText: 'Partial Content', arrayBuffer: async () => new ArrayBuffer(10) }
         },
     })
-    vm.runInContext(slice('function nativePdfFile', 'async function open'), rangeContext)
-    const file = rangeContext.nativePdfFile('https://appassets.androidplatform.net/book/current')
+    vm.runInContext(slice('function nativeRangeFile', 'async function open'), rangeContext)
+    const file = rangeContext.nativeRangeFile('https://appassets.androidplatform.net/book/current')
     const data = await file.slice(20, 30).arrayBuffer()
     assert.equal(data.byteLength, 10)
     assert.equal(requests.length, 1)

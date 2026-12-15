@@ -3,6 +3,7 @@ package com.kt.caesuravo.feature.reader
 import com.kt.caesuravo.reader.api.OpusClip
 import com.kt.caesuravo.reader.api.RecordedSpeech
 import java.io.File
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -52,9 +53,12 @@ internal class RecordingCursor(private val parts: List<TimedPart>) {
     }
 }
 
-/** One seekable, app-private recording per active book. Never use an EPUB path as a local filename. */
+/** Stored entries play directly from [file]. Only an extracted recording belongs to the cache. */
+internal data class RecordingSource(val file: File, val storedEntry: String? = null)
+
+/** At most one extracted recording per active book. Never use an EPUB path as a local filename. */
 internal class RecordingCache(private val directory: File, staleBefore: Long = Long.MIN_VALUE) {
-    private var cached: File? = null
+    private var cached: RecordingSource? = null
     private var key: Pair<File, String>? = null
 
     init {
@@ -64,9 +68,9 @@ internal class RecordingCache(private val directory: File, staleBefore: Long = L
             ?.forEach { it.delete() }
     }
 
-    suspend fun open(archive: File, entry: String): File {
+    suspend fun open(archive: File, entry: String): RecordingSource {
         val requested = archive to entry
-        cached?.takeIf { key == requested && it.isFile }?.let { return it }
+        cached?.takeIf { key == requested && it.file.isFile }?.let { return it }
         clear()
         var partial: File? = null
         try {
@@ -74,6 +78,7 @@ internal class RecordingCache(private val directory: File, staleBefore: Long = L
                 ZipFile(archive).use { zip ->
                     val source = requireNotNull(zip.getEntry(entry))
                     require(source.size in 1..MaxRecordingBytes)
+                    if (source.method == ZipEntry.STORED) return@use RecordingSource(archive, entry)
                     val temp = File.createTempFile(TempPrefix, TempSuffix, directory)
                     partial = temp
                     zip.getInputStream(source).use { input ->
@@ -91,7 +96,7 @@ internal class RecordingCache(private val directory: File, staleBefore: Long = L
                             require(copied == source.size)
                         }
                     }
-                    temp
+                    RecordingSource(temp)
                 }
             }
             cached = file
@@ -104,12 +109,12 @@ internal class RecordingCache(private val directory: File, staleBefore: Long = L
     }
 
     fun clear() {
-        cached?.delete()
+        cached?.takeIf { it.storedEntry == null }?.file?.delete()
         cached = null
         key = null
     }
 }
 
-private const val MaxRecordingBytes = 2L * 1024 * 1024 * 1024
+internal const val MaxRecordingBytes = 2L * 1024 * 1024 * 1024
 private const val TempPrefix = "narration-"
 private const val TempSuffix = ".ogg"

@@ -433,7 +433,7 @@ async function initWithFallback(initialLocation) {
     }
 }
 
-function nativePdfFile(bookUrl) {
+function nativeRangeFile(bookUrl) {
     if (!globalThis.AndroidBridge?.bookInfo) return null
     let info
     try {
@@ -441,23 +441,52 @@ function nativePdfFile(bookUrl) {
     } catch (_) {
         return null
     }
-    if (info?.type !== 'application/pdf' || !Number.isSafeInteger(info.size) || info.size <= 0) return null
+    if (!Number.isSafeInteger(info?.size) || info.size <= 0) return null
+    // Keep small EPUBs on the existing single-fetch path. A novel with embedded audio can
+    // otherwise force WebView to materialize hundreds of MB before showing any text.
+    const epub = info.type === 'application/epub+zip' && info.size >= 8 * 1024 * 1024
+    if (!epub && info.type !== 'application/pdf') return null
 
-    const read = async (begin, end) => {
+    const fetchRange = async (begin, end) => {
         if (end <= begin) return new ArrayBuffer(0)
         const response = await fetch(bookUrl, {
             headers: { Range: `bytes=${begin}-${end - 1}` },
             cache: 'no-store',
         })
-        if (!response.ok) throw new Error(`PDF range fetch failed: ${response.status} ${response.statusText}`)
+        if (epub ? response.status !== 206 : !response.ok) throw new Error(`Book range fetch failed: ${response.status} ${response.statusText}`)
         const data = await response.arrayBuffer()
         if (data.byteLength !== end - begin)
-            throw new Error(`PDF range fetch returned ${data.byteLength} bytes; expected ${end - begin}`)
+            throw new Error(`Book range fetch returned ${data.byteLength} bytes; expected ${end - begin}`)
         return data
     }
-    const index = value => Math.max(0, Math.min(info.size, Math.trunc(Number(value) || 0)))
+    // zip.js requests adjacent small headers and compressed payloads. Share in-flight reads and
+    // retain at most eight 64 KiB blocks. Larger resources and PDF ranges pass through directly.
+    const blocks = new Map()
+    const blockSize = 64 * 1024
+    const read = async (begin, end) => {
+        if (!epub || end <= begin || end - begin >= blockSize) return fetchRange(begin, end)
+        const offset = begin - begin % blockSize
+        const limit = Math.min(info.size, offset + blockSize)
+        if (end > limit) return fetchRange(begin, end)
+        let block = blocks.get(offset)
+        if (!block) {
+            if (blocks.size >= 8) blocks.delete(blocks.keys().next().value)
+            block = fetchRange(offset, limit)
+            blocks.set(offset, block)
+        }
+        try {
+            return (await block).slice(begin - offset, end - offset)
+        } catch (error) {
+            if (blocks.get(offset) === block) blocks.delete(offset)
+            throw error
+        }
+    }
+    const index = value => {
+        const n = Math.trunc(Number(value) || 0)
+        return epub && n < 0 ? Math.max(0, info.size + n) : Math.max(0, Math.min(info.size, n))
+    }
     return {
-        name: info.name || 'current.pdf',
+        name: info.name || (epub ? 'current.epub' : 'current.pdf'),
         type: info.type,
         size: info.size,
         // the folder text recognised from this scanned PDF is saved in (see foliate/pdf.js pageTextContent)
@@ -499,9 +528,9 @@ async function open(bookUrl, lastLocatorCfi, savedPageCounts) {
         publishedAnnotationId = null
         hasOpened = false
         phase = 'opening book source'
-        let bookFile = nativePdfFile(bookUrl)
+        let bookFile = nativeRangeFile(bookUrl)
         if (bookFile) {
-            post('log', { step: 'rangeBackedPdf', size: bookFile.size })
+            post('log', { step: 'rangeBackedBook', size: bookFile.size })
         } else {
             post('log', { step: 'fetching', bookUrl })
             const res = await fetch(bookUrl)
