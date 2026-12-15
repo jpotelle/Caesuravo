@@ -1158,14 +1158,24 @@ class ReaderViewModel @Inject constructor(
         onReaderInteraction()
     }
 
+    internal suspend fun previousBedtimeSegment(): BedtimeSegment? {
+        if (!epubFurthestResumeSupported || !bedtimeEnabled.value || readAloud.value.active) return null
+        val cursor = bedtimeBookMode.reminder?.startCfi ?: narrationResumeCfi ?: return null
+        val current = settings.value
+        return boundEngine?.previousBedtimeSegment(cursor, current.narrationSegmentConfig(true), current.readAloudRate)
+    }
+
     /** Starts read aloud at the top of the page, or, with [fromSelection], at the sentence holding the selection. */
-    fun startReadAloud(
+    internal fun startReadAloud(
         fromSelection: Boolean = false,
         fromVisiblePage: Boolean = false,
         fromFurthest: Boolean = false,
         bedtime: Boolean = false,
         resumeBedtime: Boolean = false,
+        previousBedtime: BedtimeSegment? = null,
+        startPrevious: Boolean = false,
     ) {
+        if (startPrevious && (!resumeBedtime || previousBedtime == null)) return
         // The notification permission callback can arrive after the user has left the dialog.
         if (resumeBedtime && (!bedtimeEnabled.value || readAloud.value.active || readAloud.value.expired)) return
         if (!settings.value.readerAudioFeaturesEnabled || !ensureOcrCheckpointResolved()) return
@@ -1180,7 +1190,11 @@ class ReaderViewModel @Inject constructor(
                     return@withCheckpoint
                 }
                 _returnRecap.value = null
-                val reminder = if (resumeBedtime) bedtimeBookMode.reminder else null
+                val reminder = when {
+                    startPrevious -> previousBedtime
+                    resumeBedtime -> bedtimeBookMode.reminder
+                    else -> null
+                }
                 val savedNarrationCfi = reminder?.startCfi ?: narrationResumeCfi
                 readAloudPlayer.start(
                     rate = settings.value.readAloudRate,
@@ -1193,7 +1207,10 @@ class ReaderViewModel @Inject constructor(
                     restartActiveSession = fromFurthest,
                     speechEngine = settings.value.readAloudEngine,
                     wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
-                    segment = settings.value.narrationSegmentConfig(bedtime || resumeBedtime, reminder),
+                    segment = settings.value.narrationSegmentConfig(
+                        bedtime || resumeBedtime, reminder,
+                        previous = previousBedtime.takeIf { resumeBedtime && !startPrevious },
+                    ),
                 )
                 if (readAloud.value.active && readAloud.value.bedtime) bedtimeBookMode.enable()
             }

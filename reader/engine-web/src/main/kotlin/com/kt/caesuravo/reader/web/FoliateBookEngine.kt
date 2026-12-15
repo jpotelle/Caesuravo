@@ -551,6 +551,14 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         return toSpeechChunk()
     }
 
+    override suspend fun inspectSpeechSection(cfi: String, beforeSection: Int?): SpeechChunk? {
+        val file = currentBookFile ?: return null
+        if (closed) return null
+        val reply = requestBridge("inspectSpeechSection", JSONObject.quote(cfi), beforeSection.toString()) ?: return null
+        if (closed || currentBookFile !== file || reply.isNull("sectionIndex")) return null
+        return reply.playableChunk()
+    }
+
     override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk =
         speechNavigationMutex.withLock {
             val chunk = requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null",

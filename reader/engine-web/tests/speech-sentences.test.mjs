@@ -485,6 +485,28 @@ function speechNavigationHarness() {
     return h
 }
 
+test('unread section inspection respects spine order without moving the page or disrupting playback', async () => {
+    const h = speechNavigationHarness()
+    h.reader.book.sections = [
+        { createDocument: async () => h.docs[0] },
+        { linear: 'no' },
+        { createDocument: async () => h.docs[1] },
+    ]
+    vm.runInContext("speech.index = 2; speech.sentences.set('current', { marker: 9 })", h.context)
+    await h.context.inspectSpeechSection(1, 'cfi:2:0', null)
+    await h.context.inspectSpeechSection(2, 'cfi:2:0', 2)
+    await h.context.inspectSpeechSection(3, 'cfi:2:0', 0)
+    const [current, earlier, beginning] = h.replies.map(r => r.payload)
+    assert.equal(current.sectionIndex, 2)
+    assert.equal(earlier.sectionIndex, 0)
+    assert.equal(earlier.sentences.at(-1).text, 'Third sentence.')
+    assert.equal(earlier.sentences[0].paragraphBefore, true)
+    assert.equal(beginning.sectionIndex, undefined)
+    assert.deepEqual(h.calls, [])
+    assert.equal(vm.runInContext('speech.index', h.context), 2)
+    assert.equal(vm.runInContext("speech.sentences.get('current').marker", h.context), 9)
+})
+
 test('a failed section navigation is distinct from end-of-book and preserves speech position', async () => {
     const h = speechNavigationHarness()
     vm.runInContext('speech.index = 0', h.context)

@@ -73,7 +73,7 @@ non-skipping fallback. A duration is measured during active narration and ends a
 after the configured target.
 
 Waiting for continuation is distinct from a manual pause. Next starts the next unread segment; Repeat replays the
-current or most recently completed segment; Previous replays the preceding segment from the current session history.
+current or most recently completed segment; Previous plays the preceding segment. In EPUB Bedtime Mode this includes unread material outside the session history.
 Before a preceding segment exists, Previous does nothing. Repeated or overlapping advancement commands must not
 queue or skip segments. Completion cues are enabled by default and use the narration audio route. Manual pauses,
 interruptions, failures and continuous narration do not trigger them. An unanswered waiting state ends the session after
@@ -114,7 +114,9 @@ Previous and Repeat must be distinct actions. Replaying or rewinding must never 
 
 Choose **Start Bedtime Mode** in Read Aloud before starting playback. Use the selected narration segment and count. Continuous mode falls back to one paragraph in Bedtime Mode so the listener gets a response window. The same audio selection, completion cue, progress and reaction timeout settings apply. The device volume keys retain normal volume control.
 
-Bedtime Mode is remembered separately for each book. On reopening, show the listening window silently with no reaction countdown. The first **Next** replays the last segment heard from its beginning, even after a ding, an interruption or a timeout. For example, a three-paragraph segment replays all three paragraphs. Preserve furthest progress. Subsequent presses advance using the current settings. **Exit Bedtime** stops playback, clears the preference for this book and returns to its reader. End Session, Back and timeout preserve the preference.
+Bedtime Mode is remembered separately for each book. On reopening, show the listening window silently with no reaction countdown. The first **Next** replays the last fully completed segment from its beginning. Starting, skipping, or interrupting another segment must leave that reminder unchanged. Until the first completion, use the initial starting point. For example, a three-paragraph segment replays all three paragraphs. Preserve furthest progress. Subsequent presses advance using the current settings. **Exit Bedtime** stops playback, clears the preference for this book and returns to its reader. End Session, Back and timeout preserve the preference.
+
+EPUB **Previous** works on the silent reopening screen, during narration and while waiting. Move backwards in book order even across sections that have never been read. At the beginning of the book, disable Previous. Earlier passages with no saved timing use the recorded clip lengths or estimated TTS duration for timed segments.
 
 The dim listening window keeps a large Next target available during playback and while waiting. Long presses, drags and multi-touch gestures must not trigger a playback action. Previous, Repeat and Play/Pause remain separate. End Session and Android Back stop narration and return to the library. Expiry closes the activity as described in section 5.1.
 

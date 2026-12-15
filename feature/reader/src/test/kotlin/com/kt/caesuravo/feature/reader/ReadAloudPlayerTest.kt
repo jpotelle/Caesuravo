@@ -1624,6 +1624,163 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun bedtimeEndDuringSecondChunkReplaysLastCompletedGroupNotItsPartialSuccessor() {
+        var saved: BedtimeSegment? = null
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.", "Four.", "More four.", "Five.", "Six.")),
+            paragraphStarts = setOf("0:1", "0:2", "0:3", "0:5", "0:6"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onBedtimeSegment = { saved = it })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPHS, narrationParagraphCount = 3)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig(true))
+        repeat(3) { output.sendRawDone(output.rawQueued.last()) }
+        assertTrue(player.state.value.awaitingContinuation)
+        player.nextSegment()
+        output.sendRawStart(output.rawQueued.last())
+        output.sendRawDone(output.rawQueued.last())
+        val interrupted = output.rawQueued.last()
+        output.sendRawStart(interrupted)
+        player.stop()
+        output.sendRawDone(interrupted)
+        assertEquals("start:0:0", saved?.startCfi)
+        player.start(1f, 1f, "", fromCfi = saved!!.startCfi, segment = settings.narrationSegmentConfig(true, saved))
+        repeat(3) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("One.", "Two.", "Three."), output.spoken.takeLast(3))
+        assertTrue(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun bedtimePreviousDuringActiveTtsCanImmediatelyCorrectNextAndIgnoresLateCompletion() {
+        var saved: BedtimeSegment? = null
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")), paragraphStarts = setOf("0:1", "0:2"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { 0L }, onBedtimeSegment = { saved = it })
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPH, bedtime = true))
+        output.sendRawDone(output.rawQueued.last())
+        player.nextSegment()
+        val interrupted = output.rawQueued.last()
+        output.sendRawStart(interrupted)
+        assertTrue(player.state.value.playing)
+        assertTrue(player.state.value.canPlayPreviousSegment)
+        player.previousSegment()
+        output.sendRawDone(interrupted)
+        assertEquals(listOf("One.", "Two.", "One."), output.spoken)
+        assertEquals("start:0:0", saved?.startCfi)
+        assertFalse(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+    }
+
+    @Test
+    fun bedtimeInterruptingOpusAfterOneOfThreeParagraphsKeepsPriorCompletedGroup() {
+        var saved: BedtimeSegment? = null
+        val output = FakeOutput()
+        val section = recordedSection(8)
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(section.dropWhile { fromCfi != null && it.startCfi != fromCfi }, true)
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onBedtimeSegment = { saved = it })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPHS, narrationParagraphCount = 3)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig(true))
+        val first = output.recordings.single()
+        first.forEach { output.sendRawDone(it.id) }
+        player.nextSegment()
+        val second = output.recordings.last()
+        output.sendRawDone(second.first().id)
+        output.sendRawStart(second[1].id)
+        player.stop()
+        assertEquals("start0", saved?.startCfi)
+        player.start(1f, 1f, "", fromCfi = saved!!.startCfi, segment = settings.narrationSegmentConfig(true, saved))
+        assertEquals(first.map { it.speech }, output.recordings.last().map { it.speech })
+    }
+
+    @Test
+    fun previousWhileReplayingBedtimeReminderUsesSavedSizeAndOnlyMovesReminderAfterCompletion() {
+        val first = BedtimeSegment("start:0:0", NarrationSegmentMode.PARAGRAPHS, 2)
+        val second = BedtimeSegment("start:1:0", NarrationSegmentMode.PARAGRAPH, 1)
+        var saved = second
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two."), listOf("Three.", "Four.")),
+            paragraphStarts = setOf("0:1", "1:0", "1:1"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { 0L }, onBedtimeSegment = { saved = it })
+        val config = SettingsSnapshot().narrationSegmentConfig(true, second, first)
+        player.start(1f, 1f, "", fromCfi = second.startCfi, segment = config)
+        output.sendRawStart(output.rawQueued.last())
+        assertTrue(player.state.value.playing)
+        assertTrue(player.state.value.canPlayPreviousSegment)
+        player.previousSegment()
+        output.sendRawStart(output.rawQueued.last())
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(second, saved)
+        assertFalse(player.state.value.canPlayPreviousSegment)
+        assertEquals(listOf("Three.", "One.", "Two."), output.spoken)
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals(first, saved)
+        assertTrue(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun previousDuringOpusReminderCancelsInterruptedGroupAndRejectsDuplicatePrevious() {
+        val section = recordedSection(7)
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(section.dropWhile { it.startCfi != fromCfi }, true)
+            override suspend fun inspectSpeechSection(cfi: String, beforeSection: Int?) =
+                SpeechChunk(section, true, sectionIndex = 0)
+        }
+        val second = BedtimeSegment("start2", NarrationSegmentMode.SENTENCES, 2)
+        val third = BedtimeSegment("start4", NarrationSegmentMode.PARAGRAPH, 1)
+        var saved = third
+        val output = FakeOutput()
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { 0L }, onBedtimeSegment = { saved = it })
+        player.start(1f, 1f, "", fromCfi = third.startCfi,
+            segment = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPHS,
+                narrationParagraphCount = 2).narrationSegmentConfig(true, third))
+        val interrupted = output.recordings.single().single().id
+        output.sendRawStart(interrupted)
+        assertTrue(player.state.value.canPlayPreviousSegment)
+        player.previousSegment()
+        player.previousSegment()
+        output.sendRawDone(interrupted)
+        assertEquals(2, output.recordings.size)
+        assertEquals(listOf("t2", "t3"), output.recordings.last().map { it.speech.clips.single().targetId })
+        assertEquals(third, saved)
+        output.recordings.last().forEach { output.sendRawDone(it.id) }
+        assertEquals(second, saved)
+        assertEquals(1, output.cues)
+    }
+
+    @Test
+    fun previousWalksUnreadParagraphsAcrossEmptySectionsAndStopsAtTheBeginning() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "More two."), emptyList(),
+            listOf("Three.", "Four.", "Five.")), paragraphStarts = setOf("0:1", "2:0", "2:1", "2:2"))
+        var now = 0L
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { now })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPHS, narrationParagraphCount = 2)
+        player.start(1f, 1f, "", fromCfi = "start:2:1", segment = settings.narrationSegmentConfig(true))
+        assertTrue(player.state.value.canPlayPreviousSegment)
+        player.previousSegment()
+        repeat(3) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("Four.", "Two.", "More two.", "Three."), output.spoken)
+        assertTrue(player.state.value.awaitingContinuation)
+        assertTrue(player.state.value.canPlayPreviousSegment)
+        now += 600
+        player.previousSegment()
+        output.sendRawDone(output.rawQueued.last())
+        assertEquals("One.", output.spoken.last())
+        assertFalse(player.state.value.canPlayPreviousSegment)
+        assertTrue(player.state.value.awaitingContinuation)
+        now += 600
+        player.nextSegment()
+        assertEquals("Two.", output.spoken.last())
+    }
+
+    @Test
     fun earlyNextSkipsTheRemainingParagraphsInTheBedtimeGroup() {
         val output = FakeOutput()
         val engine = SegmentEngine(listOf(listOf("One.", "Two.", "More two.", "Three.", "Four.", "Five.")),
@@ -1642,7 +1799,8 @@ class ReadAloudPlayerTest {
         output.sendRawStart(output.rawQueued.last())
         output.sendRawDone(old)
         assertEquals(listOf("One.", "Two.", "Four."), output.spoken)
-        assertEquals("start:0:4", saved?.startCfi)
+        // Neither group finished. Keep the first starting point as an uncompleted fallback.
+        assertEquals("start:0:0", saved?.startCfi)
         assertEquals(0, output.cues)
     }
 
@@ -2611,6 +2769,11 @@ class ReadAloudPlayerTest {
             return chunk(chapter, parts?.getOrNull(2)?.toInt() ?: 0)
         }
         override suspend fun nextSpeechChunk(): SpeechChunk = chunk(++chapter, 0)
+        override suspend fun inspectSpeechSection(cfi: String, beforeSection: Int?): SpeechChunk? {
+            val index = beforeSection?.minus(1) ?: cfi.split(':').getOrNull(1)?.toIntOrNull() ?: return null
+            if (index !in chapters.indices) return null
+            return chunk(index, 0).copy(sectionIndex = index)
+        }
         private fun chunk(chapter: Int, start: Int): SpeechChunk {
             val sentences = chapters.getOrNull(chapter) ?: return SpeechChunk(emptyList(), endOfBook = true)
             return SpeechChunk(sentences.mapIndexedNotNull { index, text ->

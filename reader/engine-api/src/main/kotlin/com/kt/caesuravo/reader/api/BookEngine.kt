@@ -39,6 +39,10 @@ interface BookEngine {
      */
     suspend fun startSpeech(fromCfi: String? = null, furthestCfi: String? = null): SpeechChunk
 
+    /** Inspect the EPUB section containing [cfi], or the preceding linear section before [beforeSection].
+     * Does not navigate, start playback, or replace the active highlighting ranges. */
+    suspend fun inspectSpeechSection(cfi: String, beforeSection: Int? = null): SpeechChunk? = null
+
     /** Moves to the next speech section; reports navigation errors separately from a genuine end of book. */
     suspend fun nextSpeechChunk(): SpeechChunk
 

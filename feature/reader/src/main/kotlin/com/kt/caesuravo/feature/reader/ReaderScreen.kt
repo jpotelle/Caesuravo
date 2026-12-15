@@ -301,13 +301,23 @@ fun ReaderRoute(
             viewModel.installEnglishDictionary(uri.toString())
         }
     }
+    val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
+    val hasNarrationFurthestCheckpoint by viewModel.hasNarrationFurthestCheckpoint.collectAsStateWithLifecycle()
+    val bedtimeEnabled by viewModel.bedtimeEnabled.collectAsStateWithLifecycle()
+    val bedtimeReady = bedtimeEnabled && !readAloud.active && !readAloud.expired &&
+        settings.readerAudioFeaturesEnabled && uiState is ReaderUiState.Loaded
+    val idlePrevious by produceState<BedtimeSegment?>(null, viewModel, bedtimeReady) {
+        value = if (bedtimeReady) viewModel.previousBedtimeSegment() else null
+    }
     var pendingReadAloudStart by rememberSaveable { mutableStateOf(ReadAloudStartMode.CURRENT) }
     fun startListening(mode: ReadAloudStartMode) {
         viewModel.startReadAloud(
             fromSelection = mode == ReadAloudStartMode.SELECTION,
             fromFurthest = mode == ReadAloudStartMode.FURTHEST,
             bedtime = mode == ReadAloudStartMode.BEDTIME,
-            resumeBedtime = mode == ReadAloudStartMode.RESUME_BEDTIME,
+            resumeBedtime = mode == ReadAloudStartMode.RESUME_BEDTIME || mode == ReadAloudStartMode.PREVIOUS_BEDTIME,
+            previousBedtime = idlePrevious,
+            startPrevious = mode == ReadAloudStartMode.PREVIOUS_BEDTIME,
         )
     }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -336,20 +346,16 @@ fun ReaderRoute(
     // costs a full-screen refresh), so the outcome shows as a standing dot beside the clock instead.
     val footnote by viewModel.footnote.collectAsStateWithLifecycle()
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
-    val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
-    val hasNarrationFurthestCheckpoint by viewModel.hasNarrationFurthestCheckpoint.collectAsStateWithLifecycle()
-    val bedtimeEnabled by viewModel.bedtimeEnabled.collectAsStateWithLifecycle()
-    val bedtimeReady = bedtimeEnabled && !readAloud.active && !readAloud.expired &&
-        settings.readerAudioFeaturesEnabled && uiState is ReaderUiState.Loaded
     if (bedtimeReady || (readAloud.active && readAloud.bedtime)) {
         val book = uiState as? ReaderUiState.Loaded
         val resumeBedtime = { startReadAloud(ReadAloudStartMode.RESUME_BEDTIME) }
+        val previousBedtime = { startReadAloud(ReadAloudStartMode.PREVIOUS_BEDTIME) }
         BedtimeListeningDialog(
-            state = readAloud,
+            state = if (bedtimeReady) readAloud.copy(canPlayPreviousSegment = idlePrevious != null) else readAloud,
             title = book?.bookTitle.orEmpty(),
             chapter = book?.currentLocator?.chapterTitle,
             onNext = if (bedtimeReady) resumeBedtime else viewModel::nextNarrationSegment,
-            onPrevious = viewModel::previousNarrationSegment,
+            onPrevious = if (bedtimeReady) previousBedtime else viewModel::previousNarrationSegment,
             onRepeat = viewModel::repeatNarrationSegment,
             onTogglePlayback = if (bedtimeReady) resumeBedtime else viewModel::toggleReadAloud,
             onExitBedtime = viewModel::exitBedtime,
@@ -960,7 +966,7 @@ private data class SelectionShare(
 
 private enum class ReaderPanel { CONTENTS, BOOKMARKS, NOTES, PROGRESS, STYLE, READ_ALOUD, SEARCH, WORDS }
 
-private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST, BEDTIME, RESUME_BEDTIME }
+private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST, BEDTIME, RESUME_BEDTIME, PREVIOUS_BEDTIME }
 
 internal enum class HighlightColor(val key: String, val labelRes: Int, val swatch: Color) {
     YELLOW("yellow", R.string.reader_selection_highlight_yellow, Color(0xFFF6C453)),

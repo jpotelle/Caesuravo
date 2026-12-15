@@ -2119,10 +2119,10 @@ function raisedPdfSpeechSpan(node, previous) {
 }
 
 // The chapter's sentences in reading order, from the first one not before [fromRange] (the page on screen).
-function speechSentencesFor(doc, index, fromRange) {
-    speech.chapterStartProgress = 0
-    speech.index = index
-    speech.sentences.clear()
+function speechSentencesFor(doc, index, fromRange, state = speech) {
+    state.chapterStartProgress = 0
+    state.index = index
+    state.sentences.clear()
     if (!doc.body) return []
     // On a PDF page only the text layer holds the words (the link layer can carry form text).
     const root = fixedLayout ? doc.querySelector('.textLayer') ?? doc.body : doc.body
@@ -2279,7 +2279,7 @@ function speechSentencesFor(doc, index, fromRange) {
         while (exponentIndex < exponents.length && exponents[exponentIndex].end <= segmentStart) exponentIndex++
         let exponentEnd = exponentIndex
         while (exponentEnd < exponents.length && exponents[exponentEnd].start < segmentStart + segment.length) exponentEnd++
-        if (!sentences.length) speech.chapterStartProgress = text.length ? start / text.length : 0
+        if (!sentences.length) state.chapterStartProgress = text.length ? start / text.length : 0
         const normalized = normalizeSpeechSegment(text.slice(segmentStart, segmentStart + segment.length), segment,
             omitted, segmentStart, exponents.slice(exponentIndex, exponentEnd))
         const sentenceText = normalized.text
@@ -2313,7 +2313,7 @@ function speechSentencesFor(doc, index, fromRange) {
         endRange.collapse(false)
         const startRange = range.cloneRange()
         startRange.collapse(true)
-        speech.sentences.set(id, {
+        state.sentences.set(id, {
             range,
             sourceText: text.slice(start, previousEnd),
             rangeForOffsets(startOffset, endOffset) {
@@ -2336,7 +2336,7 @@ function speechSentencesFor(doc, index, fromRange) {
             chapterKey: tocItem?.id != null ? `toc:${tocItem.id}` : `section:${index}`,
             resumeCfi,
             progressOrder: index * 1000000 + sentenceIndex,
-            mayAdvanceFurthest: !speech.furthestCfi || EpubCFI.compare(resumeCfi, speech.furthestCfi) >= 0,
+            mayAdvanceFurthest: !state.furthestCfi || EpubCFI.compare(resumeCfi, state.furthestCfi) >= 0,
         })
     }
     return sentences
@@ -2543,7 +2543,7 @@ async function recognizedSpeechChunk(index, fromCfi, isCurrent) {
 
 // Keep the ordinary speech ranges available until native code verifies the audio headers.
 // A recorded span may cross several ICU sentences, or cover only part of one.
-async function speechOverlay(doc, index, fromRange, explicit, isCurrent) {
+async function speechOverlay(doc, index, fromRange, explicit, isCurrent, state = speech) {
     if (fixedLayout || !view.book.sections?.[index]?.mediaOverlay) return null
     const reader = view
     const overlay = await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks,
@@ -2575,14 +2575,39 @@ async function speechOverlay(doc, index, fromRange, explicit, isCurrent) {
             clip.id = `opus:${index}:${ordinal}`
             clip.text = range.toString()
             clip.chapterKey = toc?.id != null ? `toc:${toc.id}` : `section:${index}`
-            clip.mayAdvanceFurthest = !speech.furthestCfi || EpubCFI.compare(clip.endCfi, speech.furthestCfi) >= 0
+            clip.mayAdvanceFurthest = !state.furthestCfi || EpubCFI.compare(clip.endCfi, state.furthestCfi) >= 0
             ranges.push([clip.id, { range, recorded: true }])
         }
         if (first < 0 || !overlay.clips.slice(first).some(clip => !clip.decorative)) return null
-        for (const [id, entry] of ranges) speech.sentences.set(id, entry)
+        for (const [id, entry] of ranges) state.sentences.set(id, entry)
         return { ...overlay, first }
     } catch {
         return null
+    }
+}
+
+// Look behind the playback cursor without touching live speech ranges, highlights or page position.
+// Use the same segmentation and overlay validation as forward playback, including for unread chapters.
+async function inspectSpeechSection(requestId, cfi, beforeSection) {
+    const reader = view
+    try {
+        if (fixedLayout || !reader) return post('reply', { requestId })
+        const sections = reader.book.sections
+        let index = beforeSection == null ? reader.resolveCFI(cfi)?.index : beforeSection - 1
+        if (beforeSection != null) {
+            while (index >= 0 && sections[index]?.linear === 'no') index--
+        }
+        if (!Number.isInteger(index) || !sections[index]) return post('reply', { requestId })
+        const doc = await sections[index].createDocument()
+        if (!doc?.body || reader !== view) return post('reply', { requestId })
+        const state = { sentences: new Map() }
+        const sentences = speechSentencesFor(doc, index, null, state)
+        if (sentences.length) sentences[0].paragraphBefore = true
+        const overlay = await speechOverlay(doc, index, null, false, () => reader === view, state)
+        if (reader !== view) return post('reply', { requestId })
+        post('reply', { requestId, sectionIndex: index, sentences, overlay })
+    } catch (error) {
+        post('reply', { requestId })
     }
 }
 
@@ -4568,7 +4593,7 @@ function reportPageText(index) {
         .catch(() => {})
 }
 
-window.CaesuravoReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, opusNarration, startSpeech, nextSpeechChunk, cancelSpeechNavigation, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
+window.CaesuravoReader = { open, refreshRecognizedText, setPageColors, setPdfLayout, next, prev, goLeft, goRight, goToFraction, preparePageJump, cancelPageJump, goToPage, goToHref, providePdfPassword, pageThumbnail, setReaderControlsGesture, applyStyle, setBionicReading, setPageTurnAnimation, setInkMarks, renderAnnotations, clearSelection, search, clearSearch, opusNarration, inspectSpeechSection, startSpeech, nextSpeechChunk, cancelSpeechNavigation, markSpeech, stopSpeech, chapterWordCounts, mergeRanges }
 addEventListener('resize', () => {
     resetPageEstimate()
     applyReaderMargin(readerSideMarginPercent)

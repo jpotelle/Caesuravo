@@ -55,12 +55,15 @@ internal data class NarrationSegmentConfig(
     val reactionTimeoutSeconds: Int = 15,
     val bedtime: Boolean = false,
     val reminder: BedtimeSegment? = null,
+    val previous: BedtimeSegment? = null,
 )
 
 internal fun SettingsSnapshot.narrationSegmentConfig(
     bedtime: Boolean = false,
     reminder: BedtimeSegment? = null,
+    previous: BedtimeSegment? = null,
 ) = NarrationSegmentConfig(
+    previous = previous,
     reminder = reminder,
     bedtime = bedtime,
     // Continuous playback has no stop at which to ask for a response.
@@ -145,6 +148,9 @@ internal class ReadAloudPlayer(
     private var seekingNextParagraph = false
     private var furthestLocator: String? = null
     private var lastSegmentActionAt: Long? = null
+    private var lastActionWasNext = false
+    private var needsBedtimeOrigin = false
+    private var previousLookup: Job? = null
 
     /** Last queued TTS utterance or final target in the active recording window. */
     private var enqueued = -1
@@ -204,7 +210,9 @@ internal class ReadAloudPlayer(
         pendingSegmentEndLocator = null
         pendingSegmentEndSourceId = null
         navigationRetryPending = false
-        lastSegmentActionAt = if (segment.reminder != null) nowMillis() else null
+        needsBedtimeOrigin = segment.bedtime && segment.reminder == null
+        lastActionWasNext = segment.reminder != null
+        lastSegmentActionAt = if (lastActionWasNext) nowMillis() else null
         segmentStartPending = true
         replayingSegment = false
         chapterBoundaryPending = false
@@ -317,6 +325,8 @@ internal class ReadAloudPlayer(
             sleepJob?.cancel()
             sleepJob = null
         }
+        previousLookup?.cancel()
+        previousLookup = null
         initialJob?.cancel()
         initialJob = null
         chunkJob?.cancel()
@@ -523,11 +533,12 @@ internal class ReadAloudPlayer(
         }
     }
 
-    // Use the segment's first locator even when the output reports each sentence or clip separately.
-    // A queued paragraph, a formatting pause or a late callback must never replace the last one heard.
+    // Until any segment has finished, retain the start of the very first one as a fallback.
+    // Only a full segment boundary can replace that start or a previously completed reminder.
     private fun rememberBedtimeSegment(completed: Boolean = false) {
-        if (!segmentConfig.bedtime) return
+        if (!segmentConfig.bedtime || (!completed && !needsBedtimeOrigin)) return
         val entry = activeSegmentHistory ?: return
+        needsBedtimeOrigin = false
         entry.completedReminder?.let {
             onBedtimeSegment(it)
             return
@@ -541,7 +552,8 @@ internal class ReadAloudPlayer(
             NarrationSegmentMode.DURATION -> if (timedReplay) segmentSentences else segmentConfig.durationSeconds
             else -> 1
         }
-        val reminder = BedtimeSegment(entry.startLocator, if (timedReplay) NarrationSegmentMode.SENTENCES else mode, size)
+        val reminder = BedtimeSegment(entry.startLocator,
+            if (timedReplay) NarrationSegmentMode.SENTENCES else mode, size)
         if (completed) entry.completedReminder = reminder
         onBedtimeSegment(reminder)
     }
@@ -930,9 +942,14 @@ internal class ReadAloudPlayer(
         segmentChapterKey = queue.getOrNull(position)?.chapterKey
         if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) return
         val locator = queue.getOrNull(position)?.startCfi
-        // A settings change affects subsequent segments, never the reminder itself.
-        segmentConfig = sessionConfig.reminder?.takeIf { it.startCfi == locator }?.replay(sessionConfig)
-            ?: sessionConfig
+        // Reuse the lookup made while the reopened book was silent.
+        if (segmentHistory.isEmpty() && sessionConfig.bedtime && locator != null &&
+            locator == sessionConfig.reminder?.startCfi) {
+            sessionConfig.previous?.let {
+                segmentHistory += SegmentHistoryEntry(it.startCfi, definition = it)
+                segmentHistoryIndex = segmentHistory.lastIndex
+            }
+        }
         if (!replayingSegment && locator != null) {
             if (segmentHistory.getOrNull(segmentHistoryIndex + 1)?.startLocator == locator) {
                 segmentHistoryIndex++
@@ -943,10 +960,26 @@ internal class ReadAloudPlayer(
             }
         }
         activeSegmentHistory = segmentHistory.getOrNull(segmentHistoryIndex)
+        // A settings change affects new segments, never a replay of an earlier group.
+        val saved = activeSegmentHistory?.definition ?: sessionConfig.reminder?.takeIf { it.startCfi == locator }
+        segmentConfig = saved?.replay(sessionConfig) ?: sessionConfig
         pendingSegmentEndLocator = null
         pendingSegmentEndSourceId = null
         replayingSegment = false
         _state.update { it.copy(canRepeatSegment = segmentHistoryIndex >= 0, canPlayPreviousSegment = segmentHistoryIndex > 0) }
+        previousLookup?.cancel()
+        if (sessionConfig.bedtime && segmentHistoryIndex == 0 && locator != null) {
+            val entry = activeSegmentHistory
+            val generation = playbackGeneration
+            previousLookup = scope.launch {
+                val earlier = engine()?.previousBedtimeSegment(locator, sessionConfig, _state.value.rate) ?: return@launch
+                if (generation != playbackGeneration || activeSegmentHistory !== entry ||
+                    segmentHistoryIndex != 0 || segmentStartPending || earlier.startCfi == locator) return@launch
+                segmentHistory.add(0, SegmentHistoryEntry(earlier.startCfi, definition = earlier))
+                segmentHistoryIndex = 1
+                _state.update { it.copy(canPlayPreviousSegment = true) }
+            }
+        }
     }
 
     private fun segmentComplete(
@@ -1057,7 +1090,7 @@ internal class ReadAloudPlayer(
     private fun advanceSegment() {
         val state = _state.value
         if (!state.canPlayNextSegment || chunkRequest != null || callbackMutex.isLocked) return
-        if (!acceptSegmentAction()) return
+        if (!acceptSegmentAction(next = true)) return
         cancelWaitingTimeout()
         if (!state.awaitingContinuation) {
             val recorded = queue[position].recording != null
@@ -1104,7 +1137,7 @@ internal class ReadAloudPlayer(
         if (!_state.value.active || chunkRequest != null) return
         val locator = segmentHistory.getOrNull(target)?.startLocator ?: return
         val bookEngine = engine() ?: return
-        if (!acceptSegmentAction()) return
+        if (!acceptSegmentAction(previous = target < segmentHistoryIndex)) return
         cancelWaitingTimeout()
         navigationRetryPending = false
         segmentHistoryIndex = target
@@ -1114,15 +1147,21 @@ internal class ReadAloudPlayer(
         paragraphSectionEndPending = false
         seekingNextParagraph = false
         stopSegmentClock()
+        // Ignore callbacks from the interrupted item, including while the new location is loading.
+        batchesById.clear()
+        completedPartsByBatch.clear()
         output.stop()
         focus.abandon()
         _state.update { it.copy(playing = false, awaitingContinuation = false, navigationFailed = false, playWhenReady = true) }
         requestSpeechStart(bookEngine, locator, furthestLocator)
     }
 
-    private fun acceptSegmentAction(): Boolean {
+    private fun acceptSegmentAction(next: Boolean = false, previous: Boolean = false): Boolean {
         val now = nowMillis()
-        if (lastSegmentActionAt?.let { now - it in 0 until SegmentActionLockoutMs } == true) return false
+        // Previous immediately after Next is a correction, not a second tap on Next.
+        val correction = segmentConfig.bedtime && previous && lastActionWasNext
+        if (!correction && lastSegmentActionAt?.let { now - it in 0 until SegmentActionLockoutMs } == true) return false
+        lastActionWasNext = next
         lastSegmentActionAt = now
         return true
     }
@@ -1134,6 +1173,7 @@ private data class SegmentHistoryEntry(
     var endLocator: String? = null,
     var endSourceId: String? = null,
     var completedReminder: BedtimeSegment? = null,
+    val definition: BedtimeSegment? = null,
 )
 
 internal data class SpeechBatch(val text: String, val parts: List<SpeechBatchPart>) {

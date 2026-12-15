@@ -75,19 +75,23 @@ class BedtimeListeningTest {
         assertTrue(reopened.enabled.value)
     }
 
-    private fun checkTouchControls(idle: Boolean = false) {
+    @Test
+    fun reopenedBookCanPlayPreviousBeforeNext() = checkTouchControls(idle = true, hasPrevious = true)
+
+    private fun checkTouchControls(idle: Boolean = false, hasPrevious: Boolean = false) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         try {
             var advances = 0
+            var previous = 0
             var exits = 0
             var ends = 0
             val host = activity.get()
             val originalBrightness = host.window.attributes.screenBrightness
             host.setContent {
                 BedtimeListeningDialog(
-                    state = if (idle) ReadAloudState() else ReadAloudState(active = true, bedtime = true, awaitingContinuation = true),
+                    state = if (idle) ReadAloudState(canPlayPreviousSegment = hasPrevious) else ReadAloudState(active = true, bedtime = true, awaitingContinuation = true),
                     title = "Test book", chapter = "Chapter 1", onNext = { advances++ },
-                    onPrevious = {}, onRepeat = {}, onTogglePlayback = {},
+                    onPrevious = { previous++ }, onRepeat = {}, onTogglePlayback = {},
                     onExitBedtime = { exits++ }, onEnd = { ends++ },
                 )
             }
@@ -120,6 +124,8 @@ class BedtimeListeningTest {
             touch(80)
             assertEquals(1, advances)
             val top = 58f * host.resources.displayMetrics.density
+            touch(80, px = x * 0.35f, py = 2 * y - top)
+            assertEquals(if (hasPrevious) 1 else 0, previous)
             touch(80, py = top)
             assertEquals(1, exits)
             assertEquals(0, ends)
