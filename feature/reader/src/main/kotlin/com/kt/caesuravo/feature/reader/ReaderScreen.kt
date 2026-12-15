@@ -307,6 +307,7 @@ fun ReaderRoute(
             fromSelection = mode == ReadAloudStartMode.SELECTION,
             fromFurthest = mode == ReadAloudStartMode.FURTHEST,
             bedtime = mode == ReadAloudStartMode.BEDTIME,
+            resumeBedtime = mode == ReadAloudStartMode.RESUME_BEDTIME,
         )
     }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -337,16 +338,21 @@ fun ReaderRoute(
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     val readAloud by viewModel.readAloud.collectAsStateWithLifecycle()
     val hasNarrationFurthestCheckpoint by viewModel.hasNarrationFurthestCheckpoint.collectAsStateWithLifecycle()
-    if (readAloud.active && readAloud.bedtime) {
+    val bedtimeEnabled by viewModel.bedtimeEnabled.collectAsStateWithLifecycle()
+    val bedtimeReady = bedtimeEnabled && !readAloud.active && !readAloud.expired &&
+        settings.readerAudioFeaturesEnabled && uiState is ReaderUiState.Loaded
+    if (bedtimeReady || (readAloud.active && readAloud.bedtime)) {
         val book = uiState as? ReaderUiState.Loaded
+        val resumeBedtime = { startReadAloud(ReadAloudStartMode.RESUME_BEDTIME) }
         BedtimeListeningDialog(
             state = readAloud,
             title = book?.bookTitle.orEmpty(),
             chapter = book?.currentLocator?.chapterTitle,
-            onNext = viewModel::nextNarrationSegment,
+            onNext = if (bedtimeReady) resumeBedtime else viewModel::nextNarrationSegment,
             onPrevious = viewModel::previousNarrationSegment,
             onRepeat = viewModel::repeatNarrationSegment,
-            onTogglePlayback = viewModel::toggleReadAloud,
+            onTogglePlayback = if (bedtimeReady) resumeBedtime else viewModel::toggleReadAloud,
+            onExitBedtime = viewModel::exitBedtime,
             onEnd = {
                 viewModel.stopReadAloud()
                 onEndListening()
@@ -954,7 +960,7 @@ private data class SelectionShare(
 
 private enum class ReaderPanel { CONTENTS, BOOKMARKS, NOTES, PROGRESS, STYLE, READ_ALOUD, SEARCH, WORDS }
 
-private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST, BEDTIME }
+private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST, BEDTIME, RESUME_BEDTIME }
 
 internal enum class HighlightColor(val key: String, val labelRes: Int, val swatch: Color) {
     YELLOW("yellow", R.string.reader_selection_highlight_yellow, Color(0xFFF6C453)),

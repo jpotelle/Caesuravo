@@ -112,7 +112,9 @@ Previous and Repeat must be distinct actions. Replaying or rewinding must never 
 
 ### 4.3 Bedtime Mode
 
-Choose **Start Bedtime Mode** in Read Aloud before starting playback. This starts a single-paragraph session without changing the saved narration mode. The same audio selection, completion cue, progress and reaction timeout settings apply. The device volume keys retain normal volume control.
+Choose **Start Bedtime Mode** in Read Aloud before starting playback. Use the selected narration segment and count. Continuous mode falls back to one paragraph in Bedtime Mode so the listener gets a response window. The same audio selection, completion cue, progress and reaction timeout settings apply. The device volume keys retain normal volume control.
+
+Bedtime Mode is remembered separately for each book. On reopening, show the listening window silently with no reaction countdown. The first **Next** replays the last segment heard from its beginning, even after a ding, an interruption or a timeout. For example, a three-paragraph segment replays all three paragraphs. Preserve furthest progress. Subsequent presses advance using the current settings. **Exit Bedtime** stops playback, clears the preference for this book and returns to its reader. End Session, Back and timeout preserve the preference.
 
 The dim listening window keeps a large Next target available during playback and while waiting. Long presses, drags and multi-touch gestures must not trigger a playback action. Previous, Repeat and Play/Pause remain separate. End Session and Android Back stop narration and return to the library. Expiry closes the activity as described in section 5.1.
 
@@ -419,7 +421,7 @@ The following are not fixed implementation choices:
 | Reaction timeout | Approved default 15 seconds, configurable in seconds or disabled (0). |
 | Input lockout | Proposed optional 500 ms; test usability. |
 | Resume overlap | Proposed configurable replay of one or two preceding sentences. |
-| Listening screen | Bedtime Mode provides paragraph controls. Additional passage presentation remains open. |
+| Listening screen | Bedtime Mode provides segment controls. Additional passage presentation remains open. |
 | Headset and physical button mappings | Determine supported input events and practical assignments on target devices. |
 | Touchscreen lock | Specify activation, unlock and accessibility behavior. |
 | Continuous-mode sleep timer | Duration options, stopping boundary and UI closure behavior open. |

@@ -81,6 +81,7 @@ class NarrationSessionManager internal constructor(
         bookId: Long = 0,
         onDetach: () -> Unit = {},
         canPlay: () -> Boolean = { true },
+        onBedtimeSegment: (BedtimeSegment) -> Unit = {},
     ): Session {
         owner?.release()
         retryReadingTime()
@@ -100,6 +101,7 @@ class NarrationSessionManager internal constructor(
             scope = scope,
             engine = engine,
             onSpeaking = { if (owner?.leaseId == id) onSpeaking() },
+            onBedtimeSegment = { if (owner === session) onBedtimeSegment(it) },
             focus = createFocus(),
             reactionClock = reactionClock,
             onSentenceCompleted = {

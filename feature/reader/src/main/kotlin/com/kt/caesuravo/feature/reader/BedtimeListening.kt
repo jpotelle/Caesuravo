@@ -54,6 +54,7 @@ internal fun BedtimeListeningDialog(
     onPrevious: () -> Unit,
     onRepeat: () -> Unit,
     onTogglePlayback: () -> Unit,
+    onExitBedtime: () -> Unit,
     onEnd: () -> Unit,
 ) {
     Dialog(
@@ -65,6 +66,8 @@ internal fun BedtimeListeningDialog(
         ),
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val ready = !state.active && !state.expired
+        val canAdvance = ready || state.canPlayNextSegment
         val keepAwake = state.playWhenReady || state.awaitingContinuation
         DisposableEffect(window, keepAwake) {
             val brightness = window?.attributes?.screenBrightness
@@ -93,20 +96,22 @@ internal fun BedtimeListeningDialog(
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                BedtimeControl(stringResource(R.string.reader_bedtime_end), onEnd)
+                BedtimeControl(stringResource(R.string.reader_bedtime_exit), onExitBedtime, Modifier.weight(1f))
+                BedtimeControl(stringResource(R.string.reader_bedtime_end), onEnd, Modifier.weight(1f))
             }
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(28.dp))
                     .background(Color(0xFF231A13))
-                    .clickable(enabled = state.canPlayNextSegment, role = Role.Button, onClick = onNext),
+                    .clickable(enabled = canAdvance, role = Role.Button, onClick = onNext),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(stringResource(R.string.reader_bedtime_next),
                     style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold,
-                    color = if (state.canPlayNextSegment) Amber else ControlText.copy(alpha = 0.5f))
+                    color = if (canAdvance) Amber else ControlText.copy(alpha = 0.5f))
                 Text(
                     stringResource(when {
+                        ready -> R.string.reader_bedtime_ready
                         state.awaitingContinuation -> R.string.reader_narration_waiting
                         state.playing -> R.string.reader_bedtime_playing
                         state.playWhenReady -> R.string.reader_bedtime_loading

@@ -54,11 +54,18 @@ internal data class NarrationSegmentConfig(
     /** How long a finished segment may go unanswered before the session ends; 0 disables the timeout. */
     val reactionTimeoutSeconds: Int = 15,
     val bedtime: Boolean = false,
+    val reminder: BedtimeSegment? = null,
 )
 
-internal fun SettingsSnapshot.narrationSegmentConfig(bedtime: Boolean = false) = NarrationSegmentConfig(
+internal fun SettingsSnapshot.narrationSegmentConfig(
+    bedtime: Boolean = false,
+    reminder: BedtimeSegment? = null,
+) = NarrationSegmentConfig(
+    reminder = reminder,
     bedtime = bedtime,
-    mode = if (bedtime) NarrationSegmentMode.PARAGRAPH else narrationSegmentMode,
+    // Continuous playback has no stop at which to ask for a response.
+    mode = if (bedtime && narrationSegmentMode == NarrationSegmentMode.CONTINUOUS)
+        NarrationSegmentMode.PARAGRAPH else narrationSegmentMode,
     sentenceCount = narrationSentenceCount,
     paragraphCount = narrationParagraphCount,
     durationSeconds = narrationDurationSeconds,
@@ -80,6 +87,7 @@ internal class ReadAloudPlayer(
     private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000L },
     // Android supplies elapsedRealtime for deadlines, independently of active narration duration.
     private val reactionClock: () -> Long = nowMillis,
+    private val onBedtimeSegment: (BedtimeSegment) -> Unit = {},
 ) : SpeechOutput.Listener {
     private val _state = MutableStateFlow(ReadAloudState())
     val state: StateFlow<ReadAloudState> = _state
@@ -119,6 +127,7 @@ internal class ReadAloudPlayer(
     private var queueGeneration = 0L
     private val callbackMutex = Mutex()
     private var segmentConfig = NarrationSegmentConfig(mode = NarrationSegmentMode.CONTINUOUS)
+    private var sessionConfig = segmentConfig
     private var segmentSentences = 0
     private var segmentParagraphs = 0
     private var segmentElapsedMs = 0L
@@ -186,6 +195,7 @@ internal class ReadAloudPlayer(
         val bookEngine = engine() ?: return
         ++playbackGeneration
         this.wordHighlight = wordHighlight
+        sessionConfig = segment
         segmentConfig = segment
         furthestLocator = furthestCfi
         segmentHistory.clear()
@@ -194,7 +204,7 @@ internal class ReadAloudPlayer(
         pendingSegmentEndLocator = null
         pendingSegmentEndSourceId = null
         navigationRetryPending = false
-        lastSegmentActionAt = null
+        lastSegmentActionAt = if (segment.reminder != null) nowMillis() else null
         segmentStartPending = true
         replayingSegment = false
         chapterBoundaryPending = false
@@ -461,6 +471,7 @@ internal class ReadAloudPlayer(
             updateChapterProgress()
             // The engine was fed only a few sentences ahead; keep it that far ahead as reading moves on.
             if (_state.value.playing) enqueueAhead()
+            rememberBedtimeSegment()
             onSpeaking()
             val utterance = queue[index]
             // Until the engine has proven it reports word timings, highlight the whole sentence: engines that never
@@ -512,6 +523,29 @@ internal class ReadAloudPlayer(
         }
     }
 
+    // Use the segment's first locator even when the output reports each sentence or clip separately.
+    // A queued paragraph, a formatting pause or a late callback must never replace the last one heard.
+    private fun rememberBedtimeSegment(completed: Boolean = false) {
+        if (!segmentConfig.bedtime) return
+        val entry = activeSegmentHistory ?: return
+        entry.completedReminder?.let {
+            onBedtimeSegment(it)
+            return
+        }
+        val mode = segmentConfig.mode
+        // A finished timed passage must end on the same sentence even if the speech rate changes.
+        val timedReplay = completed && mode == NarrationSegmentMode.DURATION && segmentSentences > 0
+        val size = when (mode) {
+            NarrationSegmentMode.SENTENCES -> segmentConfig.sentenceCount
+            NarrationSegmentMode.PARAGRAPHS -> segmentConfig.paragraphCount
+            NarrationSegmentMode.DURATION -> if (timedReplay) segmentSentences else segmentConfig.durationSeconds
+            else -> 1
+        }
+        val reminder = BedtimeSegment(entry.startLocator, if (timedReplay) NarrationSegmentMode.SENTENCES else mode, size)
+        if (completed) entry.completedReminder = reminder
+        onBedtimeSegment(reminder)
+    }
+
     override fun onCompleted(utteranceId: String, playbackGeneration: Long) {
         handleCallback {
             if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration) return@handleCallback
@@ -521,6 +555,8 @@ internal class ReadAloudPlayer(
             if (_state.value.playing) {
                 for (part in completed.parts.filterNot { it.index in completedParts }) {
                     val utterance = queue.getOrNull(part.index) ?: continue
+                    // Some output engines report completion without a start callback.
+                    rememberBedtimeSegment()
                     if (!completeSentence(utteranceId, utterance)) return@handleCallback
                     if (playbackGeneration != this@ReadAloudPlayer.playbackGeneration ||
                         completedQueueGeneration != queueGeneration || !_state.value.playing) return@handleCallback
@@ -807,8 +843,8 @@ internal class ReadAloudPlayer(
             if (enqueued < position && _state.value.playing) enqueueRecording()
             return
         }
-        if (flush && segmentConfig.mode == NarrationSegmentMode.PARAGRAPH) {
-            val canSkip = !endOfBook || nextParagraphStart(position + 1) < queue.size
+        if (flush && (segmentConfig.bedtime || segmentConfig.mode == NarrationSegmentMode.PARAGRAPH)) {
+            val canSkip = nextSpeechSegmentStart() != null
             _state.update { it.copy(canSkipCurrentSegment = canSkip) }
         }
         val last = if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) {
@@ -894,6 +930,9 @@ internal class ReadAloudPlayer(
         segmentChapterKey = queue.getOrNull(position)?.chapterKey
         if (segmentConfig.mode == NarrationSegmentMode.CONTINUOUS) return
         val locator = queue.getOrNull(position)?.startCfi
+        // A settings change affects subsequent segments, never the reminder itself.
+        segmentConfig = sessionConfig.reminder?.takeIf { it.startCfi == locator }?.replay(sessionConfig)
+            ?: sessionConfig
         if (!replayingSegment && locator != null) {
             if (segmentHistory.getOrNull(segmentHistoryIndex + 1)?.startLocator == locator) {
                 segmentHistoryIndex++
@@ -930,6 +969,7 @@ internal class ReadAloudPlayer(
 
     private fun enterAwaitingContinuation() {
         stopSegmentClock()
+        rememberBedtimeSegment(completed = true)
         activeSegmentHistory?.let { entry ->
             if (entry.endLocator == null) {
                 entry.endLocator = pendingSegmentEndLocator
@@ -992,12 +1032,36 @@ internal class ReadAloudPlayer(
     private fun nextParagraphStart(from: Int): Int =
         (from until queue.size).firstOrNull { queue[it].paragraphBefore } ?: queue.size
 
+    // TTS only queues one sentence. Count the rest of the selected group before allowing an early Next.
+    private fun nextSpeechSegmentStart(): Int? {
+        if (segmentConfig.mode == NarrationSegmentMode.PARAGRAPH) {
+            return nextParagraphStart(position + 1).takeIf { it < queue.size || !endOfBook }
+        }
+        if (!segmentConfig.bedtime || segmentConfig.mode == NarrationSegmentMode.DURATION) return null
+        var sentences = segmentSentences
+        var paragraphs = segmentParagraphs
+        for (i in position..queue.lastIndex) {
+            val current = queue[i]
+            val next = queue.getOrNull(i + 1)
+            if (next?.sourceId == current.sourceId) continue
+            sentences++
+            if (next?.paragraphBefore == true) paragraphs++
+            if (segmentComplete(next?.paragraphBefore == true, next != null && next.chapterKey != current.chapterKey,
+                    sentences, paragraphs)) {
+                return (i + 1).takeIf { it < queue.size || !endOfBook }
+            }
+        }
+        return null
+    }
+
     private fun advanceSegment() {
         val state = _state.value
         if (!state.canPlayNextSegment || chunkRequest != null || callbackMutex.isLocked) return
         if (!acceptSegmentAction()) return
         cancelWaitingTimeout()
         if (!state.awaitingContinuation) {
+            val recorded = queue[position].recording != null
+            val target = if (recorded) enqueued + 1 else nextSpeechSegmentStart() ?: return
             // Invalidate late callbacks before stopping, without a cue or checkpoint.
             stopSegmentClock()
             resumeOnFocusGain = false
@@ -1005,13 +1069,8 @@ internal class ReadAloudPlayer(
             completedPartsByBatch.clear()
             output.stop()
             focus.abandon()
-            // Recordings queue a full segment. Android TTS queues one utterance at a time.
-            if (queue[position].recording != null) {
-                position = enqueued + 1
-            } else {
-                position = nextParagraphStart(position + 1)
-                seekingNextParagraph = position == queue.size
-            }
+            position = target
+            seekingNextParagraph = !recorded && position == queue.size && segmentConfig.mode == NarrationSegmentMode.PARAGRAPH
         }
         navigationRetryPending = false
         _state.update { it.copy(playing = false, awaitingContinuation = false, canSkipCurrentSegment = false,
@@ -1074,6 +1133,7 @@ private data class SegmentHistoryEntry(
     val startLocator: String,
     var endLocator: String? = null,
     var endSourceId: String? = null,
+    var completedReminder: BedtimeSegment? = null,
 )
 
 internal data class SpeechBatch(val text: String, val parts: List<SpeechBatchPart>) {

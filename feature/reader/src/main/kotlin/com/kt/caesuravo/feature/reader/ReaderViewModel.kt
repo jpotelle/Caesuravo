@@ -365,9 +365,12 @@ class ReaderViewModel @Inject constructor(
     val ocrContentChanged: StateFlow<Boolean> = _ocrContentChanged
     private var ocrContentReloadRequired = false
 
+    private val bedtimeBookMode = BedtimeBookMode(appContext)
+    internal val bedtimeEnabled = bedtimeBookMode.enabled
     private val readAloudPlayer = narrationSessionManager.attach(
         engine = { boundEngine?.takeIf { bookOpen } },
         onSpeaking = ::onSpeaking,
+        onBedtimeSegment = bedtimeBookMode::save,
         onSentenceCompleted = { utterance, readingTime ->
             utterance.resumeCfi?.let { locator ->
                 val ocr = textView
@@ -459,6 +462,7 @@ class ReaderViewModel @Inject constructor(
             }
             epubFurthestResumeSupported = book.format == BookFormat.EPUB
             _bookStyleOverride.value = book.toStyleOverrideOrNull()
+            bedtimeBookMode.open(book.syncId)
             pronunciationBookKey = book.syncId
             _pronunciations.value = pronunciationStore.load(book.syncId)
             readAloudPlayer.setPronunciations(_pronunciations.value, usesFrenchHonorific(book.tagsCsv))
@@ -1160,7 +1164,10 @@ class ReaderViewModel @Inject constructor(
         fromVisiblePage: Boolean = false,
         fromFurthest: Boolean = false,
         bedtime: Boolean = false,
+        resumeBedtime: Boolean = false,
     ) {
+        // The notification permission callback can arrive after the user has left the dialog.
+        if (resumeBedtime && (!bedtimeEnabled.value || readAloud.value.active || readAloud.value.expired)) return
         if (!settings.value.readerAudioFeaturesEnabled || !ensureOcrCheckpointResolved()) return
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
         // Selection changes keep the existing stop-before-start behavior. Furthest restarts in the player.
@@ -1173,7 +1180,8 @@ class ReaderViewModel @Inject constructor(
                     return@withCheckpoint
                 }
                 _returnRecap.value = null
-                val savedNarrationCfi = narrationResumeCfi.takeIf { selectionCfi == null && !fromVisiblePage }
+                val reminder = if (resumeBedtime) bedtimeBookMode.reminder else null
+                val savedNarrationCfi = reminder?.startCfi ?: narrationResumeCfi
                 readAloudPlayer.start(
                     rate = settings.value.readAloudRate,
                     pitch = settings.value.readAloudPitch,
@@ -1185,8 +1193,9 @@ class ReaderViewModel @Inject constructor(
                     restartActiveSession = fromFurthest,
                     speechEngine = settings.value.readAloudEngine,
                     wordHighlight = settings.value.displayProfile != DisplayProfile.E_INK,
-                    segment = settings.value.narrationSegmentConfig(bedtime),
+                    segment = settings.value.narrationSegmentConfig(bedtime || resumeBedtime, reminder),
                 )
+                if (readAloud.value.active && readAloud.value.bedtime) bedtimeBookMode.enable()
             }
         }
         if (selectionCfi != null) clearSelection()
@@ -1200,6 +1209,11 @@ class ReaderViewModel @Inject constructor(
     fun pauseReadAloud() {
         if (startReadAloudJob?.isActive == true && !readAloud.value.active) stopReadAloud()
         else readAloudPlayer.pause()
+    }
+
+    fun exitBedtime() {
+        bedtimeBookMode.exit()
+        stopReadAloud()
     }
 
     fun stopReadAloud() {
@@ -1295,7 +1309,7 @@ class ReaderViewModel @Inject constructor(
 
     fun startReadAloudFromVisiblePage() {
         readAloudPlayer.dismissResumeFailed()
-        startReadAloud(fromVisiblePage = true)
+        startReadAloud(fromVisiblePage = true, bedtime = bedtimeEnabled.value)
     }
 
     fun resetInvalidNarrationFurthest() {

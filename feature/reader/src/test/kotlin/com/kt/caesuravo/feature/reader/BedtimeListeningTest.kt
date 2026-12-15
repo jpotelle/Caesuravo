@@ -16,6 +16,7 @@ import kotlin.test.assertTrue
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
@@ -44,17 +45,50 @@ class BedtimeListeningTest {
     @Config(qualifiers = "w892dp-h412dp-land")
     fun landscapeWindowRetainsTouchControls() = checkTouchControls()
 
-    private fun checkTouchControls() {
+    @Test
+    fun reopenedBookWaitsSilentlyAndHasSeparateExitAndEndButtons() = checkTouchControls(idle = true)
+
+    @Test
+    fun bedtimeSurvivesReopeningPerBookUntilExplicitExit() {
+        val context = RuntimeEnvironment.getApplication()
+        val mode = BedtimeBookMode(context)
+        mode.open("first")
+        assertFalse(mode.enabled.value)
+        mode.enable()
+        val reopened = BedtimeBookMode(context)
+        reopened.open("first")
+        assertTrue(reopened.enabled.value)
+        assertEquals(null, reopened.reminder)
+        val saved = BedtimeSegment("start", NarrationSegmentMode.PARAGRAPHS, 3)
+        reopened.save(saved)
+        reopened.open("second")
+        assertFalse(reopened.enabled.value)
+        assertEquals(null, reopened.reminder)
+        reopened.enable()
+        mode.open("first")
+        assertEquals(saved, mode.reminder)
+        mode.exit()
+        reopened.open("first")
+        assertFalse(reopened.enabled.value)
+        assertEquals(null, reopened.reminder)
+        reopened.open("second")
+        assertTrue(reopened.enabled.value)
+    }
+
+    private fun checkTouchControls(idle: Boolean = false) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         try {
             var advances = 0
+            var exits = 0
+            var ends = 0
             val host = activity.get()
             val originalBrightness = host.window.attributes.screenBrightness
             host.setContent {
                 BedtimeListeningDialog(
-                    state = ReadAloudState(active = true, bedtime = true, awaitingContinuation = true),
+                    state = if (idle) ReadAloudState() else ReadAloudState(active = true, bedtime = true, awaitingContinuation = true),
                     title = "Test book", chapter = "Chapter 1", onNext = { advances++ },
-                    onPrevious = {}, onRepeat = {}, onTogglePlayback = {}, onEnd = {},
+                    onPrevious = {}, onRepeat = {}, onTogglePlayback = {},
+                    onExitBedtime = { exits++ }, onEnd = { ends++ },
                 )
             }
             val main = shadowOf(Looper.getMainLooper())
@@ -63,14 +97,14 @@ class BedtimeListeningTest {
             val window = assertNotNull(dialog.window)
             assertTrue(window.attributes.screenBrightness in 0.01f..0.1f)
             assertEquals(originalBrightness, host.window.attributes.screenBrightness)
-            assertTrue(window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
+            assertEquals(!idle, window.attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
             val x = window.decorView.width / 2f
             val y = window.decorView.height / 2f
             assertTrue(x > 0 && y > 0)
-            fun touch(duration: Long, drag: Boolean = false) {
+            fun touch(duration: Long, drag: Boolean = false, px: Float = x, py: Float = y) {
                 val start = SystemClock.uptimeMillis()
                 fun send(action: Int, offset: Float = 0f) {
-                    val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, x + offset, y, 0)
+                    val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, px + offset, py, 0)
                     dialog.dispatchTouchEvent(event)
                     event.recycle()
                 }
@@ -84,6 +118,13 @@ class BedtimeListeningTest {
             touch(100, drag = true)
             assertEquals(0, advances)
             touch(80)
+            assertEquals(1, advances)
+            val top = 58f * host.resources.displayMetrics.density
+            touch(80, py = top)
+            assertEquals(1, exits)
+            assertEquals(0, ends)
+            touch(80, px = x * 1.65f, py = top)
+            assertEquals(1, ends)
             assertEquals(1, advances)
         } finally {
             activity.pause().stop().destroy()

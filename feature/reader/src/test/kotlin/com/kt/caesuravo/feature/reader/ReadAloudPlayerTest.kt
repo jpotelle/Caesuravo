@@ -1578,6 +1578,127 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun bedtimeReplaysThreeParagraphsAfterTimeoutAndThenAppliesCurrentSettings() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Still one.", "Two.", "Three.", "Four.", "Five.")),
+            paragraphStarts = setOf("0:2", "0:3", "0:4", "0:5"))
+        var saved: BedtimeSegment? = null
+        val player = ReadAloudPlayer(output, backgroundScope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { testScheduler.currentTime }, onBedtimeSegment = { saved = it })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPHS,
+            narrationParagraphCount = 3)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig(bedtime = true))
+        runCurrent()
+        fun completeSentence() {
+            output.sendRawStart(output.rawQueued.last())
+            runCurrent()
+            output.sendRawDone(output.rawQueued.last())
+            runCurrent()
+        }
+        repeat(4) { completeSentence() }
+        val first = listOf("One.", "Still one.", "Two.", "Three.")
+        assertEquals(first, output.spoken)
+        assertEquals(1, output.cues)
+        assertTrue(player.state.value.awaitingContinuation)
+        advanceTimeBy(15_000)
+        runCurrent()
+        assertTrue(player.state.value.expired)
+        assertEquals(BedtimeSegment("start:0:0", NarrationSegmentMode.PARAGRAPHS, 3), saved)
+        val changed = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPH)
+        player.start(1f, 1f, "", fromCfi = saved!!.startCfi, furthestCfi = "end:0:5",
+            segment = changed.narrationSegmentConfig(true, saved))
+        runCurrent()
+        player.nextSegment() // Duplicate tap on the initial Next.
+        repeat(4) { completeSentence() }
+        assertEquals(first + first, output.spoken)
+        assertEquals(2, output.cues)
+        assertTrue(player.state.value.awaitingContinuation)
+        advanceTimeBy(1000)
+        player.nextSegment()
+        runCurrent()
+        assertEquals("Four.", output.spoken.last())
+        assertEquals("start:0:0", saved?.startCfi) // Queuing alone must not replace the reminder.
+        completeSentence()
+        assertEquals("start:0:4", saved?.startCfi)
+        assertTrue(player.state.value.awaitingContinuation)
+    }
+
+    @Test
+    fun earlyNextSkipsTheRemainingParagraphsInTheBedtimeGroup() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "More two.", "Three.", "Four.", "Five.")),
+            paragraphStarts = setOf("0:1", "0:3", "0:4", "0:5"))
+        var saved: BedtimeSegment? = null
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onBedtimeSegment = { saved = it })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPHS,
+            narrationParagraphCount = 3)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig(true))
+        output.sendRawDone(output.rawQueued.last())
+        val old = output.rawQueued.last()
+        output.sendRawStart(old)
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        output.sendRawStart(output.rawQueued.last())
+        output.sendRawDone(old)
+        assertEquals(listOf("One.", "Two.", "Four."), output.spoken)
+        assertEquals("start:0:4", saved?.startCfi)
+        assertEquals(0, output.cues)
+    }
+
+    @Test
+    fun interruptedOpusSegmentReplaysAllClipsFromTheFirstParagraph() {
+        val output = FakeOutput()
+        val section = recordedSection(5)
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                SpeechChunk(section.dropWhile { fromCfi != null && it.startCfi != fromCfi }, true)
+        }
+        var saved: BedtimeSegment? = null
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            onBedtimeSegment = { saved = it })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPHS,
+            narrationParagraphCount = 3)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig(bedtime = true))
+        val first = output.recordings.single()
+        assertEquals(4, first.size)
+        first.take(2).forEach { output.sendRawDone(it.id) }
+        output.sendRawStart(first[2].id)
+        player.stop()
+        assertEquals(BedtimeSegment("start0", NarrationSegmentMode.PARAGRAPHS, 3), saved)
+        player.start(1f, 1f, "", fromCfi = saved!!.startCfi, segment = settings.narrationSegmentConfig(true, saved))
+        val replay = output.recordings.last()
+        assertEquals(first.map { it.speech }, replay.map { it.speech })
+        replay.forEach { output.sendRawDone(it.id) }
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+    }
+
+    @Test
+    fun bedtimeSavesTimedPassageByItsActualCompletedSentenceCount() {
+        var now = 0L
+        var saved: BedtimeSegment? = null
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { now }, onBedtimeSegment = { saved = it })
+        val settings = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.DURATION,
+            narrationDurationSeconds = 10)
+        player.start(1f, 1f, "", segment = settings.narrationSegmentConfig(true))
+        repeat(2) {
+            output.sendRawStart(output.rawQueued.last())
+            now += 5500
+            output.sendRawDone(output.rawQueued.last())
+        }
+        assertEquals(BedtimeSegment("start:0:0", NarrationSegmentMode.SENTENCES, 2), saved)
+        player.stop()
+        player.start(1f, 1f, "", fromCfi = saved!!.startCfi, segment = settings.narrationSegmentConfig(true, saved))
+        repeat(2) { output.sendRawDone(output.rawQueued.last()) }
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(listOf("One.", "Two.", "One.", "Two."), output.spoken)
+    }
+
+    @Test
     fun bedtimeUsesOneParagraphGuardsDoubleTapAndClearsOnExpiry() = runTest {
         val output = FakeOutput()
         val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.", "Four.")),
