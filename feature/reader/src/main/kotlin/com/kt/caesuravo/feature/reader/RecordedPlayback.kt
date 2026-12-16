@@ -82,7 +82,7 @@ internal class RecordingCache(private val directory: File, staleBefore: Long = L
                     val temp = File.createTempFile(TempPrefix, TempSuffix, directory)
                     partial = temp
                     zip.getInputStream(source).use { input ->
-                        temp.outputStream().buffered().use { output ->
+                        temp.outputStream().buffered(256 * 1024).use { output ->
                             val buffer = ByteArray(64 * 1024)
                             var copied = 0L
                             while (true) {

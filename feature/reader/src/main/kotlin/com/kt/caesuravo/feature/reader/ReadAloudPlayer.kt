@@ -335,7 +335,6 @@ internal class ReadAloudPlayer(
         chunkRequest = null
         pendingSpeechStart = null
         output.stop()
-        output.clearRecording()
         focus.abandon()
         resumeOnFocusGain = false
         stopSegmentClock()

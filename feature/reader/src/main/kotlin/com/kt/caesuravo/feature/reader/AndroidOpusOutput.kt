@@ -69,8 +69,10 @@ internal class AndroidOpusOutput(private val context: Context) {
                             if (firstSound) {
                                 firstSound = false
                                 val now = SystemClock.elapsedRealtime()
-                                Log.d("AndroidOpusOutput", "Embedded narration audible ${now - requestedAt} ms after " +
-                                    "request (recording ready ${readyAt - requestedAt} ms, decoder ${now - readyAt} ms)")
+                                val storage = if (entry == null) "deflated" else "stored"
+                                Log.d("CaesuravoTiming", "Opus storage=$storage startMs=${window.startMs} " +
+                                    "recordingMs=${readyAt - requestedAt} decoderMs=${now - readyAt} " +
+                                    "totalMs=${now - requestedAt}")
                             }
                             val position = decoder.currentPosition
                             // A truncated recording must not complete every remaining checkpoint.

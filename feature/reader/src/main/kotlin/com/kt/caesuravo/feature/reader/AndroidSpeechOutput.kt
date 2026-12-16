@@ -63,8 +63,6 @@ internal interface SpeechOutput {
 
     fun playRecording(items: List<RecordedItem>)
 
-    fun clearRecording() {}
-
     fun playCompletionCue() {}
 
     fun setRate(rate: Float)
@@ -273,11 +271,6 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
         output.play(items, rate, pitch, requireNotNull(listener))
     }
 
-    override fun clearRecording() {
-        opus?.clear()
-        opus = null
-    }
-
     private fun stopCue() {
         cue?.release()
         cue = null
@@ -358,7 +351,10 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
     }
 
     override fun shutdown() {
-        clearRecording()
+        // Stopping to choose another page keeps the one seekable recording for this book.
+        // Detaching the reader or switching books releases the file.
+        opus?.clear()
+        opus = null
         stopCue()
         releaseEngine()
     }
