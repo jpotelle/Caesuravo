@@ -11,7 +11,7 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 0.1.1 (2) is in development. Schema 3 is the compatibility floor. Room migrates 3 to 4 by adding opt-in per-book listening settings. Backup format 3 stays unchanged. Restore migrates the staged copy before replacing live files. Never drop or overwrite historical schemas. Backups from the new version cannot be restored by 0.1.0.
 
 - [x] Upgrade and restore protection. Passed 29 settings backup tests including a schema 3 fixture with independent visual, current and furthest locators.
-- [ ] Next, wire the new DAO into Read Aloud with global defaults, per-book voice, speed and segment controls. Test cold load, reset, isolation and backup.
+- [x] Read Aloud supports opt-in per-book listening settings, reset to current defaults and an explicit displayed-page start. Passed BookListeningTest, NarrationStartTest and ReaderCustomizationsBackupTest including saved settings after a backup and cold reopen.
 - [ ] Improve playback interruptions, notification controls, Bedtime input protection, accessibility and explicit start from here.
 - [ ] Add keyboard numeric editing and wrap controls. Implement offline spoken dictionary pronunciation and definitions with isolated playback.
 - [ ] Verify full automated suites, update the local release script and release documentation. Review library resume, time estimates and backup usability.

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.kt.caesuravo.core.common.DefaultDispatcherProvider
 import com.kt.caesuravo.core.common.Hashing
+import com.kt.caesuravo.core.database.entity.BookListeningSettings
 import com.kt.caesuravo.core.database.di.DatabaseModule
 import com.kt.caesuravo.core.datastore.settings.DataStoreSettingsRepository
 import com.kt.caesuravo.core.datastore.settings.ImportedFont
@@ -138,6 +139,15 @@ class ReaderCustomizationsBackupTest {
         val archive = Uri.fromFile(File(temp.root, "with-audio.zip"))
         val manager = BackupManager(context, database, settings, roots, DefaultDispatcherProvider())
         try {
+            database.openHelper.writableDatabase.execSQL("""
+                INSERT INTO books (id, syncId, title, filePath, format, fileHash, readingPercent, rating,
+                    isDeleted, createdAt, updatedAt, totalReadingSeconds, fileAvailability)
+                VALUES (1, 'novel', 'Novel', 'books/novel.epub', 'EPUB', 'h', 0, 0, 0, 0, 0, 0, 'LOCAL')
+            """.trimIndent())
+            val options = BookListeningSettings(1, "engine", "voice", 1.2f, 1f, "PARAGRAPHS", 2, 3, 60)
+            val listening = database.bookListeningDao()
+            listening.save(options)
+            assertNull(listening.get(2))
             // Exercise multiple transfer buffers with an EPUB-shaped ZIP, without shipping a recording.
             ZipOutputStream(book.outputStream()).use { zip ->
                 zip.putNextEntry(ZipEntry("mimetype"))
@@ -151,12 +161,20 @@ class ReaderCustomizationsBackupTest {
             val expected = prefs.all.toMap()
             assertEquals(BackupOutcome.Success, manager.createBackup(archive))
             assertTrue(manager.inspectBackup(archive) is InspectOutcome.Success)
+            listening.reset(1)
+            assertNull(listening.get(1))
             book.writeText("different edition")
             prefs.edit().clear().putString("other", "").commit()
             var restarts = 0
             assertEquals(RestoreOutcome.Success, manager.restoreBackup(archive) { restarts++ })
             assertEquals(1, restarts)
             assertEquals(expected, prefs.all)
+            val reopened = DatabaseModule.provideCaesuravoDatabase(context)
+            try {
+                assertEquals(options, reopened.bookListeningDao().get(1))
+            } finally {
+                reopened.close()
+            }
             assertEquals(digest, Hashing.sha256(book.inputStream()))
         } finally {
             prefs.edit().clear().commit()

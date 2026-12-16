@@ -193,7 +193,7 @@ Preferred: an undo-navigation action to recover from accidental advancement or r
 - Handle phone calls, competing audio, and audio-focus loss without losing narration progress. Prefer pausing over silently skipping content.
 - Do not automatically restart an ended or expired session following audio focus changes, device reconnection, or media-button input.
 - Preferred: optional brief audio cues for controlled segment completion and session termination, and optional spoken feedback for important actions. Keep these configurable and distinct from book narration.
-- Preferred: per-book voice, speech-rate and segment settings, with sensible global defaults.
+- Read Aloud can save engine, voice, pitch, rate and segment settings for the current book. Turning off the override returns to current global defaults. Reaction timeout and completion sound remain global.
 - Preferred: estimated remaining listening time for the chapter or book at the selected rate, when reliable text information is available.
 
 ## 8. Visual reading and navigation

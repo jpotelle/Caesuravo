@@ -5,6 +5,10 @@ import androidx.compose.runtime.Immutable
 /** What the Read Aloud panel needs to choose an engine and a voice: the options and the ways to change them. */
 @Immutable
 internal class ReadAloudVoiceControls(
+    val customListening: Boolean,
+    val onCustomListening: (Boolean) -> Unit,
+    val onSegmentMode: (com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode) -> Unit,
+    val onSegmentSize: (Int) -> Unit,
     val voices: List<SpeechVoiceOption>,
     val engines: List<SpeechEngineOption>,
     val onLoad: () -> Unit,

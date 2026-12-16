@@ -185,6 +185,7 @@ import androidx.compose.material.icons.outlined.FormatAlignRight
 import androidx.compose.material.icons.outlined.FormatAlignJustify
 import com.kt.caesuravo.core.datastore.settings.ReaderFontFamily
 import com.kt.caesuravo.core.datastore.settings.ReaderTheme
+import com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode
 import com.kt.caesuravo.core.datastore.settings.SettingsRegistry
 import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
 import com.kt.caesuravo.core.datastore.settings.TapZoneMode
@@ -278,8 +279,19 @@ fun ReaderRoute(
             onShowTextView = viewModel::showTextView,
         )
     }
-    val readAloudVoiceControls = remember(readAloudVoices, readAloudEngines, pronunciations) {
+    val customListening by viewModel.customListening.collectAsStateWithLifecycle(initialValue = false)
+    val listeningSaveFailed by viewModel.listeningSaveFailed.collectAsStateWithLifecycle()
+    if (listeningSaveFailed) {
+        val dismiss = { viewModel.listeningSaveFailed.value = false }
+        AlertDialog(onDismissRequest = dismiss, text = { Text(stringResource(R.string.listening_save_error)) },
+            confirmButton = { TextButton(onClick = dismiss) { Text(stringResource(android.R.string.ok)) } })
+    }
+    val readAloudVoiceControls = remember(viewModel, customListening, readAloudVoices, readAloudEngines, pronunciations) {
         ReadAloudVoiceControls(
+            customListening = customListening,
+            onCustomListening = viewModel::setCustomListening,
+            onSegmentMode = viewModel::setBookSegment,
+            onSegmentSize = viewModel::setBookSegmentSize,
             voices = readAloudVoices,
             engines = readAloudEngines,
             onLoad = viewModel::loadReadAloudVoices,
@@ -312,6 +324,7 @@ fun ReaderRoute(
     var pendingReadAloudStart by rememberSaveable { mutableStateOf(ReadAloudStartMode.CURRENT) }
     fun startListening(mode: ReadAloudStartMode) {
         viewModel.startReadAloud(
+            fromVisiblePage = mode == ReadAloudStartMode.VISIBLE,
             fromSelection = mode == ReadAloudStartMode.SELECTION,
             fromFurthest = mode == ReadAloudStartMode.FURTHEST,
             bedtime = mode == ReadAloudStartMode.BEDTIME,
@@ -966,7 +979,7 @@ private data class SelectionShare(
 
 private enum class ReaderPanel { CONTENTS, BOOKMARKS, NOTES, PROGRESS, STYLE, READ_ALOUD, SEARCH, WORDS }
 
-private enum class ReadAloudStartMode { CURRENT, SELECTION, FURTHEST, BEDTIME, RESUME_BEDTIME, PREVIOUS_BEDTIME }
+private enum class ReadAloudStartMode { CURRENT, VISIBLE, SELECTION, FURTHEST, BEDTIME, RESUME_BEDTIME, PREVIOUS_BEDTIME }
 
 internal enum class HighlightColor(val key: String, val labelRes: Int, val swatch: Color) {
     YELLOW("yellow", R.string.reader_selection_highlight_yellow, Color(0xFFF6C453)),
@@ -2543,6 +2556,7 @@ private fun ReaderChrome(
                     ReaderPanel.READ_ALOUD -> ReadAloudSettingsPage(
                         settings = settings,
                         controls = readAloudVoiceControls,
+                        onStartHere = { onStartReadAloud(ReadAloudStartMode.VISIBLE) },
                         onStartReading = { onStartReadAloud(ReadAloudStartMode.CURRENT) },
                         onStartBedtime = if (readAloudActive) null else {
                             { onStartReadAloud(ReadAloudStartMode.BEDTIME) }
@@ -3209,6 +3223,7 @@ private fun StylePanel(
 private fun ReadAloudSettingsPage(
     settings: SettingsSnapshot,
     controls: ReadAloudVoiceControls,
+    onStartHere: () -> Unit,
     onStartReading: () -> Unit,
     onStartBedtime: (() -> Unit)?,
     onResumeFromFurthest: () -> Unit,
@@ -3272,6 +3287,9 @@ private fun ReadAloudSettingsPage(
                 modifier = Modifier.padding(start = Spacing.sm),
             )
         }
+        OutlinedButton(onClick = onStartHere, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.reader_read_aloud_start_visible_page))
+        }
         if (onStartBedtime != null) {
             FilledTonalButton(onClick = onStartBedtime, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Outlined.Bedtime, contentDescription = null)
@@ -3284,6 +3302,16 @@ private fun ReadAloudSettingsPage(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.reader_read_aloud_resume_from_furthest))
+        }
+
+        if (onStartBedtime != null) {
+            ReaderSettingsSwitchRow(
+                title = stringResource(R.string.listening_per_book),
+                subtitle = stringResource(R.string.listening_per_book_hint),
+                checked = controls.customListening,
+                onCheckedChange = controls.onCustomListening,
+            )
+            if (controls.customListening) BookSegmentControls(settings, controls)
         }
 
         Text(text = stringResource(R.string.settings_read_aloud_engine_title), style = MaterialTheme.typography.labelLarge)
@@ -3401,6 +3429,33 @@ private fun ReadAloudSettingsPage(
         )
         SpeechPronunciationEditor(controls)
     }
+}
+
+@Composable
+private fun BookSegmentControls(settings: SettingsSnapshot, controls: ReadAloudVoiceControls) {
+    val choices = SettingsRegistry.NarrationSegmentMode.options
+    val mode = settings.narrationSegmentMode
+    var expanded by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.settings_narration_segment_mode), style = MaterialTheme.typography.labelLarge)
+    ReaderSelectField(stringResource(choices.first { it.value == mode }.labelRes), true, expanded, { expanded = it }) {
+        choices.forEach { option ->
+            DropdownMenuItem(text = { Text(stringResource(option.labelRes)) }, onClick = {
+                expanded = false
+                controls.onSegmentMode(option.value)
+            })
+        }
+    }
+    val (setting, size) = when (mode) {
+        NarrationSegmentMode.PARAGRAPHS -> SettingsRegistry.NarrationParagraphCount to settings.narrationParagraphCount
+        NarrationSegmentMode.SENTENCES -> SettingsRegistry.NarrationSentenceCount to settings.narrationSentenceCount
+        NarrationSegmentMode.DURATION -> SettingsRegistry.NarrationDurationSeconds to settings.narrationDurationSeconds
+        else -> return
+    }
+    var pending by remember(mode, size) { mutableStateOf(size) }
+    ReaderStyleLabel(stringResource(setting.titleRes), pending.toString())
+    Slider(value = pending.toFloat(), onValueChange = { pending = it.roundToStep(setting) },
+        onValueChangeFinished = { controls.onSegmentSize(pending) },
+        valueRange = setting.sliderRange(), steps = setting.sliderSteps())
 }
 
 /** An outlined button showing [text] that opens a full-width dropdown holding [content]. */

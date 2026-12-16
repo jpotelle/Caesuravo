@@ -1,0 +1,5 @@
+<resources>
+    <string name="listening_per_book">Customize narration for this book</string>
+    <string name="listening_per_book_hint">Save voice, speed, pitch and segment length here. Turn off to use global settings again.</string>
+    <string name="listening_save_error">Could not save the listening settings. Your changes may be lost when you close the book.</string>
+</resources>

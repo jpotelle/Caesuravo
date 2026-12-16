@@ -4,6 +4,8 @@ import com.kt.caesuravo.core.resources.R
 import com.kt.caesuravo.core.resources.uiText
 import com.kt.caesuravo.core.resources.UiText
 import androidx.compose.ui.graphics.toArgb
+import com.kt.caesuravo.core.database.entity.BookListeningSettings
+import com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -238,8 +240,13 @@ class ReaderViewModel @Inject constructor(
     val dictionaryLookup: StateFlow<DictionaryLookupState> = _dictionaryLookup
 
 
-    val settings: StateFlow<SettingsSnapshot> = settingsRepository.snapshot
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsSnapshot())
+    private val globalSettings = settingsRepository.snapshot
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsSnapshot())
+    private val bookListening = MutableStateFlow<BookListeningSettings?>(null)
+    internal val customListening = bookListening.map { it != null }.distinctUntilChanged()
+    internal val listeningSaveFailed = MutableStateFlow(false)
+    val settings = combine(globalSettings, bookListening) { defaults, local -> defaults.withListening(local) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, SettingsSnapshot())
 
     // How fast this reader reads against the engine's fixed estimate, learned from their own page turns.
     private val paceTracker = ReadingPaceTracker(System::currentTimeMillis)
@@ -462,6 +469,7 @@ class ReaderViewModel @Inject constructor(
             }
             epubFurthestResumeSupported = book.format == BookFormat.EPUB
             _bookStyleOverride.value = book.toStyleOverrideOrNull()
+            bookListening.value = narrationSessionManager.withCheckpoint { database.bookListeningDao().get(bookId) }
             bedtimeBookMode.open(book.syncId)
             pronunciationBookKey = book.syncId
             _pronunciations.value = pronunciationStore.load(book.syncId)
@@ -1181,7 +1189,7 @@ class ReaderViewModel @Inject constructor(
         if (!settings.value.readerAudioFeaturesEnabled || !ensureOcrCheckpointResolved()) return
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
         // Selection changes keep the existing stop-before-start behavior. Furthest restarts in the player.
-        if (selectionCfi != null) stopReadAloud()
+        if (selectionCfi != null || fromVisiblePage) stopReadAloud()
         startReadAloudJob?.cancel()
         startReadAloudJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             narrationSessionManager.withCheckpoint {
@@ -1345,15 +1353,60 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    // Keep the last tap even if the reader closes while Room is writing. The same mutex
+    // serializes saves, new opens and the start of the next narration session.
+    private fun saveListening(next: BookListeningSettings?) {
+        bookListening.value = next
+        applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            narrationSessionManager.withCheckpoint {
+                val dao = database.bookListeningDao()
+                runCatchingCancellable {
+                    if (next == null) dao.reset(bookId) else dao.save(next)
+                }.onFailure {
+                    if (bookListening.value == next) listeningSaveFailed.value = true
+                }
+            }
+        }
+    }
+
+    internal fun setCustomListening(enabled: Boolean) {
+        if (enabled == (bookListening.value != null)) return
+        saveListening(if (enabled) globalSettings.value.forBook(bookId) else null)
+        if (!enabled) {
+            val defaults = globalSettings.value
+            readAloudPlayer.useEngine(defaults.readAloudEngine)
+            readAloudPlayer.loadVoices()
+            readAloudPlayer.setVoice(defaults.readAloudVoiceName)
+            readAloudPlayer.setRate(defaults.readAloudRate)
+            readAloudPlayer.setPitch(defaults.readAloudPitch)
+        }
+    }
+
+    internal fun setBookSegment(mode: NarrationSegmentMode) {
+        bookListening.value?.let { saveListening(it.copy(segment = mode.name)) }
+    }
+
+    internal fun setBookSegmentSize(size: Int) {
+        val row = bookListening.value ?: return
+        saveListening(when (row.segment) {
+            NarrationSegmentMode.SENTENCES.name -> row.copy(sentences = size.coerceIn(SettingsRegistry.NarrationSentenceCount.range))
+            NarrationSegmentMode.PARAGRAPHS.name -> row.copy(paragraphs = size.coerceIn(SettingsRegistry.NarrationParagraphCount.range))
+            NarrationSegmentMode.DURATION.name -> row.copy(durationSeconds = size.coerceIn(SettingsRegistry.NarrationDurationSeconds.range))
+            else -> return
+        })
+    }
+
     fun updateReadAloudRate(rate: Float) {
         val next = rate.coerceIn(SettingsRegistry.ReadAloudRate.range)
         readAloudPlayer.setRate(next)
+        bookListening.value?.let { return saveListening(it.copy(rate = next)) }
         viewModelScope.launch { settingsRepository.update(SettingsRegistry.ReadAloudRate, next) }
     }
 
     fun updateReadAloudPitch(pitch: Float) {
         val next = pitch.coerceIn(SettingsRegistry.ReadAloudPitch.range)
         readAloudPlayer.setPitch(next)
+        bookListening.value?.let { return saveListening(it.copy(pitch = next)) }
         viewModelScope.launch { settingsRepository.update(SettingsRegistry.ReadAloudPitch, next) }
     }
 
@@ -1366,6 +1419,7 @@ class ReaderViewModel @Inject constructor(
     fun updateReadAloudEngine(name: String) {
         readAloudPlayer.useEngine(name)
         readAloudPlayer.loadVoices()
+        bookListening.value?.let { return saveListening(it.copy(engine = name, voice = "")) }
         viewModelScope.launch {
             settingsRepository.update(SettingsRegistry.ReadAloudEngine, name)
             // Voice names belong to their engine; the new engine starts on its own default voice.
@@ -1375,6 +1429,7 @@ class ReaderViewModel @Inject constructor(
 
     fun updateReadAloudVoice(name: String) {
         readAloudPlayer.setVoice(name)
+        bookListening.value?.let { return saveListening(it.copy(voice = name)) }
         viewModelScope.launch { settingsRepository.update(SettingsRegistry.ReadAloudVoiceName, name) }
     }
 
