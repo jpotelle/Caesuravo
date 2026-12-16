@@ -227,3 +227,34 @@ test('applying bionic reading on every page turn leaves a document already in th
     assert.equal(doc.querySelectorAll('b').length, 0)
     assert.ok(cachesSurvive(), 'already reverted')
 })
+
+test('a speech batch indexes a wide parent once and preserves exact locations across formatting', () => {
+    const body = Array.from({ length: 80 }, (_, n) =>
+        '<p id="p' + n + '">An ordinary paragraph <em>followed</em> by words.</p>').join('\n')
+    const { doc, format, revert } = fixture('application/xhtml+xml', body)
+    const saved = []
+    for (const paragraph of doc.querySelectorAll('p')) {
+        const range = doc.createRange()
+        range.setStart(paragraph.firstChild, 4)
+        range.setEnd(paragraph.lastChild, 3)
+        saved.push(CFI.fromRange(range))
+    }
+    for (const change of [() => {}, format, revert]) {
+        change(doc)
+        // Never carry a sibling index across a DOM change.
+        const batch = new WeakMap()
+        let visited = 0
+        const filter = node => {
+            if (node.parentNode === doc.body) visited++
+            return node.hasAttribute?.('data-foliate-cfi-transparent') ?
+                NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT
+        }
+        for (const location of saved) {
+            const range = CFI.toRange(doc, CFI.parse(location))
+            assert.equal(CFI.fromRange(range, filter, batch), location)
+            assert.equal(CFI.fromRange(range), location)
+        }
+        // The filter also checks each ancestor on the way up, once for each endpoint.
+        assert.ok(visited <= doc.body.childNodes.length + 2 * saved.length, visited)
+    }
+})

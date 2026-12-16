@@ -445,10 +445,10 @@ export class View extends HTMLElement {
             this.#emit('show-annotation', { value, index, range })
         }
     }
-    getCFI(index, range) {
+    getCFI(index, range, batch) {
         const baseCFI = this.book.sections[index].cfi ?? CFI.fake.fromIndex(index)
         if (!range) return baseCFI
-        return CFI.joinIndir(baseCFI, CFI.fromRange(range))
+        return CFI.joinIndir(baseCFI, CFI.fromRange(range, undefined, batch))
     }
     resolveCFI(cfi) {
         if (this.book.resolveCFI)

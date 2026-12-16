@@ -213,3 +213,28 @@ test('recorded highlighting can return to a previous page without adding navigat
     assert.deepEqual(jumps, ['First. Still first.'])
     assert.equal(context.speechNavigationDepth, 0)
 })
+
+test('playback generates each timing boundary only once on the live document', async () => {
+    const { book, context, inspect } = await fixture()
+    const expected = await inspect()
+    const doc = await book.sections[0].createDocument()
+    const reader = context.view
+    const original = reader.getCFI
+    let calls = 0
+    const batches = new Set()
+    reader.getCFI = (index, range, batch) => {
+        assert.equal(range.startContainer.ownerDocument, doc)
+        calls++
+        batches.add(batch)
+        return cfi.joinIndir(book.sections[index].cfi, cfi.fromRange(range, undefined, batch))
+    }
+    const result = await context.speechOverlay(doc, 0, null, false, () => true)
+    assert.equal(calls, 2 * expected.clips.length)
+    assert.equal(batches.size, 1)
+    assert.ok(!batches.has(undefined))
+    for (const [i, clip] of result.clips.entries()) {
+        assert.equal(clip.startCfi, expected.clips[i].startCfi)
+        assert.equal(clip.endCfi, expected.clips[i].endCfi)
+    }
+    reader.getCFI = original
+})

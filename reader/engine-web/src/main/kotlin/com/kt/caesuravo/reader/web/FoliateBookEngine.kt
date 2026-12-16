@@ -339,6 +339,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         lastTocPages = emptyMap()
         waitingForPdfPassword = false
         speechSectionIndex = -1
+        activeRecording = null
         openResult?.complete(Result.failure(IllegalStateException("Reader open was replaced by a newer request")))
         val bookFile = File(source.absoluteFilePath)
         if (!bookFile.isFile) {
@@ -523,6 +524,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     private val nextBridgeRequestId = AtomicLong()
     private val speechNavigationMutex = Mutex()
     private var speechSectionIndex = -1
+    private var activeRecording: IndexedRecording? = null
 
     override suspend fun opusNarration(sectionIndex: Int?): OpusNarration? {
         val file = currentBookFile ?: return null
@@ -539,12 +541,16 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         if (Log.isLoggable(LogTag, Log.DEBUG)) Log.d(LogTag, "Embedded narration unavailable, using Android TTS: $reason")
     }
 
-    private suspend fun JSONObject.playableChunk(): SpeechChunk? {
+    private suspend fun JSONObject.playableChunk(inspecting: Boolean = false): SpeechChunk? {
+        if (!inspecting) activeRecording = null
         val file = currentBookFile
         if (file != null && !isNull("overlay")) {
             val recorded = withContext(Dispatchers.IO) { recordedChunk(file, this@playableChunk, ::logEmbeddedRejection) }
             if (closed || currentBookFile !== file) return null
-            if (recorded != null) return recorded
+            if (recorded != null) {
+                if (!inspecting) activeRecording = recorded
+                return recorded.playback
+            }
         }
         // Never advance to unrelated text when only the recorded target matched a saved locator.
         if (optBoolean("requiresOverlay")) return null
@@ -554,16 +560,24 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     override suspend fun inspectSpeechSection(cfi: String, beforeSection: Int?): SpeechChunk? {
         val file = currentBookFile ?: return null
         if (closed) return null
+        // The Opus reply already contains the whole section. A second WebView scan at
+        // playback start delays Previous and can block the first highlight for a long chapter.
+        if (beforeSection == null) activeRecording?.inspectionAt(cfi)?.let { return it }
         val reply = requestBridge("inspectSpeechSection", JSONObject.quote(cfi), beforeSection.toString()) ?: return null
         if (closed || currentBookFile !== file || reply.isNull("sectionIndex")) return null
-        return reply.playableChunk()
+        return reply.playableChunk(inspecting = true)
     }
 
     override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?): SpeechChunk =
         speechNavigationMutex.withLock {
-            val chunk = requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null",
-                furthestCfi?.let(JSONObject::quote) ?: "null")?.playableChunk()
-                ?: SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
+            val start = System.nanoTime()
+            val reply = requestBridge("startSpeech", fromCfi?.let(JSONObject::quote) ?: "null",
+                furthestCfi?.let(JSONObject::quote) ?: "null")
+            val received = System.nanoTime()
+            val chunk = reply?.playableChunk() ?: SpeechChunk(emptyList(), endOfBook = true, resumeFailed = true)
+            Log.d("CaesuravoTiming", "Speech bridgeMs=${(received - start) / 1_000_000} " +
+                "validationMs=${(System.nanoTime() - received) / 1_000_000} replied=${reply != null} " +
+                "units=${chunk.sentences.size} recorded=${chunk.sentences.firstOrNull()?.recording != null}")
             if (!chunk.resumeFailed && !chunk.navigationFailed) chunk.sectionIndex?.let { speechSectionIndex = it }
             chunk
         }
@@ -581,6 +595,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     override suspend fun stopSpeech() = speechNavigationMutex.withLock {
         speechSectionIndex = -1
+        activeRecording = null
         webView.evaluateJavascript("window.CaesuravoReader.stopSpeech()", null)
     }
 
@@ -647,6 +662,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         // and WebView.destroy() is not safe to call twice.
         if (closed) return
         closed = true
+        activeRecording = null
         waitingForPdfPassword = false
         openResult?.complete(Result.failure(IllegalStateException("Reader closed before the book opened")))
         openResult = null

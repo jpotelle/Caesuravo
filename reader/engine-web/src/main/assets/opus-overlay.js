@@ -48,7 +48,7 @@ export function targetRange(doc, element) {
     return range
 }
 
-export async function indexOpusSection(reader, index, paragraphSelector, divParagraphBlocks, report = null) {
+export async function indexOpusSection(reader, index, paragraphSelector, divParagraphBlocks, report = null, { liveRanges = false } = {}) {
     const book = reader?.book
     const section = book?.sections?.[index]
     const overlay = section?.mediaOverlay
@@ -88,6 +88,7 @@ export async function indexOpusSection(reader, index, paragraphSelector, divPara
         const doc = await section.createDocument()
         if (!doc?.body || doc.querySelector('parsererror')) return reject('section document is unreadable')
         const divs = divParagraphBlocks(doc.body)
+        const cfiBatch = new WeakMap()
         const clips = []
         const ends = new Map()
         const targets = new Set()
@@ -126,12 +127,18 @@ export async function indexOpusSection(reader, index, paragraphSelector, divPara
                 previousBlock = block
                 hasProse = true
             }
-            const start = range.cloneRange()
-            start.collapse(true)
+            const clip = { targetId, audioEntry, startMs, endMs, decorative, paragraphBefore }
+            // Playback calculates both CFIs on the displayed document. Only the
+            // standalone inspection API needs locations from this detached copy.
+            if (!liveRanges) {
+                const start = range.cloneRange()
+                start.collapse(true)
+                clip.startCfi = reader.getCFI(index, start, cfiBatch)
+            }
             range.collapse(false)
             previousEnd = range
-            clips.push({ targetId, audioEntry, startMs, endMs, decorative, paragraphBefore,
-                startCfi: reader.getCFI(index, start), endCfi: reader.getCFI(index, range) })
+            if (!liveRanges) clip.endCfi = reader.getCFI(index, range, cfiBatch)
+            clips.push(clip)
         }
         // A partial overlay must not silently skip unrecorded prose.
         const prose = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)

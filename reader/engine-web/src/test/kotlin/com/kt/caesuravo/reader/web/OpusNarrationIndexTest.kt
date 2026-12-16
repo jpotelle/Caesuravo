@@ -53,18 +53,39 @@ class OpusNarrationIndexTest {
             clip(200, 350).put("id", "opus:2:2").put("text", "Two.").put("mayAdvanceFurthest", true),
         ).put("first", 0)
         val reply = JSONObject().put("sectionIndex", 2).put("overlay", overlay)
-        val sentences = recordedChunk(file, reply)!!.sentences
+        val sentences = recordedChunk(file, reply)!!.playback.sentences
         assertEquals(listOf("One.", "Two."), sentences.map { it.text })
         assertEquals(listOf(2, 1), sentences.map { it.recording!!.clips.size })
         assertEquals(listOf(false, true), sentences.map { it.mayAdvanceFurthest })
         overlay.put("first", 2)
-        val resumed = recordedChunk(file, reply)!!.sentences.single()
+        val resumed = recordedChunk(file, reply)!!.playback.sentences.single()
         assertEquals(2_000_002L, resumed.progressOrder)
         assertEquals(200L, resumed.recording!!.clips.first().startMs)
         reply.put("sentences", JSONArray().put(JSONObject().put("progressOrder", 2_000_015L)))
-        assertEquals(2_000_018L, recordedChunk(file, reply)!!.sentences.single().progressOrder)
+        assertEquals(2_000_018L, recordedChunk(file, reply)!!.playback.sentences.single().progressOrder)
         assertNull(recordedChunk(file, reply.put("sectionIndex", 1)))
         assertNull(recordedChunk(book(ByteArray(128)), reply.put("sectionIndex", 2)))
+    }
+
+    @Test
+    fun previousCanUseTheSameIndexWithoutChangingThePlaybackStart() {
+        val file = book()
+        val overlay = section(
+            clip(0, 100).put("id", "opus:2:0").put("text", "First.").put("startCfi", "one"),
+            clip(100, 120).put("decorative", true),
+            clip(120, 150).put("id", "opus:2:2").put("text", "Second.").put("startCfi", "two"),
+        ).put("first", 1)
+        val reply = JSONObject().put("sectionIndex", 2).put("overlay", overlay)
+        val recording = recordedChunk(file, reply)!!
+        val head = recording.playback.sentences.single()
+        assertEquals("Second.", head.text)
+        assertTrue(head.paragraphBefore)
+        assertEquals(listOf(100L, 120L), head.recording!!.clips.map { it.startMs })
+        val all = recording.inspectionAt("two")!!.sentences
+        assertEquals(listOf("First.", "Second."), all.map { it.text })
+        assertEquals(false, all.last().paragraphBefore)
+        assertEquals(listOf(0L, 100L), all.first().recording!!.clips.map { it.startMs })
+        assertNull(recording.inspectionAt("unrelated"))
     }
 
     @Test

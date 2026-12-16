@@ -1957,10 +1957,21 @@ function speechDivParagraphBlocks(root) {
         if (Array.from(nestedBlocks).some(block => block.textContent.trim())) continue
         leafProseDivs.add(div)
     }
-    return new Set(Array.from(leafProseDivs).filter(div =>
-        Array.from(div.parentElement?.children ?? []).some(sibling => sibling !== div &&
-            sibling.textContent.trim() &&
-            (sibling.matches(speechParagraphBlockSelector) || leafProseDivs.has(sibling)))))
+    // Every candidate is itself one qualifying child. Check for a second one
+    // once per parent, even when a whole chapter uses sibling divs for prose.
+    const grouped = new Map()
+    for (const div of leafProseDivs) {
+        const parent = div.parentElement
+        if (!parent || grouped.has(parent)) continue
+        let count = 0
+        for (const child of parent.children) {
+            if (leafProseDivs.has(child) || (child.matches(speechParagraphBlockSelector) && child.textContent.trim())) {
+                if (++count === 2) break
+            }
+        }
+        grouped.set(parent, count === 2)
+    }
+    return new Set(Array.from(leafProseDivs).filter(div => grouped.get(div.parentElement)))
 }
 
 function speechTextWithoutAbbreviationStops(text) {
@@ -2149,6 +2160,7 @@ function raisedPdfSpeechSpan(node, previous) {
 
 // The chapter's sentences in reading order, from the first one not before [fromRange] (the page on screen).
 function speechSentencesFor(doc, index, fromRange, state = speech) {
+    const cfiBatch = new WeakMap()
     state.chapterStartProgress = 0
     state.index = index
     state.sentences.clear()
@@ -2354,14 +2366,14 @@ function speechSentencesFor(doc, index, fromRange, state = speech) {
                 return wordRange
             },
         })
-        const resumeCfi = view.getCFI(index, endRange)
+        const resumeCfi = view.getCFI(index, endRange, cfiBatch)
         const tocItem = view.getProgressOf?.(index, startRange)?.tocItem
         sentences.push({
             id,
             text: sentenceText,
             pauseBeforeMs,
             paragraphBefore,
-            startCfi: view.getCFI(index, startRange),
+            startCfi: view.getCFI(index, startRange, cfiBatch),
             chapterKey: tocItem?.id != null ? `toc:${tocItem.id}` : `section:${index}`,
             resumeCfi,
             progressOrder: index * 1000000 + sentenceIndex,
@@ -2576,10 +2588,11 @@ async function speechOverlay(doc, index, fromRange, explicit, isCurrent, state =
     if (fixedLayout || !view.book.sections?.[index]?.mediaOverlay) return null
     const reader = view
     const overlay = await indexOpusSection(reader, index, speechParagraphBlockSelector, speechDivParagraphBlocks,
-        reason => post('log', { step: 'opusFallback', message: reason }))
+        reason => post('log', { step: 'opusFallback', message: reason }), { liveRanges: true })
     if (!overlay || view !== reader || !isCurrent()) return null
     try {
         let first = -1
+        const cfiBatch = new WeakMap()
         const ranges = []
         for (const [ordinal, clip] of overlay.clips.entries()) {
             const range = targetRange(doc, doc.getElementById(clip.targetId))
@@ -2599,8 +2612,8 @@ async function speechOverlay(doc, index, fromRange, explicit, isCurrent, state =
             const end = range.cloneRange()
             end.collapse(false)
             const toc = reader.getProgressOf?.(index, start)?.tocItem
-            clip.startCfi = reader.getCFI(index, start)
-            clip.endCfi = reader.getCFI(index, end)
+            clip.startCfi = reader.getCFI(index, start, cfiBatch)
+            clip.endCfi = reader.getCFI(index, end, cfiBatch)
             clip.id = `opus:${index}:${ordinal}`
             clip.text = range.toString()
             clip.chapterKey = toc?.id != null ? `toc:${toc.id}` : `section:${index}`

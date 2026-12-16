@@ -257,30 +257,50 @@ const partsToNode = (node, parts, filter) => {
     }
 }
 
-const nodeToParts = (node, offset, filter) => {
+// During one synchronous pass through a chapter, every sentence shares ancestors.
+// Build the filtered sibling positions once per parent. A batch must never span a
+// DOM mutation (for example when the reader changes its formatting).
+const siblingPosition = (parent, node, filter, batch) => {
+    let positions = batch?.get(parent)
+    if (!positions) {
+        const children = indexChildNodes(parent, filter)
+        if (!batch) {
+            const index = children.findIndex(x => Array.isArray(x) ? x.includes(node) : x === node)
+            const chunk = children[index]
+            if (!Array.isArray(chunk)) return { index }
+            let prefix = 0
+            for (const child of chunk) {
+                if (child === node) break
+                prefix += child.nodeValue.length
+            }
+            return { index, prefix }
+        }
+        positions = new Map()
+        for (const [index, child] of children.entries()) {
+            if (Array.isArray(child)) {
+                let prefix = 0
+                for (const text of child) {
+                    positions.set(text, { index, prefix })
+                    prefix += text.nodeValue.length
+                }
+            } else if (child && typeof child === 'object') positions.set(child, { index })
+        }
+        batch.set(parent, positions)
+    }
+    return positions.get(node) ?? { index: -1 }
+}
+
+const nodeToParts = (node, offset, filter, batch) => {
     let { id, parentNode } = node
     while (filter && parentNode
         && parentNode !== node.ownerDocument.documentElement
         && filter(parentNode) === NodeFilter.FILTER_SKIP)
         parentNode = parentNode.parentNode
-    const indexed = indexChildNodes(parentNode, filter)
-    const index = indexed.findIndex(x =>
-        Array.isArray(x) ? x.some(x => x === node) : x === node)
-    // adjust offset as if merging the text nodes in the chunk
-    const chunk = indexed[index]
-    if (Array.isArray(chunk)) {
-        let sum = 0
-        for (const x of chunk) {
-            if (x === node) {
-                sum += offset
-                break
-            } else sum += x.nodeValue.length
-        }
-        offset = sum
-    }
+    const { index, prefix } = siblingPosition(parentNode, node, filter, batch)
+    if (prefix != null) offset += prefix
     const part = { id, index, offset }
     return (parentNode !== node.ownerDocument.documentElement
-        ? nodeToParts(parentNode, null, filter).concat(part) : [part])
+        ? nodeToParts(parentNode, null, filter, batch).concat(part) : [part])
         // remove ignored nodes
         .filter(x => x.index !== -1)
 }
@@ -291,11 +311,11 @@ const formattingFilter = node => isElementNode(node)
     && node.hasAttribute('data-foliate-cfi-transparent')
     ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_ACCEPT
 
-export const fromRange = (range, filter = formattingFilter) => {
+export const fromRange = (range, filter = formattingFilter, batch) => {
     const { startContainer, startOffset, endContainer, endOffset } = range
-    const start = nodeToParts(startContainer, startOffset, filter)
+    const start = nodeToParts(startContainer, startOffset, filter, batch)
     if (range.collapsed) return toString([start])
-    const end = nodeToParts(endContainer, endOffset, filter)
+    const end = nodeToParts(endContainer, endOffset, filter, batch)
     return buildRange([start], [end])
 }
 

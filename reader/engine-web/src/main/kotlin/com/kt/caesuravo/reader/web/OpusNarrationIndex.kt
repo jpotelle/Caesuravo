@@ -77,8 +77,15 @@ private fun ZipFile.hasOpusHeader(path: String): Boolean {
     return if (header[46].toInt() == 0) channels <= 2 && size >= 19 else size >= 21 + channels
 }
 
+/** Previous needs the original paragraph boundaries, including the part before a mid-page start. */
+internal data class IndexedRecording(val playback: SpeechChunk, val wholeSection: SpeechChunk) {
+    fun inspectionAt(cfi: String): SpeechChunk? = wholeSection.takeIf { section ->
+        section.sentences.any { it.startCfi == cfi || it.resumeCfi == cfi }
+    }
+}
+
 /** Reuse the regular speech queue, with exactly one checkpoint per timed prose target. */
-internal fun recordedChunk(file: File, reply: JSONObject, reject: (String) -> Unit = {}): SpeechChunk? {
+internal fun recordedChunk(file: File, reply: JSONObject, reject: (String) -> Unit = {}): IndexedRecording? {
     val overlay = reply.optJSONObject("overlay") ?: return null
     val section = readOpusNarration(file, overlay, reject) ?: return null
     if (section.sectionIndex != reply.optInt("sectionIndex", -1)) {
@@ -105,8 +112,10 @@ internal fun recordedChunk(file: File, reply: JSONObject, reject: (String) -> Un
         return null
     }
     val sentences = mutableListOf<SpeechSentence>()
-    var start = first
-    for (i in first..clips.lastIndex) {
+    var start = 0
+    var playbackStart = -1
+    var headEnd = -1
+    for (i in clips.indices) {
         val clip = clips[i]
         if (clip.decorative) continue
         var end = i + 1
@@ -118,6 +127,10 @@ internal fun recordedChunk(file: File, reply: JSONObject, reject: (String) -> Un
             reject("clip $i has no text or a mismatched id")
             return null
         }
+        if (i >= first && playbackStart < 0) {
+            playbackStart = sentences.size
+            headEnd = end
+        }
         sentences += SpeechSentence(
             id = id, text = text, startCfi = clip.startCfi, resumeCfi = clip.endCfi,
             progressOrder = firstOrder + i,
@@ -128,10 +141,15 @@ internal fun recordedChunk(file: File, reply: JSONObject, reject: (String) -> Un
         )
         start = end
     }
-    if (sentences.isEmpty()) {
+    if (playbackStart < 0) {
         reject("section ${section.sectionIndex} has no spoken clips after the start position")
         return null
     }
-    return SpeechChunk(sentences, endOfBook = false, sectionIndex = section.sectionIndex,
-        chapterStartProgress = first.toFloat() / clips.size)
+    val sectionChunk = SpeechChunk(sentences, endOfBook = false, sectionIndex = section.sectionIndex)
+    if (first == 0) return IndexedRecording(sectionChunk, sectionChunk)
+    val queue = sentences.subList(playbackStart, sentences.size).toMutableList()
+    // Starting on a separator retains audio from that clip, without replaying preceding prose.
+    queue[0] = queue.first().copy(paragraphBefore = true, recording = RecordedSpeech(file, clips.subList(first, headEnd)))
+    return IndexedRecording(sectionChunk.copy(sentences = queue, chapterStartProgress = first.toFloat() / clips.size),
+        sectionChunk)
 }
