@@ -235,8 +235,8 @@ Visual navigation and listening navigation must cooperate without conflating the
   resuming book narration.
 - Book narration resumes only after explicit user action.
 
-Spoken dictionary functionality is a required feature for the upcoming narration development
-phase. It is not implemented by the current requirements update.
+Spoken dictionary playback uses an installed offline Android voice for the requested language.
+It has its own player and audio focus. A deliberate lookup pauses narration and suspends a pending reaction timeout until playback continues.
 
 ## 9. Book formats, conversion, and OCR
 

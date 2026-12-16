@@ -14,7 +14,7 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Read Aloud supports opt-in per-book listening settings, reset to current defaults and an explicit displayed-page start. Passed BookListeningTest, NarrationStartTest and ReaderCustomizationsBackupTest including saved settings after a backup and cold reopen.
 - [ ] Improve playback interruptions, notification controls, Bedtime input protection, accessibility and explicit start from here.
 - [x] Added numeric keyboard entry on the slider controls and wrapped choices in Settings and the reader. Design system tests and app:assembleDebug passed.
-- [ ] Next, implement offline spoken dictionary pronunciation and definitions with isolated playback.
+- [x] Dictionary TTS uses a separate offline output for the selected word, individual senses and examples. Opening it pauses the book, with no automatic resumption. Passed 268 reader tests including stale events, offline voice choice and media commands during an external lookup. Next, test Bedtime input and focus interruptions.
 - [ ] Verify full automated suites, update the local release script and release documentation. Review library resume, time estimates and backup usability.
 
 ## Decisions

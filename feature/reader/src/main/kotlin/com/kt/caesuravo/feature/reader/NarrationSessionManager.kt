@@ -56,6 +56,17 @@ class NarrationSessionManager internal constructor(
         },
         reportReadingTimeFailure = { Log.e("NarrationSessionManager", "Failed to save reading time", it) },
     )
+    private val externalLookups = mutableSetOf<Any>()
+
+    internal fun openDefinition(token: Any) {
+        externalLookups.add(token)
+        owner?.player?.pauseForLookup()
+    }
+
+    internal fun closeDefinition(token: Any) {
+        externalLookups.remove(token)
+    }
+
     private var owner: Session? = null
     private val retainedTrackers = mutableMapOf<Long, ReadingTimeTracker>()
     private val pendingReadingTime = linkedMapOf<Pair<Long, String>, ReadingTimeCheckpoint>()
@@ -195,7 +206,7 @@ class NarrationSessionManager internal constructor(
         private val bookId: Long,
         private val tracker: ReadingTimeTracker,
         private val onDetach: () -> Unit,
-        private val canPlay: () -> Boolean,
+        private val canPlayBook: () -> Boolean,
     ) {
         internal var playbackId: String? = null
             private set
@@ -286,6 +297,8 @@ class NarrationSessionManager internal constructor(
             )
             if (!player.state.value.active) playbackId = null
         }
+        private fun canPlay() = externalLookups.isEmpty() && canPlayBook()
+        fun pauseForLookup() = ifOwner { pauseForLookup() }
         fun togglePlayback() = ifOwner { if (state.value.playing || canPlay()) togglePlayback() }
         fun pause() = ifOwner { pause() }
         fun play() = ifOwner { if (canPlay()) play() }

@@ -8,4 +8,12 @@
     <string name="numeric_backups">Automatic backups to keep</string>
     <string name="numeric_font_size">Font size (%)</string>
     <string name="numeric_percent">%1$s (%%)</string>
+    <string name="dictionary_pronounce">Pronounce “%1$s”</string>
+    <string name="dictionary_stop">Stop speaking</string>
+    <string name="dictionary_speech_failed">Unable to speak. Check the installed offline voice and audio output.</string>
+    <string name="dictionary_previous_sense">Previous</string>
+    <string name="dictionary_next_sense">Next</string>
+    <string name="dictionary_sense_count">%1$d of %2$d</string>
+    <string name="dictionary_speak_definition">Read definition</string>
+    <string name="dictionary_speak_example">Read example</string>
 </resources>

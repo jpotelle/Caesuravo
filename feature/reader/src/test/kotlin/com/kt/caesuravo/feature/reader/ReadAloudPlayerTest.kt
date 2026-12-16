@@ -1258,6 +1258,30 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun externalDictionaryHoldsTransportAndLeavesBookPausedOnDismiss() = runTest {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.")))
+        val manager = NarrationSessionManager(backgroundScope, { output }, { PlaybackFocus.Unmanaged }, {}, {})
+        val session = manager.attach({ engine }, {}, { _, _ -> })
+        session.start(1f, 1f, "")
+        runCurrent()
+        val token = Any()
+        manager.openDefinition(token)
+        output.sendRawDone(output.rawQueued.single())
+        manager.command(session.id, ReadAloudCommand.NEXT)
+        manager.command(session.id, ReadAloudCommand.PLAY)
+        runCurrent()
+        assertFalse(session.state.value.playWhenReady)
+        assertEquals(0, output.cues)
+        manager.closeDefinition(token)
+        runCurrent()
+        assertEquals(listOf("One."), output.spoken)
+        manager.command(session.id, ReadAloudCommand.PLAY)
+        runCurrent()
+        assertEquals(listOf("One.", "One."), output.spoken)
+    }
+
+    @Test
     fun dismissedRecoveryStillBlocksStartsAndExternalPlayback() {
         val output = FakeOutput()
         val manager = NarrationSessionManager(scope, { output }, { PlaybackFocus.Unmanaged }, {}, {})

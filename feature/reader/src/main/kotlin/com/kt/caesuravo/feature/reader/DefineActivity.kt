@@ -51,6 +51,18 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class DefineActivity : ComponentActivity() {
+    @javax.inject.Inject lateinit var sessions: NarrationSessionManager
+
+    override fun onStart() {
+        super.onStart()
+        sessions.openDefinition(this)
+    }
+
+    override fun onStop() {
+        sessions.closeDefinition(this)
+        super.onStop()
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(EnglishAppContext.wrap(newBase))
     }
@@ -75,6 +87,7 @@ class DefineActivity : ComponentActivity() {
             ) {
                 DefineCard(
                     text = text,
+                    settings = settings,
                     lookup = lookup,
                     onLookupWord = viewModel::lookupWord,
                     onLookupOnline = viewModel::lookupOnline,
@@ -89,6 +102,7 @@ class DefineActivity : ComponentActivity() {
 @Composable
 private fun DefineCard(
     text: String,
+    settings: com.kt.caesuravo.core.datastore.settings.SettingsSnapshot,
     lookup: DictionaryLookupState,
     onLookupWord: (String) -> Unit,
     onLookupOnline: (OnlineDictionarySource) -> Unit,
@@ -128,6 +142,7 @@ private fun DefineCard(
                         OnlineLookupButtons(onLookupOnline = onLookupOnline)
                     }
                     else -> DictionaryLookupContent(
+                        listeningSettings = settings,
                         state = lookup,
                         recentLookups = emptyList(),
                         onDownloadDictionary = {},

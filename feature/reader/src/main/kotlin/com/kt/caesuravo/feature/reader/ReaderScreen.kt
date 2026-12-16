@@ -1832,6 +1832,8 @@ private fun ReaderScreen(
                 )
             } else if (selection != null || dictionaryWord != null) {
                 SelectionActions(
+                    listeningSettings = settings,
+                    bookLanguage = loadedState?.bookLanguage,
                     selectionActionsEnabled = selection != null,
                     readAloudAvailable = audioFeaturesEnabled,
                     onReadAloud = onReadAloudFromSelection,

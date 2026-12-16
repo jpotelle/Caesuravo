@@ -257,6 +257,13 @@ internal class ReadAloudPlayer(
         if (current.playWhenReady) pause() else play()
     }
 
+    /** Deliberate interaction suspends a pending reaction deadline. Keep the next segment intact. */
+    fun pauseForLookup() {
+        if (expireIfDue() || !_state.value.active) return
+        pause()
+        cancelWaitingTimeout()
+    }
+
     fun pause() {
         if (expireIfDue() || !_state.value.active) return
         val interrupted = resumeOnFocusGain

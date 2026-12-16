@@ -323,6 +323,16 @@ internal class AndroidSpeechOutput(context: Context) : SpeechOutput {
         return true
     }
 
+    /** A dictionary lookup must never silently fall back to a network voice. */
+    internal fun selectLocalVoice(name: String): Boolean {
+        val engine = tts ?: return false
+        val voice = engineVoices.firstOrNull { it.name == name && it.isInstalled() && !it.isNetworkConnectionRequired }
+            ?: return false
+        if (engine.setVoice(voice) != TextToSpeech.SUCCESS) return false
+        speechLocale = voice.locale
+        return true
+    }
+
     private fun applySelectedVoice(engine: TextToSpeech) {
         val selected = selectedVoiceName?.let { name -> engineVoices.firstOrNull { it.name == name } }
         (selected ?: systemDefaultVoice)?.let { voice ->

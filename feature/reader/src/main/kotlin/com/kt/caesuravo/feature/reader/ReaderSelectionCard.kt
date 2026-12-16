@@ -1,6 +1,12 @@
 package com.kt.caesuravo.feature.reader
 
 import com.kt.caesuravo.core.designsystem.theme.isMonochromeEink
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kt.caesuravo.core.datastore.settings.SettingsSnapshot
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.togetherWith
@@ -89,6 +95,8 @@ import com.kt.caesuravo.dictionary.api.PartOfSpeech
 @Composable
 internal fun SelectionActions(
     modifier: Modifier = Modifier,
+    listeningSettings: SettingsSnapshot,
+    bookLanguage: String?,
     selectionActionsEnabled: Boolean,
     readAloudAvailable: Boolean,
     onReadAloud: () -> Unit,
@@ -124,6 +132,8 @@ internal fun SelectionActions(
                     .padding(horizontal = Paddings.card, vertical = Spacing.lg),
             ) {
                 DictionaryLookupContent(
+                    listeningSettings = listeningSettings,
+                    bookLanguage = bookLanguage,
                     state = dictionaryLookup,
                     recentLookups = recentLookups,
                     onDownloadDictionary = onDownloadDictionary,
@@ -296,6 +306,8 @@ private fun SelectionMarkRow(onHighlight: (String) -> Unit, onUnderline: () -> U
 /** The lookup itself; also the Define popup's content. With no [onSaveLookupAsNote], there's no book to note in. */
 @Composable
 internal fun DictionaryLookupContent(
+    listeningSettings: SettingsSnapshot,
+    bookLanguage: String? = null,
     state: DictionaryLookupState,
     recentLookups: List<String>,
     onDownloadDictionary: () -> Unit,
@@ -305,6 +317,22 @@ internal fun DictionaryLookupContent(
     onSaveLookupAsNote: ((DictionaryEntry) -> Unit)?,
     onSaveLookupAsVocabulary: (DictionaryEntry) -> Unit,
 ) {
+    val word = state.wordOrNull()
+    val speech = rememberDictionarySpeech(word, state::class)
+    val speaking by speech.state.collectAsStateWithLifecycle()
+    if (word != null && state !is DictionaryLookupState.Phrase) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            FilledTonalButton(onClick = { speech.speak(word, bookLanguage ?: "en", listeningSettings) }) {
+                Text(stringResource(R.string.dictionary_pronounce, word))
+            }
+            if (speaking == DictionarySpeech.State.ACTIVE) {
+                OutlinedButton(onClick = { speech.stop() }) { Text(stringResource(R.string.dictionary_stop)) }
+            }
+        }
+        if (speaking == DictionarySpeech.State.UNAVAILABLE) {
+            LookupMessage(stringResource(R.string.dictionary_speech_failed), isError = true)
+        }
+    }
     val enter = caesuravoFadeIn()
     val exit = caesuravoFadeOut()
     val sizeSpec = caesuravoSpring<IntSize>()
@@ -328,6 +356,8 @@ internal fun DictionaryLookupContent(
                     onLookupOnline = onLookupOnline,
                 )
                 is DictionaryLookupState.Found -> DictionaryEntryContent(
+                    speech = speech,
+                    settings = listeningSettings,
                     state = current,
                     onLookupWord = onLookupWord,
                     onSaveLookupAsNote = onSaveLookupAsNote,
@@ -413,6 +443,8 @@ private fun PackRequiredContent(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DictionaryEntryContent(
+    speech: DictionarySpeech,
+    settings: SettingsSnapshot,
     state: DictionaryLookupState.Found,
     onLookupWord: (String) -> Unit,
     onSaveLookupAsNote: ((DictionaryEntry) -> Unit)?,
@@ -422,9 +454,7 @@ private fun DictionaryEntryContent(
     val uriHandler = LocalUriHandler.current
     val entry = state.entry
     Text(text = entry.headword, style = MaterialTheme.typography.headlineSmall)
-    entry.senses.take(MaxDisplayedDictionarySenses).forEach { sense ->
-        DictionarySenseContent(sense = sense, headword = entry.headword, onLookupWord = onLookupWord)
-    }
+    DictionarySenses(entry, speech, settings, onLookupWord)
     // The word's meaning in other installed languages (Malayalam from Olam, German from FreeDict…).
     entry.alsoIn.forEach { other ->
         Text(
@@ -433,9 +463,7 @@ private fun DictionaryEntryContent(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = Spacing.md),
         )
-        other.senses.take(MaxDisplayedOtherLanguageSenses).forEach { sense ->
-            DictionarySenseContent(sense = sense, headword = other.headword, onLookupWord = onLookupWord)
-        }
+        DictionarySenses(other, speech, settings, onLookupWord)
     }
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
@@ -490,6 +518,42 @@ private fun DictionaryEntryContent(
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+@Composable
+private fun DictionarySenses(
+    entry: DictionaryEntry,
+    speech: DictionarySpeech,
+    settings: SettingsSnapshot,
+    onLookupWord: (String) -> Unit,
+) {
+    if (entry.senses.isEmpty()) return
+    var index by remember(entry) { mutableStateOf(0) }
+    val sense = entry.senses[index]
+    val language = entry.meaningLanguage ?: "en"
+    if (entry.senses.size > 1) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            OutlinedButton(enabled = index > 0, onClick = { speech.stop(); index-- }) {
+                Text(stringResource(R.string.dictionary_previous_sense))
+            }
+            Text(stringResource(R.string.dictionary_sense_count, index + 1, entry.senses.size),
+                modifier = Modifier.align(Alignment.CenterVertically))
+            OutlinedButton(enabled = index < entry.senses.lastIndex, onClick = { speech.stop(); index++ }) {
+                Text(stringResource(R.string.dictionary_next_sense))
+            }
+        }
+    }
+    DictionarySenseContent(sense, entry.headword, onLookupWord)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        FilledTonalButton(onClick = { speech.speak(sense.definition, language, settings) }) {
+            Text(stringResource(R.string.dictionary_speak_definition))
+        }
+        sense.examples.firstOrNull()?.let { example ->
+            OutlinedButton(onClick = { speech.speak(example, language, settings) }) {
+                Text(stringResource(R.string.dictionary_speak_example))
+            }
+        }
+    }
 }
 
 @Composable
@@ -642,6 +706,4 @@ internal fun DictionaryLookupState.wordOrNull(): String? = when (this) {
     is DictionaryLookupState.Found -> entry.headword
 }
 
-private const val MaxDisplayedDictionarySenses = 3
-private const val MaxDisplayedOtherLanguageSenses = 3
 private const val DictionaryCardMaximumHeightFraction = 0.58f

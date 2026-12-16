@@ -408,7 +408,7 @@ class ReaderViewModel @Inject constructor(
         },
         bookId = bookId,
         onDetach = ::flushPendingLocatorWrite,
-        canPlay = ::ensureOcrCheckpointResolved,
+        canPlay = { dictionaryLookup.value == DictionaryLookupState.Hidden && ensureOcrCheckpointResolved() },
     )
     private var lastSpeechInteractionAt = 0L
     val readAloud: StateFlow<ReadAloudState> = readAloudPlayer.state
@@ -1189,7 +1189,12 @@ class ReaderViewModel @Inject constructor(
         if (!settings.value.readerAudioFeaturesEnabled || !ensureOcrCheckpointResolved()) return
         val selectionCfi = if (fromSelection) (uiState.value as? ReaderUiState.Loaded)?.selection?.cfi else null
         // Selection changes keep the existing stop-before-start behavior. Furthest restarts in the player.
-        if (selectionCfi != null || fromVisiblePage) stopReadAloud()
+        if (fromSelection && selectionCfi == null) return
+        if (selectionCfi != null || fromVisiblePage) {
+            dictionaryLookupJob?.cancel()
+            _dictionaryLookup.value = DictionaryLookupState.Hidden
+            stopReadAloud()
+        }
         startReadAloudJob?.cancel()
         startReadAloudJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             narrationSessionManager.withCheckpoint {
@@ -2134,6 +2139,10 @@ class ReaderViewModel @Inject constructor(
     }
 
     private fun lookupSelection(selectedText: String?) {
+        if (!selectedText.isNullOrBlank()) {
+            startReadAloudJob?.cancel()
+            readAloudPlayer.pauseForLookup()
+        }
         settleLookupCandidate(selectedText)
         dictionaryLookupJob?.cancel()
         val word = selectedText?.toDictionaryWord()
