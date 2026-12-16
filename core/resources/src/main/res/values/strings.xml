@@ -1902,6 +1902,7 @@
     <string name="settings_narration_reaction_timeout">Reaction timeout in seconds</string>
     <string name="settings_narration_reaction_timeout_subtitle">After a segment ends, listening stops and the app closes if you do not continue within this time. 0 turns the timeout off.</string>
     <string name="reader_start_bedtime">Start Bedtime Mode</string>
+    <string name="reader_start_bedtime_here">Start Bedtime Mode from displayed page</string>
     <string name="reader_bedtime_exit">Exit Bedtime</string>
     <string name="reader_bedtime_ready">Replay last segment</string>
     <string name="reader_bedtime_end">End session</string>

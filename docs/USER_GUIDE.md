@@ -356,7 +356,7 @@ Turn on **Customize narration for this book** in the Read aloud menu to save voi
 
 ### Bedtime Mode
 
-**Start Bedtime Mode** opens a large-button listening screen for lying down with the phone speaker. Use **Lock touch controls** to prevent accidental taps; **Unlock** asks for confirmation. Optionally turn on **Use volume buttons in Bedtime Mode** so Volume Down is Next and Volume Up is Previous, even while locked. With it off, the buttons change volume as usual. Recorded sections show roughly how many minutes remain. **End session** or **Exit Bedtime** leaves the screen.
+**Start Bedtime Mode** opens a large-button listening screen for lying down with the phone speaker. To begin at a particular place, turn to that page in the book, open Read aloud and choose **Start Bedtime Mode from displayed page**. It starts at the top of the displayed page and ignores any earlier Bedtime position for the book. Use **Lock touch controls** to prevent accidental taps; **Unlock** asks for confirmation. Optionally turn on **Use volume buttons in Bedtime Mode** so Volume Down is Next and Volume Up is Previous, even while locked. With it off, the buttons change volume as usual. Recorded sections show roughly how many minutes remain. **End session** or **Exit Bedtime** leaves the screen.
 
 ### Dictionary speech
 

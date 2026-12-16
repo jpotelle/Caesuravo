@@ -325,10 +325,10 @@ fun ReaderRoute(
     var pendingReadAloudStart by rememberSaveable { mutableStateOf(ReadAloudStartMode.CURRENT) }
     fun startListening(mode: ReadAloudStartMode) {
         viewModel.startReadAloud(
-            fromVisiblePage = mode == ReadAloudStartMode.VISIBLE,
+            fromVisiblePage = mode == ReadAloudStartMode.VISIBLE || mode == ReadAloudStartMode.BEDTIME_VISIBLE,
             fromSelection = mode == ReadAloudStartMode.SELECTION,
             fromFurthest = mode == ReadAloudStartMode.FURTHEST,
-            bedtime = mode == ReadAloudStartMode.BEDTIME,
+            bedtime = mode == ReadAloudStartMode.BEDTIME || mode == ReadAloudStartMode.BEDTIME_VISIBLE,
             resumeBedtime = mode == ReadAloudStartMode.RESUME_BEDTIME || mode == ReadAloudStartMode.PREVIOUS_BEDTIME,
             previousBedtime = idlePrevious,
             startPrevious = mode == ReadAloudStartMode.PREVIOUS_BEDTIME,
@@ -981,7 +981,7 @@ private data class SelectionShare(
 
 private enum class ReaderPanel { CONTENTS, BOOKMARKS, NOTES, PROGRESS, STYLE, READ_ALOUD, SEARCH, WORDS }
 
-private enum class ReadAloudStartMode { CURRENT, VISIBLE, SELECTION, FURTHEST, BEDTIME, RESUME_BEDTIME, PREVIOUS_BEDTIME }
+private enum class ReadAloudStartMode { CURRENT, VISIBLE, SELECTION, FURTHEST, BEDTIME, BEDTIME_VISIBLE, RESUME_BEDTIME, PREVIOUS_BEDTIME }
 
 internal enum class HighlightColor(val key: String, val labelRes: Int, val swatch: Color) {
     YELLOW("yellow", R.string.reader_selection_highlight_yellow, Color(0xFFF6C453)),
@@ -2565,6 +2565,9 @@ private fun ReaderChrome(
                         onStartBedtime = if (readAloudActive) null else {
                             { onStartReadAloud(ReadAloudStartMode.BEDTIME) }
                         },
+                        onStartBedtimeHere = if (readAloudActive) null else {
+                            { onStartReadAloud(ReadAloudStartMode.BEDTIME_VISIBLE) }
+                        },
                         onResumeFromFurthest = onResumeFromFurthest,
                         hasFurthestCheckpoint = hasNarrationFurthestCheckpoint,
                         onRateChange = onReadAloudRateChange,
@@ -3230,6 +3233,7 @@ private fun ReadAloudSettingsPage(
     onStartHere: () -> Unit,
     onStartReading: () -> Unit,
     onStartBedtime: (() -> Unit)?,
+    onStartBedtimeHere: (() -> Unit)?,
     onResumeFromFurthest: () -> Unit,
     hasFurthestCheckpoint: Boolean,
     onRateChange: (Float) -> Unit,
@@ -3298,6 +3302,12 @@ private fun ReadAloudSettingsPage(
             FilledTonalButton(onClick = onStartBedtime, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Outlined.Bedtime, contentDescription = null)
                 Text(stringResource(R.string.reader_start_bedtime), modifier = Modifier.padding(start = Spacing.sm))
+            }
+        }
+        if (onStartBedtimeHere != null) {
+            FilledTonalButton(onClick = onStartBedtimeHere, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Outlined.Bedtime, contentDescription = null)
+                Text(stringResource(R.string.reader_start_bedtime_here), modifier = Modifier.padding(start = Spacing.sm))
             }
         }
         TextButton(

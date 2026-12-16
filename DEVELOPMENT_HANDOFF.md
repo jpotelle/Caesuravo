@@ -24,6 +24,8 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Help screen tips cover recorded narration, per-book settings, Bedtime and the reaction timeout, dictionary speech, touch lock, volume buttons and typed slider values (`core/resources` strings).
 - Investigated, deliberately skipped: book-wide remaining-time estimate (needs a whole-book audio index; only per-section minutes exist), backup management (last result, errors and retention already shown), `TECHNICAL_DEBT_ANALYSIS.md` items (heavy architecture work needing a design decision).
 
+- [x] **Start Bedtime Mode from displayed page**: new Read aloud button (`ReadAloudStartMode.BEDTIME_VISIBLE` = bedtime + visible page, no stored reminder, so the new start becomes the Bedtime origin). Reader unit tests and `installDebug` pass. Not run on the emulator (it would change the library's narration state); owner should try: exit Bedtime, turn to a page, Read aloud > the new button.
+
 ## Roadmap (owner-approved; full text in PROJECT_REQUIREMENTS.md section 20)
 
 1. Release and data integrity: done for 0.1.1 (above). Ongoing rule: every schema change gets a tested non-destructive migration.
