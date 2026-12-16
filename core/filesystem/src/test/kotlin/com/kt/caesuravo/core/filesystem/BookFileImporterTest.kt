@@ -31,6 +31,27 @@ class BookFileImporterTest {
     }
 
     @Test
+    fun acceptsShortNetworkReadsAndRequestsLargerBlocksWhenAvailable() {
+        val dir = createTempDirectory().toFile()
+        try {
+            val bytes = ByteArray(1_234_567) { it.toByte() }
+            for (limit in listOf(8191, Int.MAX_VALUE)) {
+                val stream = object : java.io.ByteArrayInputStream(bytes) {
+                    override fun available() = 0
+                    override fun read(buffer: ByteArray, off: Int, len: Int) = super.read(buffer, off, minOf(limit, len))
+                }
+                val timings = ImportTimings()
+                val copy = copyAndHashBook(stream, File(dir, "$limit.epub"), timings)
+                assertEquals(Hashing.sha256(bytes), copy.sha256)
+                assertContentEquals(bytes, copy.file.readBytes())
+                assertEquals(if (limit == Int.MAX_VALUE) 3L else 151L, timings.reads)
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun incompleteCopiesAreClosedAndRemoved() {
         val dir = createTempDirectory().toFile()
         try {
