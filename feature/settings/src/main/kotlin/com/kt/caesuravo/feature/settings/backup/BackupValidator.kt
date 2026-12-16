@@ -15,7 +15,7 @@ import com.kt.caesuravo.core.database.model.BookFormat
 import java.io.File
 
 /** Validates the staged copy and rejects incompatible schemas before live data is closed or moved. */
-internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVersion: Int) {
+internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVersion: Int, libraryDir: File = stagingDir) {
     val stagedDb = File(stagingDir, "database/caesuravo.db")
     SQLiteDatabase.openDatabase(stagedDb.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
         failUnless(
@@ -46,13 +46,13 @@ internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVe
                 val format = BookFormat.valueOf(cursor.getString(2))
                 val fileAvailability = cursor.getString(3)
                 if (!format.isOffline && fileAvailability == "LOCAL") {
-                    requireStagedFile(stagingDir, cursor.getString(0), "books")
+                    requireStagedFile(libraryDir, cursor.getString(0), "books")
                 }
-                if (!cursor.isNull(1)) requireStagedFile(stagingDir, cursor.getString(1), "covers")
+                if (!cursor.isNull(1)) requireStagedFile(libraryDir, cursor.getString(1), "covers")
             }
         }
     } finally {
-        // TRUNCATE and close leave the migrated database self-contained for copyTo.
+        // TRUNCATE and close leave the migrated database self-contained for the final rename.
         validationDb.close()
     }
 }

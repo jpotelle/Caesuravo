@@ -15,6 +15,7 @@ import com.kt.caesuravo.core.database.DATABASE_VERSION
 import com.kt.caesuravo.core.database.FIRST_RELEASE_SCHEMA
 import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.datastore.settings.SettingsRepository
+import com.kt.caesuravo.core.datastore.settings.SettingsRegistry
 import com.kt.caesuravo.core.filesystem.StorageRoots
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.BufferedInputStream
@@ -60,6 +61,7 @@ class BackupManager @Inject constructor(
 
     suspend fun createBackup(destination: Uri): BackupOutcome = withContext(dispatchers.io) {
         operationMutex.withLock {
+            var openedDestination = false
             var databaseSnapshot: File? = null
             try {
                 val liveDatabase = database.openHelper.writableDatabase
@@ -70,24 +72,26 @@ class BackupManager @Inject constructor(
                 val snapshot = File.createTempFile("caesuravo-backup-", ".db", context.cacheDir)
                 databaseSnapshot = snapshot
                 createDatabaseBackupSnapshot(liveDatabase, snapshot)
+                // Check restore limits before opening (and potentially truncating) the destination.
+                val plan = planBackup(snapshot)
                 val output = context.contentResolver.openOutputStream(destination)
                     ?: return@withContext BackupOutcome.Failed(UiText.Res(R.string.settings_error_could_not_open_selected_location))
-                output.use {
-                    ZipOutputStream(BufferedOutputStream(it)).use { zip ->
-                        writeManifest(zip)
-                        writeSettings(zip)
-                        writeReaderCustomizations(zip)
-                        writeFile(zip, snapshot, "database/$DatabaseFileName")
-                        writeDirectory(zip, storageRoots.booksDir, "books")
-                        writeDirectory(zip, storageRoots.coversDir, "covers")
+                openedDestination = true
+                ZipOutputStream(BufferedOutputStream(output, TransferBufferSize)).use { zip ->
+                    for ((name, bytes) in plan.metadata) {
+                        zip.putNextEntry(ZipEntry(name))
+                        zip.write(bytes)
+                        zip.closeEntry()
                     }
+                    val buffer = ByteArray(TransferBufferSize)
+                    for (entry in plan.files) writeFile(zip, entry, buffer)
                 }
                 BackupOutcome.Success
             } catch (cancellation: CancellationException) {
-                runCatching { context.contentResolver.delete(destination, null, null) }
+                if (openedDestination) runCatching { context.contentResolver.delete(destination, null, null) }
                 throw cancellation
             } catch (throwable: Throwable) {
-                runCatchingCancellable { context.contentResolver.delete(destination, null, null) }
+                if (openedDestination) runCatchingCancellable { context.contentResolver.delete(destination, null, null) }
                 BackupOutcome.Failed(throwable.uiText(R.string.settings_error_backup_failed))
             } finally {
                 databaseSnapshot?.delete()
@@ -95,7 +99,7 @@ class BackupManager @Inject constructor(
         }
     }
 
-    /** Read-only pass over the zip - no extraction, no writes - so picking a file is fast and free to cancel. */
+    /** Stream the archive once, staging only the database for integrity checks and counts. */
     suspend fun inspectBackup(source: Uri): InspectOutcome = withContext(dispatchers.io) {
         operationMutex.withLock {
             val tempDb = File(context.cacheDir, "inspect-db.tmp")
@@ -110,8 +114,8 @@ class BackupManager @Inject constructor(
                 val seenEntries = HashSet<String>()
                 val input = context.contentResolver.openInputStream(source)
                     ?: return@withContext InspectOutcome.Failed(UiText.Res(R.string.settings_error_could_not_open_selected_file))
-                ZipInputStream(BufferedInputStream(input)).use { zip ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                ZipInputStream(BufferedInputStream(input, TransferBufferSize)).use { zip ->
+                    val buffer = ByteArray(TransferBufferSize)
                     var entryCount = 0
                     while (true) {
                         currentCoroutineContext().ensureActive()
@@ -122,10 +126,15 @@ class BackupManager @Inject constructor(
                         )
                         validateEntryName(entry.name, seenEntries)
                         if (!entry.isDirectory) {
+                            suspend fun metadata(): String {
+                                val text = readBounded(zip, MaxMetadataBytes)
+                                totalBytes = checkedBackupSize(totalBytes, text.toByteArray().size.toLong())
+                                return text
+                            }
                             when (entry.name) {
-                                "manifest.json" -> manifest = parseManifestJson(readBounded(zip, MaxMetadataBytes))
-                                "settings.json" -> settingsCount = JSONObject(readBounded(zip, MaxMetadataBytes)).length()
-                                ReaderCustomizationsEntry -> readerCustomizations = ReaderCustomizationsBackup.parse(readBounded(zip, MaxMetadataBytes))
+                                "manifest.json" -> manifest = parseManifestJson(metadata())
+                                "settings.json" -> settingsCount = JSONObject(metadata()).length()
+                                ReaderCustomizationsEntry -> readerCustomizations = ReaderCustomizationsBackup.parse(metadata())
                                 "database/$DatabaseFileName" -> {
                                     sawDatabase = true
                                     tempDb.parentFile?.mkdirs()
@@ -148,12 +157,14 @@ class BackupManager @Inject constructor(
                 failUnless(finalManifest.backupFormatVersion == CurrentBackupFormatVersion && readerCustomizations != null,
                     R.string.settings_error_backup_missing_file, "", ReaderCustomizationsEntry)
                 val (bookCount, annotationCount) = countRows(tempDb, fileBookCount)
+                tempDb.delete()
                 InspectOutcome.Success(
                     BackupInspection(
                         manifest = finalManifest,
                         bookCount = bookCount,
                         annotationCount = annotationCount,
                         settingsCount = settingsCount,
+                        availableBytes = storageRoots.rootDir.usableSpace,
                         totalBytes = totalBytes,
                         isNewerFormat = finalManifest.backupFormatVersion != CurrentBackupFormatVersion,
                         isNewerDatabase = finalManifest.databaseVersion > DATABASE_VERSION,
@@ -221,13 +232,17 @@ class BackupManager @Inject constructor(
     // Tests can exercise the complete file swap without terminating the test VM.
     internal suspend fun restoreBackup(source: Uri, restart: () -> Unit): RestoreOutcome = withContext(dispatchers.io) {
         operationMutex.withLock {
-            val stagingDir = File(context.cacheDir, "restore-staging")
+            val stagingDir = File(context.noBackupFilesDir, "restore-staging")
+            // Stage large assets beside their final paths. Internal cache and external
+            // app files can be on different volumes, so crossing them at commit would copy.
+            val incoming = File(storageRoots.rootDir, ".restore-incoming")
             try {
-                stagingDir.deleteRecursively()
-                stagingDir.mkdirs()
+                for (directory in listOf(stagingDir, incoming)) {
+                    failUnless(directory.deleteRecursively() && directory.mkdirs(), R.string.settings_error_restore_failed)
+                }
                 val input = context.contentResolver.openInputStream(source)
                     ?: return@withContext RestoreOutcome.Failed(UiText.Res(R.string.settings_error_could_not_open_selected_file))
-                ZipInputStream(BufferedInputStream(input)).use { zip -> extractAll(zip, stagingDir) }
+                ZipInputStream(BufferedInputStream(input, TransferBufferSize)).use { zip -> extractAll(zip, stagingDir, incoming) }
 
                 val manifest = readManifest(File(stagingDir, "manifest.json"))
                     ?: return@withContext RestoreOutcome.Failed(UiText.Res(R.string.settings_error_not_a_caesuravo_backup))
@@ -247,92 +262,88 @@ class BackupManager @Inject constructor(
                 }
 
                 val settingsFile = File(stagingDir, "settings.json")
-                val settingsMap = if (settingsFile.isFile) readSettingsMap(settingsFile) else emptyMap()
+                val restoredSettings = if (settingsFile.isFile) readSettingsMap(settingsFile) else emptyMap()
+                // Restoring a pre-shortcut backup must not silently take over the volume buttons.
+                val settingsMap = mapOf(SettingsRegistry.BedtimeVolumeKeys.key to "false") + restoredSettings
                 val customizationsFile = File(stagingDir, ReaderCustomizationsEntry)
                 failUnless(manifest.backupFormatVersion == CurrentBackupFormatVersion && customizationsFile.isFile,
                     R.string.settings_error_backup_missing_file, "", ReaderCustomizationsEntry)
-                val customizations = customizationsFile.takeIf { it.isFile }?.let {
-                    ReaderCustomizationsBackup.parse(it.readText()).also { data -> data.validateFonts(File(stagingDir, "fonts")) }
-                }
-                val originalCustomizations = customizations?.let { ReaderCustomizationsBackup.capture(context, settingsRepository) }
+                val customizations = ReaderCustomizationsBackup.parse(customizationsFile.readText())
+                customizations.validateFonts(File(incoming, "fonts"))
+                val originalCustomizations = ReaderCustomizationsBackup.capture(context, settingsRepository)
 
-                validateStagedBackup(context, stagingDir, manifest.databaseVersion)
+                validateStagedBackup(context, stagingDir, manifest.databaseVersion, incoming)
+                val originalSettings = settingsRepository.exportToMap()
 
                 // Point of no return: once the live database is closed the process can no
                 // longer serve requests, so every path from here ends in a restart.
-                database.close()
                 val dbFile = context.getDatabasePath(DatabaseFileName)
                 val dbWal = File(dbFile.path + "-wal")
                 val dbShm = File(dbFile.path + "-shm")
-                val stashed = listOfNotNull(dbFile, dbWal, dbShm, storageRoots.booksDir, storageRoots.coversDir,
-                    storageRoots.fontsDir.takeIf { customizations != null })
+                val stashed = listOf(dbFile, dbWal, dbShm, storageRoots.booksDir, storageRoots.coversDir, storageRoots.fontsDir)
 
+                val moved = mutableListOf<File>()
+                database.close()
                 try {
-                    stashed.forEach { stashAside(it) }
-
-                    dbFile.parentFile?.mkdirs()
-                    stagedDb.copyTo(dbFile, overwrite = true)
-                    File(stagingDir, "books").takeIf { it.isDirectory }
-                        ?.copyRecursively(storageRoots.booksDir, overwrite = true)
-                    File(stagingDir, "covers").takeIf { it.isDirectory }
-                        ?.copyRecursively(storageRoots.coversDir, overwrite = true)
-                    if (customizations != null) {
-                        File(stagingDir, "fonts").takeIf { it.isDirectory }
-                            ?.copyRecursively(storageRoots.fontsDir, overwrite = true)
-                        customizations.restore(context, settingsRepository)
+                    for (file in stashed) {
+                        stashAside(file)
+                        moved += file
                     }
-                    if (settingsMap.isNotEmpty()) settingsRepository.importFromMap(settingsMap)
-
-                    stashed.forEach { discardStash(it) }
-                    stagingDir.deleteRecursively()
-                    restart()
-                    RestoreOutcome.Success
-                } catch (throwable: Throwable) {
-                    // Deliberately catches everything, cancellation included: the live database
-                    // is already closed at this point, so the process must restart no matter
-                    // what interrupted the swap - there is no "let the caller decide" option.
-                    withContext(NonCancellable) {
-                        runCatching { stashed.forEach { unstash(it) } }
-                        runCatching { originalCustomizations?.restore(context, settingsRepository) }
+                    dbFile.parentFile?.mkdirs()
+                    failUnless(stagedDb.renameTo(dbFile), R.string.settings_error_restore_failed)
+                    for (directory in listOf("books", "covers", "fonts")) {
+                        val staged = File(incoming, directory)
+                        if (staged.isDirectory) {
+                            failUnless(staged.renameTo(storageRoots.resolve(directory)), R.string.settings_error_restore_failed)
+                        }
+                    }
+                    customizations.restore(context, settingsRepository)
+                    settingsRepository.importFromMap(settingsMap)
+                } catch (failure: Throwable) {
+                    return@withContext withContext(NonCancellable) {
+                        var recovered = true
+                        for (file in moved.asReversed()) {
+                            if (runCatching { unstash(file) }.isFailure) recovered = false
+                        }
+                        if (runCatching { originalCustomizations.restore(context, settingsRepository) }.isFailure) recovered = false
+                        if (runCatching { settingsRepository.importFromMap(originalSettings) }.isFailure) recovered = false
+                        incoming.deleteRecursively()
                         stagingDir.deleteRecursively()
                         restart()
-                        RestoreOutcome.Failed(
-                            UiText.Res(
-                                R.string.settings_error_restore_rolled_back,
-                                throwable.uiText(R.string.settings_error_restore_failed),
-                            ),
-                        )
+                        RestoreOutcome.Failed(if (recovered) UiText.Res(
+                            R.string.settings_error_restore_rolled_back,
+                            failure.uiText(R.string.settings_error_restore_failed),
+                        ) else UiText.Res(R.string.backup_recovery_incomplete))
                     }
                 }
-            } catch (cancellation: CancellationException) {
+                // Once committed, a failed cleanup or restart must never roll back
+                // from partly discarded stashes.
+                moved.forEach { discardStash(it) }
+                incoming.deleteRecursively()
                 stagingDir.deleteRecursively()
+                restart()
+                RestoreOutcome.Success
+            } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (throwable: Throwable) {
-                stagingDir.deleteRecursively()
                 RestoreOutcome.Failed(throwable.uiText(R.string.settings_error_restore_failed))
+            } finally {
+                incoming.deleteRecursively()
+                stagingDir.deleteRecursively()
             }
         }
     }
 
-    /** Moves [file] to a same-directory sibling so it's recoverable via [unstash] until [discardStash]. */
     private fun stashAside(file: File) {
-        if (!file.exists()) return
         val backup = file.restoreBackupSibling()
-        backup.deleteRecursively()
-        if (!file.renameTo(backup)) {
-            file.copyRecursively(backup, overwrite = true)
-            file.deleteRecursively()
-        }
+        failUnless(!backup.exists(), R.string.backup_recovery_incomplete)
+        if (file.exists()) failUnless(file.renameTo(backup), R.string.settings_error_restore_failed)
     }
 
     private fun unstash(file: File) {
         val backup = file.restoreBackupSibling()
-        if (!backup.exists()) return
-        file.deleteRecursively()
-        if (!backup.renameTo(file)) {
-            backup.copyRecursively(file, overwrite = true)
-            backup.deleteRecursively()
-        }
+        failUnless(file.deleteRecursively(), R.string.settings_error_restore_failed)
+        if (backup.exists()) failUnless(backup.renameTo(file), R.string.settings_error_restore_failed)
     }
 
     private fun discardStash(file: File) {
@@ -341,70 +352,81 @@ class BackupManager @Inject constructor(
 
     private fun File.restoreBackupSibling(): File = File(parentFile, "$name.restore-bak")
 
-    private fun writeManifest(zip: ZipOutputStream) {
-        val json = JSONObject().apply {
+    private data class BackupFile(val file: File, val name: String, val bytes: Long)
+    private data class BackupPlan(val metadata: Map<String, ByteArray>, val files: List<BackupFile>)
+
+    private suspend fun planBackup(snapshot: File): BackupPlan {
+        val manifest = JSONObject().apply {
             put("appVersion", appVersionName())
             put("backupFormatVersion", CurrentBackupFormatVersion)
             put("databaseVersion", DATABASE_VERSION)
             put("createdAt", System.currentTimeMillis())
         }
-        zip.putNextEntry(ZipEntry("manifest.json"))
-        zip.write(json.toString().toByteArray(Charsets.UTF_8))
-        zip.closeEntry()
-    }
-
-    private suspend fun writeSettings(zip: ZipOutputStream) {
-        val json = JSONObject()
-        settingsRepository.exportToMap().forEach { (key, value) -> json.put(key, value) }
-        zip.putNextEntry(ZipEntry("settings.json"))
-        zip.write(json.toString().toByteArray(Charsets.UTF_8))
-        zip.closeEntry()
-    }
-
-    private suspend fun writeReaderCustomizations(zip: ZipOutputStream) {
+        val settings = JSONObject()
+        settingsRepository.exportToMap().forEach { (key, value) -> settings.put(key, value) }
         val data = ReaderCustomizationsBackup.capture(context, settingsRepository)
         data.validateFonts(storageRoots.fontsDir)
-        val bytes = data.toJson().toByteArray(Charsets.UTF_8)
-        failUnless(bytes.size <= MaxMetadataBytes, R.string.settings_error_backup_metadata_unexpectedly_large)
-        zip.putNextEntry(ZipEntry(ReaderCustomizationsEntry))
-        zip.write(bytes)
-        zip.closeEntry()
-        data.fonts.forEach { font -> writeFile(zip, File(storageRoots.fontsDir, font.fileName), "fonts/${font.fileName}") }
+        val metadata = mapOf(
+            "manifest.json" to manifest.toString().toByteArray(),
+            "settings.json" to settings.toString().toByteArray(),
+            ReaderCustomizationsEntry to data.toJson().toByteArray(),
+        )
+        failUnless(metadata.values.all { it.size <= MaxMetadataBytes },
+            R.string.settings_error_backup_metadata_unexpectedly_large)
+        val files = mutableListOf<BackupFile>()
+        val names = metadata.keys.toMutableSet()
+        var total = metadata.values.sumOf { it.size.toLong() }
+        val coroutine = currentCoroutineContext()
+        fun include(file: File, name: String) {
+            coroutine.ensureActive()
+            failUnless(names.size < MaxBackupEntries, R.string.settings_error_backup_archive_contains_too_many_entries)
+            validateEntryName(name, names)
+            val size = file.length()
+            total = checkedBackupSize(total, size)
+            files += BackupFile(file, name, size)
+        }
+        fun directory(root: File, prefix: String) {
+            if (!root.isDirectory) return
+            root.walkTopDown().onFail { _, error -> throw error }.filter { it.isFile }.forEach {
+                include(it, "$prefix/${it.relativeTo(root).invariantSeparatorsPath}")
+            }
+        }
+        data.fonts.forEach { include(File(storageRoots.fontsDir, it.fileName), "fonts/${it.fileName}") }
+        include(snapshot, "database/$DatabaseFileName")
+        directory(storageRoots.booksDir, "books")
+        directory(storageRoots.coversDir, "covers")
+        return BackupPlan(metadata, files)
     }
 
-    private suspend fun writeFile(zip: ZipOutputStream, file: File, entryName: String) {
+    private suspend fun writeFile(zip: ZipOutputStream, entry: BackupFile, buffer: ByteArray) {
+        val (file, entryName, expected) = entry
+        var remaining = expected
         // EPUB is already a ZIP container. Stream it once without recompressing hours of audio.
         val epub = file.extension.equals("epub", ignoreCase = true)
         if (epub) zip.setLevel(Deflater.NO_COMPRESSION)
         zip.putNextEntry(ZipEntry(entryName))
         val context = currentCoroutineContext()
         file.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
             while (true) {
                 context.ensureActive()
                 val read = input.read(buffer)
                 if (read < 0) break
+                remaining -= read
+                failUnless(remaining >= 0, R.string.backup_file_changed)
                 zip.write(buffer, 0, read)
             }
         }
+        failUnless(remaining == 0L, R.string.backup_file_changed)
         zip.closeEntry()
         if (epub) zip.setLevel(Deflater.DEFAULT_COMPRESSION)
     }
 
-    private suspend fun writeDirectory(zip: ZipOutputStream, directory: File, entryPrefix: String) {
-        if (!directory.isDirectory) return
-        directory.walkTopDown().filter { it.isFile }.forEach { file ->
-            val relative = file.relativeTo(directory).path.replace(File.separatorChar, '/')
-            writeFile(zip, file, "$entryPrefix/$relative")
-        }
-    }
-
-    private fun extractAll(zip: ZipInputStream, destination: File) {
-        val destinationRoot = destination.canonicalPath + File.separator
+    private suspend fun extractAll(zip: ZipInputStream, stagingDir: File, incoming: File) {
+        val coroutine = currentCoroutineContext()
         var entryCount = 0
         var cumulativeBytes = 0L
         val seenEntries = HashSet<String>()
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        val buffer = ByteArray(TransferBufferSize)
         while (true) {
             val entry = zip.nextEntry ?: break
             failUnless(
@@ -413,6 +435,11 @@ class BackupManager @Inject constructor(
             )
             validateEntryName(entry.name, seenEntries)
             if (!entry.isDirectory) {
+                val destination = when (entry.name.substringBefore('/')) {
+                    "books", "covers", "fonts" -> incoming
+                    else -> stagingDir
+                }
+                val destinationRoot = destination.canonicalPath + File.separator
                 val outFile = File(destination, entry.name).canonicalFile
                 failUnless(
                     outFile.path.startsWith(destinationRoot),
@@ -422,6 +449,7 @@ class BackupManager @Inject constructor(
                 FileOutputStream(outFile).use { output ->
                     var entryBytes = 0L
                     while (true) {
+                        coroutine.ensureActive()
                         val count = zip.read(buffer)
                         if (count < 0) break
                         failUnless(
@@ -483,9 +511,16 @@ class BackupManager @Inject constructor(
         const val DatabaseFileName = "caesuravo.db"
         const val CurrentBackupFormatVersion = 3
         const val MaxBackupEntries = 200_000
-        const val MaxRestoreTotalBytes = 20L * 1024L * 1024L * 1024L
+        const val TransferBufferSize = 64 * 1024
         const val MaxMetadataBytes = 1024 * 1024
     }
+}
+
+internal const val MaxRestoreTotalBytes = 20L * 1024L * 1024L * 1024L
+
+internal fun checkedBackupSize(total: Long, bytes: Long): Long {
+    failUnless(bytes >= 0 && total in 0..(MaxRestoreTotalBytes - bytes), R.string.backup_size_limit)
+    return total + bytes
 }
 
 internal fun validateEntryName(name: String, seenEntries: MutableSet<String>) {

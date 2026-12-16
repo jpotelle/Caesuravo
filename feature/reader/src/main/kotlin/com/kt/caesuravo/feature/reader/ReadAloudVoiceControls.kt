@@ -12,6 +12,7 @@ internal class ReadAloudVoiceControls(
     val voices: List<SpeechVoiceOption>,
     val engines: List<SpeechEngineOption>,
     val onLoad: () -> Unit,
+    val onPreview: () -> Unit,
     val onVoiceChange: (String) -> Unit,
     val onEngineChange: (String) -> Unit,
     val pronunciations: List<SpeechPronunciation>,

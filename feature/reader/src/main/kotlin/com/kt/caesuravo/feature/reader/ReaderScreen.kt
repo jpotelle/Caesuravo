@@ -295,6 +295,7 @@ fun ReaderRoute(
             voices = readAloudVoices,
             engines = readAloudEngines,
             onLoad = viewModel::loadReadAloudVoices,
+            onPreview = viewModel::pauseReadAloud,
             onVoiceChange = viewModel::updateReadAloudVoice,
             onEngineChange = viewModel::updateReadAloudEngine,
             onNextSegment = viewModel::nextNarrationSegment,
@@ -3373,6 +3374,7 @@ private fun ReadAloudSettingsPage(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        val sampleText = stringResource(R.string.listening_voice_sample)
         val visibleVoices = voices.filter { it.localeTag == selectedLanguageTag }
         ReaderSelectField(
             text = selectedVoice?.let(voiceLabel) ?: defaultVoiceLabel,
@@ -3380,11 +3382,18 @@ private fun ReadAloudSettingsPage(
             expanded = voiceExpanded,
             onExpandedChange = { voiceExpanded = it },
         ) {
+            val preview = rememberDictionarySpeech(settings.readAloudEngine, selectedLanguageTag)
+            val previewState by preview.state.collectAsStateWithLifecycle()
+            var audition by remember { mutableStateOf<String?>(null) }
+            if (previewState == DictionarySpeech.State.UNAVAILABLE) {
+                Text(stringResource(R.string.listening_preview_failed), modifier = Modifier.padding(Spacing.md))
+            }
             if (defaultVoice?.localeTag == selectedLanguageTag) {
                 DropdownMenuItem(
                     text = { Text(defaultVoiceLabel) },
                     onClick = {
                         pendingVoiceName = ""
+                        preview.stop()
                         selectedLanguageTag = defaultVoice.localeTag
                         onVoiceChange("")
                         voiceExpanded = false
@@ -3400,7 +3409,22 @@ private fun ReadAloudSettingsPage(
                             if (voice.requiresNetwork) MutedCaption(networkVoiceLabel)
                         }
                     },
+                    trailingIcon = {
+                        if (voice.installed && !voice.requiresNetwork) {
+                            val active = audition == voice.name && previewState == DictionarySpeech.State.ACTIVE
+                            TextButton(onClick = {
+                                if (active) preview.stop() else {
+                                    controls.onPreview()
+                                    audition = voice.name
+                                    preview.speak(sampleText, voice.localeTag, settings, exactVoice = voice.name)
+                                }
+                            }) {
+                                Text(stringResource(if (active) R.string.listening_stop else R.string.listening_preview))
+                            }
+                        }
+                    },
                     onClick = {
+                        preview.stop()
                         pendingVoiceName = voice.name
                         onVoiceChange(voice.name)
                         voiceExpanded = false

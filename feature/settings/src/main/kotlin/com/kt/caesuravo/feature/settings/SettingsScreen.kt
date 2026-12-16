@@ -515,12 +515,12 @@ private fun SettingsScreen(
                 icon = {
                     Surface(
                         shape = RoundedCornerShape(Radii.large),
-                        color = if (inspection.isCompatible) {
+                        color = if (inspection.isCompatible && inspection.hasStagingSpace) {
                             MaterialTheme.colorScheme.errorContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHighest
                         },
-                        contentColor = if (inspection.isCompatible) {
+                        contentColor = if (inspection.isCompatible && inspection.hasStagingSpace) {
                             MaterialTheme.colorScheme.onErrorContainer
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -532,6 +532,13 @@ private fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings_restore_review_title)) },
                 text = {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        if (!inspection.hasStagingSpace) {
+                            Text(
+                                text = stringResource(R.string.backup_low_space, inspection.availableBytes.formatByteSize()),
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                         if (!inspection.isCompatible) {
                             Text(
                                 text = stringResource(R.string.settings_restore_incompatible),
@@ -579,7 +586,7 @@ private fun SettingsScreen(
                     }
                 },
                 confirmButton = {
-                    if (inspection.isCompatible) {
+                    if (inspection.isCompatible && inspection.hasStagingSpace) {
                         Button(
                             onClick = { onConfirmRestore(restorePreview.uri) },
                             shape = RoundedCornerShape(Radii.full),

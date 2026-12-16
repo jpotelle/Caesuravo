@@ -31,8 +31,10 @@ data class BackupInspection(
     val isNewerDatabase: Boolean,
     /** Null for older archives that did not include reader customizations. */
     val importedFontCount: Int? = null,
+    val availableBytes: Long = Long.MAX_VALUE,
     val pronunciationBookCount: Int = 0,
 ) {
+    val hasStagingSpace: Boolean get() = availableBytes >= totalBytes
     val isCompatible: Boolean get() = !isNewerFormat && !isNewerDatabase && supportsDatabase(manifest.databaseVersion)
 }
 

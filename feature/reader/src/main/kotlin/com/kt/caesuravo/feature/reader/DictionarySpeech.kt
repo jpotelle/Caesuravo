@@ -27,7 +27,7 @@ internal fun dictionaryVoice(
     }
 }
 
-/** Owns only the lookup's output. It has no access to a book engine or its position. */
+/** Short offline speech for dictionary entries and voice samples, isolated from book position. */
 internal class DictionarySpeech(
     private val output: SpeechOutput,
     private val focus: PlaybackFocus,
@@ -44,7 +44,7 @@ internal class DictionarySpeech(
 
     init { output.listener = this }
 
-    fun speak(text: String, language: String?, settings: SettingsSnapshot) {
+    fun speak(text: String, language: String?, settings: SettingsSnapshot, exactVoice: String? = null) {
         if (closed || text.isBlank()) return
         stop()
         val request = generation
@@ -55,7 +55,11 @@ internal class DictionarySpeech(
         output.setPitch(settings.readAloudPitch)
         output.prepare { ready ->
             if (generation != request) return@prepare
-            val voice = dictionaryVoice(output.voices.value, settings.readAloudVoiceName, language)
+            val voices = output.voices.value
+            // Never substitute a different voice for the one being auditioned.
+            val voice = if (exactVoice != null) {
+                voices.firstOrNull { it.name == exactVoice && it.installed && !it.requiresNetwork }
+            } else dictionaryVoice(voices, settings.readAloudVoiceName, language)
             if (!ready || voice == null || !selectLocalVoice(voice.name) || !focus.request { event ->
                     if (request == generation && event != PlaybackFocusEvent.REGAINED) stop()
                 }) {

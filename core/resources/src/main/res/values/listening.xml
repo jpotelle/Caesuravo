@@ -23,4 +23,12 @@
     <string name="bedtime_volume_keys">Use volume buttons in Bedtime Mode</string>
     <string name="bedtime_volume_keys_hint">With Bedtime open, tap Volume Down for Next or Volume Up for Previous. These work even when touch controls are locked. Turn off to adjust volume normally.</string>
     <string name="recorded_section_remaining">About %1$d min left in this section</string>
+    <string name="backup_size_limit">Backups can contain up to 20 GiB of uncompressed data. Reduce the library size before backing up.</string>
+    <string name="backup_low_space">Only %1$s free on this device. Free enough space for a temporary copy of the backup contents, then select the file again.</string>
+    <string name="backup_file_changed">A library file changed during backup. Wait for imports to finish and try again.</string>
+    <string name="backup_recovery_incomplete">A previous library could not be fully recovered. Keep your backup and any recovery files before trying again.</string>
+    <string name="listening_preview">Listen</string>
+    <string name="listening_stop">Stop</string>
+    <string name="listening_preview_failed">This voice is unavailable for offline playback.</string>
+    <string name="listening_voice_sample">The rain had stopped. Through the open window, she could hear the birds singing again.</string>
 </resources>

@@ -15,12 +15,22 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Bedtime touch lock and optional Volume Down for Next and Volume Up for Previous. Check the active dialog before mapping buttons. Normal volume is the default. Guard against delayed audio-focus events, return from media notifications and estimate remaining recorded section time using clip lengths and playback speed. Passed the reader unit suite and 255 JavaScript tests.
 - [x] Added numeric keyboard entry on the slider controls and wrapped choices in Settings and the reader. Design system tests and app:assembleDebug passed.
 - [x] Dictionary TTS uses a separate offline output for the selected word, individual senses and examples. Opening it pauses the book, with no automatic resumption. Passed 268 reader tests including stale events, offline voice choice and media commands during an external lookup.
-- [ ] Verify full automated suites, update the local release script and release documentation. Check backup size limits, staging space and restoration of a large recorded book. The existing Reading Desk already provides the library continue action.
+- [x] Added an offline sample beside eligible voices in the Read Aloud menu. Samples are independent of book progress and require the exact selected voice.
+- [x] Backup creation validates sizes and names before opening the output. Restore stages books and covers on the library volume, validates the staged database and moves the files into place. Preview checks free space. The archive limit stays at 20 GiB. Regression tests exercise restoration and rollback after a failed settings write.
+- [ ] Run the local release script using a disposable key and finish the user guide. The existing Reading Desk already provides the library continue action.
+
+## Where to continue
+
+1. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
+2. Use `feature/reader` for playback, Bedtime and dictionary work. Use `feature/settings/backup` for archive handling. Book preferences live in Room. The audio index and browser bridge are in `reader/engine-web`.
+3. Keep this log concise. Record actual tests, remaining work and the next action with each push. Do not spend Copilot credits generating another general audit. If assisted permissions block a command, report the exact blocked operation and continue independent coding.
 
 ## Decisions
 
 Keep EPUB and embedded Ogg Opus first. Android TTS covers missing recordings. Keep PDF and OCR operational with minimal changes. Preserve silent Bedtime reopen, Next replay of the last completed group, independent furthest progress and default 15-second reaction timeout. Keep the large Next button and normal volume keys by default. No MP3, Abogen changes, cloud synthesis or new hardware dependencies.
 
 ## Verification
+
+The full uncached 0.1.1 development run passed 898 Android unit tests in 20 modules, 255 web reader tests and :app:assembleDebug. No skips. The settings test used a synthetic 1,292,830,509-byte EPUB, compared SHA-256 after restore and checked the reminder and per-book preferences. A separate forced failure verified rollback. Set CAESURAVO_TEST_EPUB to an absolute local test path to exercise another fixture. Use disk-backed temporary storage for large tests.
 
 Use Gradle tasks scoped to changes, then `testDebugUnitTest :app:assembleDebug` and the reader JavaScript suite at milestones. Record actual results and outstanding work here. Defer physical listening checks, battery measurements, screen lock, calls, Bluetooth, TalkBack and installation of the next signed build. Avoid uninstall, clearing data or restoring over the owner's library.

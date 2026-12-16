@@ -3,6 +3,12 @@
 Every bump to `DATABASE_VERSION` (`core/database/.../CaesuravoDatabase.kt`) gets an entry here. Historical versions are
 not migrated unless compatibility is explicitly required.
 
+## Version 4
+
+Caesuravo 0.1.1 adds `book_listening_settings` through Room auto-migration from version 3, the schema shipped in 0.1.0. Existing books inherit global defaults until customized. A settings row uses the book ID as its primary key and is removed when that book is deleted.
+
+Archive format 3 is unchanged. Restore migrates a staged version 3 database and checks it before replacing live data. A database saved by 0.1.1 cannot be opened by 0.1.0. Keep both exported Room schemas.
+
 ## Version 3
 
 Removes the legacy locator-system classification used to identify ambiguous pre-scan/OCR PDF checkpoints. Scan and OCR

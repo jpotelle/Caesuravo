@@ -27,6 +27,23 @@ class DictionarySpeechTest {
         (voices as MutableStateFlow<List<SpeechVoiceOption>>).value = listOf(local)
     }
 
+    @Test fun voicePreviewRequiresExactOfflineVoiceAndDoesNotFallBack() = runTest {
+        val output = output()
+        val selected = mutableListOf<String>()
+        val speech = DictionarySpeech(output, PlaybackFocus.Unmanaged, this) { selected.add(it) }
+        for (name in listOf("missing", "remote", "uninstalled")) {
+            (output.voices as MutableStateFlow<List<SpeechVoiceOption>>).value =
+                listOf(local, remote, local.copy(name = "uninstalled", installed = false))
+            speech.speak("Sample", "en", SettingsSnapshot(), exactVoice = name)
+            assertEquals(DictionarySpeech.State.UNAVAILABLE, speech.state.value)
+        }
+        assertEquals(emptyList<String>(), output.spoken)
+        speech.speak("Sample", "en", SettingsSnapshot(), exactVoice = "local")
+        assertEquals(listOf("local"), selected)
+        assertEquals(listOf("Sample"), output.spoken)
+        speech.close()
+    }
+
     @Test fun dismissedOrReplacedLookupCannotSpeakAfterAsyncPreparation() = runTest {
         val output = output(true)
         val speech = DictionarySpeech(output, PlaybackFocus.Unmanaged, this) { true }

@@ -7,6 +7,7 @@ import com.kt.caesuravo.core.common.Hashing
 import com.kt.caesuravo.core.database.entity.BookListeningSettings
 import com.kt.caesuravo.core.database.di.DatabaseModule
 import com.kt.caesuravo.core.datastore.settings.DataStoreSettingsRepository
+import com.kt.caesuravo.core.datastore.settings.SettingsRepository
 import com.kt.caesuravo.core.datastore.settings.ImportedFont
 import com.kt.caesuravo.core.filesystem.StorageRoots
 import java.io.File
@@ -129,6 +130,52 @@ class ReaderCustomizationsBackupTest {
     }
 
     @Test
+    fun failedSettingsSwapRecoversDatabaseLibraryAndReminder() = runBlocking {
+        val context: Context = RuntimeEnvironment.getApplication()
+        val db = DatabaseModule.provideCaesuravoDatabase(context)
+        val real = DataStoreSettingsRepository(context)
+        var imports = 0
+        val failing = object : SettingsRepository by real {
+            override suspend fun importFromMap(values: Map<String, String>) {
+                real.importFromMap(values)
+                if (++imports == 1) error("Simulated failure after settings write")
+            }
+        }
+        val roots = StorageRoots(context)
+        val book = File(roots.booksDir, "book.epub")
+        val prefs = context.getSharedPreferences("reader_bedtime_books", Context.MODE_PRIVATE)
+        val manager = BackupManager(context, db, failing, roots, DefaultDispatcherProvider())
+        val uri = Uri.fromFile(File(temp.root, "rollback.zip"))
+        try {
+            db.openHelper.writableDatabase
+            book.writeText("archived")
+            prefs.edit().clear().putString("archived", "").commit()
+            assertEquals(BackupOutcome.Success, manager.createBackup(uri))
+            book.writeText("live")
+            prefs.edit().clear().putString("live", "").commit()
+            db.openHelper.writableDatabase.execSQL("CREATE TABLE restore_marker (id INTEGER)")
+            var restarts = 0
+            assertTrue(manager.restoreBackup(uri) { restarts++ } is RestoreOutcome.Failed)
+            assertEquals(1, restarts)
+            assertEquals(2, imports)
+            assertEquals("live", book.readText())
+            assertEquals(setOf("live"), prefs.all.keys)
+            assertTrue(!roots.resolve(".restore-incoming").exists())
+            val reopened = DatabaseModule.provideCaesuravoDatabase(context)
+            try {
+                reopened.openHelper.readableDatabase.query("SELECT COUNT(*) FROM restore_marker").use {
+                    assertTrue(it.moveToFirst())
+                }
+            } finally {
+                reopened.close()
+            }
+        } finally {
+            db.close()
+            prefs.edit().clear().commit()
+        }
+    }
+
+    @Test
     fun restoresNarratedBookAndCompletedBedtimeGroupTogether() = runBlocking {
         val context: Context = RuntimeEnvironment.getApplication()
         val database = DatabaseModule.provideCaesuravoDatabase(context)
@@ -149,7 +196,10 @@ class ReaderCustomizationsBackupTest {
             listening.save(options)
             assertNull(listening.get(2))
             // Exercise multiple transfer buffers with an EPUB-shaped ZIP, without shipping a recording.
-            ZipOutputStream(book.outputStream()).use { zip ->
+            val fixture = System.getenv("CAESURAVO_TEST_EPUB")?.takeIf { it.isNotBlank() }
+            if (fixture != null) {
+                File(fixture).copyTo(book, overwrite = true)
+            } else ZipOutputStream(book.outputStream()).use { zip ->
                 zip.putNextEntry(ZipEntry("mimetype"))
                 zip.write("application/epub+zip".toByteArray())
                 zip.putNextEntry(ZipEntry("OPS/narration.ogg"))
