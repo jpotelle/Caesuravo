@@ -1449,6 +1449,9 @@
         <item>Add dictionaries for more languages in Settings → Reader text → Dictionaries.</item>
         <item>Save useful words to your vocabulary list for later review.</item>
         <item>Use Read aloud for text-to-speech, adjust voice, rate, and pitch, and teach it how to say names in each book.</item>
+        <item>Books with embedded Opus narration play their recording automatically; other books use your phone’s voice. Turn on Customize narration for this book to save its own voice, speed, pitch, and segment length.</item>
+        <item>Start Bedtime Mode for a dim screen with a large Next button. After each segment, narration waits; if you do not continue within the reaction timeout (15 seconds by default), listening ends and your place is saved.</item>
+        <item>Tap a word’s pronounce or read buttons in the dictionary to hear it offline. The book pauses and does not resume by itself.</item>
         <item>Choose the book language so lookup and speech tools use the right language.</item>
     </string-array>
     <string name="help_section_notes_description">All highlights and notes you\'ve captured across every book, in one place.</string>
@@ -1492,6 +1495,7 @@
         <item>Adjust bolder text, margins, alignment, hyphenation, and two-column landscape layout.</item>
         <item>Reduce motion, use volume-key page turns, keep the screen awake, or enter full screen.</item>
         <item>Control reader brightness and warm light, including optional edge-swipe gestures.</item>
+        <item>In Bedtime Mode, lock the touch controls to avoid accidental taps, and optionally use Volume Down for Next and Volume Up for Previous. Sliders also accept typed numbers.</item>
     </string-array>
     <string name="help_section_diagnostics_description">Capture useful crash and sync information when something goes wrong.</string>
     <string-array name="help_section_diagnostics_tips">

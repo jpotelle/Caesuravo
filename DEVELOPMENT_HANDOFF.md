@@ -20,12 +20,15 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Release automation: version lives in `gradle.properties` (`caesuravo.versionName`, `caesuravo.versionCode`; bump both for each signed build). `tools\release.ps1 -KeystoreProperties <path outside repo>` runs the unit suite (skip with `-SkipTests`), builds signed release APKs, verifies signatures, package and version, requires one signing certificate, and copies APKs plus SHA256SUMS to `%USERPROFILE%\CaesuravoReleases\<name> (<code>)`. It publishes nothing. Tested end to end with a disposable 2-day key in `%TEMP%` (deleted afterwards; `-SkipTests`): arm64, x86_64 and universal APKs, 0.1.1 (2), signature verified. The real key stays on the owner's PC.
 - [x] Gradle daemon runs with `--enable-native-access=ALL-UNNAMED` (`gradle.properties`) so Java 25 native-access warnings no longer appear. The only warning I saw came from the Android SDK's own `apksigner`, which the repo cannot change.
 - [x] User guide Read aloud section covers recorded narration, segments, reaction timeout, per-book settings, Bedtime Mode and dictionary speech (documentation only; diff inspected, no tests needed). Other-language guides (`USER_GUIDE.*.md`) were not updated.
+- [x] Guards: `ColorContrastTest` (WCAG AA 4.5:1 for text, fill and accent roles in every theme; no palette change needed) and `SchemaCompatibilityPolicyTest` (schemas 3..current exist, none ahead of `DATABASE_VERSION`, no destructive-migration fallback in `src/main`).
+- [x] Help screen tips cover recorded narration, per-book settings, Bedtime and the reaction timeout, dictionary speech, touch lock, volume buttons and typed slider values (`core/resources` strings).
+- Investigated, deliberately skipped: book-wide remaining-time estimate (needs a whole-book audio index; only per-section minutes exist), backup management (last result, errors and retention already shown), `TECHNICAL_DEBT_ANALYSIS.md` items (heavy architecture work needing a design decision).
 
 ## Roadmap (owner-approved; full text in PROJECT_REQUIREMENTS.md section 20)
 
 1. Release and data integrity: done for 0.1.1 (above). Ongoing rule: every schema change gets a tested non-destructive migration.
 2. Playback reliability: mostly automated coverage exists; remaining checks (calls, screen lock, Bluetooth, battery, restart) need the owner's phone.
-3. Accessibility and interface: start-from-here, wrapping choices, numeric entry, optional volume buttons and touch lock done. Open: contrast review, TalkBack (owner).
+3. Accessibility and interface: start-from-here, wrapping choices, numeric entry, optional volume buttons and touch lock done. Contrast verified by test. Open: TalkBack (owner).
 4. Spoken dictionary: done.
 5. Library and usability: per-book settings done; resume via Reading Desk. Open: remaining chapter/book listening-time estimates, backup management.
 6. Technical cleanup, help text, artwork: open; artwork needs owner-approved designs.
@@ -43,6 +46,6 @@ Keep EPUB and embedded Ogg Opus first. Android TTS covers missing recordings. Ke
 
 ## Verification
 
-The full uncached 0.1.1 development run passed 898 Android unit tests in 20 modules, 255 web reader tests and :app:assembleDebug. No skips. The settings test used a synthetic 1,292,830,509-byte EPUB, compared SHA-256 after restore and checked the reminder and per-book preferences. A separate forced failure verified rollback. Set CAESURAVO_TEST_EPUB to an absolute local test path to exercise another fixture. Use disk-backed temporary storage for large tests.
+The full uncached 0.1.1 development run passed 898 Android unit tests in 20 modules, 255 web reader tests and :app:assembleDebug. No skips. After the contrast, schema-policy and help-text changes, `testDebugUnitTest :app:assembleDebug` passed with 904 Android tests, 0 failures (JS tests unchanged, not re-run). The settings test used a synthetic 1,292,830,509-byte EPUB, compared SHA-256 after restore and checked the reminder and per-book preferences. A separate forced failure verified rollback. Set CAESURAVO_TEST_EPUB to an absolute local test path to exercise another fixture. Use disk-backed temporary storage for large tests.
 
 Use Gradle tasks scoped to changes, then `testDebugUnitTest :app:assembleDebug` and the reader JavaScript suite at milestones. Record actual results and outstanding work here. Defer physical listening checks, battery measurements, screen lock, calls, Bluetooth, TalkBack and installation of the next signed build. Avoid uninstall, clearing data or restoring over the owner's library.
