@@ -55,13 +55,18 @@ internal class AndroidPlaybackFocus(context: Context) : PlaybackFocus {
         // Resuming after a pause keeps the same request; after a loss the reader pressing play asks again.
         val existing = request
         if (existing != null && holdingFocus) return true
-        val focusRequest = existing ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+        if (existing != null) abandon()
+        lateinit var focusRequest: AudioFocusRequest
+        focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(SpeechAudioAttributes)
+            .setWillPauseWhenDucked(true)
             .setOnAudioFocusChangeListener(
-                { change ->
-                    val event = change.toFocusEvent()
+                listener@{ change ->
+                    // A callback queued before abandon must never control the next book.
+                    if (request !== focusRequest) return@listener
+                    val event = change.toFocusEvent() ?: return@listener
                     holdingFocus = event == PlaybackFocusEvent.REGAINED
-                    event?.let(onEvent)
+                    onEvent(event)
                 },
                 mainHandler,
             )
@@ -69,24 +74,24 @@ internal class AndroidPlaybackFocus(context: Context) : PlaybackFocus {
         val granted = audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (!granted) return false
         holdingFocus = true
-        if (existing == null) {
-            request = focusRequest
-            registerNoisyReceiver(onEvent)
-        }
+        request = focusRequest
+        registerNoisyReceiver(onEvent)
         return true
     }
 
     override fun abandon() {
         noisyReceiver?.let { receiver -> runCatching { appContext.unregisterReceiver(receiver) } }
         noisyReceiver = null
-        request?.let(audioManager::abandonAudioFocusRequest)
+        val oldRequest = request
         request = null
         holdingFocus = false
+        oldRequest?.let(audioManager::abandonAudioFocusRequest)
     }
 
     private fun registerNoisyReceiver(onEvent: (PlaybackFocusEvent) -> Unit) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                if (noisyReceiver !== this) return
                 if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) onEvent(PlaybackFocusEvent.BECOMING_NOISY)
             }
         }

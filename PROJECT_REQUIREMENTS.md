@@ -116,7 +116,7 @@ Previous and Repeat must be distinct actions. Replaying or rewinding must never 
 
 ### 4.3 Bedtime Mode
 
-Choose **Start Bedtime Mode** in Read Aloud before starting playback. Use the selected narration segment and count. Continuous mode falls back to one paragraph in Bedtime Mode so the listener gets a response window. The same audio selection, completion cue, progress and reaction timeout settings apply. The device volume keys retain normal volume control.
+Choose **Start Bedtime Mode** in Read Aloud before starting playback. Use the selected narration segment and count. Continuous mode falls back to one paragraph in Bedtime Mode so the listener gets a response window. The same audio selection, completion cue, progress and reaction timeout settings apply. Volume keys adjust volume by default. The optional Bedtime shortcut maps a short Volume Down press to Next and Volume Up to Previous while this window is active. The touch lock requires confirmation to unlock. It preserves hardware shortcuts, Back and the timeout.
 
 Bedtime Mode is remembered separately for each book. On reopening, show the listening window silently with no reaction countdown. The first **Next** replays the last fully completed segment from its beginning. Starting, skipping, or interrupting another segment must leave that reminder unchanged. Until the first completion, use the initial starting point. For example, a three-paragraph segment replays all three paragraphs. Preserve furthest progress. Subsequent presses advance using the current settings. **Exit Bedtime** stops playback, clears the preference for this book and returns to its reader. End Session, Back and timeout preserve the preference.
 

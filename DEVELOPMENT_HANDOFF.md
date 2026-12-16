@@ -12,10 +12,10 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 
 - [x] Upgrade and restore protection. Passed 29 settings backup tests including a schema 3 fixture with independent visual, current and furthest locators.
 - [x] Read Aloud supports opt-in per-book listening settings, reset to current defaults and an explicit displayed-page start. Passed BookListeningTest, NarrationStartTest and ReaderCustomizationsBackupTest including saved settings after a backup and cold reopen.
-- [ ] Improve playback interruptions, notification controls, Bedtime input protection, accessibility and explicit start from here.
+- [x] Bedtime touch lock and optional Volume Down for Next and Volume Up for Previous. Check the active dialog before mapping buttons. Normal volume is the default. Guard against delayed audio-focus events, return from media notifications and estimate remaining recorded section time using clip lengths and playback speed. Passed the reader unit suite and 255 JavaScript tests.
 - [x] Added numeric keyboard entry on the slider controls and wrapped choices in Settings and the reader. Design system tests and app:assembleDebug passed.
-- [x] Dictionary TTS uses a separate offline output for the selected word, individual senses and examples. Opening it pauses the book, with no automatic resumption. Passed 268 reader tests including stale events, offline voice choice and media commands during an external lookup. Next, test Bedtime input and focus interruptions.
-- [ ] Verify full automated suites, update the local release script and release documentation. Review library resume, time estimates and backup usability.
+- [x] Dictionary TTS uses a separate offline output for the selected word, individual senses and examples. Opening it pauses the book, with no automatic resumption. Passed 268 reader tests including stale events, offline voice choice and media commands during an external lookup.
+- [ ] Verify full automated suites, update the local release script and release documentation. Check backup size limits, staging space and restoration of a large recorded book. The existing Reading Desk already provides the library continue action.
 
 ## Decisions
 

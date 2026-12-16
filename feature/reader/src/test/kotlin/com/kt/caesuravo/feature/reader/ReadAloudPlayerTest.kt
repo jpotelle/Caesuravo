@@ -43,6 +43,32 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun estimatesRemainingRecordedSectionAtSelectedSpeedAndClearsOnStop() {
+        val output = FakeOutput()
+        val section = recordedSection(3).mapIndexed { index, sentence ->
+            val recording = requireNotNull(sentence.recording)
+            val clip = recording.clips.single()
+            val start = 80_000_000L + index * 90_000L
+            sentence.copy(recording = recording.copy(clips = listOf(
+                clip.copy(startMs = start, endMs = start + 39_000),
+                clip.copy(startMs = start + 39_000, endMs = start + 41_000, decorative = true),
+            )))
+        }
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(section, true)
+        }
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.SENTENCE))
+        assertEquals(3, player.state.value.recordedSectionMinutes)
+        output.sendRawDone(output.recordings.single().single().id)
+        assertEquals(2, player.state.value.recordedSectionMinutes)
+        player.setRate(2f)
+        assertEquals(1, player.state.value.recordedSectionMinutes)
+        player.stop()
+        assertEquals(null, player.state.value.recordedSectionMinutes)
+    }
+
+    @Test
     fun nextDuringTtsParagraphSkipsBeyondFurthestWithoutSavingSkippedSpeech() {
         val output = FakeOutput()
         val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.", "Four.", "Five.")),

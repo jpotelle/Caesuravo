@@ -113,6 +113,13 @@ internal fun ReadAloudBar(
             border = readingAidBorder(),
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
+                state.recordedSectionMinutes?.let { minutes ->
+                    Text(
+                        text = stringResource(R.string.recorded_section_remaining, minutes),
+                        modifier = Modifier.padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.xs),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
                 if (state.awaitingContinuation) {
                     Text(
                         text = stringResource(R.string.reader_narration_waiting),

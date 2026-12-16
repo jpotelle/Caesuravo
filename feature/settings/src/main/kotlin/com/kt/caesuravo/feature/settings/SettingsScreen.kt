@@ -1266,6 +1266,7 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.NarrationSentenceCount -> narrationSentenceCount
     SettingsRegistry.NarrationParagraphCount -> narrationParagraphCount
     SettingsRegistry.NarrationDurationSeconds -> narrationDurationSeconds
+    SettingsRegistry.BedtimeVolumeKeys -> bedtimeVolumeKeys
     SettingsRegistry.NarrationCompletionSound -> narrationCompletionSound
     SettingsRegistry.NarrationReactionTimeout -> narrationReactionTimeoutSeconds
     SettingsRegistry.ReaderBrightness -> readerBrightnessPercent

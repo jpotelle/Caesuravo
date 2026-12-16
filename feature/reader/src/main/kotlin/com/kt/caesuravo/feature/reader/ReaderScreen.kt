@@ -367,6 +367,7 @@ fun ReaderRoute(
             state = if (bedtimeReady) readAloud.copy(canPlayPreviousSegment = idlePrevious != null) else readAloud,
             title = book?.bookTitle.orEmpty(),
             chapter = book?.currentLocator?.chapterTitle,
+            volumeKeys = settings.bedtimeVolumeKeys,
             onNext = if (bedtimeReady) resumeBedtime else viewModel::nextNarrationSegment,
             onPrevious = if (bedtimeReady) previousBedtime else viewModel::previousNarrationSegment,
             onRepeat = viewModel::repeatNarrationSegment,

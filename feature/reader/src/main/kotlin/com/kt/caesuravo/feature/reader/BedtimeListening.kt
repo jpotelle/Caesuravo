@@ -1,5 +1,19 @@
 package com.kt.caesuravo.feature.reader
 
+import android.app.Dialog as AndroidDialog
+import android.view.KeyEvent
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,6 +70,7 @@ internal fun BedtimeListeningDialog(
     onTogglePlayback: () -> Unit,
     onExitBedtime: () -> Unit,
     onEnd: () -> Unit,
+    volumeKeys: Boolean = false,
 ) {
     Dialog(
         onDismissRequest = onEnd,
@@ -65,9 +80,33 @@ internal fun BedtimeListeningDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val dialog = LocalView.current.parent as? DialogWindowProvider
+        val window = dialog?.window
+        var locked by rememberSaveable { mutableStateOf(false) }
+        var confirmUnlock by remember { mutableStateOf(false) }
         val ready = !state.active && !state.expired
         val canAdvance = ready || state.canPlayNextSegment
+        val nextKey by rememberUpdatedState(onNext.takeIf { canAdvance })
+        val previousKey by rememberUpdatedState(onPrevious.takeIf { state.canPlayPreviousSegment })
+        // Install only on this visible dialog. Suppress long presses and key repeats.
+        DisposableEffect(dialog, volumeKeys) {
+            val host = window?.callback as? AndroidDialog
+            if (volumeKeys) {
+                host?.setOnKeyListener { _, key, event ->
+                    if (key != KeyEvent.KEYCODE_VOLUME_UP && key != KeyEvent.KEYCODE_VOLUME_DOWN) {
+                        false
+                    } else {
+                        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled &&
+                            event.eventTime - event.downTime < android.view.ViewConfiguration.getLongPressTimeout()
+                        ) {
+                            if (key == KeyEvent.KEYCODE_VOLUME_DOWN) nextKey?.invoke() else previousKey?.invoke()
+                        }
+                        true
+                    }
+                }
+            }
+            onDispose { if (volumeKeys) host?.setOnKeyListener(null) }
+        }
         val keepAwake = state.playWhenReady || state.awaitingContinuation
         DisposableEffect(window, keepAwake) {
             val brightness = window?.attributes?.screenBrightness
@@ -81,6 +120,20 @@ internal fun BedtimeListeningDialog(
                     window.attributes = window.attributes.apply { screenBrightness = brightness }
                 }
             }
+        }
+        if (confirmUnlock) {
+            AlertDialog(
+                onDismissRequest = { confirmUnlock = false },
+                title = { Text(stringResource(R.string.bedtime_unlock_question)) },
+                confirmButton = {
+                    TextButton(onClick = { confirmUnlock = false; locked = false }) {
+                        Text(stringResource(R.string.bedtime_unlock))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmUnlock = false }) { Text(stringResource(android.R.string.cancel)) }
+                },
+            )
         }
         Column(
             modifier = Modifier.fillMaxSize().background(Color.Black).guardBedtimeTouches()
@@ -96,17 +149,21 @@ internal fun BedtimeListeningDialog(
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                BedtimeControl(stringResource(R.string.reader_bedtime_exit), onExitBedtime, Modifier.weight(1f))
-                BedtimeControl(stringResource(R.string.reader_bedtime_end), onEnd, Modifier.weight(1f))
+                if (locked) {
+                    BedtimeControl(stringResource(R.string.bedtime_unlock), { confirmUnlock = true }, Modifier.weight(2f))
+                } else {
+                    BedtimeControl(stringResource(R.string.reader_bedtime_exit), onExitBedtime, Modifier.weight(1f))
+                    BedtimeControl(stringResource(R.string.reader_bedtime_end), onEnd, Modifier.weight(1f))
+                }
             }
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(28.dp))
                     .background(Color(0xFF231A13))
-                    .clickable(enabled = canAdvance, role = Role.Button, onClick = onNext),
+                    .clickable(enabled = canAdvance && !locked, role = Role.Button) { if (!locked) onNext() },
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(stringResource(R.string.reader_bedtime_next),
+                Text(stringResource(if (locked) R.string.bedtime_locked else R.string.reader_bedtime_next),
                     style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold,
                     color = if (canAdvance) Amber else ControlText.copy(alpha = 0.5f))
                 Text(
@@ -120,10 +177,17 @@ internal fun BedtimeListeningDialog(
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 8.dp),
                     color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
                 )
+                state.recordedSectionMinutes?.let { minutes ->
+                    Text(stringResource(R.string.recorded_section_remaining, minutes),
+                        color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!locked) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 BedtimeControl(stringResource(R.string.reader_bedtime_previous), onPrevious,
                     Modifier.weight(1f), state.canPlayPreviousSegment)
+                IconButton(onClick = { locked = true }) {
+                    Icon(Icons.Outlined.Lock, stringResource(R.string.bedtime_lock), tint = ControlText)
+                }
                 BedtimeControl(stringResource(R.string.reader_bedtime_repeat), onRepeat,
                     Modifier.weight(1f), state.canRepeatSegment)
                 BedtimeControl(stringResource(if (state.playWhenReady) R.string.reader_read_aloud_pause

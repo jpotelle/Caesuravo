@@ -158,6 +158,7 @@ data class SettingsSnapshot(
     val narrationSentenceCount: Int = 3,
     val narrationParagraphCount: Int = 2,
     val narrationDurationSeconds: Int = 60,
+    val bedtimeVolumeKeys: Boolean = false,
     val narrationCompletionSound: Boolean = true,
     /** Seconds a finished narration segment may wait for the listener before the session ends; 0 turns it off. */
     val narrationReactionTimeoutSeconds: Int = 15,
@@ -596,6 +597,8 @@ object SettingsRegistry {
     val NarrationDurationSeconds = IntSetting("reader.narration_duration_seconds", 60,
         R.string.settings_narration_duration, R.string.settings_narration_duration_subtitle,
         SettingsGroup.READER_CONTROLS, 10..600, 10)
+    val BedtimeVolumeKeys = BooleanSetting("reader.bedtime_volume_keys", false,
+        R.string.bedtime_volume_keys, R.string.bedtime_volume_keys_hint, SettingsGroup.READER_CONTROLS)
     val NarrationCompletionSound = BooleanSetting("reader.narration_completion_sound", true,
         R.string.settings_narration_completion_sound, null, SettingsGroup.READER_CONTROLS)
     val NarrationReactionTimeout = IntSetting("reader.narration_reaction_timeout_seconds", 15,
@@ -829,6 +832,7 @@ object SettingsRegistry {
         NarrationSentenceCount,
         NarrationParagraphCount,
         NarrationDurationSeconds,
+        BedtimeVolumeKeys,
         NarrationCompletionSound,
         NarrationReactionTimeout,
         ReaderAutoMarkSelection,

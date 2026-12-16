@@ -255,6 +255,7 @@ internal fun Preferences.toSnapshot(): SettingsSnapshot {
         narrationSentenceCount = read(SettingsRegistry.NarrationSentenceCount),
         narrationParagraphCount = read(SettingsRegistry.NarrationParagraphCount),
         narrationDurationSeconds = read(SettingsRegistry.NarrationDurationSeconds),
+        bedtimeVolumeKeys = read(SettingsRegistry.BedtimeVolumeKeys),
         narrationCompletionSound = read(SettingsRegistry.NarrationCompletionSound),
         narrationReactionTimeoutSeconds = read(SettingsRegistry.NarrationReactionTimeout),
         readAloudVoiceName = read(SettingsRegistry.ReadAloudVoiceName),

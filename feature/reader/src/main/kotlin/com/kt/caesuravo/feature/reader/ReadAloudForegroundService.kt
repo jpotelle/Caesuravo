@@ -35,6 +35,13 @@ class ReadAloudForegroundService : Service() {
     private var sessionId: String? = null
     private var mediaSession: MediaSession? = null
 
+    // Bring the existing singleTask reader forward without issuing a playback command.
+    private val returnToApp by lazy {
+        packageManager.getLaunchIntentForPackage(packageName)?.let { intent ->
+            PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+        }
+    }
+
     // Notification text in the language chosen in Settings (before Android 13 the system does not apply it).
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(EnglishAppContext.wrap(base))
@@ -51,6 +58,7 @@ class ReadAloudForegroundService : Service() {
             ),
         )
         mediaSession = MediaSession(this, MediaSessionTag).apply {
+            setSessionActivity(returnToApp)
             setCallback(
                 object : MediaSession.Callback() {
                     override fun onPlay() = command(ReadAloudCommand.PLAY)
@@ -161,6 +169,7 @@ class ReadAloudForegroundService : Service() {
         mediaSession?.let { style.setMediaSession(it.sessionToken) }
         val builder = Notification.Builder(this, NotificationChannelId)
             .setSmallIcon(R.drawable.ic_notification_read_aloud)
+            .setContentIntent(returnToApp)
             .setContentTitle(displayTitle(state))
             .setContentText(
                 state.progressPercent?.let { getString(R.string.read_aloud_notification_progress, it) }

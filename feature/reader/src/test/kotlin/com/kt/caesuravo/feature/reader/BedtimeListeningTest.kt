@@ -2,8 +2,15 @@ package com.kt.caesuravo.feature.reader
 
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.WindowManager
+import androidx.core.view.descendants
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import com.kt.caesuravo.core.resources.R
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.kt.caesuravo.core.datastore.settings.NarrationSegmentMode
@@ -78,7 +85,11 @@ class BedtimeListeningTest {
     @Test
     fun reopenedBookCanPlayPreviousBeforeNext() = checkTouchControls(idle = true, hasPrevious = true)
 
-    private fun checkTouchControls(idle: Boolean = false, hasPrevious: Boolean = false) {
+    @Test
+    fun optedInHardwareShortcutsTriggerOnceOnReleaseAndRejectHeldKeys() =
+        checkTouchControls(hasPrevious = true, volumeKeys = true)
+
+    private fun checkTouchControls(idle: Boolean = false, hasPrevious: Boolean = false, volumeKeys: Boolean = false) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         try {
             var advances = 0
@@ -89,7 +100,8 @@ class BedtimeListeningTest {
             val originalBrightness = host.window.attributes.screenBrightness
             host.setContent {
                 BedtimeListeningDialog(
-                    state = if (idle) ReadAloudState(canPlayPreviousSegment = hasPrevious) else ReadAloudState(active = true, bedtime = true, awaitingContinuation = true),
+                    state = if (idle) ReadAloudState(canPlayPreviousSegment = hasPrevious) else ReadAloudState(active = true, bedtime = true, awaitingContinuation = true, canPlayPreviousSegment = hasPrevious),
+                    volumeKeys = volumeKeys,
                     title = "Test book", chapter = "Chapter 1", onNext = { advances++ },
                     onPrevious = { previous++ }, onRepeat = {}, onTogglePlayback = {},
                     onExitBedtime = { exits++ }, onEnd = { ends++ },
@@ -123,6 +135,20 @@ class BedtimeListeningTest {
             assertEquals(0, advances)
             touch(80)
             assertEquals(1, advances)
+            val time = SystemClock.uptimeMillis()
+            fun button(key: Int, duration: Long) {
+                dialog.dispatchKeyEvent(KeyEvent(time, time, KeyEvent.ACTION_DOWN, key, 0))
+                dialog.dispatchKeyEvent(KeyEvent(time, time + duration, KeyEvent.ACTION_UP, key, 0))
+            }
+            if (volumeKeys) {
+                button(KeyEvent.KEYCODE_VOLUME_DOWN, 1000L)
+                assertEquals(1, advances)
+                button(KeyEvent.KEYCODE_VOLUME_DOWN, 80L)
+                button(KeyEvent.KEYCODE_VOLUME_UP, 80L)
+                assertEquals(2, advances)
+                assertEquals(1, previous)
+                return
+            }
             val top = 58f * host.resources.displayMetrics.density
             touch(80, px = x * 0.35f, py = 2 * y - top)
             assertEquals(if (hasPrevious) 1 else 0, previous)
@@ -131,6 +157,17 @@ class BedtimeListeningTest {
             assertEquals(0, ends)
             touch(80, px = x * 1.65f, py = top)
             assertEquals(1, ends)
+            val label = host.getString(R.string.bedtime_lock)
+            fun lockNode(node: SemanticsNode): SemanticsNode? {
+                if (node.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(label) == true) return node
+                return node.children.firstNotNullOfOrNull(::lockNode)
+            }
+            val root = (window.decorView as android.view.ViewGroup).descendants.filterIsInstance<RootForTest>().first()
+            val lock = assertNotNull(lockNode(root.semanticsOwner.rootSemanticsNode)).boundsInWindow.center
+            touch(80, px = lock.x, py = lock.y)
+            assertEquals(1, advances, "Lock must not advance the book")
+            main.idleFor(200, TimeUnit.MILLISECONDS)
+            touch(80)
             assertEquals(1, advances)
         } finally {
             activity.pause().stop().destroy()

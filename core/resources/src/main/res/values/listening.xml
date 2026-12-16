@@ -16,4 +16,11 @@
     <string name="dictionary_sense_count">%1$d of %2$d</string>
     <string name="dictionary_speak_definition">Read definition</string>
     <string name="dictionary_speak_example">Read example</string>
+    <string name="bedtime_lock">Lock touch controls</string>
+    <string name="bedtime_unlock">Unlock</string>
+    <string name="bedtime_locked">Locked</string>
+    <string name="bedtime_unlock_question">Unlock Bedtime controls?</string>
+    <string name="bedtime_volume_keys">Use volume buttons in Bedtime Mode</string>
+    <string name="bedtime_volume_keys_hint">With Bedtime open, tap Volume Down for Next or Volume Up for Previous. These work even when touch controls are locked. Turn off to adjust volume normally.</string>
+    <string name="recorded_section_remaining">About %1$d min left in this section</string>
 </resources>
