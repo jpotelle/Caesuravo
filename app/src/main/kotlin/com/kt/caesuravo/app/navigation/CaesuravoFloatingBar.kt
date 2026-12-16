@@ -37,8 +37,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -741,27 +739,15 @@ private fun AddBookDropdownMenu(
         tonalElevation = Elevations.shadowLarge,
         shadowElevation = Elevations.shadowMedium,
     ) {
-        DropdownMenuItem(
-            text = { Text(stringResource(com.kt.caesuravo.core.resources.R.string.library_import_files)) },
-            leadingIcon = { AddBookMenuIcon(Icons.Outlined.AutoStories) },
-            modifier = Modifier.heightIn(min = Sizes.menuItemLargeHeight),
-            contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
-            onClick = { onAction(LibraryAddAction.IMPORT_FILES) },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(com.kt.caesuravo.core.resources.R.string.library_import_folder)) },
-            leadingIcon = { AddBookMenuIcon(Icons.Outlined.CreateNewFolder) },
-            modifier = Modifier.heightIn(min = Sizes.menuItemLargeHeight),
-            contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
-            onClick = { onAction(LibraryAddAction.IMPORT_FOLDER) },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(com.kt.caesuravo.core.resources.R.string.library_free_books)) },
-            leadingIcon = { AddBookMenuIcon(Icons.Outlined.LocalLibrary) },
-            modifier = Modifier.heightIn(min = Sizes.menuItemLargeHeight),
-            contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
-            onClick = { onAction(LibraryAddAction.FREE_BOOKS) },
-        )
+        LibraryAddAction.entries.forEach { action ->
+            DropdownMenuItem(
+                text = { Text(stringResource(action.label)) },
+                leadingIcon = { AddBookMenuIcon(action.icon) },
+                modifier = Modifier.heightIn(min = Sizes.menuItemLargeHeight),
+                contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
+                onClick = { onAction(action) },
+            )
+        }
     }
 }
 

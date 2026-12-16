@@ -194,6 +194,7 @@ fun CaesuravoNavHost(
                 onRecentlyDeletedClick = { navController.navigate(RecentlyDeletedRoute) },
                 onShelvesClick = { navController.navigate(ShelvesRoute) },
                 onOfflineBooksClick = { navController.navigate(OfflineBooksRoute) },
+                onOpenCatalogs = { navController.navigate(OpdsCatalogsRoute) },
                 onFreeBooksClick = { navController.navigate(GutenbergRoute) },
                 onReviewWords = { navController.navigate(VocabularyReviewRoute) },
                 onReviewHighlights = { navController.navigate(HighlightReviewRoute) },
@@ -274,7 +275,6 @@ fun CaesuravoNavHost(
                 // The library shows the import's progress and the new book.
                 onImported = { navController.popBackStack() },
                 onOpenBook = { bookId -> navController.navigate(BookDetailRoute(bookId)) },
-                onOpenCatalogs = { navController.navigate(OpdsCatalogsRoute) },
             )
         }
         composable<OpdsCatalogsRoute> {

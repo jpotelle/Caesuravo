@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -61,6 +62,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material.icons.outlined.Settings
@@ -155,10 +157,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.kt.caesuravo.core.database.model.MaxBookTags
 import com.kt.caesuravo.core.database.model.normalizedBookTag
 
-enum class LibraryAddAction {
-    IMPORT_FILES,
-    IMPORT_FOLDER,
-    FREE_BOOKS,
+/** Shared by the floating and toolbar Add menus. Saved navigation requests use the enum name. */
+enum class LibraryAddAction(val label: Int, val icon: ImageVector) {
+    IMPORT_FILES(R.string.library_import_files, Icons.Outlined.AutoStories),
+    IMPORT_FOLDER(R.string.library_import_folder, Icons.Outlined.CreateNewFolder),
+    ONLINE_CATALOGS(R.string.opds_title, Icons.Outlined.CloudDownload),
+    FREE_BOOKS(R.string.library_free_books, Icons.Outlined.LocalLibrary),
 }
 
 private enum class LibraryTool { SMART_SHELVES, BULK }
@@ -175,7 +179,8 @@ fun LibraryRoute(
     onRecentlyDeletedClick: () -> Unit,
     onShelvesClick: () -> Unit,
     onOfflineBooksClick: () -> Unit,
-    onFreeBooksClick: () -> Unit = {},
+    onFreeBooksClick: () -> Unit,
+    onOpenCatalogs: () -> Unit,
     onContinueReading: (Long, String?) -> Unit = { id, _ -> onBookClick(id, BookOpenTransitionSource.HERO_CARD) },
     onReviewWords: () -> Unit = {},
     onReviewHighlights: () -> Unit = {},
@@ -210,6 +215,7 @@ fun LibraryRoute(
         onImportFiles = viewModel::importFiles,
         onImportFolder = viewModel::importFolder,
         onFreeBooksClick = onFreeBooksClick,
+        onOpenCatalogs = onOpenCatalogs,
         addBookAction = addBookAction,
         onAddBookActionHandled = onAddBookActionHandled,
         onBookClick = onBookClick,
@@ -269,6 +275,7 @@ private fun LibraryScreen(
     onImportFiles: (android.content.ContentResolver, List<Uri>) -> Unit,
     onImportFolder: (android.content.ContentResolver, Uri) -> Unit,
     onFreeBooksClick: () -> Unit,
+    onOpenCatalogs: () -> Unit,
     addBookAction: LibraryAddAction?,
     onAddBookActionHandled: () -> Unit,
     onBookClick: (Long, BookOpenTransitionSource) -> Unit,
@@ -325,12 +332,16 @@ private fun LibraryScreen(
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) onImportFolder(context.contentResolver, uri)
     }
-    LaunchedEffect(addBookAction) {
-        when (addBookAction ?: return@LaunchedEffect) {
+    val addBook: (LibraryAddAction) -> Unit = { action ->
+        when (action) {
             LibraryAddAction.IMPORT_FILES -> filesPicker.launch(arrayOf("*/*"))
             LibraryAddAction.IMPORT_FOLDER -> folderPicker.launch(null)
+            LibraryAddAction.ONLINE_CATALOGS -> onOpenCatalogs()
             LibraryAddAction.FREE_BOOKS -> onFreeBooksClick()
         }
+    }
+    LaunchedEffect(addBookAction) {
+        addBook(addBookAction ?: return@LaunchedEffect)
         onAddBookActionHandled()
     }
     var pendingFinishBook by remember { mutableStateOf<Book?>(null) }
@@ -389,9 +400,7 @@ private fun LibraryScreen(
                     searchText = searchText,
                     searchFocusRequester = searchFocusRequester,
                     showAddAction = LocalFloatingNavigationInset.current == 0.dp,
-                    onImportFiles = { filesPicker.launch(arrayOf("*/*")) },
-                    onImportFolder = { folderPicker.launch(null) },
-                    onFreeBooksClick = onFreeBooksClick,
+                    onAddBook = addBook,
                     onSettingsClick = onSettingsClick,
                     showSettingsAction = showSettingsAction,
                     onSearchClick = onSearchClick,
@@ -415,9 +424,7 @@ private fun LibraryScreen(
             LibraryEmptyState(
                 contentPadding = innerPadding,
                 hasControls = uiState.controls != LibraryControls(),
-                onImportFiles = { filesPicker.launch(arrayOf("*/*")) },
-                onImportFolder = { folderPicker.launch(null) },
-                onFreeBooks = onFreeBooksClick,
+                onAddBook = addBook,
             )
         } else {
             when (uiState.controls.viewMode) {
@@ -514,9 +521,7 @@ private fun LibraryTopBar(
     searchText: String,
     searchFocusRequester: FocusRequester,
     showAddAction: Boolean,
-    onImportFiles: () -> Unit,
-    onImportFolder: () -> Unit,
-    onFreeBooksClick: () -> Unit,
+    onAddBook: (LibraryAddAction) -> Unit,
     onSettingsClick: () -> Unit,
     showSettingsAction: Boolean,
     onSearchClick: () -> Unit,
@@ -582,23 +587,13 @@ private fun LibraryTopBar(
                                 onDismissRequest = { addExpanded = false },
                                 groups = listOf(
                                     CaesuravoMenuGroup(
-                                        listOf(
+                                        LibraryAddAction.entries.map { action ->
                                             CaesuravoMenuItem(
-                                                label = stringResource(R.string.library_import_files),
-                                                icon = Icons.Outlined.AutoStories,
-                                                onClick = onImportFiles,
-                                            ),
-                                            CaesuravoMenuItem(
-                                                label = stringResource(R.string.library_import_folder),
-                                                icon = Icons.Outlined.CreateNewFolder,
-                                                onClick = onImportFolder,
-                                            ),
-                                            CaesuravoMenuItem(
-                                                label = stringResource(R.string.library_free_books),
-                                                icon = Icons.Outlined.LocalLibrary,
-                                                onClick = onFreeBooksClick,
-                                            ),
-                                        ),
+                                                label = stringResource(action.label),
+                                                icon = action.icon,
+                                                onClick = { onAddBook(action) },
+                                            )
+                                        },
                                     ),
                                 ),
                             )
@@ -1505,14 +1500,13 @@ private fun GeneratedCover(title: String, author: String?, shape: Shape, modifie
 private fun LibraryEmptyState(
     contentPadding: PaddingValues,
     hasControls: Boolean,
-    onImportFiles: () -> Unit,
-    onImportFolder: () -> Unit,
-    onFreeBooks: () -> Unit,
+    onAddBook: (LibraryAddAction) -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
+            .verticalScroll(rememberScrollState())
             .padding(Paddings.screenHorizontal),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -1536,7 +1530,7 @@ private fun LibraryEmptyState(
         if (!hasControls) {
             Spacer(modifier = Modifier.height(Spacing.xl))
             Button(
-                onClick = onImportFiles,
+                onClick = { onAddBook(LibraryAddAction.IMPORT_FILES) },
                 modifier = Modifier.fillMaxWidth(0.7f),
             ) {
                 Icon(
@@ -1549,7 +1543,7 @@ private fun LibraryEmptyState(
             }
             Spacer(modifier = Modifier.height(Spacing.sm))
             OutlinedButton(
-                onClick = onImportFolder,
+                onClick = { onAddBook(LibraryAddAction.IMPORT_FOLDER) },
                 modifier = Modifier.fillMaxWidth(0.7f),
             ) {
                 Icon(
@@ -1560,18 +1554,16 @@ private fun LibraryEmptyState(
                 Spacer(modifier = Modifier.width(Spacing.sm))
                 Text(text = stringResource(R.string.library_import_folder))
             }
-            Spacer(modifier = Modifier.height(Spacing.sm))
-            TextButton(
-                onClick = onFreeBooks,
-                modifier = Modifier.fillMaxWidth(0.7f),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.LocalLibrary,
-                    contentDescription = null,
-                    modifier = Modifier.size(Sizes.icon),
-                )
-                Spacer(modifier = Modifier.width(Spacing.sm))
-                Text(text = stringResource(R.string.library_free_books))
+            for (action in listOf(LibraryAddAction.ONLINE_CATALOGS, LibraryAddAction.FREE_BOOKS)) {
+                Spacer(modifier = Modifier.height(Spacing.sm))
+                TextButton(
+                    onClick = { onAddBook(action) },
+                    modifier = Modifier.fillMaxWidth(0.7f),
+                ) {
+                    Icon(action.icon, contentDescription = null, modifier = Modifier.size(Sizes.icon))
+                    Spacer(modifier = Modifier.width(Spacing.sm))
+                    Text(text = stringResource(action.label))
+                }
             }
         }
     }

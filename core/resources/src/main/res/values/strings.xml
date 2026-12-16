@@ -1415,11 +1415,11 @@
     <string name="settings_reader_edge_swipe_light_subtitle">Swipe up or down along the left edge for brightness and the right edge for warm light.</string>
 
     <!-- Help screen -->
-    <string name="help_section_discover_description">Bring in your own files or find free books from inside Caesuravo.</string>
+    <string name="help_section_discover_description">Import files, browse online catalogs, or find free books.</string>
     <string-array name="help_section_discover_tips">
         <item>Import EPUB and PDF files with the file picker, a watched folder, or Android’s Open with action.</item>
-        <item>Browse and download public-domain books from Project Gutenberg.</item>
-        <item>Add OPDS catalogs to explore other compatible book collections.</item>
+        <item>Choose Free books in the Add books menu to browse Project Gutenberg.</item>
+        <item>Choose Online catalogs in the Add books menu to connect to Calibre or another OPDS server.</item>
         <item>Review book details and storage options before adding a title to your library.</item>
     </string-array>
     <string name="help_section_library_description">Your bookshelf — everything you\'re reading, have read, or plan to.</string>

@@ -35,7 +35,7 @@ This guide describes the features available in Caesuravo and explains the most c
 1. Install the APK from the [latest GitHub release](https://github.com/jpotelle/Caesuravo/releases/latest).
 2. Complete onboarding and choose the display profile that matches the device: **Standard** or **E-Ink**.
 3. Open **Books** and tap **Add books**.
-4. Import an EPUB/PDF, scan a folder, or choose **Free books** to browse Project Gutenberg.
+4. Import an EPUB or PDF, scan a folder, or choose **Online catalogs** for Calibre or **Free books** for Project Gutenberg.
 5. Tap a cover to open **Book details**, then choose **Continue reading**.
 6. Tap the middle third of an EPUB page to briefly show reading information. Double-tap blank space there to open reader tools; the controls gesture can be changed in Settings.
 
@@ -98,7 +98,7 @@ Project Gutenberg titles may be free of copyright in the United States but not n
 
 ### Connect an OPDS catalog
 
-Choose **Online catalogs** from the Free books screen. Add the OPDS address supplied by a service such as:
+Open **Books → Add books → Online catalogs**. Select **+** to add a server. Choose **Find on my network** or enter the OPDS address for one of these services.
 
 - Calibre content server
 - Calibre-Web
