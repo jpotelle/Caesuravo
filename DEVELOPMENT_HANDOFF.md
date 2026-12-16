@@ -31,7 +31,7 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 3. Accessibility and interface: start-from-here, wrapping choices, numeric entry, optional volume buttons and touch lock done. Contrast verified by test. Open: TalkBack (owner).
 4. Spoken dictionary: done.
 5. Library and usability: per-book settings done; resume via Reading Desk. Open: remaining chapter/book listening-time estimates, backup management.
-6. Technical cleanup, help text, artwork: open; artwork needs owner-approved designs.
+6. Technical cleanup, help text, artwork: icon done (owner-approved headphones-over-V mark replaces the circle in `caesuravo_app_mark`, `ic_launcher_monochrome`, `ic_caesuravo_mark`, `ic_caesuravo_app`; built, installed and checked in the emulator launcher). Open: any other branding art, technical debt.
 Deferred indefinitely: neural TTS, more codecs, advanced PDF/OCR, more formats, E Ink tuning, Caesuravo Studio, Play publication. Narrated EPUBs stay under about 200 MB (16 kbps Opus), so ignore very-large-book work.
 
 ## Where to continue
