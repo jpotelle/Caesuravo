@@ -1,5 +1,6 @@
 package com.kt.caesuravo.feature.settings
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.ReadOnlyComposable
 import android.text.format.Formatter
@@ -27,7 +28,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -230,7 +230,7 @@ internal fun BackupRestoreCard(
                         stringResource(R.string.settings_auto_backup_keep, automaticBackup.keepCount),
                         style = MaterialTheme.typography.labelLarge,
                     )
-                    Slider(
+                    NumericSlider(label = stringResource(R.string.numeric_backups),
                         value = automaticBackup.keepCount.toFloat(),
                         onValueChange = { onSetAutomaticBackupKeepCount(it.roundToInt()) },
                         valueRange = 1f..10f,

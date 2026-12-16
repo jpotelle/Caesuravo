@@ -13,7 +13,8 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Upgrade and restore protection. Passed 29 settings backup tests including a schema 3 fixture with independent visual, current and furthest locators.
 - [x] Read Aloud supports opt-in per-book listening settings, reset to current defaults and an explicit displayed-page start. Passed BookListeningTest, NarrationStartTest and ReaderCustomizationsBackupTest including saved settings after a backup and cold reopen.
 - [ ] Improve playback interruptions, notification controls, Bedtime input protection, accessibility and explicit start from here.
-- [ ] Add keyboard numeric editing and wrap controls. Implement offline spoken dictionary pronunciation and definitions with isolated playback.
+- [x] Added numeric keyboard entry on the slider controls and wrapped choices in Settings and the reader. Design system tests and app:assembleDebug passed.
+- [ ] Next, implement offline spoken dictionary pronunciation and definitions with isolated playback.
 - [ ] Verify full automated suites, update the local release script and release documentation. Review library resume, time estimates and backup usability.
 
 ## Decisions

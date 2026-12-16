@@ -1,5 +1,6 @@
 package com.kt.caesuravo.feature.reader
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import com.kt.caesuravo.core.designsystem.theme.isMonochromeEink
 import com.kt.caesuravo.core.designsystem.tokens.Strokes
 import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
@@ -48,7 +49,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -244,7 +244,7 @@ internal fun ReadAloudAdjustmentSlider(
         subtitle?.let {
             Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Slider(
+        NumericSlider(label = label,
             value = pendingValue.floatValue,
             onValueChange = { raw -> pendingValue.floatValue = raw.roundToStep(setting) },
             onValueChangeFinished = { onValueChangeFinished(pendingValue.floatValue) },

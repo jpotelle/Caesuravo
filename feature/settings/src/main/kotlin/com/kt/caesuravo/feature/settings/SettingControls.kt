@@ -1,15 +1,15 @@
 package com.kt.caesuravo.feature.settings
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,7 +23,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -175,7 +174,7 @@ private fun IntSettingControl(setting: IntSetting, value: Int, onUpdate: (Int) -
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Slider(
+        NumericSlider(label = stringResource(if (setting == SettingsRegistry.ReaderFontSize) R.string.numeric_font_size else setting.titleRes),
             value = value.toFloat(),
             onValueChange = { onUpdate((it / setting.step).roundToInt() * setting.step) },
             valueRange = setting.range.first.toFloat()..setting.range.last.toFloat(),
@@ -230,7 +229,7 @@ private fun FloatSettingControl(setting: FloatSetting, value: Float, onUpdate: (
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Slider(
+        NumericSlider(label = stringResource(setting.titleRes),
             value = value,
             onValueChange = { raw -> onUpdate(((raw / setting.step).roundToInt() * setting.step).coerceIn(setting.range.start, setting.range.endInclusive)) },
             valueRange = setting.range,
@@ -279,11 +278,9 @@ private fun StringSettingControl(setting: StringSetting, value: String, onUpdate
 
 @Composable
 private fun ChoiceSettingControl(setting: ChoiceSetting<*>, value: Any, onUpdate: (Any) -> Unit) {
-    val scrollState = rememberScrollState()
-    Row(
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(scrollState)
             .padding(start = Paddings.card, end = Paddings.card, bottom = Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
@@ -302,8 +299,6 @@ private fun ChoiceSettingControl(setting: ChoiceSetting<*>, value: Any, onUpdate
                 label = {
                     Text(
                         text = stringResource(option.labelRes),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                         ),

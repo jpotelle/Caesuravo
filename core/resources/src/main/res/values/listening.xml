@@ -2,4 +2,10 @@
     <string name="listening_per_book">Customize narration for this book</string>
     <string name="listening_per_book_hint">Save voice, speed, pitch and segment length here. Turn off to use global settings again.</string>
     <string name="listening_save_error">Could not save the listening settings. Your changes may be lost when you close the book.</string>
+    <string name="numeric_enter">Enter a value for %1$s</string>
+    <string name="numeric_step">Increments of %1$s</string>
+    <string name="numeric_progress">Book progress (%)</string>
+    <string name="numeric_backups">Automatic backups to keep</string>
+    <string name="numeric_font_size">Font size (%)</string>
+    <string name="numeric_percent">%1$s (%%)</string>
 </resources>

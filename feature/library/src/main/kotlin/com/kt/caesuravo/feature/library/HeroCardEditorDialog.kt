@@ -1,5 +1,6 @@
 package com.kt.caesuravo.feature.library
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -90,7 +91,7 @@ private fun HeroDimensionSlider(label: String, value: Int, maximum: Int, enabled
             Text(label, modifier = Modifier.weight(1f))
             Text(valueLabel, color = MaterialTheme.colorScheme.primary)
         }
-        Slider(value = value.toFloat(), onValueChange = { onChange((it / step).roundToInt() * step) },
+        NumericSlider(label = label, value = value.toFloat(), onValueChange = { onChange((it / step).roundToInt() * step) },
             valueRange = 0f..maximum.toFloat(), steps = maximum / step - 1, enabled = enabled,
             modifier = Modifier.fillMaxWidth().semantics {
                 contentDescription = label

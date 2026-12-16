@@ -1,5 +1,6 @@
 package com.kt.caesuravo.feature.statistics
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -118,7 +119,7 @@ private fun YearEditorSlider(label: String, value: Int, minimum: Int, maximum: I
     onChange: (Int) -> Unit) {
     Column {
         Text("$label: $value", style = MaterialTheme.typography.titleSmall)
-        Slider(value = value.toFloat(), onValueChange = {
+        NumericSlider(label = label, value = value.toFloat(), onValueChange = {
             onChange((minimum + ((it - minimum) / step).roundToInt() * step).coerceIn(minimum, maximum))
         }, valueRange = minimum.toFloat()..maximum.toFloat(), steps = (maximum - minimum) / step - 1,
             enabled = enabled, modifier = Modifier.semantics { contentDescription = label })

@@ -1,5 +1,6 @@
 package com.kt.caesuravo.feature.library
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
@@ -407,7 +408,7 @@ fun ReadingDeskRoute(onLibrary: () -> Unit, onBook: (Long) -> Unit, onRead: (Lon
         AlertDialog(icon = { DeskDialogIcon(Icons.Outlined.Flag) }, onDismissRequest = { goalDialog = false }, title = { Text(stringResource(R.string.desk_goal)) }, text = {
             Column {
                 Text(stringResource(R.string.desk_session_minutes, minutes))
-                Slider(value = minutes.toFloat(), onValueChange = { minutes = (it / 5).toInt() * 5 }, valueRange = 0f..180f, steps = 35)
+                NumericSlider(label = stringResource(R.string.desk_goal), value = minutes.toFloat(), onValueChange = { minutes = (it / 5).toInt() * 5 }, valueRange = 0f..180f, steps = 35)
                 if (vm.error) Text(stringResource(R.string.desk_failed))
             }
         }, confirmButton = { TextButton(enabled = !vm.busy && minutes in 0..180,

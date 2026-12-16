@@ -1,5 +1,6 @@
 package com.kt.caesuravo.feature.reader
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import com.kt.caesuravo.core.designsystem.theme.isMonochromeEink
 import com.kt.caesuravo.core.resources.UiText
 import android.widget.Toast
@@ -37,7 +38,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Box
@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -103,7 +104,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -2762,7 +2762,7 @@ private fun ProgressPanel(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        Slider(value = progress, onValueChange = onProgressChange, valueRange = 0f..1f)
+        NumericSlider(label = stringResource(R.string.numeric_progress), scale = 100, value = progress, onValueChange = onProgressChange, valueRange = 0f..1f)
         onBrowsePages?.let { browse ->
             FilledTonalButton(onClick = browse) {
                 Text(stringResource(R.string.reader_pdf_browse_pages))
@@ -3051,8 +3051,8 @@ private fun StylePanel(
 
 
         Text(text = stringResource(R.string.settings_reader_theme_title), style = MaterialTheme.typography.labelLarge)
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             ReaderTheme.entries.forEach { theme ->
@@ -3088,7 +3088,7 @@ private fun StylePanel(
                 title = stringResource(R.string.settings_reader_font_size_title),
                 value = "$pendingFontSize%",
             )
-            Slider(
+            NumericSlider(label = stringResource(R.string.numeric_font_size),
                 value = pendingFontSize.toFloat(),
                 onValueChange = { pendingFontSize = it.roundToStep(fontSizeSetting) },
                 onValueChangeFinished = { onFontSizeChange(pendingFontSize) },
@@ -3105,7 +3105,7 @@ private fun StylePanel(
                 title = stringResource(R.string.settings_reader_line_height_title),
                 value = "${pendingLineHeight.roundToTenth()}x",
             )
-            Slider(
+            NumericSlider(label = stringResource(lineHeightSetting.titleRes),
                 value = pendingLineHeight,
                 onValueChange = { pendingLineHeight = it.roundToStep(lineHeightSetting) },
                 onValueChangeFinished = { onLineHeightChange(pendingLineHeight) },
@@ -3116,7 +3116,7 @@ private fun StylePanel(
                 title = stringResource(R.string.settings_reader_side_margin_title),
                 value = "$pendingSideMargin%",
             )
-            Slider(
+            NumericSlider(label = stringResource(sideMarginSetting.titleRes),
                 value = pendingSideMargin.toFloat(),
                 onValueChange = { pendingSideMargin = it.roundToStep(sideMarginSetting) },
                 onValueChangeFinished = { onSideMarginChange(pendingSideMargin) },
@@ -3125,8 +3125,8 @@ private fun StylePanel(
             )
 
             Text(text = stringResource(R.string.settings_reader_font_family_title), style = MaterialTheme.typography.labelLarge)
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 ReaderFontFamily.entries.forEach { family ->
@@ -3453,7 +3453,7 @@ private fun BookSegmentControls(settings: SettingsSnapshot, controls: ReadAloudV
     }
     var pending by remember(mode, size) { mutableStateOf(size) }
     ReaderStyleLabel(stringResource(setting.titleRes), pending.toString())
-    Slider(value = pending.toFloat(), onValueChange = { pending = it.roundToStep(setting) },
+    NumericSlider(label = stringResource(setting.titleRes), value = pending.toFloat(), onValueChange = { pending = it.roundToStep(setting) },
         onValueChangeFinished = { controls.onSegmentSize(pending) },
         valueRange = setting.sliderRange(), steps = setting.sliderSteps())
 }

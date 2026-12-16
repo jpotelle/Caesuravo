@@ -1,5 +1,6 @@
 package com.kt.caesuravo.core.designsystem.sharecard
 
+import com.kt.caesuravo.core.designsystem.component.NumericSlider
 import androidx.compose.ui.unit.em
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.TextAutoSize
@@ -43,7 +44,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -627,7 +627,7 @@ fun ShareCardSliderRow(label: String, value: Float, range: ClosedFloatingPointRa
             style = MaterialTheme.typography.labelMedium,
         )
     }
-    Slider(value = value, onValueChange = onChange, valueRange = range, steps = steps)
+    NumericSlider(label = stringResource(R.string.numeric_percent, label), scale = 100, value = value, onValueChange = onChange, valueRange = range, steps = steps)
 }
 
 /** A palette as a round swatch (its background, with the accent as a dot) and its name; a check marks the chosen one. */
