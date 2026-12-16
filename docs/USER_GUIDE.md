@@ -339,6 +339,29 @@ Android text-to-speech can read an EPUB sentence by sentence and continue across
 
 Available voices and languages depend on the TTS engines installed on the device. Read aloud is primarily designed for reflowable text, not scanned PDFs.
 
+### Recorded narration
+
+An EPUB 3 book with embedded Ogg Opus narration (for example one prepared with Abogen) plays its recording automatically, synchronized with the text. Books without a usable recording, or sections that lack one, are read by Android text-to-speech. MP3 narration is not supported.
+
+### Segments and the reaction timeout
+
+- **Narration segment** chooses how much plays before narration waits: a sentence, several sentences, a paragraph, several paragraphs, a duration, a chapter, or continuous. A paragraph at a time is the usual choice for listening in bed.
+- When a segment ends, progress is saved, an optional sound plays once, and narration waits. Use **Next**, **Repeat** or **Previous** (also from the notification or a headset). Next works while a segment is playing, paused or waiting, and skips the rest of the current segment.
+- **Reaction timeout** (Settings, default 15 seconds, 0 turns it off) applies only while waiting. If you do not continue in time, the listening session ends: playback stops, the app closes and the screen can turn off. Your current and furthest narration positions are kept. Open the book again to start a new session. The sleep timer is separate and applies to continuous playback.
+- Reviewing earlier text never lowers your furthest narration progress, and moving the page by hand is not counted as listening.
+
+### Narration settings for one book
+
+Turn on **Customize narration for this book** in the Read aloud menu to save voice, speed, pitch and segment length for that book only. Turn it off to use the global settings again. Choose **Start from displayed page** to begin narration at the page you are viewing instead of your saved narration position. Beside each voice, **Listen** plays a short offline sample; it does not change book progress.
+
+### Bedtime Mode
+
+**Start Bedtime Mode** opens a large-button listening screen for lying down with the phone speaker. Use **Lock touch controls** to prevent accidental taps; **Unlock** asks for confirmation. Optionally turn on **Use volume buttons in Bedtime Mode** so Volume Down is Next and Volume Up is Previous, even while locked. With it off, the buttons change volume as usual. Recorded sections show roughly how many minutes remain. **End session** or **Exit Bedtime** leaves the screen.
+
+### Dictionary speech
+
+In a word's definition, **Pronounce** and **Read definition** / **Read example** speak using an installed offline voice. Opening a lookup pauses the book and it does not resume by itself.
+
 ## Search
 
 Global search can find:

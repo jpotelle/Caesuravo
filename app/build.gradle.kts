@@ -33,8 +33,8 @@ android {
 
     defaultConfig {
         applicationId = "com.kt.caesuravo"
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = providers.gradleProperty("caesuravo.versionCode").get().toInt()
+        versionName = providers.gradleProperty("caesuravo.versionName").get()
     }
 
     // One APK per CPU type, so a phone downloads only its own native code (text recognition's engine is ~7.5 MB of

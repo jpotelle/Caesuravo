@@ -410,7 +410,7 @@ The following scenarios should be covered by automated tests where practical and
 | Process restart | Recovers saved positions without unsolicited playback. |
 | Multiple books | Maintains independent visual, current narration and furthest narration positions. |
 | Backup/restore | Restores supported data and narration positions correctly. A restored Bedtime book opens silently and Next replays its saved group. |
-| Full-length narrated EPUB | Import a book larger than 300 MiB locally or over OPDS, open it, and start embedded narration near the end without copying the whole book into WebView. |
+| Full-length narrated EPUB | Narrated EPUBs use 16 kbps Opus and are expected to stay under 200 MB. Import one locally or over OPDS, open it, and start embedded narration near the end without copying the whole book into WebView. Larger books need no special optimization. |
 | Offline use | Imported books and installed voices remain usable without Internet access. |
 | PDF/OCR and other formats | Existing supported reading and extraction capabilities survive scope reduction. |
 | E Ink operation | Essential controls remain legible and accessible without unnecessary refreshes. |
@@ -447,3 +447,18 @@ The following are not fixed implementation choices:
 Caesuravo succeeds when the user can import a DRM-free book, find a desired passage visually, listen to natural-sounding narration through the device speakers or headphones without a required cloud service, advance or replay at will, and recover the correct listening position after interruption or sleep. It must remain a usable visual reader and preserve the user's control of books, data, and playback.
 
 The core differentiator is not simply text-to-speech: it is reliable, accessible, explicitly controlled narration with durable progress and safe session termination.
+
+## 20. Development roadmap and priorities
+
+Owner-approved order after the 0.1.0 release. Real nightly use should drive further priorities.
+
+1. **Release and data integrity (milestone 0.1.1).** 0.1.0 (Room schema 3, archive format 3) is the permanent compatibility baseline. The earlier policy allowing incompatible database changes and fresh installs has ended: every future schema change needs a tested, non-destructive migration, never a destructive fallback, and must preserve books, settings, bookmarks and narration progress. Back up and restore must be verified, including with a full-length narrated EPUB. Version numbers live in `gradle.properties` and releases are built, verified and collected by `tools/release.ps1`. Gradle runs with native access enabled so the Java native-access warning no longer appears.
+2. **Playback reliability.** Verify incoming calls and audio interruptions, screen-off and locked-screen playback, process death and device restart, Bluetooth and headphone disconnection, chapter transitions and end of book, rapid or accidental controls, battery use over long sessions, and add reader-engine integration tests. Most of this needs the owner's phone.
+3. **Accessibility and interface.** Start narration from the displayed page without multi-word selection; wrapping buttons and settings choices; numeric entry beside sliders; improved contrast; optional physical-button assignments; optional touch lock; TalkBack verification.
+4. **Spoken dictionary.** Pronounce the selected word, read definitions and optional examples aloud, move between senses, pause the book during lookup and return to the exact position without restarting.
+5. **Library and usability.** Per-book narration preferences, convenient resume of the last listening session, estimated remaining chapter and book listening time, backup management, and further Calibre integration only if real use shows a need.
+6. **Technical cleanup.** Inherited technical debt and build-system issues, documentation and help, unnecessary inherited features, regression testing for signed releases, and original application artwork and branding.
+
+**Deferred indefinitely:** on-device neural TTS synthesis, additional embedded audio codecs, advanced PDF/OCR work, additional ebook formats, dedicated E Ink optimization, a separate Caesuravo Studio application, and Google Play publication.
+
+Current status of each item is tracked in `DEVELOPMENT_HANDOFF.md`.

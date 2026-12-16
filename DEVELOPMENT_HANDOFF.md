@@ -17,7 +17,19 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Dictionary TTS uses a separate offline output for the selected word, individual senses and examples. Opening it pauses the book, with no automatic resumption. Passed 268 reader tests including stale events, offline voice choice and media commands during an external lookup.
 - [x] Added an offline sample beside eligible voices in the Read Aloud menu. Samples are independent of book progress and require the exact selected voice.
 - [x] Backup creation validates sizes and names before opening the output. Restore stages books and covers on the library volume, validates the staged database and moves the files into place. Preview checks free space. The archive limit stays at 20 GiB. Regression tests exercise restoration and rollback after a failed settings write.
-- [ ] Run the local release script using a disposable key and finish the user guide. The existing Reading Desk already provides the library continue action.
+- [x] Release automation: version lives in `gradle.properties` (`caesuravo.versionName`, `caesuravo.versionCode`; bump both for each signed build). `tools\release.ps1 -KeystoreProperties <path outside repo>` runs the unit suite (skip with `-SkipTests`), builds signed release APKs, verifies signatures, package and version, requires one signing certificate, and copies APKs plus SHA256SUMS to `%USERPROFILE%\CaesuravoReleases\<name> (<code>)`. It publishes nothing. Tested end to end with a disposable 2-day key in `%TEMP%` (deleted afterwards; `-SkipTests`): arm64, x86_64 and universal APKs, 0.1.1 (2), signature verified. The real key stays on the owner's PC.
+- [x] Gradle daemon runs with `--enable-native-access=ALL-UNNAMED` (`gradle.properties`) so Java 25 native-access warnings no longer appear. The only warning I saw came from the Android SDK's own `apksigner`, which the repo cannot change.
+- [x] User guide Read aloud section covers recorded narration, segments, reaction timeout, per-book settings, Bedtime Mode and dictionary speech (documentation only; diff inspected, no tests needed). Other-language guides (`USER_GUIDE.*.md`) were not updated.
+
+## Roadmap (owner-approved; full text in PROJECT_REQUIREMENTS.md section 20)
+
+1. Release and data integrity: done for 0.1.1 (above). Ongoing rule: every schema change gets a tested non-destructive migration.
+2. Playback reliability: mostly automated coverage exists; remaining checks (calls, screen lock, Bluetooth, battery, restart) need the owner's phone.
+3. Accessibility and interface: start-from-here, wrapping choices, numeric entry, optional volume buttons and touch lock done. Open: contrast review, TalkBack (owner).
+4. Spoken dictionary: done.
+5. Library and usability: per-book settings done; resume via Reading Desk. Open: remaining chapter/book listening-time estimates, backup management.
+6. Technical cleanup, help text, artwork: open; artwork needs owner-approved designs.
+Deferred indefinitely: neural TTS, more codecs, advanced PDF/OCR, more formats, E Ink tuning, Caesuravo Studio, Play publication. Narrated EPUBs stay under about 200 MB (16 kbps Opus), so ignore very-large-book work.
 
 ## Where to continue
 
