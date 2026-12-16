@@ -32,6 +32,25 @@ class BackupValidatorTest {
     }
 
     @Test
+    fun upgradesFirstSignedReleaseAndPreservesIndependentPositions() {
+        val root = backup(version = 3)
+        open(root).use { db ->
+            db.execSQL("UPDATE books SET lastLocator='visual', narrationCurrentLocator='now', " +
+                "narrationFurthestLocator='furthest', narrationCurrentOrder=7, narrationFurthestOrder=15")
+        }
+        validateStagedBackup(context, root, 3)
+        open(root).use { db ->
+            assertEquals(DATABASE_VERSION, db.version)
+            db.rawQuery("SELECT lastLocator, narrationCurrentLocator, narrationFurthestLocator, " +
+                "narrationCurrentOrder, narrationFurthestOrder FROM books WHERE id=1", null).use {
+                assertTrue(it.moveToFirst())
+                assertEquals(listOf("visual", "now", "furthest", "7", "15"), (0..4).map(it::getString))
+            }
+            db.rawQuery("SELECT * FROM book_listening_settings", null).use { assertFalse(it.moveToFirst()) }
+        }
+    }
+
+    @Test
     fun rejectsOlderBackupSchemaWithoutMigratingIt() {
         val root = backup(version = 1)
         assertFails { validateStagedBackup(context, root, 1) }

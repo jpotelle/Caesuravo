@@ -12,6 +12,7 @@ import android.net.Uri
 import com.kt.caesuravo.core.common.DispatcherProvider
 import com.kt.caesuravo.core.common.runCatchingCancellable
 import com.kt.caesuravo.core.database.DATABASE_VERSION
+import com.kt.caesuravo.core.database.FIRST_RELEASE_SCHEMA
 import com.kt.caesuravo.core.database.CaesuravoDatabase
 import com.kt.caesuravo.core.datastore.settings.SettingsRepository
 import com.kt.caesuravo.core.filesystem.StorageRoots
@@ -236,7 +237,7 @@ class BackupManager @Inject constructor(
                 if (manifest.databaseVersion > DATABASE_VERSION) {
                     return@withContext RestoreOutcome.Incompatible(UiText.Res(R.string.settings_error_backup_data_too_new))
                 }
-                if (manifest.databaseVersion < DATABASE_VERSION) {
+                if (manifest.databaseVersion < FIRST_RELEASE_SCHEMA) {
                     return@withContext RestoreOutcome.Incompatible(UiText.Res(R.string.settings_error_backup_database_version_does_not_match))
                 }
 

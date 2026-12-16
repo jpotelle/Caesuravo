@@ -1,6 +1,7 @@
 package com.kt.caesuravo.feature.settings.backup
 
 import com.kt.caesuravo.core.resources.UiText
+import com.kt.caesuravo.core.database.supportsDatabase
 
 data class BackupManifest(
     val appVersion: String,
@@ -32,7 +33,7 @@ data class BackupInspection(
     val importedFontCount: Int? = null,
     val pronunciationBookCount: Int = 0,
 ) {
-    val isCompatible: Boolean get() = !isNewerFormat && !isNewerDatabase
+    val isCompatible: Boolean get() = !isNewerFormat && !isNewerDatabase && supportsDatabase(manifest.databaseVersion)
 }
 
 sealed interface InspectOutcome {

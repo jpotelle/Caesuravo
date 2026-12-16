@@ -1,6 +1,9 @@
 package com.kt.caesuravo.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
+import com.kt.caesuravo.core.database.entity.BookListeningSettings
+import com.kt.caesuravo.core.database.entity.BookListeningDao
 import androidx.room.RoomDatabase
 import com.kt.caesuravo.core.database.dao.AnnotationDao
 import com.kt.caesuravo.core.database.dao.BookAliasDao
@@ -27,11 +30,16 @@ import com.kt.caesuravo.core.database.entity.VocabularyCardEntity
 import com.kt.caesuravo.core.database.entity.WordLookupStatEntity
 import com.kt.caesuravo.core.database.entity.PendingCloudDeletionEntity
 
-/** Bumping this records the exact supported schema; older database versions are not migrated. */
-const val DATABASE_VERSION = 3
+/** Schema 3 shipped on the first signed release. Keep its exported schema and migration path. */
+const val FIRST_RELEASE_SCHEMA = 3
+const val DATABASE_VERSION = 4
+
+fun supportsDatabase(version: Int) = version in FIRST_RELEASE_SCHEMA..DATABASE_VERSION
 
 @Database(
+    autoMigrations = [AutoMigration(from = 3, to = 4)],
     entities = [
+        BookListeningSettings::class,
         BookEntity::class, AnnotationEntity::class, WordLookupStatEntity::class, ReadingSessionEntity::class,
         ShelfEntity::class, BookShelfCrossRefEntity::class, VocabularyCardEntity::class,
         BookAliasEntity::class, TombstoneEntity::class, BookFtsEntity::class, AnnotationFtsEntity::class,
@@ -47,6 +55,7 @@ const val DATABASE_VERSION = 3
     exportSchema = true,
 )
 abstract class CaesuravoDatabase : RoomDatabase() {
+    abstract fun bookListeningDao(): BookListeningDao
     abstract fun bookDao(): BookDao
     abstract fun annotationDao(): AnnotationDao
     abstract fun wordLookupStatDao(): WordLookupStatDao

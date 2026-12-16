@@ -313,12 +313,12 @@ Required:
 - Backup and restoration include the independent visual, current and furthest narration positions, listening settings, and each book’s Bedtime Mode preference and saved reminder (start, mode and group size). Restore the EPUB itself with its embedded recordings. Omit temporary playback files.
 - Ability to transfer supported data between devices using backups.
 - Preserve existing local backup and restoration functionality during scope reduction.
-- The current release uses fresh-install-only persistence contracts. Database files, preference stores, backup archives, serialized navigation routes, deep links, WorkManager names and OCR selection state from Vayana, Narrata or earlier Caesuravo development builds are intentionally not compatible.
-- The database starts from one clean current schema without historical Room migrations. Backups use one current archive format and current Caesuravo database entry; older archive formats are rejected rather than migrated.
+- Preserve upgrades and backups from the first personal release, 0.1.0 (Room schema 3, archive format 3). Preserve book files, library data, preferences, bookmarks, reading positions and Bedtime reminders. Only pre-release databases and unrelated reader applications are outside this guarantee.
+- Maintain exported Room schemas and forward migrations for live installations and staged backups. Validate before replacing live files. Reject future or unsupported versions without clearing data.
 - No mandatory cloud synchronization or remote speech synthesis.
 - Optional network access for explicitly opened Calibre/OPDS/Project Gutenberg or Home Library catalogs, explicitly initiated Goodreads and cover-image searches, and acquisition of compatible voice resources is consistent with the local-first goal. The application must not perform unsolicited third-party metadata or cover searches.
 
-The exact backup payload (book files, covers, settings, annotations, bookmarks, history, OCR data, and other content) remains to be finalized. Reading and narration position restoration must be verified. Prefer user-controlled backup locations and document what is and is not included. Historical backup migration is intentionally excluded under the fresh-install-only policy.
+The exact backup payload (book files, covers, settings, annotations, bookmarks, history, OCR data, and other content) remains to be finalized. Reading and narration position restoration must be verified. Prefer user-controlled backup locations and document what is and is not included. Pre-release archives remain unsupported.
 
 ## 13. Session lifecycle and recovery
 

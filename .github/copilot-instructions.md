@@ -5,8 +5,8 @@
 - Treat `PROJECT_REQUIREMENTS.md` as authoritative, but do not read it routinely. Consult only relevant sections when requirements are unclear or an approved decision changes them. Reuse context already available in the session.
 - Inspect only affected files and callers. Expand investigation only when evidence warrants it. Do not repeat completed audits, tests or builds without cause.
 - Make the smallest coherent change. Avoid unrelated refactoring, upgrades and new dependencies. Resolve routine implementation decisions independently.
-- Historical compatibility with Vayana, Narrata and earlier Caesuravo builds is unnecessary. Preserve current required functionality, licenses, upstream attribution and Git history.
-- Do not delete user data or reset the emulator without approval. Never commit or push.
+- Read DEVELOPMENT_HANDOFF.md for current work. Preserve upgrade and restore compatibility from Caesuravo 0.1.0 onward. Preserve current required functionality, licenses, upstream attribution and Git history.
+- Do not delete user data or reset the emulator without approval. Commit and push only as authorized by the owner, to the specified branch.
 
 ## Verification
 
