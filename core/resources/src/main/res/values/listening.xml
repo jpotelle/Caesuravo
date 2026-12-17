@@ -33,4 +33,5 @@
     <string name="listening_voice_sample">The rain had stopped. Through the open window, she could hear the birds singing again.</string>
     <string name="recorded_remaining_minutes">About %1$d min in section · %2$d min in book</string>
     <string name="recorded_remaining_hours">About %1$d min in section · %2$d h %3$d min in book</string>
+    <string name="desk_last_listened">Open last listened book</string>
 </resources>

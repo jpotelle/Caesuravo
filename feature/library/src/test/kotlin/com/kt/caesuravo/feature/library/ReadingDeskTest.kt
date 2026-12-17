@@ -8,6 +8,20 @@ class ReadingDeskTest {
         fileAvailability = BookFileAvailability.MISSING, format = format, fileHash = "hash-$id",
         readingPercent = 0f, rating = 0f, createdAt = 0, updatedAt = 0, lastReadAt = null,
         lastLocator = null, readingDisposition = "READING")
+    @Test fun lastListeningIgnoresVisualBrowsingAndReadingThreshold() {
+        val playing = book(1).copy(fileAvailability = BookFileAvailability.LOCAL, filePath = "books/one.epub",
+            totalReadingSeconds = 10, readingDisposition = "ACTIVE", lastReadAt = 2)
+        val browsing = playing.copy(id = 2, lastReadAt = 9)
+        val unavailable = listOf(book(3), playing.copy(id = 4, readingDisposition = "DNF"),
+            playing.copy(id = 5, finishedReadingAt = 10), playing.copy(id = 6, readingDisposition = "PAUSED"),
+            playing.copy(id = 7, filePath = ""))
+        val all = unavailable + browsing + playing
+        assertNull(lastListeningBook(all, emptyList()))
+        assertNull(lastListeningBook(all, listOf(99, 3, 4, 5, 6, 7)))
+        assertEquals(playing, lastListeningBook(all, listOf(99, 3, 4, 5, 6, 7, 1, 2)))
+        assertEquals(browsing, lastListeningBook(all, listOf(2, 1)))
+    }
+
     @Test fun everyFormatCanBeExplicitlyReadingWithoutLocalFileOrProgress() {
         assertEquals(BookFormat.entries.size, deskBooks(BookFormat.entries.mapIndexed { i, f -> book(i.toLong(), f) }, .95f).size)
     }

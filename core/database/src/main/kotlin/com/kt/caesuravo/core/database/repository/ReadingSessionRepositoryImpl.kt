@@ -22,6 +22,8 @@ class ReadingSessionRepositoryImpl @Inject constructor(
     private val localDeviceName: LocalDeviceName = LocalDeviceName(),
 ) : ReadingSessionRepository {
 
+    override fun observeListeningOrder(): Flow<List<Long>> = readingSessionDao.observeListeningOrder()
+
     override fun observeAll(): Flow<List<ReadingSession>> =
         readingSessionDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 

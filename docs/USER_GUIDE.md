@@ -111,6 +111,10 @@ Open a catalog to browse its navigation feeds, search when the server supports i
 
 ## Managing the library
 
+### Reopen the last book you listened to
+
+When audio features are enabled, **Open last listened book** appears at the top of Reading Desk after you listen. It opens the most recent available, unfinished book silently. Browsing another book does not change this shortcut. In Bedtime Mode, tap **Next** to replay the last completed group.
+
 ### Dashboard and filters
 
 The Library combines the catalog with a reading dashboard:

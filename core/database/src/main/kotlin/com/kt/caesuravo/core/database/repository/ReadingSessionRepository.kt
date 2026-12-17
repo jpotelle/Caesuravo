@@ -5,6 +5,7 @@ import com.kt.caesuravo.core.database.model.PhysicalReadingSessionSummary
 import kotlinx.coroutines.flow.Flow
 
 interface ReadingSessionRepository {
+    fun observeListeningOrder(): Flow<List<Long>>
     fun observeAll(): Flow<List<ReadingSession>>
     fun observePhysical(): Flow<List<ReadingSession>>
     fun observeForBook(bookId: Long): Flow<List<ReadingSession>>

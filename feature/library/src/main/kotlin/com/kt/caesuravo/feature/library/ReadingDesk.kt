@@ -54,6 +54,15 @@ import java.util.UUID
 internal data class DeskState(val loading: Boolean = true, val failed: Boolean = false,
     val all: List<Book> = emptyList(), val current: List<Book> = emptyList())
 
+/** Keep the last listening session accessible even before the five-minute reading threshold. */
+internal fun lastListeningBook(all: List<Book>, ids: List<Long>): Book? {
+    if (ids.isEmpty()) return null
+    val byId = all.associateBy { it.id }
+    return ids.firstNotNullOfOrNull { id ->
+        byId[id]?.takeIf { it.hasLocalReadableSource() && it.isActiveForReading() && !it.isFinishedNow() }
+    }
+}
+
 internal fun deskBooks(all: List<Book>, threshold: Float): List<Book> = all.filter { it.isCurrentlyReading(threshold) }
     .sortedWith(compareByDescending<Book> { it.lastReadAt ?: it.startedReadingAt ?: 0L }.thenBy { it.id })
 
@@ -95,6 +104,16 @@ class ReadingDeskViewModel @Inject constructor(resolved: ResolvedBooks,
             DeskState(loading = false, all = all, current = deskBooks(all, threshold))
         }.catch { emit(DeskState(loading = false, failed = true)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DeskState())
+    // Independent of the reading filters and Today card. An unavailable history
+    // must never block opening the library.
+    internal val lastListened = combine(
+        state.map { it.all }.distinctUntilChanged(),
+        sessions.observeListeningOrder().distinctUntilChanged(),
+        settings.snapshot.map { it.readerAudioFeaturesEnabled }.distinctUntilChanged(),
+    ) { all, order, enabled -> if (enabled) lastListeningBook(all, order) else null }
+        .catch { emit(null) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     var busy by mutableStateOf(false); private set
     var error by mutableStateOf(false); private set
     fun clearError() { error = false }
@@ -147,6 +166,7 @@ fun ReadingDeskRoute(onLibrary: () -> Unit, onBook: (Long) -> Unit, onRead: (Lon
     vm: ReadingDeskViewModel = hiltViewModel(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val lastListened by vm.lastListened.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
     val timer by vm.timer.session.collectAsStateWithLifecycle()
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -215,6 +235,22 @@ fun ReadingDeskRoute(onLibrary: () -> Unit, onBook: (Long) -> Unit, onRead: (Lon
         LazyVerticalGrid(columns = GridCells.Adaptive(320.dp), state = gridState, modifier = Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(
             start = Paddings.screenHorizontal, end = Paddings.screenHorizontal, top = Spacing.sm,
             bottom = Spacing.xl + LocalFloatingNavigationInset.current), horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            lastListened?.let { book ->
+                deskSection("last-listened", revealedItems) {
+                    FilledTonalButton(
+                        onClick = { onRead(book.id) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                    ) {
+                        Icon(Icons.Outlined.Headphones, contentDescription = null)
+                        Spacer(Modifier.width(Spacing.md))
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.desk_last_listened), style = MaterialTheme.typography.labelLarge)
+                            Text(book.title, style = MaterialTheme.typography.titleMedium,
+                                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
             if (showToday) deskSection("today", revealedItems, 0) { TodayCard(showContinue = false, onGoal = { goalDialog = true }, onDetails = onStatistics, onContinue = { onRead(it.id) }, onWords = onWords, onHighlights = onHighlights) }
             if (!showToday) deskSection("goal", revealedItems, 1) {
                 TextButton(onClick = { goalDialog = true }) { Text(stringResource(R.string.desk_goal)) }

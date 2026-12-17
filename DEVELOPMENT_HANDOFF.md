@@ -23,6 +23,7 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Guards: `ColorContrastTest` (WCAG AA 4.5:1 for text, fill and accent roles in every theme; no palette change needed) and `SchemaCompatibilityPolicyTest` (schemas 3..current exist, none ahead of `DATABASE_VERSION`, no destructive-migration fallback in `src/main`).
 - [x] Help screen tips cover recorded narration, per-book settings, Bedtime and the reaction timeout, dictionary speech, touch lock, volume buttons and typed slider values (`core/resources` strings).
 - [x] Recorded book time combines the remaining current clips and the OPF durations for subsequent linear overlays. No additional chapter or audio reads. Omit the book estimate on missing or ambiguous durations. Passed 272 reader, 28 web engine and 256 JavaScript tests.
+- [x] Reading Desk offers **Open last listened book** using saved listening time, independent of visual browsing. Skips finished and unavailable titles. No autoplay or schema change. The full uncached run passed 906 Android tests across 20 modules and built the debug app.
 - Existing backup settings show the last result, errors and retention. Broader architecture changes need a separate design decision.
 
 - [x] **Start Bedtime Mode from displayed page**: new Read aloud button (`ReadAloudStartMode.BEDTIME_VISIBLE` = bedtime + visible page, no stored reminder, so the new start becomes the Bedtime origin). Reader unit tests and `installDebug` pass. Not run on the emulator (it would change the library's narration state); owner should try: exit Bedtime, turn to a page, Read aloud > the new button.
@@ -33,13 +34,13 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 2. Playback reliability: mostly automated coverage exists; remaining checks (calls, screen lock, Bluetooth, battery, restart) need the owner's phone.
 3. Accessibility and interface: start-from-here, wrapping choices, numeric entry, optional volume buttons and touch lock done. Contrast verified by test. Open: TalkBack (owner).
 4. Spoken dictionary: done.
-5. Library and usability: per-book settings, recorded time estimates and backup status done. The general Reading Desk orders books by reading activity.
+5. Library and usability: per-book settings, recorded time estimates and backup status done. Reading Desk has a separate shortcut for listening history.
 6. Technical cleanup, help text, artwork: icon done (owner-approved headphones-over-V mark replaces the circle in `caesuravo_app_mark`, `ic_launcher_monochrome`, `ic_caesuravo_mark`, `ic_caesuravo_app`; built, installed and checked in the emulator launcher). Open: any other branding art, technical debt.
 Deferred indefinitely: neural TTS, more codecs, advanced PDF/OCR, more formats, E Ink tuning, Caesuravo Studio, Play publication. Narrated EPUBs stay under about 200 MB (16 kbps Opus), so ignore very-large-book work.
 
 ## Where to continue
 
-1. Next, add a direct way to reopen the most recent listening session after browsing other books. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
+1. Next, exercise the recorded EPUB bridge and media notification actions across sessions. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
 2. Use `feature/reader` for playback, Bedtime and dictionary work. Use `feature/settings/backup` for archive handling. Book preferences live in Room. The audio index and browser bridge are in `reader/engine-web`.
 3. Keep this log concise. Record actual tests, remaining work and the next action with each push. Do not spend Copilot credits generating another general audit. If assisted permissions block a command, report the exact blocked operation and continue independent coding.
 

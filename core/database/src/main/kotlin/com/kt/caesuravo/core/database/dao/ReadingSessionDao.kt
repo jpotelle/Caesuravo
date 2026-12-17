@@ -32,6 +32,11 @@ interface ReadingSessionDao {
     @Query("SELECT COALESCE(SUM(durationSeconds), 0) FROM reading_sessions WHERE bookId = :bookId")
     suspend fun totalSecondsForBook(bookId: Long): Long
 
+    /** Only the ranking is needed. A later visual session must not move a book to the top. */
+    @Query("SELECT bookId FROM reading_sessions WHERE listenedSeconds > 0 " +
+        "GROUP BY bookId ORDER BY MAX(endedAt) DESC, bookId DESC")
+    fun observeListeningOrder(): Flow<List<Long>>
+
     @Query("SELECT * FROM reading_sessions ORDER BY startedAt DESC")
     fun observeAll(): Flow<List<ReadingSessionEntity>>
 
