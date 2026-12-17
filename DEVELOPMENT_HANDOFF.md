@@ -8,7 +8,7 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 
 ## Current milestone
 
-0.1.1 (2) is in development. Schema 3 is the compatibility floor. Room migrates 3 to 4 by adding opt-in per-book listening settings. Backup format 3 stays unchanged. Restore migrates the staged copy before replacing live files. Never drop or overwrite historical schemas. Backups from the new version cannot be restored by 0.1.0.
+0.1.1 (2) is in development. See [the upgrade notes](docs/releases/UNRELEASED.md) for changes since 0.1.0. Schema 3 is the compatibility floor. Room migrates 3 to 4 by adding opt-in per-book listening settings. Backup format 3 stays unchanged. Restore migrates the staged copy before replacing live files. Never drop or overwrite historical schemas. Backups from the new version cannot be restored by 0.1.0.
 
 - [x] Upgrade and restore protection. Passed 29 settings backup tests including a schema 3 fixture with independent visual, current and furthest locators.
 - [x] Read Aloud supports opt-in per-book listening settings, reset to current defaults and an explicit displayed-page start. Passed BookListeningTest, NarrationStartTest and ReaderCustomizationsBackupTest including saved settings after a backup and cold reopen.
@@ -25,9 +25,8 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Recorded book time combines the remaining current clips and the OPF durations for subsequent linear overlays. No additional chapter or audio reads. Omit the book estimate on missing or ambiguous durations. Passed 272 reader, 28 web engine and 256 JavaScript tests.
 - [x] Reading Desk offers **Open last listened book** using saved listening time, independent of visual browsing. Skips finished and unavailable titles. No autoplay or schema change. The full uncached run passed 906 Android tests across 20 modules and built the debug app.
 - [x] The JavaScript and Kotlin suites share a resumed EPUB overlay fixture with a scene separator, previous paragraph and remaining time. A Robolectric service test exercises real notification actions across playback sessions. Passed all 273 reader, 29 web engine and 257 JavaScript tests.
-- Existing backup settings show the last result, errors and retention. Broader architecture changes need a separate design decision.
-
-- [x] **Start Bedtime Mode from displayed page**: new Read aloud button (`ReadAloudStartMode.BEDTIME_VISIBLE` = bedtime + visible page, no stored reminder, so the new start becomes the Bedtime origin). Reader unit tests and `installDebug` pass. Not run on the emulator (it would change the library's narration state); owner should try: exit Bedtime, turn to a page, Read aloud > the new button.
+- [x] Entering Bedtime from the displayed page starts a new listening position. The older, saved reminder still applies to regular Bedtime reopening. Check the new entry point in the next phone session.
+- [x] Updated upgrade notes, schema compatibility policy, SDK levels and the primary phone target. The roadmap in section 20 supersedes older development assumptions.
 
 ## Roadmap (owner-approved; full text in PROJECT_REQUIREMENTS.md section 20)
 
@@ -41,7 +40,7 @@ Deferred indefinitely: neural TTS, more codecs, advanced PDF/OCR, more formats, 
 
 ## Where to continue
 
-1. Next, isolate the deprecated Android Kotlin build plugin migration and validate the release build. Keep the current dependency versions. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
+1. Next, validate the Android Kotlin build plugin migration and signed release with the current dependency versions. Keep build changes separate from playback changes. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
 2. Use `feature/reader` for playback, Bedtime and dictionary work. Use `feature/settings/backup` for archive handling. Book preferences live in Room. The audio index and browser bridge are in `reader/engine-web`.
 3. Keep this log concise. Record actual tests, remaining work and the next action with each push. Do not spend Copilot credits generating another general audit. If assisted permissions block a command, report the exact blocked operation and continue independent coding.
 

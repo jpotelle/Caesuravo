@@ -1,7 +1,6 @@
 # Database changelog
 
-Every bump to `DATABASE_VERSION` (`core/database/.../CaesuravoDatabase.kt`) gets an entry here. Historical versions are
-not migrated unless compatibility is explicitly required.
+Every bump to `DATABASE_VERSION` (`core/database/.../CaesuravoDatabase.kt`) gets an entry here. Starting with the first personal release (schema 3), every change requires a tested migration that preserves user data. Keep all exported schemas in version control. The policy in earlier entries applied only to development builds.
 
 ## Version 4
 

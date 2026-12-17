@@ -1,8 +1,8 @@
 # Caesuravo — Project Requirements
 
-**Document version:** 1.0  
+**Document version:** 1.1\
 **Status:** Development requirements; proposed defaults and unresolved design choices are explicitly identified.  
-**Date:** 2026-12-05  
+**Updated:** 2026-12-16\
 **Repository:** `jpotelle/Caesuravo`  
 **Development branch:** `caesuravo-dev`  
 **Application ID:** `com.kt.caesuravo`
@@ -13,7 +13,7 @@ Caesuravo is a private, audio-first, but not audio-only, Android ebook reader. I
 
 The primary use case is a listener lying in bed, hearing narration through the device's built-in speakers and possibly falling asleep during narration. Headphones and Bluetooth remain supported but are secondary. Routine narration controls must be operable with minimal or no visual interaction. The application must limit unintended narration progress, preserve the listener's place, and make recovery and resumption straightforward. Visual reading remains a first-class capability, particularly for locating passages and selecting narration starting points.
 
-Narration quality takes precedence over specialized pacing functionality. EPUB is the primary book format, but the application must retain flexibility in supported formats. The primary device target is provisionally the BOOX Palma 3, with continued usability on conventional Android devices.
+Narration quality takes precedence over specialized pacing functionality. EPUB is the primary book format, but the application must retain flexibility in supported formats. The first personal deployment is on a Pixel 9a. Dedicated E Ink optimization is deferred.
 
 ### Requirements terminology
 
@@ -289,7 +289,7 @@ The depth of Calibre integration beyond OPDS and ordinary import is an open deci
 
 ## 11. Accessibility and E Ink
 
-The primary target is provisionally an Android E Ink device (BOOX Palma 3), while supporting ordinary Android phones and tablets.
+Accessibility applies to the current phone release. The E Ink items below remain future considerations.
 
 - Provide large playback controls, legible text, high contrast, and an uncluttered interface.
 - Minimize unnecessary animations and refreshes, especially during waiting and narration.
@@ -365,14 +365,14 @@ Retain notes, annotations, bookmarks, reading statistics, local backups, Project
 | Project / branding | Caesuravo. |
 | Application ID | `com.kt.caesuravo`. |
 | Root Kotlin namespace | `com.kt.caesuravo`, retaining module-specific suffixes. |
-| Minimum SDK | Android 16 / API 36 proposed, not finalized. |
-| Target SDK | API 36 proposed; verify against actual platform and build requirements. |
-| Compile SDK | Retain existing API 37 initially, subject to verification. |
+| Minimum SDK | API 26. |
+| Target SDK | API 37. |
+| Compile SDK | API 37. |
 | Native architectures | ARM64 (`arm64-v8a`) and x86-64 (`x86_64`) for physical devices and emulator testing respectively. |
 | UI language | English-only, independent of the Android system language; do not expose an application-language selector. |
 | Development | Android Studio, GitHub Copilot, GitHub Desktop, local Git repository. |
 | Build baseline | Gradle 9.7.1, AGP 9.4.0, Java 25 Gradle daemon, Java 17 production target and unit-test workers, Robolectric 4.13; these describe the established baseline, not permanent version constraints. |
-| Current test baseline | 1,095 passing unit tests after namespace refactoring, before feature removal. |
+| Test baseline | See `DEVELOPMENT_HANDOFF.md` for the most recent counts and scope. |
 
 Keep the existing modular architecture where useful. Build the narration functionality around shared session state, segmentation, format adapters, speech-output abstraction, and durable progress tracking. Prefer small, reviewable changes over broad simultaneous migrations.
 
@@ -417,30 +417,30 @@ The following scenarios should be covered by automated tests where practical and
 
 ## 18. Open decisions and proposed defaults
 
-The following are not fixed implementation choices:
+Section 20 sets current priorities. These decisions reflect the first phone deployment and work toward 0.1.1.
 
 | Decision | Current direction |
 |---|---|
-| Neural TTS engine | Evaluate local candidates (Kokoro, Piper, or others); prioritize quality, offline performance, language coverage and licensing. |
-| Voice model distribution | Bundled or separately downloadable; assess size and device resources. |
+| Neural TTS engine | Prefer embedded Ogg Opus narration with Android TTS fallback. On-device neural synthesis is deferred. |
+| Voice model distribution | No in-app model distribution planned. |
 | Audio caching | None, temporary or persistent; evaluate latency, storage and privacy. |
 | Segment timing options | Time-targeted segmentation stops at a sentence boundary; evaluate useful duration choices. |
 | Reaction timeout | Approved default 15 seconds, configurable in seconds or disabled (0). |
 | Input lockout | Proposed optional 500 ms; test usability. |
-| Resume overlap | Proposed configurable replay of one or two preceding sentences. |
+| Resume overlap | Reopen Bedtime silently. Next replays the last completed group at its saved size. |
 | Listening screen | Bedtime Mode provides segment controls. Additional passage presentation remains open. |
-| Headset and physical button mappings | Determine supported input events and practical assignments on target devices. |
-| Touchscreen lock | Specify activation, unlock and accessibility behavior. |
+| Headset and physical button mappings | Optional Bedtime volume controls map Down to Next and Up to Previous. Keep normal volume as the default. |
+| Touchscreen lock | Optional in Bedtime with confirmation to unlock. Verify TalkBack on the phone. |
 | Continuous-mode sleep timer | Duration options, stopping boundary and UI closure behavior open. |
 | Spoken feedback | Optional and configurable; behavior open. Segment completion sound defaults to enabled. |
-| Per-book settings and global defaults | Preferred; determine persistence and override rules. |
-| Calibre integration | OPDS browsing/import initially or deeper integration after review. |
+| Per-book settings and global defaults | Opt-in book settings cover voice, speed, pitch and segment length. Disabling restores current global defaults. |
+| Calibre integration | OPDS browsing and import tested on the Pixel 9a. Revisit if real use shows a gap. |
 | Backup contents and data transfer | Define exact included data and restoration semantics. |
 | Book-format support | Audit actual inherited capabilities before promising additional formats. |
 | OCR implementation | Retain current capability provisionally; assess quality and caching. |
-| Minimum/target Android version | Proposed API 36; review compatibility and target hardware. |
-| Physical device | BOOX Palma 3 provisionally; validate actual device capabilities. |
-| Original Caesuravo artwork | Replace inherited Vayana branding assets using approved original artwork. |
+| Minimum/target Android version | Minimum API 26, target API 37. |
+| Physical device | Pixel 9a. Dedicated E Ink work is deferred. |
+| Original Caesuravo artwork | The approved headphones-over-V icon is in place. |
 
 ## 19. Product success criteria
 
