@@ -1,3 +1,7 @@
+# Caesuravo 0.3.0 · Unreleased
+
+- Optionally schedule backups only while charging. Scheduled backups are read back and verified before older copies are removed.
+
 # Caesuravo 0.1.1 (2) · Unreleased
 
 Upgrading from 0.1.0 keeps the library and reading positions. Keep a backup from 0.1.0 before installing the update. Version 0.1.1 can restore the earlier backup, but 0.1.0 cannot open a backup created with the new database.

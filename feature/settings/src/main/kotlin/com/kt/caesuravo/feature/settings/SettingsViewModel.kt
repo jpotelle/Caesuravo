@@ -118,6 +118,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setAutomaticBackupChargingOnly(enabled: Boolean) {
+        automaticBackupSettings.setChargingOnly(enabled).onFailure { throwable ->
+            automaticBackupSettings.recordError(throwable.uiText(R.string.settings_error_could_not_update_backup_schedule))
+        }
+    }
+
     fun disableAutomaticBackup() = automaticBackupSettings.disable()
 
     private val _restorePreview = MutableStateFlow<RestorePreviewState>(RestorePreviewState.Idle)

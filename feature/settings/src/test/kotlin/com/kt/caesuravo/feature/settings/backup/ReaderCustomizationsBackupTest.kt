@@ -209,7 +209,7 @@ class ReaderCustomizationsBackupTest {
             prefs.edit().clear().putString("novel", "epubcfi(/6/4!/4/2:0)").putString("novel.mode", "PARAGRAPHS")
                 .putInt("novel.size", 3).commit()
             val expected = prefs.all.toMap()
-            assertEquals(BackupOutcome.Success, manager.createBackup(archive))
+            assertEquals(BackupOutcome.Success, manager.createBackup(archive, verify = true))
             assertTrue(manager.inspectBackup(archive) is InspectOutcome.Success)
             listening.reset(1)
             assertNull(listening.get(1))

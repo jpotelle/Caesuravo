@@ -6,6 +6,9 @@ import com.kt.caesuravo.core.resources.LocalizedException
 import com.kt.caesuravo.core.resources.UiText
 import com.kt.caesuravo.core.resources.R
 import android.content.Context
+import java.io.InputStream
+import java.security.DigestOutputStream
+import java.security.MessageDigest
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
@@ -59,7 +62,7 @@ class BackupManager @Inject constructor(
 ) {
     private val operationMutex = Mutex()
 
-    suspend fun createBackup(destination: Uri): BackupOutcome = withContext(dispatchers.io) {
+    suspend fun createBackup(destination: Uri, verify: Boolean = false): BackupOutcome = withContext(dispatchers.io) {
         operationMutex.withLock {
             var openedDestination = false
             var databaseSnapshot: File? = null
@@ -77,7 +80,9 @@ class BackupManager @Inject constructor(
                 val output = context.contentResolver.openOutputStream(destination)
                     ?: return@withContext BackupOutcome.Failed(UiText.Res(R.string.settings_error_could_not_open_selected_location))
                 openedDestination = true
-                ZipOutputStream(BufferedOutputStream(output, TransferBufferSize)).use { zip ->
+                val digest = if (verify) MessageDigest.getInstance("SHA-256") else null
+                val sink = if (digest != null) DigestOutputStream(output, digest) else output
+                ZipOutputStream(BufferedOutputStream(sink, TransferBufferSize)).use { zip ->
                     for ((name, bytes) in plan.metadata) {
                         zip.putNextEntry(ZipEntry(name))
                         zip.write(bytes)
@@ -85,6 +90,13 @@ class BackupManager @Inject constructor(
                     }
                     val buffer = ByteArray(TransferBufferSize)
                     for (entry in plan.files) writeFile(zip, entry, buffer)
+                }
+                // Read the provider's closed file, including the ZIP directory, before rotation.
+                if (digest != null) {
+                    val verified = context.contentResolver.openInputStream(destination)?.use {
+                        matchesBackupDigest(it, digest.digest())
+                    }
+                    failUnless(verified == true, R.string.backup_verification_failed)
                 }
                 BackupOutcome.Success
             } catch (cancellation: CancellationException) {
@@ -530,4 +542,16 @@ internal fun validateEntryName(name: String, seenEntries: MutableSet<String>) {
         R.string.settings_error_backup_archive_contains_invalid_entry,
     )
     failUnless(seenEntries.add(path), R.string.settings_error_backup_archive_contains_duplicate_entries)
+}
+
+internal suspend fun matchesBackupDigest(input: InputStream, expected: ByteArray): Boolean {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        currentCoroutineContext().ensureActive()
+        val count = input.read(buffer)
+        if (count < 0) break
+        digest.update(buffer, 0, count)
+    }
+    return MessageDigest.isEqual(expected, digest.digest())
 }

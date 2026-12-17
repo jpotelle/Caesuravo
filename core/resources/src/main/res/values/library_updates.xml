@@ -1,0 +1,4 @@
+<resources>
+    <string name="backup_charging_only">Back up only while charging</string>
+    <string name="backup_verification_failed">Could not verify the new backup. Older backups were kept.</string>
+</resources>

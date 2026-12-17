@@ -10,6 +10,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -75,6 +78,7 @@ internal fun BackupRestoreCard(
     backupFolderFiles: BackupFolderFilesState,
     onCreateBackup: (Uri) -> Unit,
     onChooseAutomaticBackupFolder: (Uri) -> Unit,
+    onSetAutomaticBackupChargingOnly: (Boolean) -> Unit,
     onSetAutomaticBackupKeepCount: (Int) -> Unit,
     onSetAutomaticBackupFrequency: (AutomaticBackupFrequency) -> Unit,
     onDisableAutomaticBackup: () -> Unit,
@@ -224,6 +228,18 @@ internal fun BackupRestoreCard(
                             })),
                         )
                     }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth().toggleable(
+                        value = automaticBackup.chargingOnly,
+                        role = Role.Switch,
+                        onValueChange = onSetAutomaticBackupChargingOnly,
+                    ).padding(vertical = Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                ) {
+                    Text(stringResource(R.string.backup_charging_only), modifier = Modifier.weight(1f))
+                    Switch(checked = automaticBackup.chargingOnly, onCheckedChange = null)
                 }
                 if (automaticBackup.folderUri != null) {
                     Text(

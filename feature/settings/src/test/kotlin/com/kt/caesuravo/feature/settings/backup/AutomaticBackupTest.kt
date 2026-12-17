@@ -7,6 +7,22 @@ import kotlin.test.assertTrue
 
 class AutomaticBackupTest {
     @Test
+    fun rotationOrdersBothFilenamePrefixesByTime() {
+        val names = listOf("caesuravo-auto-1790060400000.zip", "Caesuravo-auto-1790060401000.zip")
+        assertEquals(names.last(), names.maxBy(::automaticBackupTimestamp))
+    }
+
+    @Test
+    fun verificationDetectsPartialOrCorruptedCopies() = kotlinx.coroutines.runBlocking {
+        val bytes = ByteArray(140_123) { it.toByte() }
+        val expected = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+        assertTrue(matchesBackupDigest(bytes.inputStream(), expected))
+        assertFalse(matchesBackupDigest(bytes.copyOf(bytes.size - 1).inputStream(), expected))
+        bytes[70_000] = 0
+        assertFalse(matchesBackupDigest(bytes.inputStream(), expected))
+    }
+
+    @Test
     fun frequencyChoicesUseStableDayIntervalsAndDefaultToDailyForExistingUsers() {
         assertEquals(1L, AutomaticBackupFrequency.DAILY.intervalDays)
         assertEquals(7L, AutomaticBackupFrequency.WEEKLY.intervalDays)

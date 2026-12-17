@@ -414,7 +414,7 @@ Open **Settings → Backup & restore** to create a portable ZIP containing the l
 
 ### Automatic backup
 
-Choose a folder, frequency, and retention count. Available schedules include daily, every seven days, and every 30 days. Android may delay background work depending on battery and device restrictions.
+Choose a folder, frequency, and retention count. Available schedules include daily, every seven days, and every 30 days. Turn on **Back up only while charging** to avoid running scheduled backups on battery. Android may delay background work. Caesuravo reads each scheduled copy back to verify its checksum before rotating older copies. On a network folder this adds a read of the archive. Manual backups remain available on battery.
 
 ### Restore safely
 

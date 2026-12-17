@@ -9,6 +9,9 @@ import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import androidx.work.CoroutineWorker
+import androidx.work.Constraints
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -43,6 +46,7 @@ data class AutomaticBackupState(
     val folderUri: String? = null,
     val folderName: String? = null,
     val keepCount: Int = 5,
+    val chargingOnly: Boolean = false,
     val frequency: AutomaticBackupFrequency = AutomaticBackupFrequency.DAILY,
     val lastSuccessAt: Long = 0L,
     val lastFileName: String? = null,
@@ -91,6 +95,13 @@ class AutomaticBackupSettings @Inject constructor(@ApplicationContext private va
         if (state.value.folderUri != null) schedule()
     }
 
+    fun setChargingOnly(enabled: Boolean): Result<Unit> = runCatching {
+        if (state.value.chargingOnly == enabled) return@runCatching
+        preferences.edit().putBoolean("charging_only", enabled).apply()
+        refresh()
+        if (state.value.folderUri != null) schedule()
+    }
+
     fun disable() {
         WorkManager.getInstance(context).cancelUniqueWork(WorkName)
         preferences.edit().remove("folder_uri").remove("folder_name").remove("last_error").apply()
@@ -132,7 +143,9 @@ class AutomaticBackupSettings @Inject constructor(@ApplicationContext private va
     }
 
     private fun schedule() {
-        val request = PeriodicWorkRequestBuilder<AutomaticBackupWorker>(state.value.frequency.intervalDays, TimeUnit.DAYS).build()
+        val request = PeriodicWorkRequestBuilder<AutomaticBackupWorker>(state.value.frequency.intervalDays, TimeUnit.DAYS)
+            .setConstraints(Constraints.Builder().setRequiresCharging(state.value.chargingOnly).build())
+            .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(WorkName, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
@@ -141,6 +154,7 @@ class AutomaticBackupSettings @Inject constructor(@ApplicationContext private va
     private fun readState() = AutomaticBackupState(
         folderUri = preferences.getString("folder_uri", null),
         folderName = preferences.getString("folder_name", null),
+        chargingOnly = preferences.getBoolean("charging_only", false),
         keepCount = preferences.getInt("keep_count", 5).coerceIn(1, 10),
         frequency = AutomaticBackupFrequency.fromStored(preferences.getString("frequency", null)),
         lastSuccessAt = preferences.getLong("last_success_at", 0L),
@@ -172,8 +186,13 @@ class AutomaticBackupWorker(context: Context, params: WorkerParameters) : Corout
             val fileName = "Caesuravo-auto-${System.currentTimeMillis()}.zip"
             val file = folder.createFile("application/octet-stream", "$fileName.pending")
                 ?: throw LocalizedException(R.string.settings_error_could_not_create_file_backup_folder)
-            when (val outcome = dependencies.backupManager().createBackup(file.uri)) {
+            when (val outcome = dependencies.backupManager().createBackup(file.uri, verify = true)) {
                 BackupOutcome.Success -> {
+                    currentCoroutineContext().ensureActive()
+                    if (settings.state.value.folderUri != state.folderUri) {
+                        file.delete()
+                        return Result.success()
+                    }
                     if (!file.renameTo(fileName)) {
                         file.delete()
                         throw LocalizedException(R.string.settings_error_could_not_finish_backup_file_selected)
@@ -185,10 +204,16 @@ class AutomaticBackupWorker(context: Context, params: WorkerParameters) : Corout
                     }
                     val oldFiles = folder.listFiles()
                         .filter { it.isFile && isAutomaticBackupFile(it.name) }
-                        .filterNot { it.uri == file.uri }
-                        .sortedWith(compareByDescending<DocumentFile> { it.name })
+                        .filterNot { it.uri == file.uri || it.name == savedName }
+                        .sortedByDescending { automaticBackupTimestamp(it.name.orEmpty()) }
                         .drop(settings.state.value.keepCount - 1)
-                    val pruningFailed = oldFiles.map { it.delete() }.any { !it }
+                    var pruningFailed = false
+                    for (old in oldFiles) {
+                        currentCoroutineContext().ensureActive()
+                        if (settings.state.value.folderUri != state.folderUri) return Result.success()
+                        if (!old.delete()) pruningFailed = true
+                    }
+                    if (settings.state.value.folderUri != state.folderUri) return Result.success()
                     settings.recordSuccess(savedName)
                     if (pruningFailed) {
                         settings.recordError(UiText.Res(R.string.settings_error_some_older_backups_could_not_removed))
@@ -197,14 +222,16 @@ class AutomaticBackupWorker(context: Context, params: WorkerParameters) : Corout
                 }
                 is BackupOutcome.Failed -> {
                     file.delete()
-                    settings.recordError(outcome.message)
+                    if (settings.state.value.folderUri == state.folderUri) settings.recordError(outcome.message)
                     Result.failure()
                 }
             }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (exception: Exception) {
-            settings.recordError(exception.uiText(R.string.settings_error_automatic_backup_failed))
+            if (settings.state.value.folderUri == state.folderUri) {
+                settings.recordError(exception.uiText(R.string.settings_error_automatic_backup_failed))
+            }
             Result.failure()
         }
     }
@@ -233,7 +260,7 @@ private fun isAutomaticBackupName(name: String?, extension: String): Boolean =
             }
     }
 
-private fun automaticBackupTimestamp(name: String): Long =
+internal fun automaticBackupTimestamp(name: String): Long =
     BackupPrefixes.firstNotNullOfOrNull { prefix ->
         name.removePrefix(prefix).removeSuffix(".zip").toLongOrNull()
     } ?: 0L

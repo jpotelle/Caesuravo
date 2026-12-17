@@ -2,9 +2,15 @@
 
 ## Start here
 
-Use [jpotelle/Caesuravo on caesuravo-dev](https://github.com/jpotelle/Caesuravo/tree/caesuravo-dev). Check the branch, recent commits and working tree before editing. Preserve local changes. Keep this handoff current and push tested commits regularly to the development branch, fast-forward only. Never publish APKs, personal books, credentials or machine-specific settings. Use PowerShell 7 on Windows.
+Use [caesuravo-next](https://github.com/jpotelle/Caesuravo/tree/caesuravo-next) for new work. Leave caesuravo-dev at c29c6e6 for 0.1.1 testing. Check the branch, recent commits and working tree before editing. Preserve local changes. Keep this handoff current and push tested commits regularly to the development branch, fast-forward only. Never publish APKs, personal books, credentials or machine-specific settings. Use PowerShell 7 on Windows.
 
 The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesuravo`. A physical Pixel 9a passed full-book 16 kbps Opus playback, Calibre OPDS, the reaction timer and automatic shutdown. Preserve that installation and library. The owner deferred interactive tests. Do not deploy, uninstall, clear data or restore over the owner's library.
+
+## Active development
+
+The owner requested 0.3.0, then 0.4.0 while phone tests wait. Version codes 3 and 4 are available for intervening 0.1.x and 0.2.x work. No database or archive format change.
+- 0.3.0 (5) adds an optional charging constraint for scheduled backups. Verify the closed temporary archive against the SHA-256 of the bytes written before publication and retention. Sort both automatic filename prefixes by timestamp. Older copies are retained on verification failure. All 37 settings tests passed including a verified archive round trip, corruption and truncation checks.
+- Next, improve Calibre/OPDS filtering and pagination and library access for listeners. Then simplify navigation and improve accessibility in 0.4.0. Defer physical checks and preserve existing user data and features.
 
 ## 0.1.1 (2) candidate
 
@@ -30,4 +36,4 @@ Changes since 0.1.0 are summarized in [the release notes](docs/releases/UNRELEAS
 1. The next release checks require the owner. When requested, back up 0.1.0, sign locally with the same key, verify the certificate and update in place using the ARM64 APK. Stop on a signature mismatch. Verify the existing library, reading positions and Bedtime reminder before a new listening session.
 2. Defer nightly checks until the owner is ready. Prioritize calls, Bluetooth disconnection, screen lock, device restart, TalkBack, accidental controls and overnight battery use. Validate displayed-page Bedtime, a multi-paragraph replay after interruption, and the Reading Desk shortcut after browsing another title.
 3. Use `feature/reader` for playback and dictionary work, `reader/engine-web` for audio indexing and the browser bridge, `feature/library` for Reading Desk and `feature/settings/backup` for archives. Run scoped tests, then full tests at milestones. Record actual results here. If an operation is denied, report it and continue independent work. Avoid a repeat general audit.
-4. Further Calibre integration and changes to inherited features need a concrete use case. Keep PDF/OCR operational with minimal changes. Defer neural TTS, additional codecs including MP3, large-book optimization, new formats, E Ink tuning, Studio and Play publication. Abogen development is separate.
+4. Keep catalog traffic user-initiated. Keep PDF/OCR operational with minimal changes. Defer neural TTS, additional codecs including MP3, large-book optimization, new formats, E Ink tuning, Studio and Play publication. Abogen development is separate.

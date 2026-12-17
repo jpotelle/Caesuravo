@@ -1034,7 +1034,7 @@
     <string name="settings_restore_working_title">Restoring backup</string>
     <string name="settings_backup_complete">Backup saved.</string>
     <string name="settings_auto_backup_title">Automatic backups</string>
-    <string name="settings_auto_backup_subtitle">Scheduled copies in your selected folder. Android may delay them.</string>
+    <string name="settings_auto_backup_subtitle">Each scheduled backup is read back and verified before older copies are removed. Android may delay backups.</string>
     <string name="settings_auto_backup_location">Backup folder</string>
     <string name="settings_auto_backup_frequency">Backup frequency</string>
     <string name="settings_auto_backup_daily">Every day</string>
