@@ -15,7 +15,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.core)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     testImplementation(libs.room.runtime)
     testImplementation("org.robolectric:robolectric:4.13")
 }

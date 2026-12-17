@@ -9,5 +9,5 @@ android {
 dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:database"))
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
 }

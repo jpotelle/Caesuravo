@@ -28,7 +28,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.core)
     implementation(libs.mlkit.language.id)
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     testImplementation(libs.org.json)
     testImplementation(libs.room.runtime)
     testImplementation("org.robolectric:robolectric:4.13")

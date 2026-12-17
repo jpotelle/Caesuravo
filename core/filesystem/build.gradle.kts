@@ -13,5 +13,5 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.kotlinx.coroutines.android)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
 }

@@ -24,6 +24,6 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.documentfile)
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     testImplementation("org.robolectric:robolectric:4.13")
 }

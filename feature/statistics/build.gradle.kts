@@ -13,6 +13,6 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:filesystem"))
     implementation(project(":dictionary:api"))
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     testImplementation(libs.org.json)
 }

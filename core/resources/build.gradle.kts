@@ -11,5 +11,5 @@ android {
 dependencies {
     api(libs.androidx.annotation)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
 }

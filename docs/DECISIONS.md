@@ -187,3 +187,9 @@ Store tests of the plain format pin it off, since snapshots written before it st
 ## Reading desk and Library split
 
 Reading desk replaces Library as the first primary navigation destination. Library remains the catalog and its serialized route and shortcuts keep their meaning. Current reading is derived from existing book state across every format, without an active-book limit. The physical timer remains one durable phone/watch session; manual external logs reuse the session ledger and audiobook listening is a subset of duration. Existing explicit Library start preferences are retained. See VAYANA_READING_DESK_IMPLEMENTATION_PLAN.md.
+
+## Caesuravo 0.1.1 · Android build
+
+Android modules use the Kotlin support and DSL provided by Android Gradle Plugin 9.4.0. This supersedes the two opt-outs described in the historical scaffold notes. The existing Kotlin, KSP, Hilt, Room and Compose versions stay pinned. Java compilation and test workers still target Java 17.
+
+Modules with JUnit 4 tests request `kotlin("test-junit")` explicitly. With the separate Kotlin Android plugin removed, the generic `kotlin("test")` dependency no longer selected the JUnit adapter and test annotations failed to resolve. Modules that use JUnit Platform retain their existing dependencies and launcher.

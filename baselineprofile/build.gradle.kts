@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.test)
-    alias(libs.plugins.kotlin.android)
 }
 
 android {
@@ -21,7 +20,7 @@ android {
     }
 
     targetProjectPath = ":app"
-    // Macrobenchmark drives Vayana from outside: the test runs in its own process, not inside the app it stops.
+    // Macrobenchmark drives Caesuravo from outside: the test runs in its own process, not inside the app it stops.
     experimentalProperties["android.experimental.self-instrumenting"] = true
 
     // openFd needs the sample book stored uncompressed in the APK.
@@ -30,13 +29,7 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
-}
-
-// Records Vayana's baseline profile against the debug build (same class and method names as before R8, which
+// Records Caesuravo's baseline profile against the debug build (same class and method names as before R8, which
 // rewrites the profile for release). Run on an emulator only - it installs and uninstalls the app:
 //   ANDROID_SERIAL=emulator-5554 ./gradlew :baselineprofile:connectedDebugAndroidTest
 // then copy the generated profile to app/src/main/baseline-prof.txt (see docs/BASELINE_PROFILE.md).

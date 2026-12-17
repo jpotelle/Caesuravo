@@ -136,7 +136,7 @@ tasks.configureEach {
 dependencies {
     // The debug-only adb trigger for text recognition (OcrSpikeReceiver); the feature itself comes in with the reader.
     debugImplementation(project(":format:ocr"))
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:resources"))
     implementation(project(":core:common"))

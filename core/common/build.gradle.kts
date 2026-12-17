@@ -12,6 +12,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation("javax.inject:javax.inject:1")
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     testImplementation("org.robolectric:robolectric:4.13")
 }

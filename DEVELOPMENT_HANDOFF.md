@@ -2,55 +2,31 @@
 
 ## Start here
 
-Work on `caesuravo-dev` in `jpotelle/Caesuravo`. Continue the next open item below. Review the relevant source and current working tree before editing. Keep this file current in each tested commit. The owner explicitly requested regular commits and pushes to the development branch. Keep them fast-forward only. Never publish APKs, personal books, machine-specific configuration or credentials.
+Use [jpotelle/Caesuravo on caesuravo-dev](https://github.com/jpotelle/Caesuravo/tree/caesuravo-dev). Check the branch, recent commits and working tree before editing. Preserve local changes. Keep this handoff current and push tested commits regularly to the development branch, fast-forward only. Never publish APKs, personal books, credentials or machine-specific settings. Use PowerShell 7 on Windows.
 
-The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesuravo`. The owner tested a full 16 kbps Opus EPUB, Calibre OPDS, playback and timeout shutdown on a physical Pixel 9a. Protect that installation. No phone or emulator steps that require the owner during this development pass. The real signing key stays on the owner's Windows PC. Use PowerShell 7 on Windows. Keep the signed app separate from debug deployments.
+The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesuravo`. A physical Pixel 9a passed full-book 16 kbps Opus playback, Calibre OPDS, the reaction timer and automatic shutdown. Preserve that installation and library. The owner deferred interactive tests. Do not deploy, uninstall, clear data or restore over the owner's library.
 
-## Current milestone
+## 0.1.1 (2) candidate
 
-0.1.1 (2) is in development. See [the upgrade notes](docs/releases/UNRELEASED.md) for changes since 0.1.0. Schema 3 is the compatibility floor. Room migrates 3 to 4 by adding opt-in per-book listening settings. Backup format 3 stays unchanged. Restore migrates the staged copy before replacing live files. Never drop or overwrite historical schemas. Backups from the new version cannot be restored by 0.1.0.
+Changes since 0.1.0 are summarized in [the release notes](docs/releases/UNRELEASED.md). The [requirements](PROJECT_REQUIREMENTS.md) section 20 defines current priorities. The four Copilot commits through `9f5be3c` have been reviewed and integrated.
 
-- [x] Upgrade and restore protection. Passed 29 settings backup tests including a schema 3 fixture with independent visual, current and furthest locators.
-- [x] Read Aloud supports opt-in per-book listening settings, reset to current defaults and an explicit displayed-page start. Passed BookListeningTest, NarrationStartTest and ReaderCustomizationsBackupTest including saved settings after a backup and cold reopen.
-- [x] Bedtime touch lock and optional Volume Down for Next and Volume Up for Previous. Check the active dialog before mapping buttons. Normal volume is the default. Guard against delayed audio-focus events, return from media notifications and estimate remaining recorded section time using clip lengths and playback speed. Passed the reader unit suite and 255 JavaScript tests.
-- [x] Added numeric keyboard entry on the slider controls and wrapped choices in Settings and the reader. Design system tests and app:assembleDebug passed.
-- [x] Dictionary TTS uses a separate offline output for the selected word, individual senses and examples. Opening it pauses the book, with no automatic resumption. Passed 268 reader tests including stale events, offline voice choice and media commands during an external lookup.
-- [x] Added an offline sample beside eligible voices in the Read Aloud menu. Samples are independent of book progress and require the exact selected voice.
-- [x] Backup creation validates sizes and names before opening the output. Restore stages books and covers on the library volume, validates the staged database and moves the files into place. Preview checks free space. The archive limit stays at 20 GiB. Regression tests exercise restoration and rollback after a failed settings write.
-- [x] Reviewed the four Copilot commits through `9f5be3c`. Preserved the release workflow, version properties, help and tests, approved headphones icon and displayed-page Bedtime entry.
-- [x] `tools/release.ps1` defaults to the existing PKCS12 and 1Password CLI workflow. It still accepts an external `-KeystoreProperties` file. Optional `-ExpectedCertificate` pins the upgrade certificate. Verified all three 0.1.1 (2) packages, signer, alignment and checksums with a disposable key and mock credential provider on PowerShell 7. Wrong certificate rejected. The script runs tests unless passed `-SkipTests`. No installation or publication. Version properties live in `gradle.properties`.
-- [x] User guide Read aloud section covers recorded narration, segments, reaction timeout, per-book settings, Bedtime Mode and dictionary speech (documentation only; diff inspected, no tests needed). Removed stale upstream release links and signing details from the README.
-- [x] Guards: `ColorContrastTest` (WCAG AA 4.5:1 for text, fill and accent roles in every theme; no palette change needed) and `SchemaCompatibilityPolicyTest` (schemas 3..current exist, none ahead of `DATABASE_VERSION`, no destructive-migration fallback in `src/main`).
-- [x] Help screen tips cover recorded narration, per-book settings, Bedtime and the reaction timeout, dictionary speech, touch lock, volume buttons and typed slider values (`core/resources` strings).
-- [x] Recorded book time combines the remaining current clips and the OPF durations for subsequent linear overlays. No additional chapter or audio reads. Omit the book estimate on missing or ambiguous durations. Passed 272 reader, 28 web engine and 256 JavaScript tests.
-- [x] Reading Desk offers **Open last listened book** using saved listening time, independent of visual browsing. Skips finished and unavailable titles. No autoplay or schema change. The full uncached run passed 906 Android tests across 20 modules and built the debug app.
-- [x] The JavaScript and Kotlin suites share a resumed EPUB overlay fixture with a scene separator, previous paragraph and remaining time. A Robolectric service test exercises real notification actions across playback sessions. Passed all 273 reader, 29 web engine and 257 JavaScript tests.
-- [x] Entering Bedtime from the displayed page starts a new listening position. The older, saved reminder still applies to regular Bedtime reopening. Check the new entry point in the next phone session.
-- [x] Simulated a headset disconnection during a transient interruption through the Android audio adapter, session manager and player. Playback stayed paused after focus returned until explicit Play. All 274 reader tests passed.
-- [x] Updated upgrade notes, schema compatibility policy, SDK levels and the primary phone target. The roadmap in section 20 supersedes older development assumptions.
-
-## Roadmap (owner-approved; full text in PROJECT_REQUIREMENTS.md section 20)
-
-1. Release and data integrity: done for 0.1.1 (above). Ongoing rule: every schema change gets a tested non-destructive migration.
-2. Playback reliability: mostly automated coverage exists; remaining checks (calls, screen lock, Bluetooth, battery, restart) need the owner's phone.
-3. Accessibility and interface: start-from-here, wrapping choices, numeric entry, optional volume buttons and touch lock done. Contrast verified by test. Open: TalkBack (owner).
-4. Spoken dictionary: done.
-5. Library and usability: per-book settings, recorded time estimates and backup status done. Reading Desk has a separate shortcut for listening history.
-6. Technical cleanup, help text, artwork: icon done (owner-approved headphones-over-V mark replaces the circle in `caesuravo_app_mark`, `ic_launcher_monochrome`, `ic_caesuravo_mark`, `ic_caesuravo_app`; built, installed and checked in the emulator launcher). Open: any other branding art, technical debt.
-Deferred indefinitely: neural TTS, more codecs, advanced PDF/OCR, more formats, E Ink tuning, Caesuravo Studio, Play publication. Narrated EPUBs stay under about 200 MB (16 kbps Opus), so ignore very-large-book work.
-
-## Where to continue
-
-1. Next, validate the Android Kotlin build plugin migration and signed release with the current dependency versions. Keep build changes separate from playback changes. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
-2. Use `feature/reader` for playback, Bedtime and dictionary work. Use `feature/settings/backup` for archive handling. Book preferences live in Room. The audio index and browser bridge are in `reader/engine-web`.
-3. Keep this log concise. Record actual tests, remaining work and the next action with each push. Do not spend Copilot credits generating another general audit. If assisted permissions block a command, report the exact blocked operation and continue independent coding.
-
-## Decisions
-
-Keep EPUB and embedded Ogg Opus first. Android TTS covers missing recordings. Keep PDF and OCR operational with minimal changes. Preserve silent Bedtime reopen, Next replay of the last completed group, independent furthest progress and default 15-second reaction timeout. Keep the large Next button and normal volume keys by default. No MP3, Abogen changes, cloud synthesis or new hardware dependencies.
+- **Upgrades.** Schema 3 and archive format 3 are the compatibility floor. Room auto-migrates 3 to 4 for per-book settings. Restore migrates a staged database before replacing live files. Preserve all exported schemas. Every future schema change needs a tested migration. Keep an original 0.1.0 backup because 0.1.0 cannot read a 0.1.1 backup.
+- **Narration.** Recorded Ogg Opus first, Android TTS for missing coverage. Start from the displayed page in standard and Bedtime modes. Reopen Bedtime silently. Next repeats the last completed group. Reviewing earlier groups must not lower furthest progress. Keep the default 15-second reaction timeout. Normal volume keys are the default. Touch lock and volume navigation are opt-in.
+- **Reading and accessibility.** Per-book voice, pitch, rate and segment settings, offline voice previews, typed slider values, wrapping buttons, contrast regression checks and offline dictionary pronunciation, senses and examples. Opening a definition pauses the book. Help and the approved headphones-over-V icon are included.
+- **Library.** Reading Desk uses listening history to reopen the last available unfinished title silently. Recorded time remaining reflects speed and skips waiting time. Use the current section alone when later linear overlay durations are missing or ambiguous. No extra chapter or audio loads.
+- **Build.** Version properties live in `gradle.properties`. Use the [release procedure](README.md#release-signing) and `tools/release.ps1` with the existing 1Password entry and PKCS12 key on the owner's PC. External signing properties are also supported. Pin the existing signing certificate with `-ExpectedCertificate` for upgrades. Keep debug builds separate.
 
 ## Verification
 
-The uncached debug build and 906 tests passed across 20 Android modules. Re-running both affected suites after adding two integration tests brings the total to 908. All 257 JavaScript tests passed. No skips. The settings test used a synthetic 1,292,830,509-byte EPUB, compared SHA-256 after restore and checked the reminder and per-book preferences. A separate forced failure verified rollback. Set CAESURAVO_TEST_EPUB to an absolute local test path to exercise another fixture. Use disk-backed temporary storage for large tests.
+- The built-in Kotlin and Android DSL migration keeps all existing dependency versions. JUnit 4 modules use the explicit Kotlin JUnit adapter. All 909 Android tests ran without test-result caching across 20 modules, with no failures or skips. Debug app and baseline-profile APK builds passed. All 257 web reader tests passed. No device tests were run.
+- The PowerShell 7 release check used a disposable key with both a mock 1Password provider and an external properties file. All three APK checksums matched for both runs. It verified package ID, version, ABIs, signer, release flags and 16 KiB ZIP alignment. The negative check rejected a different expected certificate. No personal release was signed or installed.
+- Backup coverage includes schema 3, separate visual, current and furthest locators, rollback on settings failure, and a SHA-256 round trip of a synthetic 1,292,830,509-byte EPUB with Bedtime and per-book state. Use `CAESURAVO_TEST_EPUB` only if a different local fixture is needed.
+- `reader/engine-web` tests share `src/test/resources/resumed-overlay.json` across live JavaScript and Kotlin. The fixture checks a resumed anchor, Previous context, a decorative separator, time estimates and furthest protection. Run `npm test` from `reader/engine-web/tests` after JavaScript changes.
+- Robolectric exercises notification actions across sessions, audio focus callbacks and headset disconnection during a transient interruption. Physical interruptions and audio routing still need the phone.
 
-Use Gradle tasks scoped to changes, then `testDebugUnitTest :app:assembleDebug` and the reader JavaScript suite at milestones. Record actual results and outstanding work here. Defer physical listening checks, battery measurements, screen lock, calls, Bluetooth, TalkBack and installation of the next signed build. Avoid uninstall, clearing data or restoring over the owner's library.
+## Where to continue
+
+1. Finish the reader bridge export, callback and offline module checks in ReaderBridgeContractTest. The remaining phone release checks require the owner. When requested, back up 0.1.0, sign locally with the same key, verify the certificate and update in place using the ARM64 APK. Stop on a signature mismatch. Verify the existing library, reading positions and Bedtime reminder before a new listening session.
+2. Defer nightly checks until the owner is ready. Prioritize calls, Bluetooth disconnection, screen lock, device restart, TalkBack, accidental controls and overnight battery use. Validate displayed-page Bedtime, a multi-paragraph replay after interruption, and the Reading Desk shortcut after browsing another title.
+3. Use `feature/reader` for playback and dictionary work, `reader/engine-web` for audio indexing and the browser bridge, `feature/library` for Reading Desk and `feature/settings/backup` for archives. Run scoped tests, then full tests at milestones. Record actual results here. If an operation is denied, report it and continue independent work. Avoid a repeat general audit.
+4. Further Calibre integration and changes to inherited features need a concrete use case. Keep PDF/OCR operational with minimal changes. Defer neural TTS, additional codecs including MP3, large-book optimization, new formats, E Ink tuning, Studio and Play publication. Abogen development is separate.

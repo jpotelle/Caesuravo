@@ -30,7 +30,7 @@ $wrapper = Join-Path $ProjectRoot 'gradle/wrapper/gradle-wrapper.jar'
 $appConfig = Join-Path $ProjectRoot 'app/build.gradle.kts'
 if (!(Test-Path -LiteralPath $wrapper) -or !(Test-Path -LiteralPath $appConfig) -or
     !(Select-String -LiteralPath $appConfig -Quiet -Pattern 'applicationId\s*=\s*"com\.kt\.caesuravo"')) {
-    throw 'Run from the Caesuravo project folder containing gradlew.bat, or pass -ProjectRoot with its full path.'
+    throw 'Run tools/release.ps1 from a complete Caesuravo checkout. The Gradle wrapper or app configuration is missing or invalid.'
 }
 $keystore = Join-Path $HOME '.android/keystores/Caesuravo.p12'
 if (!$KeystoreProperties -and !(Test-Path -LiteralPath $keystore -PathType Leaf)) { throw "Missing signing key at $keystore" }

@@ -20,7 +20,7 @@ dependencies {
     implementation(project(":dictionary:api"))
     implementation(project(":dictionary:stardict"))
     implementation(project(":dictionary:online"))
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation(project(":core:diagnostics"))
     testImplementation(libs.kotlinx.coroutines.test)

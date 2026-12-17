@@ -13,6 +13,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.xz)
 
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit"))
     testImplementation(libs.org.json)
 }

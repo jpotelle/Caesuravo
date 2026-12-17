@@ -6,6 +6,10 @@ Scope: Technical debt that can affect controlled narration, offline neural TTS, 
 
 This is a source review of remaining debt. Step 31c implementation was also checked with scoped unit tests and a debug APK build; interactive reader acceptance remains pending.
 
+## Status after the 0.1.1 build migration
+
+The assessment below describes the December 10 snapshot. Use [the development handoff](DEVELOPMENT_HANDOFF.md) for current priorities and verification. D1 is resolved. The Android modules build with AGP's built-in Kotlin and current DSL, using the same dependency versions. See [the build decision](docs/DECISIONS.md). I2 and I6 have additional automated coverage for notification actions, audio interruptions and the JavaScript-to-Kotlin media overlay contract. Device behavior remains a separate check.
+
 ## Executive summary
 
 The earlier report contained several findings that are now obsolete. The project has since removed legacy branding and compatibility paths, restricted packaging to ARM64/x86_64, removed non-English application UI resources, repaired the reader JavaScript bridge, separated visual and narration progress, corrected monotonic furthest-progress handling, and added durable current/furthest narration checkpoints. The previously reported Java 25/Robolectric test failure is also no longer an accurate description of the current verified baseline.
@@ -103,12 +107,6 @@ Foliate/PDF.js assets and local bridge code are maintained under `reader/engine-
 **Complexity:** High.
 
 ## Deferred: address later
-
-### D1. AGP/new-DSL and Kotlin Android plugin migration
-
-The earlier AGP legacy-mode finding remains build-maintenance debt, but it does not directly block controlled narration if the current toolchain remains stable. Plan the migration before the next major AGP cycle and isolate convention-plugin changes from reader work.
-
-**Complexity:** High.
 
 ### D2. Compose/Material experimental API churn
 
