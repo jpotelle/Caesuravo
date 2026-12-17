@@ -2,7 +2,7 @@
 
 ## Start here
 
-Use [caesuravo-dev](https://github.com/jpotelle/Caesuravo/tree/caesuravo-dev) for all new work. The two branches were consolidated at 5846fe57. The former caesuravo-next branch was removed. Check the branch, recent commits and working tree before editing. Preserve local changes. Keep this handoff current and push tested commits regularly to the development branch, fast-forward only. Never publish APKs, personal books, credentials or machine-specific settings. Use PowerShell 7 on Windows.
+Use [main](https://github.com/jpotelle/Caesuravo/tree/main) for routine development. The owner approved direct development on main after the 1.0.0 candidate at b18f34c5. Check the branch, recent commits and working tree before editing. Preserve local changes. Keep this handoff current and push tested commits regularly, fast-forward only. Use temporary branches for substantial or experimental work. Tag stable releases after the owner approves them. Never publish APKs, personal books, credentials or machine-specific settings. Use PowerShell 7 on Windows.
 
 The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesuravo`. A physical Pixel 9a passed full-book 16 kbps Opus playback, Calibre OPDS, the reaction timer and automatic shutdown. Preserve that installation and library. The owner deferred interactive tests. Do not deploy, uninstall, clear data or restore over the owner's library.
 
@@ -14,6 +14,7 @@ One upgrade from 0.1.0 includes every milestone below. Test on the phone when th
 - All 267 JavaScript tests passed, including four new chapter and search navigation cases.
 - A separate restore test with a synthetic 1,292,830,509-byte narrated EPUB passed. It checks SHA-256 equality, per-book listening settings, the completed Bedtime group, and rejection of an incomplete archive before touching the live library.
 - PowerShell 7 release assembly and Android release lint passed with a mock 1Password provider and a disposable test key. ARM64, x86-64 and universal APKs passed signature, package, version, architecture, alignment and checksum checks. The new -VerifyOnly mode passed after removing the key. It rejected a missing certificate pin, a wrong pin and an altered checksum list. The test packages were removed. No installation or publication.
+- The Help and About links now open the user guide on main. Debug and release Android resource processing passed after this link change.
 - In-app help now describes the listening and navigation controls, Calibre, and automatic backups.
 
 ## Consolidated milestones
@@ -60,7 +61,7 @@ Changes since 0.1.0 are summarized in [the release notes](docs/releases/UNRELEAS
 
 For a new signed build after this candidate, increment the Android version code beyond 12. Preserve the original certificate. The [verification procedure](README.md#verify-a-copied-release) also works for APKs copied to another drive.
 
-1. Phone testing remains deferred. Do not merge to main or publish a release without the owner requesting it. Test the consolidated build directly from 0.1.0. When requested, back up 0.1.0, sign locally with the same key, verify the certificate and update in place using the ARM64 APK. Stop on a signature mismatch. Verify the existing library, reading positions and Bedtime reminder before a new listening session.
+1. Phone testing remains deferred. The candidate remains untagged pending phone testing. Do not publish a release without the owner requesting it. Test the consolidated build directly from 0.1.0. When requested, back up 0.1.0, sign locally with the same key, verify the certificate and update in place using the ARM64 APK. Stop on a signature mismatch. Verify the existing library, reading positions and Bedtime reminder before a new listening session.
 2. Defer nightly checks until the owner is ready. Prioritize calls, Bluetooth disconnection, screen lock, device restart, TalkBack, accidental controls and overnight battery use. Validate displayed-page Bedtime, a multi-paragraph replay after interruption, and the Reading Desk shortcut after browsing another title.
 3. On that build, check chapter jumps during narration and Back to where you were. Verify NAS backup read-back with charging-only enabled, catalog filters with another edition of a known title, recovery after a failed page, and switching between Listening Desk and the full dashboard. Check large text and TalkBack with the lock, Next, Exit Bedtime and End session controls. Real NAS behavior and physical accessibility testing are outstanding.
 4. Use `feature/reader` for playback and dictionary work, `reader/engine-web` for audio indexing and the browser bridge, `feature/library` for Reading Desk and `feature/settings/backup` for archives. Run scoped tests, then full tests at milestones. Record actual results here. If an operation is denied, report it and continue independent work. Avoid a repeat general audit.

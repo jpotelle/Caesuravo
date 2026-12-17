@@ -930,7 +930,7 @@
     <string name="help_heading">Getting the most out of Caesuravo</string>
     <string name="help_documentation_title">Complete user guide</string>
     <string name="help_documentation_description">Open the illustrated Caesuravo documentation on GitHub.</string>
-    <string name="caesuravo_documentation_url" translatable="false">https://github.com/jpotelle/Caesuravo/blob/caesuravo-dev/docs/USER_GUIDE.md</string>
+    <string name="caesuravo_documentation_url" translatable="false">https://github.com/jpotelle/Caesuravo/blob/main/docs/USER_GUIDE.md</string>
     <string name="help_section_expand_content_description">Show tips for %1$s</string>
     <string name="help_section_collapse_content_description">Hide tips for %1$s</string>
     <string name="help_section_discover_title">Add &amp; discover books</string>

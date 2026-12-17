@@ -4,7 +4,7 @@
 **Status:** Development requirements; proposed defaults and unresolved design choices are explicitly identified.  
 **Updated:** 2026-12-17\
 **Repository:** `jpotelle/Caesuravo`  
-**Development branch:** `caesuravo-dev`\
+**Development branch:** `main`\
 **Application ID:** `com.kt.caesuravo`
 
 ## 1. Product objective
@@ -461,6 +461,6 @@ Owner-approved order after the 0.1.0 release. Real nightly use should drive furt
 
 **Deferred indefinitely:** on-device neural TTS synthesis, additional embedded audio codecs, advanced PDF/OCR work, additional ebook formats, dedicated E Ink optimization, a separate Caesuravo Studio application, and Google Play publication.
 
-The owner combined the development branches on December 17. Continue on `caesuravo-dev` with 0.5.0 reliability work, then remaining playback and release preparation. Keep the Listening Desk optional. Interactive testing can wait. Keep existing libraries compatible.
+The owner consolidated development on `main` on December 17. Push tested changes directly to `main`. Use temporary branches for substantial or experimental work and tag stable releases. Keep the Listening Desk optional. Interactive testing can wait. Keep existing libraries compatible.
 
 Current status of each item is tracked in `DEVELOPMENT_HANDOFF.md`.

@@ -151,10 +151,10 @@ Use a [locally signed release](#release-signing). Updating the existing app requ
 - Android SDK 37
 - Git
 
-Develop on `caesuravo-dev`. Build a debug APK with the included Gradle wrapper.
+Commit and push tested changes directly to `main`. Use temporary branches for substantial or experimental changes and version tags for stable releases. Build a debug APK with the included Gradle wrapper.
 
 ```bash
-git clone --branch caesuravo-dev https://github.com/jpotelle/Caesuravo.git
+git clone --branch main https://github.com/jpotelle/Caesuravo.git
 cd Caesuravo
 ./gradlew :app:assembleDebug
 ```
