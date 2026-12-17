@@ -15,7 +15,8 @@ The owner requested 0.3.0, then 0.4.0 while phone tests wait. Version codes 3 an
 - 0.3.0 passed all 917 Android tests in 20 modules without test caching. Debug and baseline-profile APK builds passed. No device deployment.
 - 0.3.0 checkpoint is dea4322 on caesuravo-next. 0.4.0 (6) adds an opt-in Listening Desk under Settings → Library, keeping full dashboard preferences and access to active reading timers. Catalog imports return to Books. Passed 15 datastore, 250 library and 37 settings tests plus app debug assembly.
 - Bedtime now keeps the exit and unlock controls above a scrollable layout on narrow or large-text screens. Read Aloud groups the five playback actions and wraps the adjustments. Tests at 320 dp width and 200% text exercised the five actions, timer state, Next, locking and the unlock prompt. The full uncached Android run passed all 921 tests in 20 modules and built both debug APK targets. No JavaScript changed.
-- Next, finish local release verification. Physical checks are deferred. Preserve user data and the 0.1.1 branch.
+- 0.4.0 code checkpoint d7fc2ec passed release lint and packaging with PowerShell 7, a mock credential provider and a disposable key. Verified signatures, ABIs, package, version, ZIP alignment and checksums on ARM64, x86-64 and universal APKs. Removed the test key and packages. No owner credentials, installations or releases.
+- The 0.3 and 0.4 code is on caesuravo-next only. The 0.1.1 candidate on caesuravo-dev does not include these changes. Do not install a higher version code before testing an earlier build on the same installation. Never downgrade or uninstall to move between branches.
 
 ## 0.1.1 (2) candidate
 
@@ -28,7 +29,7 @@ Changes since 0.1.0 are summarized in [the release notes](docs/releases/UNRELEAS
 - **Library.** Reading Desk uses listening history to reopen the last available unfinished title silently. Recorded time remaining reflects speed and skips waiting time. Use the current section alone when later linear overlay durations are missing or ambiguous. No extra chapter or audio loads.
 - **Build.** Version properties live in `gradle.properties`. Use the [release procedure](README.md#release-signing) and `tools/release.ps1` with the existing 1Password entry and PKCS12 key on the owner's PC. External signing properties are also supported. Pin the existing signing certificate with `-ExpectedCertificate` for upgrades. Keep debug builds separate.
 
-## Verification
+## Prior 0.1.1 verification
 
 - The built-in Kotlin and Android DSL migration keeps all existing dependency versions. JUnit 4 modules use the explicit Kotlin JUnit adapter. The full Android run passed 909 tests across 20 modules without test-result caching. Adding three reader contract tests and rerunning the 32 web engine tests brings the total to 912, with no failures or skips. Debug app and baseline-profile APK builds passed. The debug build also stored the Gradle configuration cache. All 257 JavaScript tests passed. No device tests were run in this pass.
 - The PowerShell 7 release check used a disposable key with both a mock 1Password provider and an external properties file. All three APK checksums matched for both runs. It verified package ID, version, ABIs, signer, release flags and 16 KiB ZIP alignment. The negative check rejected a different expected certificate. Removed the disposable key and signed test APKs. No personal release was signed or installed.
@@ -38,7 +39,8 @@ Changes since 0.1.0 are summarized in [the release notes](docs/releases/UNRELEAS
 
 ## Where to continue
 
-1. The next release checks require the owner. When requested, back up 0.1.0, sign locally with the same key, verify the certificate and update in place using the ARM64 APK. Stop on a signature mismatch. Verify the existing library, reading positions and Bedtime reminder before a new listening session.
+1. Phone testing remains deferred. For 0.1.1, use caesuravo-dev at c29c6e6. When requested, back up 0.1.0, sign locally with the same key, verify the certificate and update in place using the ARM64 APK. Stop on a signature mismatch. Verify the existing library, reading positions and Bedtime reminder before a new listening session.
 2. Defer nightly checks until the owner is ready. Prioritize calls, Bluetooth disconnection, screen lock, device restart, TalkBack, accidental controls and overnight battery use. Validate displayed-page Bedtime, a multi-paragraph replay after interruption, and the Reading Desk shortcut after browsing another title.
-3. Use `feature/reader` for playback and dictionary work, `reader/engine-web` for audio indexing and the browser bridge, `feature/library` for Reading Desk and `feature/settings/backup` for archives. Run scoped tests, then full tests at milestones. Record actual results here. If an operation is denied, report it and continue independent work. Avoid a repeat general audit.
-4. Keep catalog traffic user-initiated. Keep PDF/OCR operational with minimal changes. Defer neural TTS, additional codecs including MP3, large-book optimization, new formats, E Ink tuning, Studio and Play publication. Abogen development is separate.
+3. On a later 0.4.0 phone build, verify NAS backup read-back with charging-only enabled, catalog filters with another edition of a known title, recovery after a failed page, and switching between Listening Desk and the full dashboard. Check large text and TalkBack with the lock, Next, Exit Bedtime and End session controls. Real NAS behavior and physical accessibility testing are outstanding.
+4. Use `feature/reader` for playback and dictionary work, `reader/engine-web` for audio indexing and the browser bridge, `feature/library` for Reading Desk and `feature/settings/backup` for archives. Run scoped tests, then full tests at milestones. Record actual results here. If an operation is denied, report it and continue independent work. Avoid a repeat general audit.
+5. Keep catalog traffic user-initiated. Keep PDF/OCR operational with minimal changes. Defer neural TTS, additional codecs including MP3, large-book optimization, new formats, E Ink tuning, Studio and Play publication. Abogen development is separate.
