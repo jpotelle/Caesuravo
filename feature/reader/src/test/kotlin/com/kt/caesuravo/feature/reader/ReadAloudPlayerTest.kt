@@ -2985,6 +2985,10 @@ class ReadAloudPlayerTest {
         override fun shutdown() = Unit
     }
 
+    internal companion object {
+        fun notificationTestEngine(): BookEngine = FakeEngine(listOf(listOf("First.", "Second.")))
+    }
+
     private class FakeEngine(private val chapters: List<List<String>>) : BookEngine {
         var pauses: Map<String, Long> = emptyMap()
         private var chapter = 0

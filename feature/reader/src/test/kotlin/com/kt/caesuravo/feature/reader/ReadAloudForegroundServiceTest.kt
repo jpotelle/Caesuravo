@@ -5,6 +5,7 @@ import android.media.AudioManager
 import org.robolectric.RuntimeEnvironment
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +38,37 @@ class ReadAloudForegroundServiceTest {
         requireNotNull(current.listener).onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
         assertEquals(listOf(PlaybackFocusEvent.LOST_TEMPORARILY, PlaybackFocusEvent.REGAINED), events)
         focus.abandon()
+    }
+
+    @Test
+    fun oldPlayNotificationCannotResumeANewSession() {
+        val service = Robolectric.buildService(ReadAloudForegroundService::class.java).get()
+        service.narration = NarrationSessionManager(
+            CoroutineScope(Dispatchers.Unconfined), { ReadAloudPlayerTest.FakeOutput() },
+            { PlaybackFocus.Unmanaged }, {}, {},
+        )
+        val session = service.narration.attach({ ReadAloudPlayerTest.notificationTestEngine() }, {}, { _, _ -> })
+        fun startAndPause(startId: Int): android.app.PendingIntent {
+            session.start(1f, 1f, "")
+            assertTrue(session.state.value.playing)
+            val pause = ReadAloudForegroundService.commandIntent(service, session.id, ReadAloudCommand.PAUSE)
+            service.onStartCommand(pause, 0, startId)
+            assertFalse(session.state.value.playing)
+            return shadowOf(service).lastForegroundNotification.actions[1].actionIntent
+        }
+        try {
+            val oldPlay = startAndPause(1)
+            session.stop()
+            val currentPlay = startAndPause(2)
+            // Read both pending intents after the new notification has been posted.
+            // FLAG_UPDATE_CURRENT must not replace an old action with the new session ID.
+            service.onStartCommand(shadowOf(oldPlay).savedIntent, 0, 3)
+            assertFalse(session.state.value.playing)
+            service.onStartCommand(shadowOf(currentPlay).savedIntent, 0, 4)
+            assertTrue(session.state.value.playing)
+        } finally {
+            session.release()
+        }
     }
 
     @Test

@@ -24,6 +24,7 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Help screen tips cover recorded narration, per-book settings, Bedtime and the reaction timeout, dictionary speech, touch lock, volume buttons and typed slider values (`core/resources` strings).
 - [x] Recorded book time combines the remaining current clips and the OPF durations for subsequent linear overlays. No additional chapter or audio reads. Omit the book estimate on missing or ambiguous durations. Passed 272 reader, 28 web engine and 256 JavaScript tests.
 - [x] Reading Desk offers **Open last listened book** using saved listening time, independent of visual browsing. Skips finished and unavailable titles. No autoplay or schema change. The full uncached run passed 906 Android tests across 20 modules and built the debug app.
+- [x] The JavaScript and Kotlin suites share a resumed EPUB overlay fixture with a scene separator, previous paragraph and remaining time. A Robolectric service test exercises real notification actions across playback sessions. Passed all 273 reader, 29 web engine and 257 JavaScript tests.
 - Existing backup settings show the last result, errors and retention. Broader architecture changes need a separate design decision.
 
 - [x] **Start Bedtime Mode from displayed page**: new Read aloud button (`ReadAloudStartMode.BEDTIME_VISIBLE` = bedtime + visible page, no stored reminder, so the new start becomes the Bedtime origin). Reader unit tests and `installDebug` pass. Not run on the emulator (it would change the library's narration state); owner should try: exit Bedtime, turn to a page, Read aloud > the new button.
@@ -40,7 +41,7 @@ Deferred indefinitely: neural TTS, more codecs, advanced PDF/OCR, more formats, 
 
 ## Where to continue
 
-1. Next, exercise the recorded EPUB bridge and media notification actions across sessions. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
+1. Next, isolate the deprecated Android Kotlin build plugin migration and validate the release build. Keep the current dependency versions. Check `git status -sb` and the latest commits on `caesuravo-dev`. Preserve local changes. Review only the next relevant source and tests.
 2. Use `feature/reader` for playback, Bedtime and dictionary work. Use `feature/settings/backup` for archive handling. Book preferences live in Room. The audio index and browser bridge are in `reader/engine-web`.
 3. Keep this log concise. Record actual tests, remaining work and the next action with each push. Do not spend Copilot credits generating another general audit. If assisted permissions block a command, report the exact blocked operation and continue independent coding.
 
@@ -50,6 +51,6 @@ Keep EPUB and embedded Ogg Opus first. Android TTS covers missing recordings. Ke
 
 ## Verification
 
-The full uncached 0.1.1 development run passed 898 Android unit tests in 20 modules, 255 web reader tests and :app:assembleDebug. No skips. After the contrast, schema-policy and help-text changes, `testDebugUnitTest :app:assembleDebug` passed with 904 Android tests, 0 failures (JS tests unchanged, not re-run). The settings test used a synthetic 1,292,830,509-byte EPUB, compared SHA-256 after restore and checked the reminder and per-book preferences. A separate forced failure verified rollback. Set CAESURAVO_TEST_EPUB to an absolute local test path to exercise another fixture. Use disk-backed temporary storage for large tests.
+The uncached debug build and 906 tests passed across 20 Android modules. Re-running both affected suites after adding two integration tests brings the total to 908. All 257 JavaScript tests passed. No skips. The settings test used a synthetic 1,292,830,509-byte EPUB, compared SHA-256 after restore and checked the reminder and per-book preferences. A separate forced failure verified rollback. Set CAESURAVO_TEST_EPUB to an absolute local test path to exercise another fixture. Use disk-backed temporary storage for large tests.
 
 Use Gradle tasks scoped to changes, then `testDebugUnitTest :app:assembleDebug` and the reader JavaScript suite at milestones. Record actual results and outstanding work here. Defer physical listening checks, battery measurements, screen lock, calls, Bluetooth, TalkBack and installation of the next signed build. Avoid uninstall, clearing data or restoring over the owner's library.

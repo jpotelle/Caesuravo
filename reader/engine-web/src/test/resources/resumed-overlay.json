@@ -1,0 +1,66 @@
+{
+  "sectionIndex": 0,
+  "overlay": {
+    "sectionIndex": 0,
+    "clips": [
+      {
+        "targetId": "a",
+        "audioEntry": "OPS/audio/voice 1.ogg",
+        "startMs": 61250,
+        "endMs": 62000,
+        "decorative": false,
+        "paragraphBefore": false,
+        "startCfi": "epubcfi(/6/2!/2/2/2[a]/1:0)",
+        "endCfi": "epubcfi(/6/2!/2/2/2[a]/1:19)",
+        "id": "opus:0:0",
+        "text": "First. Still first.",
+        "chapterKey": "section:0",
+        "mayAdvanceFurthest": false
+      },
+      {
+        "targetId": "b",
+        "audioEntry": "OPS/audio/voice 1.ogg",
+        "startMs": 62000,
+        "endMs": 63000,
+        "decorative": false,
+        "paragraphBefore": false,
+        "startCfi": "epubcfi(/6/2!/2/2/4[b]/1:0)",
+        "endCfi": "epubcfi(/6/2!/2/2/4[b]/1:7)",
+        "id": "opus:0:1",
+        "text": "Second.",
+        "chapterKey": "section:0",
+        "mayAdvanceFurthest": false
+      },
+      {
+        "targetId": "rule",
+        "audioEntry": "OPS/audio/voice 1.ogg",
+        "startMs": 63000,
+        "endMs": 63500,
+        "decorative": true,
+        "paragraphBefore": false,
+        "startCfi": "epubcfi(/6/2!/2/4[rule]/1:0)",
+        "endCfi": "epubcfi(/6/2!/2/4[rule]/1:5)",
+        "id": "opus:0:2",
+        "text": "-----",
+        "chapterKey": "section:0",
+        "mayAdvanceFurthest": false
+      },
+      {
+        "targetId": "c",
+        "audioEntry": "OPS/audio/voice 1.ogg",
+        "startMs": 64000,
+        "endMs": 65000,
+        "decorative": false,
+        "paragraphBefore": true,
+        "startCfi": "epubcfi(/6/2!/2/6/2[c]/1:0)",
+        "endCfi": "epubcfi(/6/2!/2/6/2[c]/3:1)",
+        "id": "opus:0:3",
+        "text": "Next paragraph.",
+        "chapterKey": "section:0",
+        "mayAdvanceFurthest": true
+      }
+    ],
+    "laterAudioMs": 3963500,
+    "first": 1
+  }
+}

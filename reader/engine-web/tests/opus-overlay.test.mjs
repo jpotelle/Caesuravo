@@ -240,8 +240,7 @@ test('playback generates each timing boundary only once on the live document', a
     reader.getCFI = original
 })
 
-test('book time uses future linear overlay durations without fetching their audio or SMIL', async () => {
-    const opf = xml => xml.replace('</metadata>',
+const multipleSections = xml => xml.replace('</metadata>',
         '<meta property="media:duration">14:00:00</meta>' +
         '<meta property="media:duration" refines="#mo">3.25s</meta>' +
         '<meta property="media:duration" refines="#mo2">01:02:03.500</meta>' +
@@ -252,6 +251,9 @@ test('book time uses future linear overlay durations without fetching their audi
             '<item id="mo2" href="later.smil" media-type="application/smil+xml"/>' +
             '<item id="mo3" href="end.smil" media-type="application/smil+xml"/></manifest>')
         .replace('</spine>', '<itemref idref="later"/><itemref idref="extra" linear="no"/><itemref idref="end"/></spine>')
+
+test('book time uses future linear overlay durations without fetching their audio or SMIL', async () => {
+    const opf = multipleSections
     const demo = await fixture({ opf })
     assert.equal((await demo.inspect(0)).laterAudioMs, 3963500)
     assert.equal((await demo.inspect(0)).laterAudioMs, 3963500)
@@ -266,4 +268,16 @@ test('book time uses future linear overlay durations without fetching their audi
         assert.equal(section.laterAudioMs, undefined)
         assert.equal(section.clips.length, 4)
     }
+})
+
+test('the live overlay for a resumed page matches the native playback fixture', async () => {
+    const { book, context, inspect } = await fixture({ opf: multipleSections })
+    const { clips } = await inspect()
+    const doc = await book.sections[0].createDocument()
+    context.speech.furthestCfi = clips.at(-1).endCfi
+    const start = book.resolveCFI(clips[1].startCfi).anchor(doc)
+    const overlay = await context.speechOverlay(doc, 0, start, true, () => true)
+    const reply = { sectionIndex: 0, overlay }
+    const path = new URL('../src/test/resources/resumed-overlay.json', import.meta.url)
+    assert.deepEqual(JSON.parse(JSON.stringify(reply)), JSON.parse(await readFile(path, 'utf8')))
 })

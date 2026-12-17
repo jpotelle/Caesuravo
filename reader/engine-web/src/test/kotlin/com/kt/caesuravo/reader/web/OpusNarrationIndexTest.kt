@@ -45,6 +45,21 @@ class OpusNarrationIndexTest {
         .put("sectionIndex", 2).put("clips", JSONArray(clips.toList()))
 
     @Test
+    fun resumedWebOverlayPlaysFromTheAnchorAndKeepsTheEarlierContext() {
+        // opus-overlay.test.mjs also checks this fixture against a live XHTML/SMIL document.
+        val reply = requireNotNull(javaClass.getResourceAsStream("/resumed-overlay.json"))
+            .bufferedReader().use { JSONObject(it.readText()) }
+        val indexed = requireNotNull(recordedChunk(book(name = "OPS/audio/voice 1.ogg"), reply))
+        val sentences = indexed.playback.sentences
+        assertEquals(listOf("Second.", "Next paragraph."), sentences.map { it.text })
+        assertEquals(listOf(2, 1), sentences.map { it.recording!!.clips.size })
+        assertEquals(listOf(false, true), sentences.map { it.mayAdvanceFurthest })
+        assertEquals(3_963_500L, indexed.playback.laterAudioMs)
+        val context = requireNotNull(indexed.inspectionAt(requireNotNull(sentences.first().startCfi)))
+        assertEquals("First. Still first.", context.sentences.first().text)
+    }
+
+    @Test
     fun playbackKeepsSeparatorAudioWithoutAddingAStopOrCheckpoint() {
         val file = book()
         val overlay = section(
