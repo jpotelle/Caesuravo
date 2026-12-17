@@ -65,16 +65,17 @@ class OpdsClient @Inject constructor(
         val key = "${catalog.id}|${catalog.username}|$url"
         val now = System.currentTimeMillis()
         if (!refresh) feeds.get(key)?.takeIf { now - it.fetchedAt < FeedCacheMillis }?.let { return it.feed }
-        val xml = get(catalog, url, MaxFeedBytes).toString(Charsets.UTF_8)
-        val parsed = try {
-            // A big catalogue page is megabytes of XML: parse it where the bytes were read, not on the main thread.
-            withContext(dispatchers.io) { OpdsFeeds.parseFeed(xml, url) }
-        } catch (error: Exception) {
-            if (error is kotlinx.coroutines.CancellationException) throw error
-            throw OpdsException(OpdsFailure.NOT_A_CATALOGUE, "Not an OPDS feed", error)
+        val feed = withContext(dispatchers.io) {
+            val xml = get(catalog, url, MaxFeedBytes).toString(Charsets.UTF_8)
+            val parsed = try {
+                OpdsFeeds.parseFeed(xml, url)
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                throw OpdsException(OpdsFailure.NOT_A_CATALOGUE, "Not an OPDS feed", error)
+            }
+            // Keep decoding and de-duplication off the UI thread too.
+            parsed.copy(entries = parsed.entries.distinctBy { it.id })
         }
-        // Servers sometimes repeat an entry id, and the list keys its rows by it.
-        val feed = parsed.copy(entries = parsed.entries.distinctBy { it.id })
         feeds.put(key, CachedFeed(now, feed))
         return feed
     }

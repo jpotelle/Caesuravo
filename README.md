@@ -151,10 +151,10 @@ Use a [locally signed release](#release-signing). Updating the existing app requ
 - Android SDK 37
 - Git
 
-Use this branch for 0.4.0 development. The 0.1.1 phone test candidate remains on `caesuravo-dev` at `c29c6e6`. Build a debug APK with the included Gradle wrapper.
+Develop on `caesuravo-dev`. Build a debug APK with the included Gradle wrapper.
 
 ```bash
-git clone --branch caesuravo-next https://github.com/jpotelle/Caesuravo.git
+git clone --branch caesuravo-dev https://github.com/jpotelle/Caesuravo.git
 cd Caesuravo
 ./gradlew :app:assembleDebug
 ```

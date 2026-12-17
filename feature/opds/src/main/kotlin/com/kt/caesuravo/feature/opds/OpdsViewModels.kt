@@ -12,7 +12,11 @@ import com.kt.caesuravo.core.database.repository.BookRepository
 import com.kt.caesuravo.core.common.runCatchingCancellable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -89,6 +93,28 @@ class OpdsCatalogsViewModel @Inject constructor(
     fun delete(id: String) {
         client.forget()
         store.delete(id)
+    }
+}
+
+/** Main-thread ownership. A slow provider can finish after cancellation, even with an error. */
+internal class CatalogRequest(private val scope: CoroutineScope) {
+    private var job: Job? = null
+
+    fun cancel() {
+        job?.cancel()
+        job = null
+    }
+
+    fun <T> start(request: suspend () -> T, publish: (Result<T>) -> Unit) {
+        cancel()
+        // Install before starting because cached responses can invoke publish synchronously.
+        val next = scope.launch(start = CoroutineStart.LAZY) {
+            val result = runCatchingCancellable { request() }
+            ensureActive()
+            publish(result)
+        }
+        job = next
+        next.start()
     }
 }
 
@@ -179,7 +205,8 @@ class OpdsBrowseViewModel @Inject constructor(
     /** A downloaded book, handed to the library's importer: the screen goes back to the library to show it. */
     val imported: SharedFlow<Unit> = _imported
 
-    private var loadJob: Job? = null
+    private val loading = CatalogRequest(viewModelScope)
+    private val searching = CatalogRequest(viewModelScope)
     private var downloadJob: Job? = null
 
     init {
@@ -199,8 +226,9 @@ class OpdsBrowseViewModel @Inject constructor(
 
     /** Goes up one level. Returns false at the top, where the screen should leave instead. */
     fun up(): Boolean {
+        searching.cancel()
         if (levels.size <= 1) return false
-        loadJob?.cancel()
+        loading.cancel()
         levels.removeLast()
         publish(loading = !levels.last().loaded)
         if (!levels.last().loaded) load()
@@ -215,18 +243,10 @@ class OpdsBrowseViewModel @Inject constructor(
         val next = level.nextUrl ?: return
         if (_state.value.loadingMore || _state.value.loading) return
         _state.update { it.copy(loadingMore = true) }
-        loadJob = viewModelScope.launch {
-            runCatchingCancellable { client.feed(catalog, next, level.refreshPages || level.moreFailed) }
-                .onSuccess { feed ->
-                    replaceLevel(level.url) { current -> current.append(next, feed) }
-                }
-                .onFailure {
-                    // Keep the loaded rows and cursor until the user retries.
-                    replaceLevel(level.url) { it.copy(moreFailed = true) }
-                }
-        }.also { job ->
-            // Also on cancellation (the reader went up a level): the next level must not inherit a stuck spinner.
-            job.invokeOnCompletion { _state.update { it.copy(loadingMore = false) } }
+        loading.start({ client.feed(catalog, next, level.refreshPages || level.moreFailed) }) { result ->
+            replaceLevel(level.url) { current ->
+                result.fold({ feed -> current.append(next, feed) }, { current.copy(moreFailed = true) })
+            }
         }
     }
 
@@ -236,8 +256,8 @@ class OpdsBrowseViewModel @Inject constructor(
         if (words.isEmpty()) return
         val search = levels.lastOrNull { it.search != null }?.search ?: return
         _state.update { it.copy(searchFailed = false) }
-        viewModelScope.launch {
-            val url = runCatchingCancellable { client.searchUrl(catalog, search, words) }.getOrNull()
+        searching.start({ client.searchUrl(catalog, search, words) }) { result ->
+            val url = result.getOrNull()
             if (url == null) {
                 _state.update { it.copy(searchFailed = true) }
             } else {
@@ -265,16 +285,18 @@ class OpdsBrowseViewModel @Inject constructor(
             runCatchingCancellable {
                 client.download(catalog, selected.entry, acquisition) { progress ->
                     _selection.update { current ->
-                        current?.copy(download = OpdsDownload(acquisition.format, progress))
+                        if (isActive) current?.copy(download = OpdsDownload(acquisition.format, progress)) else current
                     }
                 }
             }.onSuccess { file ->
+                ensureActive()
                 // The same path as "Open with": the library imports it, skips a duplicate, reads its cover.
                 incomingBookFiles.offer(listOf(Uri.fromFile(file)))
                 _selection.value = null
                 _imported.tryEmit(Unit)
             }.onFailure { error ->
-                Log.w(Tag, "Couldn't download ${acquisition.url}", error)
+                ensureActive()
+                Log.w(Tag, "Download failed (" + error.javaClass.simpleName + ")")
                 _selection.update { it?.copy(download = OpdsDownload(acquisition.format, progress = null, failed = true)) }
             }
         }
@@ -292,10 +314,11 @@ class OpdsBrowseViewModel @Inject constructor(
     private fun load(refresh: Boolean = false) {
         val catalog = catalog ?: return
         val level = levels.lastOrNull() ?: return
-        loadJob?.cancel()
+        searching.cancel()
+        loading.cancel()
         publish(loading = true)
-        loadJob = viewModelScope.launch {
-            runCatchingCancellable { client.feed(catalog, level.url, refresh) }
+        loading.start({ client.feed(catalog, level.url, refresh) }) { result ->
+            result
                 .onSuccess { feed ->
                     replaceLevel(level.url) {
                         it.copy(
@@ -312,7 +335,7 @@ class OpdsBrowseViewModel @Inject constructor(
                     _state.update { it.copy(loading = false, failure = null) }
                 }
                 .onFailure { error ->
-                    Log.w(Tag, "Couldn't load ${level.url}", error)
+                    Log.w(Tag, "Catalog load failed (" + error.javaClass.simpleName + ")")
                     val failure = (error as? OpdsException)?.failure ?: OpdsFailure.UNREACHABLE
                     _state.update { it.copy(loading = false, failure = failure) }
                 }
@@ -338,6 +361,8 @@ class OpdsBrowseViewModel @Inject constructor(
                 moreFailed = level.moreFailed,
                 canSearch = levels.any { l -> l.search != null },
                 loading = loading,
+                loadingMore = false,
+                searchFailed = false,
                 failure = null,
             )
         }
