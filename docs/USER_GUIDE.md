@@ -352,6 +352,10 @@ Available voices and languages depend on the TTS engines installed on the device
 
 An EPUB 3 book with embedded Ogg Opus narration (for example one prepared with Abogen) plays its recording automatically, synchronized with the text. Books without a usable recording, or sections that lack one, are read by Android text-to-speech. MP3 narration is not supported.
 
+### Playback controls
+
+The read-aloud panel groups **Previous**, **Repeat**, **Play/Pause**, **Next** and **Stop**. Speed, pitch and the sleep timer wrap onto additional lines when needed. Scroll the panel if the controls exceed the screen height.
+
 ### Segments and the reaction timeout
 
 - **Narration segment** chooses how much plays before narration waits: a sentence, several sentences, a paragraph, several paragraphs, a duration, a chapter, or continuous. A paragraph at a time is the usual choice for listening in bed.
@@ -366,6 +370,8 @@ Turn on **Customize narration for this book** in the Read aloud menu to save voi
 ### Bedtime Mode
 
 **Start Bedtime Mode** opens a large-button listening screen for lying down with the phone speaker. To begin at a particular place, turn to that page in the book, open Read aloud and choose **Start Bedtime Mode from displayed page**. It starts at the top of the displayed page and ignores any earlier Bedtime position for the book. Use **Lock touch controls** to prevent accidental taps; **Unlock** asks for confirmation. Optionally turn on **Use volume buttons in Bedtime Mode** so Volume Down is Next and Volume Up is Previous, even while locked. With it off, the buttons change volume as usual. Recorded sections show the time left at the selected speed. When the EPUB supplies durations for the remaining sections, a second estimate covers the rest of the book. Both exclude pauses and waiting time. **End session** keeps Bedtime Mode enabled for that book. When you reopen it, playback waits for **Next**, then repeats the last completed group, even if you stopped partway through the following group. **Exit Bedtime** stops narration and returns to the normal reader for future opens.
+
+On narrow screens and at large text sizes, Bedtime controls stack vertically. Scroll for **Play/Pause**, **Previous**, **Repeat** and **Lock touch controls**. **Unlock** stays at the top while controls are locked.
 
 ### Dictionary speech
 

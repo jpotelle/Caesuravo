@@ -34,4 +34,9 @@
     <string name="recorded_remaining_minutes">About %1$d min in section · %2$d min in book</string>
     <string name="recorded_remaining_hours">About %1$d min in section · %2$d h %3$d min in book</string>
     <string name="desk_last_listened">Open last listened book</string>
+    <string name="bedtime_pane">Bedtime Mode</string>
+    <string name="bedtime_exit_action">Stop narration and switch to the regular reader</string>
+    <string name="bedtime_end_action">Return to the library and keep Bedtime Mode for this book</string>
+    <string name="listen_sleep_off">Sleep timer off</string>
+    <string name="listen_sleep_on">Sleep timer set to %1$d minutes</string>
 </resources>

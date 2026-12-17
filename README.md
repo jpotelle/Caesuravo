@@ -30,6 +30,8 @@
 
 Choose a DRM-free EPUB with embedded Ogg Opus narration or use Android speech. Decide how much to hear before each pause. Bedtime Mode remembers the last completed group and replays it when you reopen the book and press Next. A configurable timeout ends an unattended session. Books and listening progress stay on the device. No account is required.
 
+For a simpler home screen, turn on [Listening Desk](docs/USER_GUIDE.md#listening-desk) in **Settings → Library**. Use **Listened to** and **Last listened** in Books to find earlier sessions.
+
 ## Highlights
 
 - **[A real E‑Ink mode](docs/USER_GUIDE.md#e-ink-and-accessibility):** no animation, hardware page keys, paged app screens, timed clean refreshes and a monochrome or colour palette made for E‑Ink panels.
@@ -149,10 +151,10 @@ Use a [locally signed release](#release-signing). Updating the existing app requ
 - Android SDK 37
 - Git
 
-Clone the repository and build a debug APK with the included Gradle wrapper:
+Use this branch for 0.4.0 development. The 0.1.1 phone test candidate remains on `caesuravo-dev` at `c29c6e6`. Build a debug APK with the included Gradle wrapper.
 
 ```bash
-git clone --branch caesuravo-dev https://github.com/jpotelle/Caesuravo.git
+git clone --branch caesuravo-next https://github.com/jpotelle/Caesuravo.git
 cd Caesuravo
 ./gradlew :app:assembleDebug
 ```

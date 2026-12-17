@@ -21,6 +21,11 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -135,73 +140,110 @@ internal fun BedtimeListeningDialog(
                 },
             )
         }
-        Column(
-            modifier = Modifier.fillMaxSize().background(Color.Black).guardBedtimeTouches()
+        val name = stringResource(R.string.bedtime_pane)
+        BoxWithConstraints(
+            Modifier.fillMaxSize().background(Color.Black).semantics { paneTitle = name }
                 .safeDrawingPadding().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(title, color = ControlText, style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (!chapter.isNullOrBlank()) {
-                        Text(chapter, color = ControlText, style = MaterialTheme.typography.bodyMedium,
+            val scale = LocalDensity.current.fontScale
+            val compact = maxWidth < 340.dp * scale || maxHeight < 330.dp * scale
+            val nextHeight = maxOf(140.dp, maxHeight * 0.44f)
+            Column(Modifier.fillMaxSize().guardBedtimeTouches(compact), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!compact) Column(Modifier.weight(1f)) {
+                        Text(title, color = ControlText, style = MaterialTheme.typography.titleMedium,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (!chapter.isNullOrBlank()) {
+                            Text(chapter, color = ControlText, style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    BedtimeControl(
+                        label = stringResource(if (locked) R.string.bedtime_unlock else R.string.reader_bedtime_exit),
+                        action = if (locked) ({ confirmUnlock = true }) else onExitBedtime,
+                        modifier = Modifier.weight(if (locked) 2f else 1f),
+                        actionLabel = if (locked) null else stringResource(R.string.bedtime_exit_action),
+                    )
+                    if (!locked) {
+                        BedtimeControl(stringResource(R.string.reader_bedtime_end), onEnd, Modifier.weight(1f),
+                            actionLabel = stringResource(R.string.bedtime_end_action))
                     }
                 }
-                if (locked) {
-                    BedtimeControl(stringResource(R.string.bedtime_unlock), { confirmUnlock = true }, Modifier.weight(2f))
-                } else {
-                    BedtimeControl(stringResource(R.string.reader_bedtime_exit), onExitBedtime, Modifier.weight(1f))
-                    BedtimeControl(stringResource(R.string.reader_bedtime_end), onEnd, Modifier.weight(1f))
+                // Keep the exit and unlock controls reachable regardless of scroll position.
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                        .then(if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(
+                        modifier = (if (compact) Modifier.heightIn(min = nextHeight) else Modifier.weight(1f))
+                            .fillMaxWidth().clip(RoundedCornerShape(28.dp))
+                            .background(Color(0xFF231A13))
+                            .then(if (locked) Modifier else Modifier.clickable(
+                                enabled = canAdvance, role = Role.Button,
+                                onClickLabel = stringResource(if (ready) R.string.reader_bedtime_ready else R.string.reader_narration_next),
+                            ) { if (!locked) onNext() }),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(stringResource(if (locked) R.string.bedtime_locked else R.string.reader_bedtime_next),
+                            style = if (compact) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (canAdvance) Amber else ControlText.copy(alpha = 0.5f))
+                        Text(
+                            stringResource(when {
+                                ready -> R.string.reader_bedtime_ready
+                                state.awaitingContinuation -> R.string.reader_narration_waiting
+                                state.playing -> R.string.reader_bedtime_playing
+                                state.playWhenReady -> R.string.reader_bedtime_loading
+                                else -> R.string.reader_bedtime_paused
+                            }),
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 8.dp),
+                            color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
+                        )
+                        state.recordedSectionMinutes?.let { minutes ->
+                            Text(remainingAudioLabel(minutes, state.recordedBookMinutes),
+                                color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    if (compact) {
+                        Text(title, color = ControlText, style = MaterialTheme.typography.titleMedium)
+                        if (!chapter.isNullOrBlank()) Text(chapter, color = ControlText, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (!locked) {
+                        val playLabel = stringResource(if (state.playWhenReady) R.string.reader_read_aloud_pause
+                            else R.string.reader_read_aloud_play)
+                        if (compact) {
+                            BedtimeControl(playLabel, onTogglePlayback, Modifier.fillMaxWidth())
+                            BedtimeControl(stringResource(R.string.reader_bedtime_previous), onPrevious,
+                                Modifier.fillMaxWidth(), state.canPlayPreviousSegment)
+                            BedtimeControl(stringResource(R.string.reader_bedtime_repeat), onRepeat,
+                                Modifier.fillMaxWidth(), state.canRepeatSegment)
+                            BedtimeControl(stringResource(R.string.bedtime_lock), { locked = true }, Modifier.fillMaxWidth())
+                        } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            BedtimeControl(stringResource(R.string.reader_bedtime_previous), onPrevious,
+                                Modifier.weight(1f), state.canPlayPreviousSegment)
+                            IconButton(onClick = { locked = true }) {
+                                Icon(Icons.Outlined.Lock, stringResource(R.string.bedtime_lock), tint = ControlText)
+                            }
+                            BedtimeControl(stringResource(R.string.reader_bedtime_repeat), onRepeat,
+                                Modifier.weight(1f), state.canRepeatSegment)
+                            BedtimeControl(playLabel, onTogglePlayback, Modifier.weight(1f))
+                        }
+                    }
                 }
-            }
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(28.dp))
-                    .background(Color(0xFF231A13))
-                    .clickable(enabled = canAdvance && !locked, role = Role.Button) { if (!locked) onNext() },
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(stringResource(if (locked) R.string.bedtime_locked else R.string.reader_bedtime_next),
-                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold,
-                    color = if (canAdvance) Amber else ControlText.copy(alpha = 0.5f))
-                Text(
-                    stringResource(when {
-                        ready -> R.string.reader_bedtime_ready
-                        state.awaitingContinuation -> R.string.reader_narration_waiting
-                        state.playing -> R.string.reader_bedtime_playing
-                        state.playWhenReady -> R.string.reader_bedtime_loading
-                        else -> R.string.reader_bedtime_paused
-                    }),
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 8.dp),
-                    color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
-                )
-                state.recordedSectionMinutes?.let { minutes ->
-                    Text(remainingAudioLabel(minutes, state.recordedBookMinutes),
-                        color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-            if (!locked) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                BedtimeControl(stringResource(R.string.reader_bedtime_previous), onPrevious,
-                    Modifier.weight(1f), state.canPlayPreviousSegment)
-                IconButton(onClick = { locked = true }) {
-                    Icon(Icons.Outlined.Lock, stringResource(R.string.bedtime_lock), tint = ControlText)
-                }
-                BedtimeControl(stringResource(R.string.reader_bedtime_repeat), onRepeat,
-                    Modifier.weight(1f), state.canRepeatSegment)
-                BedtimeControl(stringResource(if (state.playWhenReady) R.string.reader_read_aloud_pause
-                    else R.string.reader_read_aloud_play), onTogglePlayback, Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun BedtimeControl(label: String, action: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+private fun BedtimeControl(label: String, action: () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true, actionLabel: String? = null,
+) {
     Box(
         modifier = modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp))
-            .background(ControlSurface).clickable(enabled = enabled, role = Role.Button, onClick = action)
+            .background(ControlSurface).clickable(enabled = enabled, role = Role.Button, onClickLabel = actionLabel, onClick = action)
             .padding(horizontal = 8.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -213,7 +255,7 @@ private fun BedtimeControl(label: String, action: () -> Unit, modifier: Modifier
 
 // Cancel the entire touch sequence before child buttons see an accidental release.
 // Keyboard and accessibility activations still use the buttons' normal click actions.
-private fun Modifier.guardBedtimeTouches() = pointerInput(Unit) {
+private fun Modifier.guardBedtimeTouches(scrollable: Boolean) = pointerInput(scrollable) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         val start = down.position
@@ -226,7 +268,8 @@ private fun Modifier.guardBedtimeTouches() = pointerInput(Unit) {
                 point.uptimeMillis - startTime >= viewConfiguration.longPressTimeoutMillis ||
                 (point.position - start).getDistance() > viewConfiguration.touchSlop
             ) rejected = true
-            if (rejected) event.changes.forEach { it.consume() }
+            // Leave movement to the scroll container, but never let a drag end in a button click.
+            if (rejected) event.changes.forEach { if (!scrollable || !it.pressed) it.consume() }
         } while (event.changes.any { it.pressed })
     }
 }

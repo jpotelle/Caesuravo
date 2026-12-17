@@ -1,6 +1,7 @@
 # Caesuravo 0.4.0 · Unreleased
 
 - **Settings → Library → Listening Desk** replaces the dashboard with large shortcuts to recent listening, newly added books, catalog browsing, search and settings. The full desk remains the default.
+- Playback actions stay together. At large text sizes, Bedtime controls stack and scroll with exit and unlock actions at the top. Screen readers can distinguish between returning to the regular reader and ending the session.
 
 # Caesuravo 0.3.0 · Unreleased
 

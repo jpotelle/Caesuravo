@@ -1,10 +1,10 @@
 # Caesuravo — Project Requirements
 
-**Document version:** 1.1\
+**Document version:** 1.2\
 **Status:** Development requirements; proposed defaults and unresolved design choices are explicitly identified.  
-**Updated:** 2026-12-16\
+**Updated:** 2026-12-17\
 **Repository:** `jpotelle/Caesuravo`  
-**Development branch:** `caesuravo-dev`  
+**Development branch:** `caesuravo-next` (0.1.1 testing stays on `caesuravo-dev`)\
 **Application ID:** `com.kt.caesuravo`
 
 ## 1. Product objective
@@ -460,5 +460,7 @@ Owner-approved order after the 0.1.0 release. Real nightly use should drive furt
 6. **Technical cleanup.** Inherited technical debt and build-system issues, documentation and help, unnecessary inherited features, regression testing for signed releases, and original application artwork and branding.
 
 **Deferred indefinitely:** on-device neural TTS synthesis, additional embedded audio codecs, advanced PDF/OCR work, additional ebook formats, dedicated E Ink optimization, a separate Caesuravo Studio application, and Google Play publication.
+
+While phone checks wait, the owner authorized advancing library and backup work in 0.3.0 followed by accessibility and simplified navigation in 0.4.0. Keep existing libraries compatible and preserve the default dashboard. The Listening Desk is optional. Do not merge into the phone test branch during this work.
 
 Current status of each item is tracked in `DEVELOPMENT_HANDOFF.md`.

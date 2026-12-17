@@ -14,7 +14,8 @@ The owner requested 0.3.0, then 0.4.0 while phone tests wait. Version codes 3 an
 - Books now has Listened to and Last listened controls. Listening history is queried only while needed and unplayed books always sort last. All 249 library tests and the app debug build passed.
 - 0.3.0 passed all 917 Android tests in 20 modules without test caching. Debug and baseline-profile APK builds passed. No device deployment.
 - 0.3.0 checkpoint is dea4322 on caesuravo-next. 0.4.0 (6) adds an opt-in Listening Desk under Settings → Library, keeping full dashboard preferences and access to active reading timers. Catalog imports return to Books. Passed 15 datastore, 250 library and 37 settings tests plus app debug assembly.
-- Next, improve accessibility in Bedtime and standard playback controls. Defer physical checks and preserve existing user data and features.
+- Bedtime now keeps the exit and unlock controls above a scrollable layout on narrow or large-text screens. Read Aloud groups the five playback actions and wraps the adjustments. Tests at 320 dp width and 200% text exercised the five actions, timer state, Next, locking and the unlock prompt. The full uncached Android run passed all 921 tests in 20 modules and built both debug APK targets. No JavaScript changed.
+- Next, finish local release verification. Physical checks are deferred. Preserve user data and the 0.1.1 branch.
 
 ## 0.1.1 (2) candidate
 

@@ -7,6 +7,10 @@ import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.core.view.descendants
 import androidx.compose.ui.node.RootForTest
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -88,6 +92,57 @@ class BedtimeListeningTest {
     @Test
     fun optedInHardwareShortcutsTriggerOnceOnReleaseAndRejectHeldKeys() =
         checkTouchControls(hasPrevious = true, volumeKeys = true)
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp")
+    fun largeTextHasDistinctExitActionsAndReachableUnlock() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        try {
+            val host = activity.get()
+            var advances = 0
+            host.setContent {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    BedtimeListeningDialog(
+                        state = ReadAloudState(active = true, bedtime = true, awaitingContinuation = true),
+                        title = "A long book title at large font scale", chapter = "Chapter one",
+                        onNext = { advances++ }, onPrevious = {}, onRepeat = {}, onTogglePlayback = {},
+                        onExitBedtime = {}, onEnd = {},
+                    )
+                }
+            }
+            val main = shadowOf(Looper.getMainLooper())
+            main.idleFor(200, TimeUnit.MILLISECONDS)
+            val window = assertNotNull(ShadowDialog.getLatestDialog()?.window)
+            val root = (window.decorView as android.view.ViewGroup).descendants.filterIsInstance<RootForTest>().first()
+            fun nodes(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::nodes)
+            fun tree() = nodes(root.semanticsOwner.rootSemanticsNode)
+            fun action(label: Int) = tree().firstOrNull {
+                it.config.getOrNull(SemanticsActions.OnClick)?.label == host.getString(label)
+            }
+            assertNotNull(action(R.string.bedtime_exit_action))
+            assertNotNull(action(R.string.bedtime_end_action))
+            val next = assertNotNull(action(R.string.reader_narration_next))
+            assertTrue(next.boundsInWindow.height > 0)
+            assertTrue(next.config[SemanticsActions.OnClick].action!!.invoke())
+            assertEquals(1, advances)
+            val lock = tree().first { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == host.getString(R.string.bedtime_lock) } == true
+            }
+            assertTrue(lock.config[SemanticsActions.OnClick].action!!.invoke())
+            main.idleFor(200, TimeUnit.MILLISECONDS)
+            assertEquals(null, action(R.string.reader_narration_next))
+            val unlock = tree().first { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == host.getString(R.string.bedtime_unlock) } == true
+            }
+            assertTrue(unlock.boundsInWindow.height > 0)
+            assertTrue(unlock.config[SemanticsActions.OnClick].action!!.invoke())
+            main.idleFor(200, TimeUnit.MILLISECONDS)
+            assertTrue(ShadowDialog.getLatestDialog()?.window != window)
+            assertEquals(1, advances)
+        } finally {
+            activity.pause().stop().destroy()
+        }
+    }
 
     private fun checkTouchControls(idle: Boolean = false, hasPrevious: Boolean = false, volumeKeys: Boolean = false) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()

@@ -7,6 +7,11 @@ import com.kt.caesuravo.core.designsystem.theme.DisplayProfile
 import com.kt.caesuravo.core.designsystem.theme.LocalDisplayProfile
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -119,7 +124,7 @@ internal fun ReadAloudBar(
             color = readingAidSurfaceColor(),
             border = readingAidBorder(),
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 state.recordedSectionMinutes?.let { minutes ->
                     Text(
                         text = remainingAudioLabel(minutes, state.recordedBookMinutes),
@@ -154,7 +159,7 @@ internal fun ReadAloudBar(
                     null -> Unit
                 }
 
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
@@ -164,8 +169,19 @@ internal fun ReadAloudBar(
                     IconButton(onClick = onRepeatSegment, enabled = state.canRepeatSegment) {
                         Icon(Icons.Outlined.Repeat, contentDescription = stringResource(R.string.reader_narration_repeat))
                     }
+                    IconButton(onClick = onTogglePlayback) {
+                        Icon(
+                            imageVector = if (state.playWhenReady) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                            contentDescription = stringResource(
+                                if (state.playWhenReady) R.string.reader_read_aloud_pause else R.string.reader_read_aloud_play,
+                            ),
+                        )
+                    }
                     IconButton(onClick = onNextSegment, enabled = state.canPlayNextSegment) {
                         Icon(Icons.Outlined.SkipNext, contentDescription = stringResource(R.string.reader_narration_next))
+                    }
+                    IconButton(onClick = onStop) {
+                        Icon(imageVector = Icons.Outlined.Close, contentDescription = stringResource(R.string.reader_read_aloud_stop))
                     }
                 }
                 TextButton(
@@ -175,22 +191,14 @@ internal fun ReadAloudBar(
                 ) {
                     Text(stringResource(R.string.reader_read_aloud_resume_from_furthest))
                 }
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
-                    IconButton(onClick = onTogglePlayback) {
-                        Icon(
-                            imageVector = if (state.playWhenReady) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                            contentDescription = stringResource(
-                                if (state.playWhenReady) R.string.reader_read_aloud_pause else R.string.reader_read_aloud_play,
-                            ),
-                        )
-                    }
                     ReadAloudSettingButton(
                         label = stringResource(R.string.reader_read_aloud_speed_control),
                         value = state.rate.asMultiplier(),
@@ -203,7 +211,12 @@ internal fun ReadAloudBar(
                         selected = adjustment.value == ReadAloudAdjustment.PITCH,
                         onClick = { toggleAdjustment(ReadAloudAdjustment.PITCH) },
                     )
-                    TextButton(onClick = onCycleSleepTimer) {
+                    val timerState = if (state.sleepTimerMinutes > 0)
+                        stringResource(R.string.listen_sleep_on, state.sleepTimerMinutes)
+                    else stringResource(R.string.listen_sleep_off)
+                    TextButton(onClick = onCycleSleepTimer, modifier = Modifier.semantics {
+                        stateDescription = timerState
+                    }) {
                         Icon(imageVector = Icons.Outlined.Bedtime, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall))
                         Spacer(modifier = Modifier.width(Spacing.xs))
                         Text(
@@ -213,9 +226,6 @@ internal fun ReadAloudBar(
                                 stringResource(R.string.reader_read_aloud_sleep_off)
                             },
                         )
-                    }
-                    IconButton(onClick = onStop) {
-                        Icon(imageVector = Icons.Outlined.Close, contentDescription = stringResource(R.string.reader_read_aloud_stop))
                     }
                 }
             }
@@ -277,6 +287,7 @@ private fun ReadAloudSettingButton(
 ) {
     TextButton(
         onClick = onClick,
+        modifier = Modifier.semantics { this.selected = selected },
         colors = ButtonDefaults.textButtonColors(
             containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
