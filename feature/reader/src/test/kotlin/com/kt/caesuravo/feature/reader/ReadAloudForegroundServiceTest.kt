@@ -41,6 +41,35 @@ class ReadAloudForegroundServiceTest {
     }
 
     @Test
+    @Config(sdk = [34])
+    fun disconnectDuringAnInterruptionRequiresExplicitPlayback() {
+        val app = RuntimeEnvironment.getApplication()
+        val audio = shadowOf(app.getSystemService(AudioManager::class.java))
+        val manager = NarrationSessionManager(
+            CoroutineScope(Dispatchers.Unconfined), { ReadAloudPlayerTest.FakeOutput() },
+            { AndroidPlaybackFocus(app) }, {}, {},
+        )
+        val session = manager.attach({ ReadAloudPlayerTest.notificationTestEngine() }, {}, { _, _ -> })
+        try {
+            session.start(1f, 1f, "")
+            assertTrue(session.state.value.playing)
+            val listener = requireNotNull(audio.lastAudioFocusRequest.listener)
+            listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+            assertFalse(session.state.value.playing)
+
+            // A call is still in progress when the headphones disconnect.
+            app.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+            shadowOf(android.os.Looper.getMainLooper()).idle()
+            listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+            assertFalse(session.state.value.playing)
+            session.play()
+            assertTrue(session.state.value.playing)
+        } finally {
+            session.release()
+        }
+    }
+
+    @Test
     fun oldPlayNotificationCannotResumeANewSession() {
         val service = Robolectric.buildService(ReadAloudForegroundService::class.java).get()
         service.narration = NarrationSessionManager(

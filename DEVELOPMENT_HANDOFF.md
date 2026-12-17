@@ -26,6 +26,7 @@ The working phone release is **0.1.0 (1)**, source baseline `3cbe13d`, package `
 - [x] Reading Desk offers **Open last listened book** using saved listening time, independent of visual browsing. Skips finished and unavailable titles. No autoplay or schema change. The full uncached run passed 906 Android tests across 20 modules and built the debug app.
 - [x] The JavaScript and Kotlin suites share a resumed EPUB overlay fixture with a scene separator, previous paragraph and remaining time. A Robolectric service test exercises real notification actions across playback sessions. Passed all 273 reader, 29 web engine and 257 JavaScript tests.
 - [x] Entering Bedtime from the displayed page starts a new listening position. The older, saved reminder still applies to regular Bedtime reopening. Check the new entry point in the next phone session.
+- [x] Simulated a headset disconnection during a transient interruption through the Android audio adapter, session manager and player. Playback stayed paused after focus returned until explicit Play. All 274 reader tests passed.
 - [x] Updated upgrade notes, schema compatibility policy, SDK levels and the primary phone target. The roadmap in section 20 supersedes older development assumptions.
 
 ## Roadmap (owner-approved; full text in PROJECT_REQUIREMENTS.md section 20)
