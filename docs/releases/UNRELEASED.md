@@ -1,3 +1,7 @@
+# Caesuravo 0.8.0 (10) · Unreleased
+
+- Opening unrelated settings no longer scans the backup folder. Backup listings request names, sizes and dates in one query. Checking a new folder leaves the interface responsive.
+
 # Caesuravo 0.7.0 (9) · Unreleased
 
 - Backup creation now catches missing local books and covers before opening the destination. Restore preview checks required files, fonts, database migration and references without extracting another copy of your books.

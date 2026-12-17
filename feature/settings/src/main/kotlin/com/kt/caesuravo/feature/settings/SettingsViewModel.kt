@@ -31,9 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -84,14 +82,18 @@ class SettingsViewModel @Inject constructor(
 
     private val _backupState = MutableStateFlow<BackupUiState>(BackupUiState.Idle)
     val backupState: StateFlow<BackupUiState> = _backupState
-    val automaticBackup = automaticBackupSettings.state
+    private var folderChoice: Job? = null
+    private val checkingFolder = MutableStateFlow(false)
+    val automaticBackup = combine(automaticBackupSettings.state, checkingFolder) { state, checking ->
+        state.copy(checkingFolder = checking)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, automaticBackupSettings.state.value)
     private val _backupFolderFiles = MutableStateFlow(BackupFolderFilesState())
     val backupFolderFiles: StateFlow<BackupFolderFilesState> = _backupFolderFiles
     private var backupFolderListingJob: Job? = null
 
     fun refreshBackupFolderFiles() {
         backupFolderListingJob?.cancel()
-        if (automaticBackup.value.folderUri == null) {
+        if (automaticBackupSettings.state.value.folderUri == null) {
             _backupFolderFiles.value = BackupFolderFilesState()
             return
         }
@@ -105,8 +107,16 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun chooseAutomaticBackupFolder(uri: Uri) {
-        automaticBackupSettings.chooseFolder(uri).onFailure { throwable ->
-            automaticBackupSettings.recordError(throwable.uiText(R.string.settings_error_could_not_use_selected_folder))
+        if (folderChoice?.isActive == true) return
+        folderChoice = viewModelScope.launch {
+            checkingFolder.value = true
+            try {
+                automaticBackupSettings.chooseFolder(uri).onFailure { throwable ->
+                    automaticBackupSettings.recordError(throwable.uiText(R.string.settings_error_could_not_use_selected_folder))
+                }
+            } finally {
+                checkingFolder.value = false
+            }
         }
     }
 
@@ -124,7 +134,11 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun disableAutomaticBackup() = automaticBackupSettings.disable()
+    fun disableAutomaticBackup() {
+        folderChoice?.cancel()
+        automaticBackupSettings.disable()
+        refreshBackupFolderFiles()
+    }
 
     private val _restorePreview = MutableStateFlow<RestorePreviewState>(RestorePreviewState.Idle)
     val restorePreview: StateFlow<RestorePreviewState> = _restorePreview
@@ -230,16 +244,6 @@ class SettingsViewModel @Inject constructor(
         restoreInspectionJob?.cancel()
         restoreInspectionJob = null
         _restorePreview.value = RestorePreviewState.Idle
-    }
-
-    // Init blocks stay last: Kotlin runs initializers top to bottom, and viewModelScope (Main.immediate) runs a
-    // launch synchronously until it first suspends, so everything an init reaches must be declared above it.
-    init {
-        viewModelScope.launch {
-            automaticBackup.map { it.folderUri to it.lastSuccessAt }.distinctUntilChanged().collectLatest {
-                refreshBackupFolderFiles()
-            }
-        }
     }
 }
 

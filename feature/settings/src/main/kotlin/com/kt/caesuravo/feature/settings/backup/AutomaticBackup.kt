@@ -51,6 +51,7 @@ data class AutomaticBackupState(
     val lastSuccessAt: Long = 0L,
     val lastFileName: String? = null,
     val lastError: String? = null,
+    val checkingFolder: Boolean = false,
 )
 
 data class BackupFolderFile(
@@ -67,13 +68,20 @@ class AutomaticBackupSettings @Inject constructor(@ApplicationContext private va
     private val _state = MutableStateFlow(readState())
     val state: StateFlow<AutomaticBackupState> = _state
 
-    fun chooseFolder(uri: Uri): Result<Unit> = runCatching {
-        context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-        )
-        val folder = (DocumentFile.fromTreeUri(context, uri)?.takeIf { it.isDirectory && it.canWrite() } ?: throw LocalizedException(R.string.settings_error_choose_writable_folder))
-        val editor = preferences.edit().putString("folder_uri", uri.toString()).putString("folder_name", folder.name)
+    suspend fun chooseFolder(uri: Uri): Result<Unit> = runCatchingCancellable {
+        val name = withContext(Dispatchers.IO) {
+            val folder = DocumentFile.fromTreeUri(context, uri)?.takeIf { it.isDirectory && it.canRead() && it.canWrite() }
+                ?: throw LocalizedException(R.string.settings_error_choose_writable_folder)
+            val displayName = folder.name
+            currentCoroutineContext().ensureActive()
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+            displayName
+        }
+        // Return to the caller before committing. Disabling or replacing a pending choice cancels it.
+        val editor = preferences.edit().putString("folder_uri", uri.toString()).putString("folder_name", name)
             .remove("last_error")
         if (preferences.getString("folder_uri", null) != uri.toString()) {
             editor.remove("last_success_at").remove("last_file_name")
@@ -123,22 +131,7 @@ class AutomaticBackupSettings @Inject constructor(@ApplicationContext private va
     suspend fun listBackupFiles(): Result<List<BackupFolderFile>> = withContext(Dispatchers.IO) {
         val uri = state.value.folderUri?.let(Uri::parse) ?: return@withContext Result.success(emptyList())
         runCatchingCancellable {
-            val folder = DocumentFile.fromTreeUri(context, uri)?.takeIf { it.isDirectory }
-                ?: throw LocalizedException(R.string.settings_error_selected_backup_folder_unavailable_choose_again)
-            folder.listFiles().asSequence()
-                .filter { it.isFile && isBackupFolderDisplayFile(it.name) }
-                .mapNotNull { file ->
-                    file.name?.let { name ->
-                        BackupFolderFile(
-                            uri = file.uri,
-                            name = name,
-                            modifiedAt = backupFileTimestamp(name, file.lastModified()),
-                            sizeBytes = file.length(),
-                        )
-                    }
-                }
-                .sortedWith(compareByDescending<BackupFolderFile> { it.modifiedAt }.thenByDescending { it.name })
-                .toList()
+            listBackupDocuments(context.contentResolver, uri)
         }
     }
 

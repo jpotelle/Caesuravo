@@ -8,6 +8,8 @@ The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesura
 
 ## Active development
 
+0.8.0 (10) moves backup folder selection off the UI thread and queries the provider only when the backup screen needs its listing. All 41 settings tests passed, including missing metadata, large files, unusual document IDs, provider errors and partial results.
+
 0.7.0 (9) checks the planned archive against the database and verifies the preview with the restore validator. All 38 settings tests passed, including schema 3 inspection, missing font and missing book failures, preserving an existing destination and restoring an audio book with its Bedtime reminder.
 
 0.6.0 (8) at 4a755bdc adds EPUB chapter controls and a 20-position visual return history. Jumping stops stale playback and preserves narration checkpoints. All 280 reader tests and app debug assembly passed, including repeated links and both chapter buttons at 320 dp with 200% text.

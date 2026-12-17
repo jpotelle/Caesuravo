@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,6 +87,10 @@ internal fun BackupRestoreCard(
     onPickRestoreFile: (Uri) -> Unit,
     onDismissBackupState: () -> Unit,
 ) {
+    // Opening unrelated settings should never contact a backup provider.
+    LaunchedEffect(automaticBackup.folderUri, automaticBackup.lastSuccessAt) {
+        onRefreshBackupFolderFiles()
+    }
     val createBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         uri?.let(onCreateBackup)
     }
@@ -192,11 +197,13 @@ internal fun BackupRestoreCard(
                 ) {
                     Text(stringResource(R.string.settings_auto_backup_location), modifier = Modifier.weight(1f))
                     FilledTonalButton(
+                        enabled = !automaticBackup.checkingFolder && !working,
                         onClick = { folderPicker.launch(automaticBackup.folderUri?.let(Uri::parse)) },
                         modifier = Modifier.weight(1f),
                     ) {
                         Text(
-                            automaticBackup.folderName ?: stringResource(R.string.settings_auto_backup_choose_folder),
+                            if (automaticBackup.checkingFolder) stringResource(R.string.checking_backup_folder)
+                            else automaticBackup.folderName ?: stringResource(R.string.settings_auto_backup_choose_folder),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
