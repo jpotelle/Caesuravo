@@ -4,6 +4,8 @@ import vm from 'node:vm'
 import { test } from 'node:test'
 import { JSDOM } from 'jsdom'
 
+const overlay = await readFile(new URL('../src/main/assets/opus-overlay.js', import.meta.url), 'utf8')
+const { chapterReviewSilence } = await import('data:text/javascript;base64,' + Buffer.from(overlay).toString('base64'))
 const bridge = await readFile(new URL('../src/main/assets/bridge.js', import.meta.url), 'utf8')
 const cfiSource = (await readFile(new URL('../src/main/assets/foliate/epubcfi.js', import.meta.url), 'utf8'))
     .replaceAll('export const ', 'const ')
@@ -12,7 +14,7 @@ const source = bridge.slice(bridge.indexOf('const speech ='), bridge.indexOf('//
 function setup(html, { fixedLayout = false, index = 0, existingContext = null } = {}) {
     const { window } = new JSDOM(html)
     const context = existingContext ?? vm.createContext({
-        NodeFilter: window.NodeFilter,
+        chapterReviewSilence, NodeFilter: window.NodeFilter,
         fixedLayout,
         view: { getCFI: () => 'epubcfi(test)' },
         segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }),
@@ -461,7 +463,7 @@ function resumeHarness({ fixedLayout = false, initial = 0 } = {}) {
         },
     }
     const context = vm.createContext({
-        NodeFilter: docs[0].defaultView.NodeFilter,
+        chapterReviewSilence, NodeFilter: docs[0].defaultView.NodeFilter,
         fixedLayout,
         speechNavigationDepth: 0,
         view: reader,
@@ -1112,4 +1114,39 @@ test('four recognized pages retain sentence and paragraph boundaries across chun
         'A new paragraph without punctuation',
     ])
     assert.deepEqual(collected.map(sentence => sentence.paragraphBefore), [false, false, false, false, true])
+})
+
+test('ChapterReview v1 skips silent rows without changing visible text, anchors or paragraph highlights', () => {
+    const { sentences, document, context } = setup(
+        '<body data-chapter-review="1"><p>Before.</p>' +
+        '<h1 id="dedication" data-cr-silent="1">Dedication</h1>' +
+        '<p data-cr-silent="1">For <em>the reader</em>.</p>' +
+        '<p data-cr-silent="0">After.</p><p data-cr-silent="1">Index</p></body>')
+    assert.deepEqual(Array.from(sentences, s => s.text), ['Before.', 'After.'])
+    assert.equal(sentences[1].paragraphBefore, true)
+    assert.equal(document.getElementById('dedication').textContent, 'Dedication')
+    assert.equal(document.querySelector('em').textContent, 'the reader')
+    const ranges = vm.runInContext('speech.sentences', context)
+    for (const s of sentences) assert.equal(ranges.get(s.id).range.toString(), s.text)
+    assert.equal(setup('<body data-chapter-review="1"><p data-cr-silent="1">Index</p></body>').sentences.length, 0)
+})
+
+test('silence flags require a recognized book format and do not change PDF narration', () => {
+    const text = '<p data-cr-silent="1">Keep me.</p><p class="review-silent" id="review-0">Still audible.</p>'
+    for (const { sentences } of [setup(text), setup('<body data-chapter-review="2">' + text),
+        setup('<body data-chapter-review="1">' + text, { fixedLayout: true })]) {
+        assert.deepEqual(Array.from(sentences, s => s.text), ['Keep me.', 'Still audible.'])
+    }
+})
+
+test('resuming TTS inside a silent dedication advances to the next spoken paragraph', async () => {
+    const h = resumeHarness()
+    h.docs[0].body.setAttribute('data-chapter-review', '1')
+    h.docs[0].body.innerHTML = '<p data-cr-silent="1">Dedication.</p>' +
+        '<p data-cr-silent="1">For you.</p><p>Start here.</p>'
+    await h.context.startSpeech(42, 'cfi:0:3')
+    const reply = h.replies.find(event => event.type === 'reply').payload
+    assert.equal(reply.resumeFailed, undefined)
+    assert.equal(reply.requiresOverlay, false)
+    assert.equal(reply.sentences[0].text, 'Start here.')
 })

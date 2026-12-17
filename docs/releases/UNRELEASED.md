@@ -4,6 +4,7 @@ Upgrading from 0.1.0 keeps the library and reading positions. Keep a backup from
 
 - **Reading Desk** can reopen the last unfinished book you listened to after browsing other titles. Opening it stays silent.
 - **Read aloud** can save a book's voice, speed, pitch and segment length. Preview offline voices or start narration from the displayed page.
+- **ChapterReview** passages marked silent stay visible. Read aloud skips them and keeps playing the embedded Opus recording when it covers all the spoken text.
 - **Bedtime Mode** can start from the displayed page. Lock touch controls or optionally use Volume Down for Next and Volume Up for Previous. By default the buttons still control volume.
 - **Recorded narration** shows time left in the section and, when the book supplies the necessary durations, the whole book. Estimates reflect playback speed and exclude waiting time.
 - **Dictionary** can speak a word, definition or example offline. Book playback stays paused until you resume it.

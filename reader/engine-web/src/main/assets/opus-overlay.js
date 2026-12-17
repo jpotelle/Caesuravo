@@ -3,6 +3,29 @@
 const SMIL = 'http://www.w3.org/ns/SMIL'
 const hidden = 'script, style, rt, [hidden], [aria-hidden="true"], [role="doc-noteref"], [epub\\:type~="noteref"]'
 
+// ChapterReview v1 uses direct body children. Abogen rebuilds the XHTML,
+// retaining only the review row IDs and classes. Never interpret a bare
+// "review-silent" class in an unrelated book as permission to skip prose.
+export function chapterReviewSilence(doc) {
+    const silent = new Set()
+    const body = doc.body
+    if (body.getAttribute('data-chapter-review') === '1') {
+        for (const row of body.querySelectorAll('[data-cr-silent="1"]')) {
+            if (row.parentElement === body && /^(p|h[1-3])$/.test(row.localName)) silent.add(row)
+        }
+    } else if (!body.hasAttribute('data-chapter-review')) {
+        for (const section of body.querySelectorAll('section[id^="chapter-"]')) {
+            if (section.parentElement !== body || !/^chapter-\d+$/.test(section.id) ||
+                !section.querySelector('.chunk-group[id^="review-"][data-group] > span.chunk[id]')) continue
+            for (const row of section.querySelectorAll('.review-silent')) {
+                if (row.parentElement === section && /^review-\d+$/.test(row.id) &&
+                    /^(p|h[1-3])$/.test(row.localName)) silent.add(row)
+            }
+        }
+    }
+    return silent
+}
+
 function clockMs(value) {
     if (value == null) return null
     const clock = /^(?:(\d+):)?([0-5]\d):([0-5]\d(?:\.\d+)?)$/.exec(value.trim())
@@ -173,13 +196,19 @@ export async function indexOpusSection(reader, index, paragraphSelector, divPara
             if (!liveRanges) clip.endCfi = reader.getCFI(index, range, cfiBatch)
             clips.push(clip)
         }
-        // A partial overlay must not silently skip unrecorded prose.
+        // Only explicitly silent rows may have prose without an audio target.
+        // A conflicting timed row must fall back to the filtered TTS text.
+        const silent = chapterReviewSilence(doc)
         const prose = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT)
         for (let node; (node = prose.nextNode());) {
-            if (!/[\p{L}\p{N}]/u.test(node.data) || node.parentElement.closest(hidden)) continue
-            let parent = node.parentElement
-            while (parent && !targets.has(parent)) parent = parent.parentElement
-            if (!parent) return reject(`prose outside the timed targets: ${node.data.trim().slice(0, 40)}`)
+            if (node.parentElement.closest(hidden)) continue
+            let timed = false, excluded = false
+            for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+                timed ||= targets.has(parent)
+                excluded ||= silent.has(parent)
+            }
+            if (excluded && timed) return reject('audio targets a silent ChapterReview paragraph')
+            if (!excluded && !timed && /[\p{L}\p{N}]/u.test(node.data)) return reject(`prose outside the timed targets: ${node.data.trim().slice(0, 40)}`)
         }
         if (!hasProse) return reject('no spoken text')
         const result = { sectionIndex: index, clips }

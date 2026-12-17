@@ -12,7 +12,7 @@ Object.assign(globalThis, { DOMParser, NodeFilter })
 const cfiUrl = moduleUrl(await source('foliate/epubcfi.js'))
 const cfi = await import(cfiUrl)
 const { EPUB } = await import(moduleUrl((await source('foliate/epub.js')).replace('./epubcfi.js', cfiUrl)))
-const { indexOpusSection, targetRange } = await import(moduleUrl(await source('opus-overlay.js')))
+const { chapterReviewSilence, indexOpusSection, targetRange } = await import(moduleUrl(await source('opus-overlay.js')))
 const bridge = await source('bridge.js')
 const policy = bridge.slice(bridge.indexOf('const speechParagraphBlockSelector'), bridge.indexOf('function speechTextWithoutAbbreviationStops'))
 const query = bridge.slice(bridge.indexOf('async function opusNarration('), bridge.indexOf('const MaxChapterWordKinds'))
@@ -46,7 +46,7 @@ async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; code
     const replies = []
     const logs = []
     const context = vm.createContext({
-        indexOpusSection, targetRange, EpubCFI: cfi, speech: { sentences: new Map() }, view: reader, fixedLayout: false, currentContent: () => ({ index: 0 }),
+        chapterReviewSilence, indexOpusSection, targetRange, EpubCFI: cfi, speech: { sentences: new Map() }, view: reader, fixedLayout: false, currentContent: () => ({ index: 0 }),
         post: (type, value) => (type === 'log' ? logs : replies).push({ type, ...value }),
     })
     vm.runInContext(policy + query + playback, context)
@@ -280,4 +280,54 @@ test('the live overlay for a resumed page matches the native playback fixture', 
     const reply = { sectionIndex: 0, overlay }
     const path = new URL('../src/test/resources/resumed-overlay.json', import.meta.url)
     assert.deepEqual(JSON.parse(JSON.stringify(reply)), JSON.parse(await readFile(path, 'utf8')))
+})
+
+const reviewed = '<section id="chapter-0001"><h1 id="review-0" class="review-silent">Dedication</h1>' +
+    '<p class="review-silent" id="review-1">For <em>the reader</em>.</p>' +
+    '<p id="review-2" class="chunk-group" data-group="p0"><span id="a" class="chunk">Start.</span></p>' +
+    '<p id="review-3" class="review-silent">A silent aside.</p>' +
+    '<p id="review-4" class="chunk-group" data-group="p1"><span id="b" class="chunk">Finish.</span></p>' +
+    '<h1 id="review-5" class="review-silent">Index</h1></section>'
+const reviewedTiming = par('a', '0', '1') + par('b', '1', '2')
+
+test('Abogen retains both Opus clips and resumes from an intentionally silent passage', async () => {
+    const { book, context, inspect, logs } = await fixture({ html: reviewed, timing: reviewedTiming })
+    const result = await inspect()
+    assert.deepEqual(result.clips.map(c => c.targetId), ['a', 'b'])
+    const doc = await book.sections[0].createDocument()
+    for (const [id, ordinal] of [['review-0', 0], ['review-1', 0], ['review-3', 1]]) {
+        const point = doc.createRange()
+        point.setStart(doc.getElementById(id).firstChild, 1)
+        point.collapse(true)
+        const overlay = await context.speechOverlay(doc, 0, point, true, () => true)
+        assert.equal(overlay.first, ordinal)
+        assert.equal(overlay.clips[ordinal].text, ordinal ? 'Finish.' : 'Start.')
+    }
+    assert.deepEqual(logs, [])
+})
+
+test('unmarked gaps, unrelated CSS and clips on silent text still invalidate the recording', async () => {
+    for (const [html, timing] of [
+        [reviewed + '<p>Missing recording.</p>', reviewedTiming],
+        [reviewed.replace('review-1', 'other'), reviewedTiming],
+        [reviewed.replace('chapter-0001', 'other'), reviewedTiming],
+        [reviewed, par('review-0', '0', '1') + par('a', '1', '2') + par('b', '2', '3')],
+        [reviewed, par('a', '0', '1')],
+    ]) {
+        const { inspect, logs } = await fixture({ html, timing })
+        assert.equal(await inspect(), null)
+        assert.equal(logs.length, 1)
+    }
+})
+
+test('Abogen TTS fallback speaks missing prose but keeps explicitly silent rows out', async () => {
+    const { book, inspect } = await fixture({ html: reviewed, timing: par('a', '0', '1') })
+    assert.equal(await inspect(), null)
+    const doc = await book.sections[0].createDocument()
+    const context = vm.createContext({
+        NodeFilter, chapterReviewSilence, fixedLayout: false, view: { getCFI: () => 'epubcfi(test)' },
+        segmenterFor: () => new Intl.Segmenter('en', { granularity: 'sentence' }),
+    })
+    vm.runInContext(bridge.slice(bridge.indexOf('const speech ='), bridge.indexOf('// [fromCfi] starts reading')), context)
+    assert.deepEqual(Array.from(context.speechSentencesFor(doc, 0, null), s => s.text), ['Start.', 'Finish.'])
 })

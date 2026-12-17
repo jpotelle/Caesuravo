@@ -2,7 +2,7 @@
 // evaluateJavascript, and forwards foliate-js events to Android via the injected
 // `AndroidBridge` @JavascriptInterface (see FoliateBookEngine.kt).
 import './foliate/view.js'
-import { indexOpusSection, targetRange } from './opus-overlay.js'
+import { chapterReviewSilence, indexOpusSection, targetRange } from './opus-overlay.js'
 import { Overlayer } from './foliate/overlayer.js'
 import { layoutPageCounts, measureBookPages, pageLayoutKey } from './page-count.js'
 import * as EpubCFI from './foliate/epubcfi.js'
@@ -1948,6 +1948,27 @@ function speechParagraphBreak(gap) {
 const speechParagraphBlockSelector =
     'p, [role="paragraph"], [epub\\:type~="paragraph"], li, h1, h2, h3, h4, h5, h6, blockquote, dd, dt, td, th, figcaption'
 
+// A saved position can point into a dedication or other silent passage.
+// Advance only across explicitly excluded rows and intervening whitespace.
+function speechGapAllowed(doc, from, to, allowWhitespace) {
+    const gap = doc.createRange()
+    gap.setStart(from.startContainer, from.startOffset)
+    gap.setEnd(to.startContainer, to.startOffset)
+    if (allowWhitespace && !gap.toString().trim()) return true
+    let crossed = false
+    for (const row of chapterReviewSilence(doc)) {
+        if (!gap.intersectsNode(row)) continue
+        if (!row.contains(gap.startContainer)) {
+            const prefix = gap.cloneRange()
+            prefix.setEndBefore(row)
+            if (prefix.toString().trim()) return false
+        }
+        gap.setStartAfter(row)
+        crossed = true
+    }
+    return crossed && !gap.toString().trim()
+}
+
 // Treat divs as prose paragraphs only when they are leaf text blocks beside another semantic/prose block.
 function speechDivParagraphBlocks(root) {
     const leafProseDivs = new Set()
@@ -2169,7 +2190,10 @@ function speechSentencesFor(doc, index, fromRange, state = speech) {
     const root = fixedLayout ? doc.querySelector('.textLayer') ?? doc.body : doc.body
     const ignoredMargins = fixedLayout ? repeatedPdfSpeechMargins(root, index) : new Set()
     const divParagraphBlocks = fixedLayout ? new Set() : speechDivParagraphBlocks(root)
-    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+    const silent = fixedLayout ? null : chapterReviewSilence(doc)
+    // Prune only the speech traversal. Leave the visible DOM and CFI offsets intact.
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+        silent?.size ? { acceptNode: node => silent.has(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT } : null)
     const pieces = []
     const superscripts = new Map()
     const fractions = new Map()
@@ -2599,11 +2623,7 @@ async function speechOverlay(doc, index, fromRange, explicit, isCurrent, state =
             if (!range) return null
             if (first === -1 && (!fromRange || range.comparePoint(fromRange.startContainer, fromRange.startOffset) <= 0)) {
                 if (explicit && range.comparePoint(fromRange.startContainer, fromRange.startOffset) !== 0) {
-                    // A saved point may sit in the whitespace between targets, e.g. after a sentence that ends in a space.
-                    const gap = doc.createRange()
-                    gap.setStart(fromRange.startContainer, fromRange.startOffset)
-                    gap.setEnd(range.startContainer, range.startOffset)
-                    if (gap.toString().trim()) return null
+                    if (!speechGapAllowed(doc, fromRange, range, true)) return null
                 }
                 first = ordinal
             }
@@ -2747,7 +2767,8 @@ async function startSpeechOperation(requestId, fromCfi, furthestCfi, epoch) {
             }
             const sentences = speechSentencesFor(content.doc, index, fromRange)
             const first = sentences[0] && speech.sentences.get(sentences[0].id)?.range
-            const ttsMatch = first && first.comparePoint(fromRange.startContainer, fromRange.startOffset) === 0
+            const ttsMatch = first && (first.comparePoint(fromRange.startContainer, fromRange.startOffset) === 0 ||
+                (!fixedLayout && speechGapAllowed(content.doc, fromRange, first, false)))
             const overlay = await speechOverlay(content.doc, index, fromRange, true,
                 () => isCurrentSpeechNavigation(requestId, epoch))
             if (!isCurrentSpeechNavigation(requestId, epoch)) {
