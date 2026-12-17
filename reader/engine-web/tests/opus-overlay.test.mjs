@@ -26,7 +26,7 @@ function par(id, begin, end, file = '../audio/voice%201.ogg') {
 const sequence = par('a', '00:01:01.250', '62s') + par('b', '62000ms', '01:03') +
     par('rule', '63', '63.5') + par('c', '64s', '65s')
 
-async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; codecs=opus', overlay = true } = {}) {
+async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; codecs=opus', overlay = true, opf = text => text } = {}) {
     const files = {
         'META-INF/container.xml': '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles>' +
             '<rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
@@ -40,6 +40,7 @@ async function fixture({ html = body, timing = sequence, mime = 'audio/ogg; code
         'OPS/text/ch.xhtml': '<html xmlns="http://www.w3.org/1999/xhtml"><body>' + html + '</body></html>',
         'OPS/smil/ch.smil': '<smil xmlns="http://www.w3.org/ns/SMIL" version="3.0"><body><seq>' + timing + '</seq></body></smil>',
     }
+    files['OPS/package.opf'] = opf(files['OPS/package.opf'])
     const book = await new EPUB({ loadText: href => files[href], getSize: href => files[href]?.length }).init()
     const reader = { book, getCFI: (index, range) => cfi.joinIndir(book.sections[index].cfi, cfi.fromRange(range)) }
     const replies = []
@@ -237,4 +238,32 @@ test('playback generates each timing boundary only once on the live document', a
         assert.equal(clip.endCfi, expected.clips[i].endCfi)
     }
     reader.getCFI = original
+})
+
+test('book time uses future linear overlay durations without fetching their audio or SMIL', async () => {
+    const opf = xml => xml.replace('</metadata>',
+        '<meta property="media:duration">14:00:00</meta>' +
+        '<meta property="media:duration" refines="#mo">3.25s</meta>' +
+        '<meta property="media:duration" refines="#mo2">01:02:03.500</meta>' +
+        '<meta property="media:duration" refines="#mo3">4min</meta></metadata>')
+        .replace('</manifest>', '<item id="later" href="later.xhtml" media-type="application/xhtml+xml" media-overlay="mo2"/>' +
+            '<item id="end" href="end.xhtml" media-type="application/xhtml+xml" media-overlay="mo3"/>' +
+            '<item id="extra" href="extra.xhtml" media-type="application/xhtml+xml"/>' +
+            '<item id="mo2" href="later.smil" media-type="application/smil+xml"/>' +
+            '<item id="mo3" href="end.smil" media-type="application/smil+xml"/></manifest>')
+        .replace('</spine>', '<itemref idref="later"/><itemref idref="extra" linear="no"/><itemref idref="end"/></spine>')
+    const demo = await fixture({ opf })
+    assert.equal((await demo.inspect(0)).laterAudioMs, 3963500)
+    assert.equal((await demo.inspect(0)).laterAudioMs, 3963500)
+    for (const change of [
+        xml => xml.replace('01:02:03.500', 'unknown'),
+        xml => xml.replace('linear="no"', 'linear="yes"'),
+        xml => xml.replace('refines="#mo3"', 'refines="#mo2"'),
+        xml => xml.replace('media-overlay="mo2"', 'media-overlay="mo3"'),
+    ]) {
+        const incomplete = await fixture({ opf: xml => change(opf(xml)) })
+        const section = await incomplete.inspect(0)
+        assert.equal(section.laterAudioMs, undefined)
+        assert.equal(section.clips.length, 4)
+    }
 })

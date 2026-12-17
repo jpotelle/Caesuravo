@@ -55,16 +55,20 @@ class ReadAloudPlayerTest {
             )))
         }
         val engine = object : BookEngine by FakeEngine(emptyList()) {
-            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(section, true)
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) = SpeechChunk(section, false, laterAudioMs = 3_600_000L)
         }
         val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
         player.start(1f, 1f, "", segment = NarrationSegmentConfig(mode = NarrationSegmentMode.SENTENCE))
+        assertEquals(63, player.state.value.recordedBookMinutes)
         assertEquals(3, player.state.value.recordedSectionMinutes)
         output.sendRawDone(output.recordings.single().single().id)
+        assertEquals(62, player.state.value.recordedBookMinutes)
         assertEquals(2, player.state.value.recordedSectionMinutes)
         player.setRate(2f)
+        assertEquals(31, player.state.value.recordedBookMinutes)
         assertEquals(1, player.state.value.recordedSectionMinutes)
         player.stop()
+        assertEquals(null, player.state.value.recordedBookMinutes)
         assertEquals(null, player.state.value.recordedSectionMinutes)
     }
 

@@ -14,6 +14,39 @@ function clockMs(value) {
     return Number.isSafeInteger(rounded) ? rounded : null
 }
 
+// Read only the package document already in memory. A missing or ambiguous
+// future duration suppresses the book estimate without affecting playback.
+const laterAudioByBook = new WeakMap()
+function laterAudioMs(book, index) {
+    if (laterAudioByBook.has(book)) return laterAudioByBook.get(book)[index]
+    const later = []
+    laterAudioByBook.set(book, later)
+    const opf = book.resources?.opf
+    if (!opf) return
+    const durations = new Map()
+    for (const meta of opf.getElementsByTagNameNS('*', 'meta')) {
+        if (meta.getAttribute('property') !== 'media:duration') continue
+        const ref = meta.getAttribute('refines')
+        if (!ref?.startsWith('#')) continue
+        const id = ref.slice(1)
+        durations.set(id, durations.has(id) ? null : clockMs(meta.textContent))
+    }
+    const seen = new Set()
+    let total = 0
+    for (let i = book.sections.length - 1; i >= 0; i--) {
+        const section = book.sections[i]
+        if (section.linear === 'no') continue
+        const overlay = section.mediaOverlay
+        if (!overlay || overlay.mediaType !== 'application/smil+xml' || seen.has(overlay.id)) break
+        if (total > 0) later[i] = total
+        const ms = durations.get(overlay.id)
+        if (!(ms > 0) || !Number.isSafeInteger(total + ms)) break
+        seen.add(overlay.id)
+        total += ms
+    }
+    return later[index]
+}
+
 // Resolve against the SMIL file, rejecting absolute references and paths that leave the archive.
 function entryPath(base, ref) {
     if (!ref || /[\\?#\u0000-\u001f]/.test(ref) || ref.startsWith('/') || /^[^/]*:/.test(ref)) return null
@@ -148,7 +181,11 @@ export async function indexOpusSection(reader, index, paragraphSelector, divPara
             while (parent && !targets.has(parent)) parent = parent.parentElement
             if (!parent) return reject(`prose outside the timed targets: ${node.data.trim().slice(0, 40)}`)
         }
-        return hasProse ? { sectionIndex: index, clips } : reject('no spoken text')
+        if (!hasProse) return reject('no spoken text')
+        const result = { sectionIndex: index, clips }
+        const later = laterAudioMs(book, index)
+        if (later != null) result.laterAudioMs = later
+        return result
     } catch (error) {
         // Missing ZIP entries, malformed escapes or unresolvable CFIs leave TTS available.
         return reject(`unreadable overlay: ${error}`)

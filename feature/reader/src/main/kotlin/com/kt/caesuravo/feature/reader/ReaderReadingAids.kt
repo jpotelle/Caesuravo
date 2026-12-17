@@ -81,6 +81,13 @@ import kotlin.math.roundToInt
 /** Which page edge a vertical light swipe started on: brightness on the left, warm light on the right. */
 internal enum class ReaderEdge { LEFT, RIGHT }
 
+@Composable
+internal fun remainingAudioLabel(section: Int, book: Int?): String = when {
+    book == null -> stringResource(R.string.recorded_section_remaining, section)
+    book < 60 -> stringResource(R.string.recorded_remaining_minutes, section, book)
+    else -> stringResource(R.string.recorded_remaining_hours, section, book / 60, book % 60)
+}
+
 /** Play/pause, speed, sleep timer and stop for read-aloud, laid out below the reading viewport. */
 @Composable
 internal fun ReadAloudBar(
@@ -115,7 +122,7 @@ internal fun ReadAloudBar(
             Column(modifier = Modifier.fillMaxWidth()) {
                 state.recordedSectionMinutes?.let { minutes ->
                     Text(
-                        text = stringResource(R.string.recorded_section_remaining, minutes),
+                        text = remainingAudioLabel(minutes, state.recordedBookMinutes),
                         modifier = Modifier.padding(horizontal = Paddings.screenHorizontal, vertical = Spacing.xs),
                         style = MaterialTheme.typography.labelLarge,
                     )

@@ -145,7 +145,8 @@ internal fun recordedChunk(file: File, reply: JSONObject, reject: (String) -> Un
         reject("section ${section.sectionIndex} has no spoken clips after the start position")
         return null
     }
-    val sectionChunk = SpeechChunk(sentences, endOfBook = false, sectionIndex = section.sectionIndex)
+    val later = (overlay.opt("laterAudioMs") as? Number)?.toLong()?.takeIf { it in 1..9_007_199_254_740_991L }
+    val sectionChunk = SpeechChunk(sentences, endOfBook = false, sectionIndex = section.sectionIndex, laterAudioMs = later)
     if (first == 0) return IndexedRecording(sectionChunk, sectionChunk)
     val queue = sentences.subList(playbackStart, sentences.size).toMutableList()
     // Starting on a separator retains audio from that clip, without replaying preceding prose.

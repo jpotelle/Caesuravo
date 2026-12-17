@@ -40,4 +40,6 @@ data class SpeechChunk(
     val navigationFailed: Boolean = false,
     /** The section containing these sentences, used to retry against the last accepted speech position. */
     val sectionIndex: Int? = null,
+    /** Declared duration of subsequent linear overlays only, before speed adjustment. */
+    val laterAudioMs: Long? = null,
 )

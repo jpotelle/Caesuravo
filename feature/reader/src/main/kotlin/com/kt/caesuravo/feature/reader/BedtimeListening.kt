@@ -178,7 +178,7 @@ internal fun BedtimeListeningDialog(
                     color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
                 )
                 state.recordedSectionMinutes?.let { minutes ->
-                    Text(stringResource(R.string.recorded_section_remaining, minutes),
+                    Text(remainingAudioLabel(minutes, state.recordedBookMinutes),
                         color = ControlText, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
                 }
             }

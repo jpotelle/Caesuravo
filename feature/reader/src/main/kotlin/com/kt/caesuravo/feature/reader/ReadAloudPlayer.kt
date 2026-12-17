@@ -41,6 +41,7 @@ data class ReadAloudState(
     /** The reaction timeout ended the session; cleared by the next [ReadAloudPlayer.start]. */
     val expired: Boolean = false,
     val bedtime: Boolean = false,
+    val recordedBookMinutes: Int? = null,
     val recordedSectionMinutes: Int? = null,
 ) {
     val canPlayNextSegment: Boolean get() = awaitingContinuation || canSkipCurrentSegment
@@ -116,6 +117,7 @@ internal class ReadAloudPlayer(
 
     // Each recorded queue contains the remainder of one EPUB section. The audio
     // timestamps may be book-wide and discontinuous, so sum only the clips we play.
+    private var laterAudioMs: Long? = null
     private var recordedRemaining: LongArray? = null
 
     private fun recordedDurations(): LongArray? {
@@ -141,7 +143,12 @@ internal class ReadAloudPlayer(
         val minutes = if (remainingMs > 0 && rate > 0 && rate.isFinite()) {
             kotlin.math.ceil(remainingMs / (60_000.0 * rate)).toInt()
         } else null
-        if (minutes != _state.value.recordedSectionMinutes) _state.update { it.copy(recordedSectionMinutes = minutes) }
+        val bookMinutes = laterAudioMs?.takeIf { minutes != null && it > 0 && it <= Long.MAX_VALUE - remainingMs }
+            ?.let { kotlin.math.ceil((remainingMs + it) / (60_000.0 * rate)) }
+            ?.takeIf { it <= Int.MAX_VALUE }?.toInt()
+        if (minutes != _state.value.recordedSectionMinutes || bookMinutes != _state.value.recordedBookMinutes) {
+            _state.update { it.copy(recordedSectionMinutes = minutes, recordedBookMinutes = bookMinutes) }
+        }
     }
 
     private fun rebuildProgressOffsets() {
@@ -389,6 +396,7 @@ internal class ReadAloudPlayer(
         val wasActive = _state.value.active
         queue = emptyList()
         sourceSentences = emptyList()
+        laterAudioMs = null
         recordedRemaining = null
         progressOffsets = IntArray(1)
         chapterStartProgress = 0f
@@ -769,6 +777,7 @@ internal class ReadAloudPlayer(
         }
 
         chapterStartProgress = chunk.chapterStartProgress.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+        laterAudioMs = chunk.laterAudioMs
         sourceSentences = chunk.sentences
         queue = sourceSentences.flatMap { sentence ->
             if (sentence.recording == null) sentence.splitForSpeech(pronouncer)
@@ -834,7 +843,7 @@ internal class ReadAloudPlayer(
         val request = Any()
         pendingSpeechStart = fromCfi to furthestCfi
         chunkRequest = request
-        _state.update { it.copy(canSkipCurrentSegment = false, recordedSectionMinutes = null) }
+        _state.update { it.copy(canSkipCurrentSegment = false, recordedSectionMinutes = null, recordedBookMinutes = null) }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val chunk = bookEngine.startSpeech(fromCfi, furthestCfi)
@@ -870,7 +879,7 @@ internal class ReadAloudPlayer(
         val request = Any()
         val generation = playbackGeneration
         chunkRequest = request
-        _state.update { it.copy(canSkipCurrentSegment = false, recordedSectionMinutes = null) }
+        _state.update { it.copy(canSkipCurrentSegment = false, recordedSectionMinutes = null, recordedBookMinutes = null) }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 val chunk = bookEngine.nextSpeechChunk()
