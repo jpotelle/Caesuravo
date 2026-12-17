@@ -1,3 +1,9 @@
+# Caesuravo 1.0.0 (12) · Release candidate
+
+This candidate includes all changes below. Back up the installed 0.1.0 library before an in-place upgrade. Use the original signing key and keep the original backup for recovery. Intermediate installs are unnecessary.
+
+- In-app help covers Bedtime replay, chapter navigation, listening history, Calibre and backup recovery. The release script can recheck an existing APK set without requesting the signing key.
+
 # Caesuravo 0.9.0 (11) · Unreleased
 
 - Opening an EPUB chapter no longer searches the book for a filename when a link fails or lacks an HTML extension. Search matches ending in a filename and quote IDs containing a hash keep their original meaning.

@@ -6,14 +6,17 @@
   By default use the existing PKCS12 key and 1Password CLI. Alternatively pass
   -KeystoreProperties with an external Gradle signing properties file.
   -ExpectedCertificate pins the SHA-256 of a known installation.
+  -VerifyOnly checks an existing release directory against this checkout and
+  a required certificate pin without running Gradle or accessing a key.
 #>
 [CmdletBinding(DefaultParameterSetName='Vault')]
 param(
     [Parameter(ParameterSetName='File',Mandatory)][string]$KeystoreProperties,
     [Parameter(ParameterSetName='Vault')][string]$PasswordReference = 'op://Private/Caesuravo Release Signing/password',
     [ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ExpectedCertificate,
-    [string]$OutputDir = (Join-Path $HOME 'CaesuravoReleases'),
-    [switch]$SkipTests
+    [Parameter(ParameterSetName='Verify',Mandatory)][ValidateNotNullOrEmpty()][string]$VerifyOnly,
+    [Parameter(ParameterSetName='File')][Parameter(ParameterSetName='Vault')][string]$OutputDir = (Join-Path $HOME 'CaesuravoReleases'),
+    [Parameter(ParameterSetName='File')][Parameter(ParameterSetName='Vault')][switch]$SkipTests
 )
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
 $ErrorActionPreference = 'Stop'
@@ -33,12 +36,12 @@ if (!(Test-Path -LiteralPath $wrapper) -or !(Test-Path -LiteralPath $appConfig) 
     throw 'Run tools/release.ps1 from a complete Caesuravo checkout. The Gradle wrapper or app configuration is missing or invalid.'
 }
 $keystore = Join-Path $HOME '.android/keystores/Caesuravo.p12'
-if (!$KeystoreProperties -and !(Test-Path -LiteralPath $keystore -PathType Leaf)) { throw "Missing signing key at $keystore" }
+if (!$VerifyOnly -and !$KeystoreProperties -and !(Test-Path -LiteralPath $keystore -PathType Leaf)) { throw "Missing signing key at $keystore" }
 $jbr = if ($IsWindows) { Join-Path $env:ProgramFiles 'Android/Android Studio/jbr' } else { $env:JAVA_HOME }
 $ext = if ($IsWindows) { '.exe' } else { '' }
 $java = Join-Path $jbr "bin/java$ext"
 $keytool = Join-Path $jbr "bin/keytool$ext"
-if (!(Test-Path $java) -or !(Test-Path $keytool)) { throw "Missing Java tools under $jbr" }
+if (!(Test-Path $java) -or (!$VerifyOnly -and !(Test-Path $keytool))) { throw "Missing Java tools under $jbr" }
 
 $sdk = $env:ANDROID_HOME
 $localProps = Join-Path $ProjectRoot 'local.properties'
@@ -51,7 +54,8 @@ if (!$sdk) { throw 'Android SDK not found. Set ANDROID_HOME.' }
 $tools = Get-ChildItem -LiteralPath (Join-Path $sdk 'build-tools') -Directory |
     Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' -and
         (Test-Path (Join-Path $_.FullName 'lib/apksigner.jar')) -and
-        (Test-Path (Join-Path $_.FullName "aapt2$ext")) } |
+        (Test-Path (Join-Path $_.FullName "aapt2$ext")) -and
+        (Test-Path (Join-Path $_.FullName "zipalign$ext")) } |
     Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
 if (!$tools) { throw 'Install Android SDK Build-Tools in Android Studio.' }
 $apksigner = Join-Path $tools.FullName 'lib/apksigner.jar'
@@ -64,6 +68,52 @@ Get-Content (Join-Path $ProjectRoot 'gradle.properties') | Where-Object { $_ -ma
 $name = $props['caesuravo.versionName']; $code = [int]$props['caesuravo.versionCode']
 if (-not $name -or $code -lt 1) { throw 'gradle.properties needs caesuravo.versionName and caesuravo.versionCode.' }
 if ($name -notmatch '^\d+\.\d+\.\d+$') { throw "versionName '$name' must look like 1.2.3." }
+
+$abis = [ordered]@{ 'arm64-v8a' = 'arm64-v8a'; 'x86_64' = 'x86_64'; 'universal' = 'arm64-v8a x86_64' }
+$zipalign = Join-Path $tools.FullName "zipalign$ext"
+function Confirm-CaesuravoApks([string]$Directory, [string]$Pin) {
+    $expected = $Pin
+    $hashes = foreach ($abi in $abis.Keys) {
+        $file = "app-$abi-release.apk"
+        $apk = Join-Path $Directory $file
+        $details = & $java '--enable-native-access=ALL-UNNAMED' -jar $apksigner verify --print-certs $apk
+        if ($LASTEXITCODE -ne 0) { throw "APK signature verification failed for $file" }
+        $signers = @($details | ForEach-Object {
+            if ($_ -match '^.*?Signer.*?certificate SHA-256 digest:\s*([0-9a-f]{64})\s*$') { $Matches[1] }
+        } | Sort-Object -Unique)
+        if ($signers.Count -ne 1 -or ($expected -and $signers[0] -ne $expected)) {
+            throw "Wrong or ambiguous signing certificate for $file"
+        }
+        $expected = $signers[0]
+        $info = & $aapt dump badging $apk
+        if ($LASTEXITCODE -ne 0) { throw "Cannot read metadata for $file" }
+        $version = [regex]::Escape($name)
+        $native = (($info -match '^native-code:') -replace "^native-code:\s*|'", '') -split '\s+'
+        if (!($info -match "^package: name='com\.kt\.caesuravo' versionCode='$code' versionName='$version'") -or
+            ($info -match '^application-(debuggable|testOnly)') -or
+            (($native | Sort-Object) -join ' ').Trim() -ne $abis[$abi]) {
+            throw "Unexpected package, version, build type or CPU architecture in $file"
+        }
+        & $zipalign -c -P 16 4 $apk | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "ZIP alignment check failed for $file" }
+        "{0}  {1}" -f (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant(), $file
+    }
+    [pscustomobject]@{ Hashes = $hashes; Certificate = $expected }
+}
+
+if ($VerifyOnly) {
+    if (!$ExpectedCertificate) { throw 'Verification requires -ExpectedCertificate from a trusted previous build.' }
+    $directory = (Resolve-Path -LiteralPath $VerifyOnly).ProviderPath
+    $manifest = Get-Content -LiteralPath (Join-Path $directory 'SHA256SUMS.txt') -Encoding ascii
+    $checked = Confirm-CaesuravoApks $directory $ExpectedCertificate
+    # Compare only the three known filenames. Never treat paths supplied by a manifest as input files.
+    if (($manifest -join "`n") -cne ($checked.Hashes -join "`n")) {
+        throw 'SHA256SUMS.txt differs from the verified APKs.'
+    }
+    Write-Host "Verified existing release $name ($code) in $directory"
+    Write-Host "Signing certificate SHA-256  $($checked.Certificate)"
+    return
+}
 
 $dirty = git -C $ProjectRoot status --porcelain
 if ($dirty) { Write-Warning "Working tree has uncommitted changes:`n$($dirty -join "`n")" }
@@ -156,37 +206,16 @@ if ($KeystoreProperties) {
 }
 
 $source = Join-Path $ProjectRoot 'app/build/outputs/apk/release'
-$abis = [ordered]@{ 'arm64-v8a' = 'arm64-v8a'; 'x86_64' = 'x86_64'; 'universal' = 'arm64-v8a x86_64' }
-$zipalign = Join-Path $tools.FullName "zipalign$ext"
 $stage = Join-Path $OutputDir ('.partial-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($stage)
 try {
-    $hashes = foreach ($abi in $abis.Keys) {
+    foreach ($abi in $abis.Keys) {
         $file = "app-$abi-release.apk"
-        $apk = Join-Path $stage $file
-        Copy-Item -LiteralPath (Join-Path $source $file) -Destination $apk -ErrorAction Stop
-        $details = & $java '--enable-native-access=ALL-UNNAMED' -jar $apksigner verify --print-certs $apk
-        if ($LASTEXITCODE -ne 0) { throw "APK signature verification failed for $file" }
-        $signers = @($details | ForEach-Object {
-            if ($_ -match '^.*?Signer.*?certificate SHA-256 digest:\s*([0-9a-f]{64})\s*$') { $Matches[1] }
-        } | Sort-Object -Unique)
-        if ($signers.Count -ne 1 -or ($expected -and $signers[0] -ne $expected)) {
-            throw "Wrong or ambiguous signing certificate for $file"
-        }
-        $expected = $signers[0]
-        $info = & $aapt dump badging $apk
-        if ($LASTEXITCODE -ne 0) { throw "Cannot read metadata for $file" }
-        $version = [regex]::Escape($name)
-        $native = (($info -match '^native-code:') -replace "^native-code:\s*|'", '') -split '\s+'
-        if (!($info -match "^package: name='com\.kt\.caesuravo' versionCode='$code' versionName='$version'") -or
-            ($info -match '^application-(debuggable|testOnly)') -or
-            (($native | Sort-Object) -join ' ').Trim() -ne $abis[$abi]) {
-            throw "Unexpected package, version, build type or CPU architecture in $file"
-        }
-        & $zipalign -c -P 16 4 $apk | Out-Host
-        if ($LASTEXITCODE -ne 0) { throw "ZIP alignment check failed for $file" }
-        "{0}  {1}" -f (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant(), $file
+        Copy-Item -LiteralPath (Join-Path $source $file) -Destination (Join-Path $stage $file) -ErrorAction Stop
     }
+    $checked = Confirm-CaesuravoApks $stage $expected
+    $expected = $checked.Certificate
+    $hashes = $checked.Hashes
     $hashes | Set-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt') -Encoding ascii
     $out = Join-Path $OutputDir "$name ($code)"
     if (Test-Path -LiteralPath $out) {

@@ -179,6 +179,16 @@ For an existing external signing configuration, pass `-KeystoreProperties` with 
 
 Set both version properties in `gradle.properties` before a new release. The script runs the unit suite unless `-SkipTests` is specified. It checks all three APKs for the expected app, version, architecture, signature and 16 KiB ZIP alignment. It collects them with `SHA256SUMS.txt` under `$HOME/CaesuravoReleases`. Repeated builds get separate folders. Use the ARM64 APK for the Pixel 9a. Installation and publication are separate.
 
+### Verify a copied release
+
+From a checkout with the same version as the APKs, use PowerShell 7 with the Android SDK and Java available. Set `$certificate` to the SHA-256 fingerprint recorded independently from the original installation and `$folder` to the directory containing all three APKs and `SHA256SUMS.txt`. This check needs no keystore or 1Password access.
+
+```powershell
+pwsh.exe -NoProfile -File .\tools\release.ps1 -VerifyOnly $folder -ExpectedCertificate $certificate
+```
+
+The command verifies each APK signature, certificate, package name, version, release flags, architecture, ZIP alignment and checksum. It leaves the directory unchanged.
+
 ## Project structure
 
 ```text

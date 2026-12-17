@@ -1420,6 +1420,7 @@
         <item>Import EPUB and PDF files with the file picker, a watched folder, or Android’s Open with action.</item>
         <item>Choose Free books in the Add books menu to browse Project Gutenberg.</item>
         <item>Choose Online catalogs in the Add books menu to connect to Calibre or another OPDS server.</item>
+        <item>In Online catalogs, filter for EPUB or hide likely library matches. Refresh after adding books to Calibre. Retry a failed page to keep browsing from the same place.</item>
         <item>Review book details and storage options before adding a title to your library.</item>
     </string-array>
     <string name="help_section_library_description">Your bookshelf — everything you\'re reading, have read, or plan to.</string>
@@ -1427,6 +1428,8 @@
         <item>Tap a book’s cover to open its details, then choose Continue reading.</item>
         <item>Open a book’s details to edit metadata, change covers, add shelves, or remove it.</item>
         <item>Goodreads metadata and online cover searches start only when you choose those actions; local imports and library browsing do not search automatically.</item>
+        <item>Enable Listening Desk under Settings → Library for large shortcuts. Open last listened book returns silently to the last available unfinished title.</item>
+        <item>In Books, filter by Listened to or sort by Last listened to find a book you heard recently.</item>
         <item>Use shelves to group books by series, genre, or mood.</item>
     </string-array>
     <string name="help_section_reader_description">Read EPUB and PDF books with progress, navigation, and focused display controls.</string>
@@ -1434,7 +1437,8 @@
         <item>Double-tap blank space in the middle of the page to open the reader tools. You can change this gesture in Settings.</item>
         <item>Select text to highlight it or attach a note.</item>
         <item>Open Style to change font, size, line spacing, and theme. The page previews each change.</item>
-        <item>Use the table of contents to jump between chapters instantly.</item>
+        <item>In Contents, use Previous chapter and Next chapter when the current EPUB chapter is known. A chapter jump stops narration. Press Play to listen from the new page.</item>
+        <item>Back to where you were retraces up to 20 jumps in the open book. Your furthest listening position stays saved.</item>
         <item>PDF books include page navigation, zoom, progress, bookmarks, and reading history.</item>
     </string-array>
     <string name="help_section_offline_description">Track books you own, borrowed copies, and titles that are not stored as reader files.</string>
@@ -1451,6 +1455,7 @@
         <item>Use Read aloud for text-to-speech, adjust voice, rate, and pitch, and teach it how to say names in each book.</item>
         <item>Books with embedded Opus narration play their recording automatically; other books use your phone’s voice. Turn on Customize narration for this book to save its own voice, speed, pitch, and segment length.</item>
         <item>Start Bedtime Mode for a dim screen with a large Next button. After each segment, narration waits; if you do not continue within the reaction timeout (15 seconds by default), listening ends and your place is saved.</item>
+        <item>End session keeps Bedtime Mode for this book. On reopening, press Next to repeat the last completed group. Exit Bedtime stops playback and returns to the regular reader.</item>
         <item>Tap a word’s pronounce or read buttons in the dictionary to hear it offline. The book pauses and does not resume by itself.</item>
         <item>Choose the book language so lookup and speech tools use the right language.</item>
     </string-array>
@@ -1485,6 +1490,7 @@
     <string-array name="help_section_settings_tips">
         <item>Search settings directly instead of hunting through categories.</item>
         <item>Adjust appearance, typography, and layout to match your taste.</item>
+        <item>Backup &amp; restore checks for missing books, covers and fonts before restoring. Scheduled backups can wait for charging and are verified before older copies are removed.</item>
         <item>Set reading goals to track progress over time.</item>
         <item>Help and about → Privacy &amp; data shows where your data is stored and what leaves this phone.</item>
         <item>Reset a single setting or everything back to defaults.</item>
