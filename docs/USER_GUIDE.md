@@ -102,7 +102,7 @@ Open **Books → Add books → Online catalogs**. Select **+** to add a server. 
 - Standard Ebooks
 - Another compatible OPDS catalog
 
-Open a catalog to browse its navigation feeds, search when the server supports it, and download compatible EPUB or PDF acquisitions. Authentication and availability depend on the catalog server.
+Open a catalog to browse its navigation feeds, search when the server supports it, and download compatible EPUB or PDF acquisitions. Use **Refresh** after adding a book on your NAS. **EPUB only** keeps books with an EPUB edition. **Hide books in library** hides likely matches based on title and author. Turn it off to see other editions. Both filters keep folders accessible. With filters enabled, use **Load more books** to check the next page. Retry a failed page without starting over. Authentication and availability depend on the catalog server.
 
 <p align="center">
   <img src="assets/user-guide/03-online-catalogs.png" alt="Empty Online catalogs screen explaining how to add an OPDS catalog" width="360"><br>
@@ -114,6 +114,10 @@ Open a catalog to browse its navigation feeds, search when the server supports i
 ### Reopen the last book you listened to
 
 When audio features are enabled, **Open last listened book** appears at the top of Reading Desk after you listen. It opens the most recent available, unfinished book silently. Browsing another book does not change this shortcut. In Bedtime Mode, tap **Next** to replay the last completed group.
+
+### Listening history
+
+In Books, **Listened to** shows titles with saved listening time. Combine it with search or sort by **Last listened** to see the most recent first. Select the same sort again to reverse the order. Titles with no listening history always sort after books you have heard.
 
 ### Dashboard and filters
 

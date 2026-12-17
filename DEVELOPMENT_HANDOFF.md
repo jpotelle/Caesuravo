@@ -10,7 +10,10 @@ The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesura
 
 The owner requested 0.3.0, then 0.4.0 while phone tests wait. Version codes 3 and 4 are available for intervening 0.1.x and 0.2.x work. No database or archive format change.
 - 0.3.0 (5) adds an optional charging constraint for scheduled backups. Verify the closed temporary archive against the SHA-256 of the bytes written before publication and retention. Sort both automatic filename prefixes by timestamp. Older copies are retained on verification failure. All 37 settings tests passed including a verified archive round trip, corruption and truncation checks.
-- Next, improve Calibre/OPDS filtering and pagination and library access for listeners. Then simplify navigation and improve accessibility in 0.4.0. Defer physical checks and preserve existing user data and features.
+- Calibre/OPDS supports manual refresh, EPUB-only and hide-in-library filters, explicit filtered pagination, cycle detection and retry of failed pages. Matching uses existing title and author heuristics. No automatic server scans. All 20 OPDS tests passed.
+- Books now has Listened to and Last listened controls. Listening history is queried only while needed and unplayed books always sort last. All 249 library tests and the app debug build passed.
+- 0.3.0 passed all 917 Android tests in 20 modules without test caching. Debug and baseline-profile APK builds passed. No device deployment.
+- Next, simplify navigation and improve accessibility in 0.4.0. Defer physical checks and preserve existing user data and features.
 
 ## 0.1.1 (2) candidate
 

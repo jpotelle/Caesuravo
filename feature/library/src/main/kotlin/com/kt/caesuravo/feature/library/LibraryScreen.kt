@@ -1574,6 +1574,7 @@ internal fun LibrarySort.label(): String = when (this) {
     LibrarySort.IMPORT_DATE -> stringResource(R.string.library_sort_import_date)
     LibrarySort.TITLE -> stringResource(R.string.library_sort_title)
     LibrarySort.AUTHOR -> stringResource(R.string.library_sort_author)
+    LibrarySort.LAST_LISTENED -> stringResource(R.string.library_last_listened)
     LibrarySort.LAST_READ -> stringResource(R.string.library_sort_last_read)
     LibrarySort.PROGRESS -> stringResource(R.string.library_sort_progress)
 }
@@ -1593,6 +1594,7 @@ internal fun LibraryGroupBy.label(): String = when (this) {
 
 @Composable
 internal fun LibraryFilter.label(): String = when (this) {
+    LibraryFilter.LISTENED -> stringResource(R.string.library_listened)
     LibraryFilter.ALL -> stringResource(R.string.library_filter_all)
     LibraryFilter.READING -> stringResource(R.string.library_filter_reading)
     LibraryFilter.FINISHED -> stringResource(R.string.library_filter_finished)

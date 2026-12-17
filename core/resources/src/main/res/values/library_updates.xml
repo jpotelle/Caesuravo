@@ -1,4 +1,12 @@
 <resources>
     <string name="backup_charging_only">Back up only while charging</string>
     <string name="backup_verification_failed">Could not verify the new backup. Older backups were kept.</string>
+    <string name="catalog_refresh">Refresh this catalog page</string>
+    <string name="catalog_epub_only">EPUB only</string>
+    <string name="catalog_hide_owned">Hide books in library</string>
+    <string name="catalog_no_matches">No matches in the pages loaded so far.</string>
+    <string name="catalog_page_failed">Could not load the next page. Your current results are still available.</string>
+    <string name="catalog_load_more">Load more books</string>
+    <string name="library_listened">Listened to</string>
+    <string name="library_last_listened">Last listened</string>
 </resources>

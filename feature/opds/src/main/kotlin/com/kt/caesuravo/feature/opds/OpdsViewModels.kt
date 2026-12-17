@@ -93,14 +93,36 @@ class OpdsCatalogsViewModel @Inject constructor(
 }
 
 /** One level of the catalogue the reader has walked into, kept so going back is instant. */
-private data class OpdsLevel(
+internal data class OpdsLevel(
     val url: String,
     val title: String,
     val entries: List<OpdsEntry> = emptyList(),
     val nextUrl: String? = null,
     val search: OpdsSearch? = null,
     val loaded: Boolean = false,
-)
+    val pageUrls: Set<String> = emptySet(),
+    val moreFailed: Boolean = false,
+    val refreshPages: Boolean = false,
+) {
+    fun append(page: String, feed: OpdsFeed): OpdsLevel {
+        val seen = pageUrls + url + page
+        val known = entries.mapTo(HashSet()) { it.id }
+        return copy(
+            entries = entries + feed.entries.filter { known.add(it.id) },
+            pageUrls = seen,
+            nextUrl = feed.nextUrl?.takeUnless { it in seen },
+            moreFailed = false,
+        )
+    }
+}
+
+internal fun List<OpdsEntry>.filterCatalog(library: LibraryIndex, epubOnly: Boolean, hideOwned: Boolean): List<OpdsEntry> {
+    if (!epubOnly && !hideOwned) return this
+    return filter { entry ->
+        !entry.isBook || ((!epubOnly || entry.acquisitions.any { it.format == OpdsFormat.EPUB }) &&
+            (!hideOwned || library.find(entry.title, entry.author) == null))
+    }
+}
 
 data class OpdsBrowseState(
     val catalog: OpdsCatalog? = null,
@@ -110,6 +132,7 @@ data class OpdsBrowseState(
     val canGoUp: Boolean = false,
     val entries: List<OpdsEntry> = emptyList(),
     val hasNext: Boolean = false,
+    val moreFailed: Boolean = false,
     val canSearch: Boolean = false,
     val loading: Boolean = true,
     val loadingMore: Boolean = false,
@@ -193,20 +216,13 @@ class OpdsBrowseViewModel @Inject constructor(
         if (_state.value.loadingMore || _state.value.loading) return
         _state.update { it.copy(loadingMore = true) }
         loadJob = viewModelScope.launch {
-            runCatchingCancellable { client.feed(catalog, next) }
+            runCatchingCancellable { client.feed(catalog, next, level.refreshPages || level.moreFailed) }
                 .onSuccess { feed ->
-                    replaceLevel(level.url) { current ->
-                        val known = current.entries.mapTo(HashSet()) { it.id }
-                        current.copy(
-                            entries = current.entries + feed.entries.filter { known.add(it.id) },
-                            nextUrl = feed.nextUrl?.takeIf { it != next },
-                        )
-                    }
+                    replaceLevel(level.url) { current -> current.append(next, feed) }
                 }
-                .onFailure { error ->
-                    Log.w(Tag, "Couldn't load $next", error)
-                    // Keep what is shown; stop asking for more until the reader scrolls again or retries.
-                    replaceLevel(level.url) { it.copy(nextUrl = null) }
+                .onFailure {
+                    // Keep the loaded rows and cursor until the user retries.
+                    replaceLevel(level.url) { it.copy(moreFailed = true) }
                 }
         }.also { job ->
             // Also on cancellation (the reader went up a level): the next level must not inherit a stuck spinner.
@@ -288,6 +304,9 @@ class OpdsBrowseViewModel @Inject constructor(
                             nextUrl = feed.nextUrl?.takeIf { next -> next != level.url },
                             search = feed.search,
                             loaded = true,
+                            pageUrls = emptySet(),
+                            refreshPages = refresh,
+                            moreFailed = false,
                         )
                     }
                     _state.update { it.copy(loading = false, failure = null) }
@@ -316,6 +335,7 @@ class OpdsBrowseViewModel @Inject constructor(
                 canGoUp = levels.size > 1,
                 entries = level.entries,
                 hasNext = level.nextUrl != null,
+                moreFailed = level.moreFailed,
                 canSearch = levels.any { l -> l.search != null },
                 loading = loading,
                 failure = null,

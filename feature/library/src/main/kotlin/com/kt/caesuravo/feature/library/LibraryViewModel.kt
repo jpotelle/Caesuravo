@@ -72,6 +72,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,11 +142,11 @@ data class ImportProgressState(
         get() = rows.summarize()
 }
 
-enum class LibrarySort { IMPORT_DATE, TITLE, AUTHOR, LAST_READ, PROGRESS }
+enum class LibrarySort { IMPORT_DATE, TITLE, AUTHOR, LAST_READ, LAST_LISTENED, PROGRESS }
 
 enum class LibrarySortDirection { ASCENDING, DESCENDING }
 
-enum class LibraryFilter { ALL, READING, FINISHED, NOT_STARTED, PAUSED, DNF }
+enum class LibraryFilter { ALL, READING, LISTENED, FINISHED, NOT_STARTED, PAUSED, DNF }
 
 enum class LibraryGroupBy { NONE, AUTHOR, SERIES, SERIES_FOLDERS }
 
@@ -227,16 +229,25 @@ class LibraryViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     private val librarySelection = LibrarySelection()
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val listeningOrder = controls
+        .map { it.filter == LibraryFilter.LISTENED || it.sort == LibrarySort.LAST_LISTENED }
+        .distinctUntilChanged()
+        .flatMapLatest { needed ->
+            if (needed) readingSessionRepository.observeListeningOrder() else flowOf(emptyList())
+        }.distinctUntilChanged()
+
     private val listState = combine(
         libraryBooks,
         controls,
         finishedThreshold,
-    ) { books, controls, finishedThreshold ->
+        listeningOrder,
+    ) { books, controls, finishedThreshold, listened ->
         LibraryUiState(
             allBooks = books,
             // Books read outside the app live on their own screen; the library is what can be opened here. Filtered
             // here rather than by combining [readableBooks], which would run this whole pass twice per change.
-            books = librarySelection.select(books, controls, finishedThreshold),
+            books = librarySelection.select(books, controls, finishedThreshold, listened),
             controls = controls,
         )
     }
@@ -283,7 +294,8 @@ class LibraryViewModel @Inject constructor(
             if (controls.sort == sort) {
                 controls.copy(sortDirection = controls.sortDirection.toggled())
             } else {
-                controls.copy(sort = sort, sortDirection = LibrarySortDirection.ASCENDING)
+                controls.copy(sort = sort, sortDirection = if (sort == LibrarySort.LAST_LISTENED)
+                    LibrarySortDirection.DESCENDING else LibrarySortDirection.ASCENDING)
             }
         }
     }
@@ -1253,8 +1265,9 @@ private fun List<ImportProgressRow>.summarize(): ImportSummary = ImportSummary(
     failed = count { it.status == ImportRowStatus.FAILED },
 )
 
-private fun List<Book>.filterBy(filter: LibraryFilter, finishedThreshold: Float): List<Book> = when (filter) {
+private fun List<Book>.filterBy(filter: LibraryFilter, finishedThreshold: Float, ranks: Map<Long, Int>): List<Book> = when (filter) {
     LibraryFilter.ALL -> this
+    LibraryFilter.LISTENED -> filter { it.id in ranks }
     LibraryFilter.READING -> filter { it.isCurrentlyReading(finishedThreshold) }
     LibraryFilter.FINISHED -> filter {
         it.isFinishedNow(finishedThreshold) || (it.usesAutomaticCompletionThreshold() && it.shownReadingPercent >= finishedThreshold)
@@ -1288,7 +1301,7 @@ private class SortEntry(val book: Book) {
     val author: String = book.author.orEmpty().lowercase()
 }
 
-private fun List<Book>.sortedBy(sort: LibrarySort, direction: LibrarySortDirection): List<Book> {
+private fun List<Book>.sortedBy(sort: LibrarySort, direction: LibrarySortDirection, ranks: Map<Long, Int>): List<Book> {
     if (size < 2) return this
     val ascending = direction == LibrarySortDirection.ASCENDING
     fun <T : Comparable<T>> primary(selector: (SortEntry) -> T): Comparator<SortEntry> =
@@ -1298,6 +1311,9 @@ private fun List<Book>.sortedBy(sort: LibrarySort, direction: LibrarySortDirecti
         LibrarySort.TITLE -> primary { it.title }.thenByDescending { it.book.createdAt }
         LibrarySort.AUTHOR -> primary { it.author }.thenBy { it.title }
         LibrarySort.LAST_READ -> primary { it.book.lastReadAt ?: 0L }.thenBy { it.title }
+        // Unplayed books follow the listening history in either direction.
+        LibrarySort.LAST_LISTENED -> compareBy<SortEntry> { it.book.id !in ranks }
+            .then(primary { -(ranks[it.book.id] ?: 0) }).thenBy { it.title }
         LibrarySort.PROGRESS -> primary { it.book.readingPercent }.thenBy { it.title }
     }
     return map(::SortEntry).sortedWith(comparator).map { it.book }
@@ -1308,14 +1324,15 @@ internal class LibrarySelection {
     private var inputs: Inputs? = null
     private var selected: List<Book> = emptyList()
 
-    fun select(books: List<Book>, controls: LibraryControls, finishedThreshold: Float): List<Book> {
+    fun select(books: List<Book>, controls: LibraryControls, finishedThreshold: Float, listened: List<Long> = emptyList()): List<Book> {
         // Grouping and grid/list changes do not affect membership or ordering.
-        val next = Inputs(books, controls.query, controls.filter, controls.sort, controls.sortDirection, finishedThreshold)
+        val next = Inputs(books, controls.query, controls.filter, controls.sort, controls.sortDirection, finishedThreshold, listened)
         if (inputs != next) {
+            val ranks = listened.withIndex().associate { it.value to it.index }
             selected = books.filterNot { it.format.isOffline }
-                .filterBy(controls.filter, finishedThreshold)
+                .filterBy(controls.filter, finishedThreshold, ranks)
                 .filterByQuery(controls.query)
-                .sortedBy(controls.sort, controls.sortDirection)
+                .sortedBy(controls.sort, controls.sortDirection, ranks)
             inputs = next
         }
         return selected
@@ -1323,7 +1340,7 @@ internal class LibrarySelection {
 
     private data class Inputs(
         val books: List<Book>, val query: String, val filter: LibraryFilter,
-        val sort: LibrarySort, val direction: LibrarySortDirection, val finishedThreshold: Float,
+        val sort: LibrarySort, val direction: LibrarySortDirection, val finishedThreshold: Float, val listened: List<Long>,
     )
 }
 

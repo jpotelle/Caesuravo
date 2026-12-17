@@ -1,5 +1,7 @@
 # Caesuravo 0.3.0 · Unreleased
 
+- Filter Calibre and other OPDS catalogs by EPUB availability or hide likely library matches. Refresh after adding a book and retry a failed page without losing earlier results.
+- Find books with listening history and sort by the last listening session, independent of visual browsing.
 - Optionally schedule backups only while charging. Scheduled backups are read back and verified before older copies are removed.
 
 # Caesuravo 0.1.1 (2) · Unreleased

@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -607,6 +610,12 @@ fun OpdsBrowseRoute(
     LaunchedEffect(viewModel) { viewModel.imported.collect { onImported() } }
     BackHandler(enabled = state.canGoUp) { viewModel.up() }
     val grid by viewModel.grid.collectAsStateWithLifecycle()
+    var epubOnly by rememberSaveable { mutableStateOf(false) }
+    var hideOwned by rememberSaveable { mutableStateOf(false) }
+    val filtered = epubOnly || hideOwned
+    val visible = remember(state.entries, library, epubOnly, hideOwned) {
+        state.entries.filterCatalog(library, epubOnly, hideOwned)
+    }
     // One grid serves both views (a list is a one-column grid) and every folder.
     val gridState = rememberLazyGridState()
     val nearEnd by remember(gridState) {
@@ -617,13 +626,16 @@ fun OpdsBrowseRoute(
         }
     }
     val loadMore by rememberUpdatedState(viewModel::loadMore)
-    LaunchedEffect(nearEnd, state.hasNext) { if (nearEnd && state.hasNext) loadMore() }
+    // Filtering out a page should not cause a scan of the whole server.
+    LaunchedEffect(nearEnd, state.hasNext, state.levelKey, state.moreFailed, filtered) {
+        if (nearEnd && state.hasNext && !filtered && !state.moreFailed) loadMore()
+    }
     // Remember where each folder was scrolled to (per view: a list and a grid number their items differently), so
     // going back lands where the reader left.
     val scrollPositions = remember { mutableMapOf<String, Pair<Int, Int>>() }
-    LaunchedEffect(state.levelKey, state.loading, grid) {
+    LaunchedEffect(state.levelKey, state.loading, grid, epubOnly, hideOwned) {
         if (state.loading) return@LaunchedEffect
-        val key = "${state.levelKey}|$grid"
+        val key = "${state.levelKey}|$grid|$epubOnly|$hideOwned"
         val (index, offset) = scrollPositions[key] ?: (0 to 0)
         gridState.scrollToItem(index, offset)
         snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
@@ -654,6 +666,9 @@ fun OpdsBrowseRoute(
                     }
                 },
                 actions = {
+                    IconButton(onClick = viewModel::retry, enabled = !state.loading && !state.loadingMore) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.catalog_refresh))
+                    }
                     IconButton(onClick = { viewModel.setGrid(!grid) }) {
                         Icon(
                             if (grid) Icons.Outlined.ViewList else Icons.Outlined.GridView,
@@ -677,6 +692,16 @@ fun OpdsBrowseRoute(
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(if (grid) Spacing.lg else Spacing.md),
         ) {
+            if (filtered || state.entries.any { it.isBook }) {
+                item(key = "catalog-filters", span = { GridItemSpan(maxLineSpan) }) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        FilterChip(selected = epubOnly, onClick = { epubOnly = !epubOnly },
+                            label = { Text(stringResource(R.string.catalog_epub_only)) })
+                        FilterChip(selected = hideOwned, onClick = { hideOwned = !hideOwned },
+                            label = { Text(stringResource(R.string.catalog_hide_owned)) })
+                    }
+                }
+            }
             if (state.canSearch) {
                 item(key = "search", span = { GridItemSpan(maxLineSpan) }) {
                     OutlinedTextField(
@@ -714,10 +739,12 @@ fun OpdsBrowseRoute(
                         onAction = if (blocked) requestAccess else viewModel::retry,
                     )
                 }
-                state.entries.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) { Message(stringResource(R.string.opds_empty_folder)) }
+                visible.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
+                    Message(stringResource(if (filtered) R.string.catalog_no_matches else R.string.opds_empty_folder))
+                }
                 else -> {
                     items(
-                        state.entries,
+                        visible,
                         key = { it.id },
                         // Folders always take a full row; books are tiles in the grid and rows in the list.
                         span = { entry -> if (grid && entry.isBook) GridItemSpan(1) else GridItemSpan(maxLineSpan) },
@@ -737,7 +764,18 @@ fun OpdsBrowseRoute(
                             )
                         }
                     }
-                    if (state.loadingMore) item(span = { GridItemSpan(maxLineSpan) }) { Loading(R.string.opds_loading_more) }
+                }
+            }
+            if (!state.loading && state.failure == null && state.hasNext) {
+                item(key = "catalog-more", span = { GridItemSpan(maxLineSpan) }) {
+                    when {
+                        state.loadingMore -> Loading(R.string.opds_loading_more)
+                        state.moreFailed -> Message(stringResource(R.string.catalog_page_failed),
+                            stringResource(R.string.opds_retry), viewModel::loadMore)
+                        else -> OutlinedButton(onClick = viewModel::loadMore, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.catalog_load_more))
+                        }
+                    }
                 }
             }
         }
