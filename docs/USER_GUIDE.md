@@ -1,9 +1,6 @@
 # Caesuravo user guide
 
-**Languages:** English · [Español](USER_GUIDE.es.md) · [Português (Brasil)](USER_GUIDE.pt.md) · [Français](USER_GUIDE.fr.md) · [Deutsch](USER_GUIDE.de.md)
-
 This guide describes the features available in Caesuravo and explains the most common reading, library, backup, and support workflows. Caesuravo is a local-first Android reader for EPUB and PDF books. It also tracks physical, borrowed, audiobook, and other offline books without requiring a digital file.
-
 
 > Screenshots in this guide were captured from a development device using public-domain Project Gutenberg books. Screen layout can vary with display size, Android version, theme, language, and E-Ink settings.
 
@@ -32,7 +29,7 @@ This guide describes the features available in Caesuravo and explains the most c
 
 ## Quick start
 
-1. Install the APK from the [latest GitHub release](https://github.com/jpotelle/Caesuravo/releases/latest).
+1. Install a [locally signed build](../README.md#release-signing).
 2. Complete onboarding and choose the display profile that matches the device: **Standard** or **E-Ink**.
 3. Open **Books** and tap **Add books**.
 4. Import an EPUB or PDF, scan a folder, or choose **Online catalogs** for Calibre or **Free books** for Project Gutenberg.
@@ -335,7 +332,7 @@ Android text-to-speech can read an EPUB sentence by sentence and continue across
 - Use a sleep timer.
 - Pause by tapping the reader.
 - Control playback from notifications, lock screen, headset, or Bluetooth controls.
-- Audio focus pauses or ducks playback when another app needs audio.
+- Playback pauses for audio interruptions. Resume manually after a headphone disconnect.
 
 Available voices and languages depend on the TTS engines installed on the device. Read aloud is primarily designed for reflowable text, not scanned PDFs.
 
@@ -352,7 +349,7 @@ An EPUB 3 book with embedded Ogg Opus narration (for example one prepared with A
 
 ### Narration settings for one book
 
-Turn on **Customize narration for this book** in the Read aloud menu to save voice, speed, pitch and segment length for that book only. Turn it off to use the global settings again. Choose **Start from displayed page** to begin narration at the page you are viewing instead of your saved narration position. Beside each voice, **Listen** plays a short offline sample; it does not change book progress.
+Turn on **Customize narration for this book** in the Read aloud menu to save voice, speed, pitch and segment length for that book only. Turn it off to use the global settings again. Choose **Start from displayed page** to begin narration at the page you are viewing instead of your saved narration position. Beside each installed offline voice, **Listen** plays a short offline sample; it does not change book progress.
 
 ### Bedtime Mode
 
@@ -417,7 +414,7 @@ Choose a folder, frequency, and retention count. Available schedules include dai
 
 ### Restore safely
 
-Caesuravo shows a backup summary before restoring, including creation date, app version, book count, annotation count, and size. Restore replaces the current on-device library and settings, then restarts the app. Create a fresh backup first if the current library may still be needed.
+Caesuravo shows a backup summary before restoring, including creation date, app version, book count, annotation count, and size. Allow enough free space for the unpacked backup. Version 0.1.1 accepts 0.1.0 backups. Keep an older backup separately because 0.1.0 cannot read the newer database. Restore replaces the current on-device library and settings, then restarts the app. Create a fresh backup first if the current library may still be needed.
 
 ## E-Ink and accessibility
 
@@ -573,7 +570,7 @@ Diagnostic logs stay on the device until you explicitly copy/share or clear them
 ## Current limitations
 
 - Supported readable digital formats are EPUB and PDF.
-- Scanned PDFs without a text layer cannot provide selection, lookup, search, or text annotations.
+- Run text recognition before using text features on a scanned PDF.
 - PDF typography is fixed by the document; EPUB font and spacing controls do not apply.
 - PDF support does not currently include every EPUB-only reading feature, such as bionic reading or community quotes.
 - Password-protected PDFs are unsupported.

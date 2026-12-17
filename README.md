@@ -1,15 +1,15 @@
 <div align="center">
   <h1>Caesuravo</h1>
 
-  <p><strong>Read, undisturbed.</strong></p>
-  <p>A calm, local-first <a href="docs/USER_GUIDE.md#reading-epub-books">EPUB</a> and <a href="docs/USER_GUIDE.md#reading-pdf-books">PDF</a> reader for Android, built for regular screens and <a href="docs/USER_GUIDE.md#e-ink-and-accessibility">E‑Ink devices</a>.</p>
+  <p><strong>Listen at your own pace.</strong></p>
+  <p>An audio-first, local <a href="docs/USER_GUIDE.md#reading-epub-books">EPUB</a> and <a href="docs/USER_GUIDE.md#reading-pdf-books">PDF</a> reader for Android, built for regular screens and <a href="docs/USER_GUIDE.md#e-ink-and-accessibility">E‑Ink devices</a>.</p>
 
   <p>
-    <a href="https://github.com/jpotelle/Caesuravo/releases/latest"><strong>Download the latest release</strong></a>
+    <a href="docs/USER_GUIDE.md#read-aloud"><strong>Listening guide</strong></a>
     ·
     <a href="https://github.com/jpotelle/Caesuravo"><strong>Caesuravo repository</strong></a>
     ·
-    <a href="https://github.com/jpotelle/Caesuravo/releases/latest">Latest release</a>
+    <a href="DEVELOPMENT_HANDOFF.md">Development status</a>
     ·
     <a href="docs/USER_GUIDE.md">User guide</a>
     ·
@@ -17,7 +17,6 @@
   </p>
 
   <p>
-    <img alt="Release v0.95" src="https://img.shields.io/badge/release-v0.95-00695c?style=flat-square">
     <img alt="Android 8.0 and newer" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
     <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.3-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
     <img alt="Material 3" src="https://img.shields.io/badge/Material-3-6750A4?style=flat-square&logo=materialdesign&logoColor=white">
@@ -27,19 +26,9 @@
 
 **Application interface:** English only. Scanned-PDF OCR recognizes English only; book content, dictionaries, and narration retain their own languages.
 
-**User guides:** [English](docs/USER_GUIDE.md) · [Español](docs/USER_GUIDE.es.md) · [Português (Brasil)](docs/USER_GUIDE.pt.md) · [Français](docs/USER_GUIDE.fr.md) · [Deutsch](docs/USER_GUIDE.de.md)
+## Listening in Caesuravo
 
-## Why Caesuravo?
-
-Most reading apps stop at displaying a book. Caesuravo treats reading as a connected practice: organize what you want to read, stay immersed in the text, keep meaningful passages, learn unfamiliar words, revisit what mattered, and preserve your progress in local backups.
-
-Caesuravo does this without requiring a Caesuravo account or putting ads in the reading experience. Your library is local by default. Optional online features—such as [Goodreads enrichment](docs/USER_GUIDE.md#book-details-and-reading-status)—remain under your control.
-
-## What's new in 0.95
-
-Version 0.95 adds a **Reading Desk** for your current books, goals, activity and next reads, plus **offline text recognition for scanned PDFs** with search, selection, highlighting, read-aloud and a reflowable text view. It also repairs bionic reading, improves dialogue pronunciation, remembers the reader controls tab, and brings consistent header controls to Library and Notes. See the [changes since v0.93](docs/releases/v0.95.md).
-
-
+Choose a DRM-free EPUB with embedded Ogg Opus narration or use Android speech. Decide how much to hear before each pause. Bedtime Mode remembers the last completed group and replays it when you reopen the book and press Next. A configurable timeout ends an unattended session. Books and listening progress stay on the device. No account is required.
 
 ## Highlights
 
@@ -144,25 +133,11 @@ Caesuravo supports **Android 8.0 (API 26) and newer**.
 
 For a first-run walkthrough, see the [Quick start guide](docs/USER_GUIDE.md#quick-start).
 
-1. Open the [latest GitHub release](https://github.com/jpotelle/Caesuravo/releases/latest).
-2. Download the appropriate `app-*-release.apk` for the device architecture.
-3. Allow installation from your browser or file manager if Android asks, then open the APK.
-
-Android may warn that the app came from outside Google Play. Release assets include a `.sha256` file so the download can be checked before installation.
-
-For v0.93:
-
-```text
-APK SHA-256
-6C1F1F8517303367CCCACBD23909312718092268769AFAA731832FBB5B815197
-
-Release certificate SHA-256
-53:2C:F4:07:D5:F0:D1:21:58:8A:5C:F1:6E:61:12:C8:F1:BB:3B:7E:D9:CF:F1:39:80:6A:7B:63:C6:43:96:C7
-```
+Use a [locally signed release](#release-signing). Updating the existing app requires the original signing key. Back up the library first. If Android rejects the signature, stop and verify the key. Uninstalling removes the local library. Keep debug builds on a separate emulator.
 
 ## Current scope
 
-- **Readable ebook formats:** [EPUB](docs/USER_GUIDE.md#reading-epub-books) and [PDF](docs/USER_GUIDE.md#reading-pdf-books). Scanned PDFs without a text layer support viewing, zoom and bookmarks, but not text selection. [Physical books](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) can be tracked without a file.
+- **Readable ebook formats:** [EPUB](docs/USER_GUIDE.md#reading-epub-books) and [PDF](docs/USER_GUIDE.md#reading-pdf-books). Run text recognition on scans to use text features. [Physical books](docs/USER_GUIDE.md#offline-physical-borrowed-and-other-books) can be tracked without a file.
 - **Online access:** Core reading, notes, dictionary and statistics work locally. [Project Gutenberg](docs/USER_GUIDE.md#download-free-books-from-project-gutenberg), [OPDS](docs/USER_GUIDE.md#connect-an-opds-catalog), Goodreads enrichment, cover browsing, translation, Wiktionary/Wikipedia lookups and dictionary downloads require internet access when used; selected text is sent to an online provider only when you choose that action. See the [privacy and online-services guide](docs/USER_GUIDE.md#privacy-and-online-services).
 - **E‑Ink refresh:** [Portable E‑Ink behavior](docs/USER_GUIDE.md#e-ink-display-profile) is implemented. Vendor-specific refresh modes such as Onyx/Boox SDK modes are not yet integrated.
 
@@ -170,14 +145,14 @@ Release certificate SHA-256
 
 ### Requirements
 
-- JDK 17 or newer
+- JDK 25 for Gradle and JDK 17 for compilation and tests
 - Android SDK 37
 - Git
 
 Clone the repository and build a debug APK with the included Gradle wrapper:
 
 ```bash
-git clone https://github.com/jpotelle/Caesuravo.git
+git clone --branch caesuravo-dev https://github.com/jpotelle/Caesuravo.git
 cd Caesuravo
 ./gradlew :app:assembleDebug
 ```
@@ -192,32 +167,20 @@ The debug APK is written under `app/build/outputs/apk/debug/`.
 
 ### Release signing
 
-Release credentials stay outside Git. Point the build at a local Java-properties file using `VAYANA_KEYSTORE_PROPERTIES` as a Gradle property or environment variable:
+Use PowerShell 7 from the repository root. The default workflow uses the 1Password CLI, the existing PKCS12 key at `$HOME/.android/keystores/Caesuravo.p12` and alias `caesuravo`. Use `-PasswordReference` to select a different 1Password item. The optional `-ExpectedCertificate` parameter accepts the known signing certificate SHA-256 as 64 hexadecimal digits.
 
-```properties
-storeFile=/absolute/path/to/release-keystore
-storePassword=...
-keyAlias=...
-keyPassword=...
-storeType=PKCS12
+```powershell
+pwsh.exe -NoProfile -File .\tools\release.ps1
 ```
 
-```bash
-./gradlew :app:assembleRelease \
-  -PVAYANA_KEYSTORE_PROPERTIES=/absolute/path/to/keystore.properties
-```
+For an existing external signing configuration, pass `-KeystoreProperties` with the path to the properties file containing `storeFile`, `storePassword`, `keyAlias`, `keyPassword` and optionally `storeType`. Keep all credentials and keys outside the repository.
 
-Without an external path, the build looks for an ignored `keystore.properties` file in the repository root.
-
-The build writes one APK per CPU type to `app/build/outputs/apk/release/`: `app-arm64-v8a-release.apk` (nearly every
-phone and tablet), and `app-x86_64-release.apk` (emulators,
-Chromebooks) and `app-universal-release.apk` (all of them, larger).
+Set both version properties in `gradle.properties` before a new release. The script runs the unit suite unless `-SkipTests` is specified. It checks all three APKs for the expected app, version, architecture, signature and 16 KiB ZIP alignment. It collects them with `SHA256SUMS.txt` under `$HOME/CaesuravoReleases`. Repeated builds get separate folders. Use the ARM64 APK for the Pixel 9a. Installation and publication are separate.
 
 ## Project structure
 
 ```text
 app/                    Phone application shell and navigation
-
 
 core/                   Database, settings, files, backup, diagnostics, Home Library integration and design system
 feature/                Library, reader, discovery, notes, search, statistics, settings and onboarding
@@ -239,11 +202,8 @@ The app uses Kotlin, Jetpack Compose, Material 3, Room, DataStore, Hilt, WorkMan
 - [Documentation index](docs/README.md)
 - [Feature behavior and invariants](docs/FEATURES.md)
 
-- [Changes since v0.93](docs/releases/v0.95.md)
 - [Architecture and implementation decisions](docs/DECISIONS.md)
 - [Database changelog](docs/DATABASE_CHANGELOG.md)
-- [Latest release](https://github.com/jpotelle/Caesuravo/releases/latest)
-- [v0.85 release notes](docs/releases/v0.85.md)
 
 ## Feedback
 
