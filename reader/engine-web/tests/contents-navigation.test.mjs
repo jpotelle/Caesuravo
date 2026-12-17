@@ -4,7 +4,7 @@ import vm from 'node:vm'
 import { test } from 'node:test'
 
 const bridge = await readFile(new URL('../src/main/assets/bridge.js', import.meta.url), 'utf8')
-const source = bridge.slice(bridge.indexOf('async function goToHref('), bridge.indexOf('function applyReaderMargin('))
+const source = bridge.slice(bridge.indexOf('function isTextAnnotationValue('), bridge.indexOf('function applyReaderMargin('))
 const locator = (chapter, text) => `text:search:${encodeURIComponent(chapter)}:${encodeURIComponent(text)}`
 function fixture(found = true) {
     const navigated = [], loaded = [], matched = []
@@ -38,4 +38,33 @@ test('invalid locators do not navigate or scan unrelated chapters', async () => 
     for (const value of ['text:search:broken', 'text:search:%ZZ:quote', locator('missing.xhtml', 'quote'), locator('OPS/chapter.xhtml', 'x'.repeat(1801))]) await f.context.goToHref(value)
     assert.deepEqual(f.navigated, [])
     assert.deepEqual(f.loaded, [])
+})
+
+test('nested destinations and extensionless spine links go directly to the renderer', async () => {
+    const f = fixture()
+    f.context.view.book.resolveHref = path => path === 'OPS/chapter-two' ? { index: 1 } : null
+    const links = ['OPS/one.XHTML', 'OPS/one.XHTML#part2', 'OPS/chapter-two', 'epubcfi(/6/4!/4/2:0)']
+    for (const href of links) await f.context.goToHref(href)
+    assert.deepEqual(f.navigated, links)
+    assert.deepEqual(f.loaded, [])
+})
+test('failed chapter jumps never start a whole-book text search', async () => {
+    const f = fixture()
+    let attempts = 0
+    f.context.view.goTo = async () => { attempts++; throw Error('bad target') }
+    await f.context.goToHref('OPS/one.xhtml#missing')
+    assert.equal(attempts, 1)
+    assert.deepEqual(f.loaded, [])
+})
+test('search locators ending in a filename stay search locators', async () => {
+    const f = fixture()
+    await f.context.goToHref(locator('OPS/chapter.xhtml', 'see appendix.html'))
+    assert.deepEqual(f.matched, ['see appendix.html'])
+    assert.deepEqual(f.navigated, ['epubcfi(target)'])
+})
+test('quote ids containing a hash never navigate as chapters', async () => {
+    const f = fixture()
+    f.context.activeAnnotationsList = []
+    await f.context.goToHref('quote:book#note')
+    assert.deepEqual(f.navigated, [])
 })

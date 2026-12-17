@@ -8,6 +8,8 @@ The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesura
 
 ## Active development
 
+0.9.0 (11) recognizes extensionless EPUB spine links and separates chapter targets from search and quote locators. All 267 JavaScript tests passed.
+
 0.8.0 (10) moves backup folder selection off the UI thread and queries the provider only when the backup screen needs its listing. All 41 settings tests passed, including missing metadata, large files, unusual document IDs, provider errors and partial results.
 
 0.7.0 (9) checks the planned archive against the database and verifies the preview with the restore validator. All 38 settings tests passed, including schema 3 inspection, missing font and missing book failures, preserving an existing destination and restoring an audio book with its Bedtime reminder.

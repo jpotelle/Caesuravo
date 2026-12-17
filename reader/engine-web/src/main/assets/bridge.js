@@ -1200,13 +1200,6 @@ function isTextAnnotationValue(value) {
 
 async function goToHref(href) {
     if (!view || !href) return
-    if (href.startsWith('epubcfi(') || href.includes('#') || href.endsWith('.xhtml') || href.endsWith('.html') || href.endsWith('.htm')) {
-        try {
-            await view.goTo(href)
-            return
-        } catch (_) {}
-    }
-
     if (href.startsWith('text:search:')) {
         try {
             const payload = href.slice('text:search:'.length)
@@ -1224,6 +1217,23 @@ async function goToHref(href) {
             else if (resolved) await view.goTo(chapter)
         } catch (error) { post('log', { step: 'contentsNavigation', message: String(error) }) }
         return
+    }
+
+    // An EPUB spine destination need not have an HTML extension. Never scan the
+    // entire book for a filename or a failed CFI, or send a quote ID to the renderer.
+    if (!isTextAnnotationValue(href)) {
+        let direct = href.startsWith('epubcfi(') || href.includes('#') || /\.x?html?$/i.test(href)
+        if (!direct) {
+            try {
+                const index = view.book?.resolveHref?.(href)?.index
+                direct = Number.isInteger(index) && index >= 0 && index < view.book.sections.length
+            } catch (_) {}
+        }
+        if (direct) {
+            try { await view.goTo(href) }
+            catch (_) { post('log', { step: 'contentsNavigation', message: 'Destination unavailable' }) }
+            return
+        }
     }
 
     // Try finding matching annotation from activeAnnotationsList

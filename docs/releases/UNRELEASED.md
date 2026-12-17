@@ -1,3 +1,7 @@
+# Caesuravo 0.9.0 (11) · Unreleased
+
+- Opening an EPUB chapter no longer searches the book for a filename when a link fails or lacks an HTML extension. Search matches ending in a filename and quote IDs containing a hash keep their original meaning.
+
 # Caesuravo 0.8.0 (10) · Unreleased
 
 - Opening unrelated settings no longer scans the backup folder. Backup listings request names, sizes and dates in one query. Checking a new folder leaves the interface responsive.
