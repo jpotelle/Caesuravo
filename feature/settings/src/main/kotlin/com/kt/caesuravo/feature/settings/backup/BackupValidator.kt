@@ -6,6 +6,7 @@ import com.kt.caesuravo.core.resources.LocalizedException
 import com.kt.caesuravo.core.resources.UiText
 import com.kt.caesuravo.core.resources.R
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -15,7 +16,13 @@ import com.kt.caesuravo.core.database.model.BookFormat
 import java.io.File
 
 /** Validates the staged copy and rejects incompatible schemas before live data is closed or moved. */
-internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVersion: Int, libraryDir: File = stagingDir) {
+internal fun validateStagedBackup(
+    context: Context,
+    stagingDir: File,
+    declaredVersion: Int,
+    libraryDir: File = stagingDir,
+    archiveFiles: Set<String>? = null,
+) {
     val stagedDb = File(stagingDir, "database/caesuravo.db")
     SQLiteDatabase.openDatabase(stagedDb.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
         failUnless(
@@ -41,14 +48,13 @@ internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVe
         db.query("PRAGMA foreign_key_check").use { cursor ->
             failUnless(!cursor.moveToFirst(), R.string.settings_error_backup_database_contains_broken_references)
         }
-        db.query("SELECT filePath, coverPath, format, fileAvailability FROM books WHERE isDeleted = 0").use { cursor ->
-            while (cursor.moveToNext()) {
-                val format = BookFormat.valueOf(cursor.getString(2))
-                val fileAvailability = cursor.getString(3)
-                if (!format.isOffline && fileAvailability == "LOCAL") {
-                    requireStagedFile(libraryDir, cursor.getString(0), "books")
+        db.query(RequiredFilesQuery).use { cursor ->
+            validateLibraryFiles(cursor) { path, directory ->
+                if (archiveFiles != null) path in archiveFiles else {
+                    val root = File(libraryDir, directory).canonicalFile
+                    val file = File(libraryDir, path).canonicalFile
+                    file.path.startsWith(root.path + File.separator) && file.isFile && file.length() > 0L
                 }
-                if (!cursor.isNull(1)) requireStagedFile(libraryDir, cursor.getString(1), "covers")
             }
         }
     } finally {
@@ -57,13 +63,29 @@ internal fun validateStagedBackup(context: Context, stagingDir: File, declaredVe
     }
 }
 
-private fun requireStagedFile(stagingDir: File, relativePath: String, directory: String) {
-    val root = File(stagingDir, directory).canonicalFile
-    val file = File(stagingDir, relativePath).canonicalFile
-    failUnless(
-        file.path.startsWith(root.path + File.separator) && file.isFile && file.length() > 0L,
-        R.string.settings_error_backup_missing_file,
-        directory,
-        relativePath,
-    )
+private const val RequiredFilesQuery =
+    "SELECT filePath, coverPath, format, fileAvailability FROM books WHERE isDeleted = 0"
+
+/** Reject incomplete plans before opening the destination or rotating any known-good copy. */
+internal fun validatePlannedLibrary(snapshot: File, nonEmptyEntries: Set<String>) {
+    SQLiteDatabase.openDatabase(snapshot.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+        db.rawQuery(RequiredFilesQuery, null).use { cursor ->
+            validateLibraryFiles(cursor) { path, _ -> path in nonEmptyEntries }
+        }
+    }
+}
+
+private fun validateLibraryFiles(cursor: Cursor, exists: (String, String) -> Boolean) {
+    fun checkFile(path: String, directory: String) {
+        failUnless(
+            path.startsWith("$directory/") && path.split('/').none { it == ".." || it == "." || it.isEmpty() } &&
+                exists(path, directory),
+            R.string.settings_error_backup_missing_file, directory, path,
+        )
+    }
+    while (cursor.moveToNext()) {
+        val format = BookFormat.valueOf(cursor.getString(2))
+        if (!format.isOffline && cursor.getString(3) == "LOCAL") checkFile(cursor.getString(0), "books")
+        if (!cursor.isNull(1)) checkFile(cursor.getString(1), "covers")
+    }
 }

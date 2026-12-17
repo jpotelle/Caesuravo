@@ -148,6 +148,14 @@ class BackupValidatorTest {
         assertFails { validateStagedBackup(context, root, DATABASE_VERSION) }
     }
 
+    @Test
+    fun previewValidatesLegacySchemaAgainstStreamedFileNames() {
+        val root = backup(version = 3)
+        File(root, "books/book.epub").delete()
+        validateStagedBackup(context, root, 3, archiveFiles = setOf("books/book.epub"))
+        assertFails { validateStagedBackup(context, root, DATABASE_VERSION, archiveFiles = emptySet()) }
+    }
+
     private fun backup(version: Int = DATABASE_VERSION): File {
         val root = temp.newFolder()
         File(root, "database").mkdirs()

@@ -31,13 +31,19 @@ internal data class ReaderCustomizationsBackup(
 
     fun validateFonts(directory: File) {
         val root = directory.canonicalFile
+        validateFontFiles { name ->
+            val file = File(root, name).canonicalFile
+            file.parentFile == root && file.isFile && file.length() > 0
+        }
+    }
+
+    fun validateFontFiles(exists: (String) -> Boolean) {
         failUnless(fonts.map { it.id }.distinct().size == fonts.size, R.string.settings_error_backup_archive_contains_invalid_entry)
         for (font in fonts) {
-            val file = File(root, font.fileName).canonicalFile
             failUnless(
                 font.id.isNotBlank() && font.displayName.isNotBlank() &&
                     font.fileName.isNotBlank() && '/' !in font.fileName && '\\' !in font.fileName &&
-                    file.parentFile == root && file.isFile && file.length() > 0,
+                    exists(font.fileName),
                 R.string.settings_error_backup_missing_file, "fonts", font.fileName,
             )
         }

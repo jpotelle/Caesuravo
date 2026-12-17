@@ -114,9 +114,12 @@ class BackupManager @Inject constructor(
     /** Stream the archive once, staging only the database for integrity checks and counts. */
     suspend fun inspectBackup(source: Uri): InspectOutcome = withContext(dispatchers.io) {
         operationMutex.withLock {
-            val tempDb = File(context.cacheDir, "inspect-db.tmp")
+            val preview = File(context.cacheDir, "backup-inspection")
+            val tempDb = File(preview, "database/$DatabaseFileName")
             try {
-                tempDb.delete()
+                failUnless(preview.deleteRecursively() && tempDb.parentFile!!.mkdirs(),
+                    R.string.settings_error_could_not_read_backup)
+                val nonEmptyEntries = HashSet<String>()
                 var manifest: BackupManifest? = null
                 var settingsCount = 0
                 var fileBookCount = 0
@@ -154,7 +157,9 @@ class BackupManager @Inject constructor(
                                 }
                                 else -> {
                                     if (entry.name.startsWith("books/")) fileBookCount++
+                                    val before = totalBytes
                                     totalBytes = consumeEntry(zip, buffer, totalBytes)
+                                    if (totalBytes > before) nonEmptyEntries += entry.name
                                 }
                             }
                         }
@@ -168,8 +173,12 @@ class BackupManager @Inject constructor(
                 }
                 failUnless(finalManifest.backupFormatVersion == CurrentBackupFormatVersion && readerCustomizations != null,
                     R.string.settings_error_backup_missing_file, "", ReaderCustomizationsEntry)
+                if (finalManifest.databaseVersion in FIRST_RELEASE_SCHEMA..DATABASE_VERSION) {
+                    // Validate the private database copy with the restore path. The large books stay in the ZIP.
+                    readerCustomizations?.validateFontFiles { "fonts/$it" in nonEmptyEntries }
+                    validateStagedBackup(context, preview, finalManifest.databaseVersion, archiveFiles = nonEmptyEntries)
+                }
                 val (bookCount, annotationCount) = countRows(tempDb, fileBookCount)
-                tempDb.delete()
                 InspectOutcome.Success(
                     BackupInspection(
                         manifest = finalManifest,
@@ -189,7 +198,7 @@ class BackupManager @Inject constructor(
             } catch (throwable: Throwable) {
                 InspectOutcome.Failed(throwable.uiText(R.string.settings_error_could_not_read_backup))
             } finally {
-                tempDb.delete()
+                preview.deleteRecursively()
             }
         }
     }
@@ -407,6 +416,7 @@ class BackupManager @Inject constructor(
         include(snapshot, "database/$DatabaseFileName")
         directory(storageRoots.booksDir, "books")
         directory(storageRoots.coversDir, "covers")
+        validatePlannedLibrary(snapshot, files.asSequence().filter { it.bytes > 0 }.map { it.name }.toHashSet())
         return BackupPlan(metadata, files)
     }
 

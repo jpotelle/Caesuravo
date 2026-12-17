@@ -8,6 +8,10 @@ The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesura
 
 ## Active development
 
+0.7.0 (9) checks the planned archive against the database and verifies the preview with the restore validator. All 38 settings tests passed, including schema 3 inspection, missing font and missing book failures, preserving an existing destination and restoring an audio book with its Bedtime reminder.
+
+0.6.0 (8) at 4a755bdc adds EPUB chapter controls and a 20-position visual return history. Jumping stops stale playback and preserves narration checkpoints. All 280 reader tests and app debug assembly passed, including repeated links and both chapter buttons at 320 dp with 200% text.
+
 0.5.0 (7) covers technical cleanup and reliability. Keep advancing while phone tests wait. No database or archive format change.
 
 - Calibre requests now ignore superseded completions, clear paging state on navigation and keep URLs out of load and download warnings. All 22 OPDS tests passed, including delayed success and failure.

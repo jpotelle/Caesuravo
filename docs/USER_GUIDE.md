@@ -433,7 +433,7 @@ Choose a folder, frequency, and retention count. Available schedules include dai
 
 ### Restore safely
 
-Caesuravo shows a backup summary before restoring, including creation date, app version, book count, annotation count, and size. Allow enough free space for the unpacked backup. Version 0.1.1 accepts 0.1.0 backups. Keep an older backup separately because 0.1.0 cannot read the newer database. Restore replaces the current on-device library and settings, then restarts the app. Create a fresh backup first if the current library may still be needed.
+Caesuravo shows a backup summary before restoring, including creation date, app version, book count, annotation count, and size. Preview reads the archive once and checks a temporary database copy against the files present. Missing local books, covers or imported fonts prevent a restore. Confirming a restore reads the archive again and requires enough free space for the unpacked files. Current builds accept 0.1.0 backups. Keep an older backup separately because 0.1.0 cannot read the newer database. Restore replaces the current on-device library and settings, then restarts the app. Create a fresh backup first if the current library may still be needed.
 
 ## E-Ink and accessibility
 

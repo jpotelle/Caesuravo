@@ -115,6 +115,7 @@ class ReaderCustomizationsBackupTest {
 
             val beforeInvalidRestore = ReaderCustomizationsBackup.capture(context, settings)
             val missingFont = copyArchive(archive, "missing-font.zip", 3) { it.startsWith("fonts/") }
+            assertTrue(manager.inspectBackup(Uri.fromFile(missingFont)) is InspectOutcome.Failed)
             assertTrue(manager.restoreBackup(Uri.fromFile(missingFont)) is RestoreOutcome.Failed)
             assertTrue(database.openHelper.writableDatabase.isOpen)
             assertEquals("font bytes", File(roots.fontsDir, font.fileName).readText())
@@ -211,6 +212,16 @@ class ReaderCustomizationsBackupTest {
             val expected = prefs.all.toMap()
             assertEquals(BackupOutcome.Success, manager.createBackup(archive, verify = true))
             assertTrue(manager.inspectBackup(archive) is InspectOutcome.Success)
+            val incomplete = copyArchive(File(temp.root, "with-audio.zip"), "missing-book.zip", 3) {
+                it == "books/novel.epub"
+            }
+            assertTrue(manager.inspectBackup(Uri.fromFile(incomplete)) is InspectOutcome.Failed)
+            assertTrue(database.openHelper.writableDatabase.isOpen)
+            assertEquals(options, listening.get(1))
+            assertTrue(book.delete())
+            val existing = File(temp.root, "previous.zip").apply { writeText("preserved") }
+            assertTrue(manager.createBackup(Uri.fromFile(existing)) is BackupOutcome.Failed)
+            assertEquals("preserved", existing.readText())
             listening.reset(1)
             assertNull(listening.get(1))
             book.writeText("different edition")

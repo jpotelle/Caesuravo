@@ -1,3 +1,11 @@
+# Caesuravo 0.7.0 (9) · Unreleased
+
+- Backup creation now catches missing local books and covers before opening the destination. Restore preview checks required files, fonts, database migration and references without extracting another copy of your books.
+
+# Caesuravo 0.6.0 (8) · Unreleased
+
+- Contents gains Previous chapter and Next chapter. You can retrace up to 20 jumps while a book is open. Selecting a chapter, page number, annotation or search result stops narration so the old passage cannot pull you back.
+
 # Caesuravo 0.5.0 (7) · Unreleased
 
 - Changing folders or repeating a Calibre search discards late results from the previous request. Large catalog pages are decoded and deduplicated off the main thread.
