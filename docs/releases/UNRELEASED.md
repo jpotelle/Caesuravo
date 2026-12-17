@@ -2,6 +2,8 @@
 
 - Changing folders or repeating a Calibre search discards late results from the previous request. Large catalog pages are decoded and deduplicated off the main thread.
 
+- If Android terminates the reader renderer, pending requests finish promptly and late replies are ignored.
+
 # Caesuravo 0.4.0 · Unreleased
 
 - **Settings → Library → Listening Desk** replaces the dashboard with large shortcuts to recent listening, newly added books, catalog browsing, search and settings. The full desk remains the default.

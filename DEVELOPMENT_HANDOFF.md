@@ -12,6 +12,8 @@ The owner uses **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesura
 
 - Calibre requests now ignore superseded completions, clear paging state on navigation and keep URLs out of load and download warnings. All 22 OPDS tests passed, including delayed success and failure.
 
+- Losing the renderer or closing the reader retires the bridge, unblocks pending calls and releases the ZIP handle. Reentrant completion and late replies are covered. All 925 Android tests in 20 modules ran uncached and passed. Debug app and baseline profile assembly passed.
+
 ## Earlier checkpoints
 
 - 0.3.0 (5) adds an optional charging constraint for scheduled backups. Verify the closed temporary archive against the SHA-256 of the bytes written before publication and retention. Sort both automatic filename prefixes by timestamp. Older copies are retained on verification failure. All 37 settings tests passed including a verified archive round trip, corruption and truncation checks.

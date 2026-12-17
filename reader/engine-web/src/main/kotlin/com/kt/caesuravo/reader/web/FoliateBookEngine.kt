@@ -314,11 +314,12 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
             // afterwards, so unblock whoever waits on it and tell the reader to build a new engine.
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 jsReady = false
+                bridgeRequests.disconnect()
+                activeRecording = null
+                bindBook(null)
                 openResult?.complete(Result.failure(IllegalStateException("The reader engine stopped unexpectedly")))
                 openResult = null
                 pendingOpen = null
-                bridgeRequests.values.forEach { it.complete(null) }
-                bridgeRequests.clear()
                 _events.tryEmit(EngineEvent.RendererGone)
                 return true
             }
@@ -336,6 +337,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     }
 
     override suspend fun open(source: BookSource, resumeLocator: Locator?): Result<OpenBook> {
+        if (!bridgeRequests.connected) return Result.failure(IllegalStateException("Reader is unavailable"))
         lastTocPages = emptyMap()
         waitingForPdfPassword = false
         speechSectionIndex = -1
@@ -351,8 +353,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         if (bookFile.length() <= 0L) {
             return Result.failure(IllegalStateException("Book file is empty"))
         }
-        closeBookZip()
-        currentBookFile = bookFile
+        bindBook(bookFile)
         currentBookSha256 = source.contentSha256?.takeIf { Sha256Pattern.matches(it) }
         val ocrDirectory = try {
             source.ocrPageDirectory?.let { path ->
@@ -389,13 +390,14 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     }
 
     override suspend fun preparePageJump() {
+        if (!bridgeRequests.connected) return
         val prepared = CompletableDeferred<Unit>()
-        webView.evaluateJavascript("window.CaesuravoReader.preparePageJump()") { prepared.complete(Unit) }
+        evaluate("window.CaesuravoReader.preparePageJump()") { prepared.complete(Unit) }
         withTimeoutOrNull(1_000) { prepared.await() }
     }
 
     override suspend fun cancelPageJump() {
-        webView.evaluateJavascript("window.CaesuravoReader.cancelPageJump()", null)
+        evaluate("window.CaesuravoReader.cancelPageJump()", null)
     }
 
     override suspend fun goTo(target: NavTarget) {
@@ -408,10 +410,11 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
             is NavTarget.ToLocator -> target.locator.cfi
                 ?.let { "window.CaesuravoReader.goToHref(${JSONObject.quote(it)})" }
         } ?: return
-        webView.evaluateJavascript(js, null)
+        evaluate(js, null)
     }
 
     override suspend fun applyStyle(style: BookStyle, theme: ReadTheme) {
+        if (!bridgeRequests.connected) return
         val margin = style.sideMarginPercent.coerceIn(0, 24)
         val lineHeight = style.lineHeight.coerceIn(1.2f, 4.0f)
         // GPU-composited (hardware) layers hand the frame to the display pipeline as a diff/blend,
@@ -478,7 +481,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         // A PDF page doesn't fill the view; the space around it is the WebView's own background.
         webView.setBackgroundColor(theme.backgroundColorArgb)
         // One trip across the bridge for the whole style.
-        webView.evaluateJavascript(
+        evaluate(
             "window.CaesuravoReader.applyStyle(${JSONObject.quote(css)}, $margin);" +
                 "window.CaesuravoReader.setBionicReading(${style.bionicReading});" +
                 "window.CaesuravoReader.setPageTurnAnimation(${style.pageTurnAnimation});" +
@@ -499,36 +502,35 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
                 .filter { it.cfi.isNotBlank() }
                 .forEach { annotation -> put(annotation.toJson()) }
         }.toString() }
-        webView.evaluateJavascript("window.CaesuravoReader.renderAnnotations($payload)", null)
+        evaluate("window.CaesuravoReader.renderAnnotations($payload)", null)
     }
 
     override suspend fun clearSelection() {
-        webView.evaluateJavascript("window.CaesuravoReader.clearSelection()", null)
+        evaluate("window.CaesuravoReader.clearSelection()", null)
     }
 
     override suspend fun refreshRecognizedText() {
-        webView.evaluateJavascript("window.CaesuravoReader.refreshRecognizedText()", null)
+        evaluate("window.CaesuravoReader.refreshRecognizedText()", null)
     }
 
     override suspend fun search(query: String) {
-        webView.evaluateJavascript("window.CaesuravoReader.search(${JSONObject.quote(query)})", null)
+        evaluate("window.CaesuravoReader.search(${JSONObject.quote(query)})", null)
     }
 
     override suspend fun clearSearch() {
-        webView.evaluateJavascript("window.CaesuravoReader.clearSearch()", null)
+        evaluate("window.CaesuravoReader.clearSearch()", null)
     }
 
     override fun events(): Flow<EngineEvent> = _events
 
-    private val bridgeRequests = ConcurrentHashMap<Long, CompletableDeferred<JSONObject?>>()
-    private val nextBridgeRequestId = AtomicLong()
+    private val bridgeRequests = ReaderRequests<JSONObject>()
     private val speechNavigationMutex = Mutex()
     private var speechSectionIndex = -1
     private var activeRecording: IndexedRecording? = null
 
     override suspend fun opusNarration(sectionIndex: Int?): OpusNarration? {
         val file = currentBookFile ?: return null
-        if (closed || openResult != null) return null
+        if (!bridgeRequests.connected || openResult != null) return null
         val overlay = requestBridge("opusNarration", sectionIndex.toString())?.optJSONObject("overlay")
             ?: return null
         val result = withContext(Dispatchers.IO) { readOpusNarration(file, overlay, ::logEmbeddedRejection) }
@@ -546,7 +548,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         val file = currentBookFile
         if (file != null && !isNull("overlay")) {
             val recorded = withContext(Dispatchers.IO) { recordedChunk(file, this@playableChunk, ::logEmbeddedRejection) }
-            if (closed || currentBookFile !== file) return null
+            if (!bridgeRequests.connected || currentBookFile !== file) return null
             if (recorded != null) {
                 if (!inspecting) activeRecording = recorded
                 return recorded.playback
@@ -564,7 +566,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         // playback start delays Previous and can block the first highlight for a long chapter.
         if (beforeSection == null) activeRecording?.inspectionAt(cfi)?.let { return it }
         val reply = requestBridge("inspectSpeechSection", JSONObject.quote(cfi), beforeSection.toString()) ?: return null
-        if (closed || currentBookFile !== file || reply.isNull("sectionIndex")) return null
+        if (!bridgeRequests.connected || currentBookFile !== file || reply.isNull("sectionIndex")) return null
         return reply.playableChunk(inspecting = true)
     }
 
@@ -590,13 +592,13 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     }
 
     override suspend fun markSpeech(id: String, start: Int, end: Int) {
-        webView.evaluateJavascript("window.CaesuravoReader.markSpeech(${JSONObject.quote(id)}, $start, $end)", null)
+        evaluate("window.CaesuravoReader.markSpeech(${JSONObject.quote(id)}, $start, $end)", null)
     }
 
     override suspend fun stopSpeech() = speechNavigationMutex.withLock {
         speechSectionIndex = -1
         activeRecording = null
-        webView.evaluateJavascript("window.CaesuravoReader.stopSpeech()", null)
+        evaluate("window.CaesuravoReader.stopSpeech()", null)
     }
 
     override suspend fun chapterWordCounts(minLength: Int): Map<String, Int> =
@@ -625,7 +627,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     override suspend fun providePdfPassword(password: String?) {
         val value = password?.let(JSONObject::quote) ?: "null"
-        webView.evaluateJavascript("window.CaesuravoReader.providePdfPassword($value)", null)
+        evaluate("window.CaesuravoReader.providePdfPassword($value)", null)
     }
 
     /**
@@ -633,12 +635,10 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
      * that id. Null when no reply comes in time or the engine closes first.
      */
     private suspend fun requestBridge(function: String, vararg arguments: String): JSONObject? {
-        val id = nextBridgeRequestId.incrementAndGet()
-        val deferred = CompletableDeferred<JSONObject?>()
-        bridgeRequests[id] = deferred
+        val (id, deferred) = bridgeRequests.begin() ?: return null
         val callArguments = (listOf(id.toString()) + arguments).joinToString(", ")
         try {
-            webView.evaluateJavascript("window.CaesuravoReader.$function($callArguments)", null)
+            evaluate("window.CaesuravoReader.$function($callArguments)", null)
             val response = withTimeoutOrNull(BridgeRequestTimeoutMillis) { deferred.await() }
             if (response == null && function in SpeechNavigationFunctions) cancelSpeechNavigation(id)
             return response
@@ -650,8 +650,12 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         }
     }
 
+    private fun evaluate(script: String, callback: android.webkit.ValueCallback<String>? = null) {
+        if (bridgeRequests.connected) webView.evaluateJavascript(script, callback)
+    }
+
     private fun cancelSpeechNavigation(requestId: Long) {
-        if (!closed) webView.evaluateJavascript("window.CaesuravoReader.cancelSpeechNavigation($requestId)", null)
+        if (!closed) evaluate("window.CaesuravoReader.cancelSpeechNavigation($requestId)", null)
     }
 
     private var closed = false
@@ -662,16 +666,15 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         // and WebView.destroy() is not safe to call twice.
         if (closed) return
         closed = true
+        bridgeRequests.disconnect()
         activeRecording = null
         waitingForPdfPassword = false
         openResult?.complete(Result.failure(IllegalStateException("Reader closed before the book opened")))
         openResult = null
         pendingOpen = null
-        bridgeRequests.values.forEach { it.complete(null) }
-        bridgeRequests.clear()
         resources.clear()
         entryResources.clear()
-        closeBookZip()
+        bindBook(null)
         webView.destroy()
     }
 
@@ -680,8 +683,10 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
         bookZip ?: currentBookFile?.let { file -> runCatching { ZipFile(file) }.getOrNull() }?.also { bookZip = it }
     }
 
-    private fun closeBookZip() {
+    private fun bindBook(file: File?) {
         synchronized(bookZipLock) {
+            // A late image request cannot reopen the previous archive between closing and rebinding.
+            currentBookFile = file
             runCatching { bookZip?.close() }
             bookZip = null
         }
@@ -689,7 +694,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     private fun evaluateOpen(bookUrl: String, lastLocatorCfi: String?, savedPageCounts: String) {
         val cfiArg = lastLocatorCfi?.let { JSONObject.quote(it) } ?: "null"
-        webView.evaluateJavascript("window.CaesuravoReader.open(${JSONObject.quote(bookUrl)}, $cfiArg, $savedPageCounts)", null)
+        evaluate("window.CaesuravoReader.open(${JSONObject.quote(bookUrl)}, $cfiArg, $savedPageCounts)", null)
     }
 
     private fun blockedResponse(statusCode: Int = 403, reasonPhrase: String = "Forbidden"): WebResourceResponse =
@@ -705,7 +710,9 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
     private inner class JsBridge {
         @JavascriptInterface
         fun onEvent(type: String, jsonPayload: String) {
-            webView.post { withBridgeEventPayload(jsonPayload) { handleEvent(type, it) } }
+            webView.post {
+                if (bridgeRequests.connected) withBridgeEventPayload(jsonPayload) { handleEvent(type, it) }
+            }
         }
 
         /** A PDF page as pdf.js drew it, base64 WebP, kept for the next time it is shown. See foliate/pdf.js. */
@@ -760,7 +767,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
 
     private fun handleEvent(type: String, payload: JSONObject) {
         if (Log.isLoggable(LogTag, Log.DEBUG)) {
-            Log.d(LogTag, "event: $type $payload")
+            Log.d(LogTag, "event: $type")
         }
         when (type) {
             "ready" -> {
@@ -850,7 +857,7 @@ class FoliateBookEngine(private val webView: WebView, context: Context) : BookEn
             }
             "controlsRequested" -> _events.tryEmit(EngineEvent.ControlsRequested)
             "readingInfoRequested" -> _events.tryEmit(EngineEvent.ReadingInfoRequested)
-            "reply" -> bridgeRequests.remove(payload.optLong("requestId"))?.complete(payload)
+            "reply" -> bridgeRequests.reply(payload.optLong("requestId"), payload)
             "log" -> if (Log.isLoggable(LogTag, Log.DEBUG)) Log.d(LogTag, "bridge: $payload")
             "error" -> {
                 waitingForPdfPassword = false
