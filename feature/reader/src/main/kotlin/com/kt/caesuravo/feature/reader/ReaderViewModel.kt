@@ -104,8 +104,8 @@ sealed interface ReaderUiState {
         val annotations: List<Annotation> = emptyList(),
         val selection: ReaderSelection? = null,
         val highlightCard: HighlightCardState? = null,
-        /** Position to jump back to via [ReaderViewModel.returnToPreviousPosition], set right before a TOC/search/note jump. */
-        val returnLocator: Locator? = null,
+        /** Visual jumps in this open book only. Never part of the narration checkpoint. */
+        val returnPositions: List<String> = emptyList(),
         /** A pre-paginated book (PDF): page fit and crop settings take the place of typography. */
         val fixedLayout: Boolean = false,
         /** PDF page labels in physical page order. */
@@ -830,6 +830,7 @@ class ReaderViewModel @Inject constructor(
     fun previousPage() = dispatch(NavTarget.PreviousPage)
 
     fun openTocEntry(href: String) {
+        if (href.isBlank()) return
         pushReturnLocator()
         dispatch(NavTarget.ToHref(href))
     }
@@ -900,22 +901,27 @@ class ReaderViewModel @Inject constructor(
         )
     }
 
-    /** Records the position to return to right before a TOC/search/note jump moves away from it. */
+    /** Explicit jumps leave the old speech queue behind. Page turns and highlighting do not. */
     private fun pushReturnLocator(locator: Locator? = (uiState.value as? ReaderUiState.Loaded)?.currentLocator) {
-        val current = locator ?: return
+        stopSpeechForJump()
         _uiState.update { existing ->
-            if (existing is ReaderUiState.Loaded) existing.copy(returnLocator = current) else existing
+            if (existing is ReaderUiState.Loaded) existing.rememberJump(locator?.cfi) else existing
         }
     }
 
-    /** Jumps back to the position recorded by [pushReturnLocator], then clears it. */
+    private fun stopSpeechForJump() {
+        if (startReadAloudJob?.isActive == true || readAloud.value.active) stopReadAloud()
+    }
+
     fun returnToPreviousPosition() {
         val state = uiState.value as? ReaderUiState.Loaded ?: return
-        val target = state.returnLocator ?: return
+        val target = state.returnPositions.lastOrNull() ?: return
+        stopSpeechForJump()
         _uiState.update { existing ->
-            if (existing is ReaderUiState.Loaded) existing.copy(returnLocator = null) else existing
+            if (existing is ReaderUiState.Loaded) existing.copy(returnPositions = existing.returnPositions.dropLast(1))
+            else existing
         }
-        dispatch(NavTarget.ToLocator(target))
+        dispatch(NavTarget.ToHref(target))
     }
 
     suspend fun saveJournalEntry(text: String) {

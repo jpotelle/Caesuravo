@@ -216,7 +216,6 @@ import com.kt.caesuravo.dictionary.api.DictionaryEntry
 import com.kt.caesuravo.dictionary.api.OnlineDictionarySource
 import com.kt.caesuravo.reader.api.BookEngine
 import com.kt.caesuravo.reader.api.Locator
-import com.kt.caesuravo.reader.api.TocEntry
 import com.kt.caesuravo.reader.web.FoliateBookEngine
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -2433,7 +2432,7 @@ private fun ReaderChrome(
                         .padding(horizontal = Spacing.sm),
                 )
                 Row {
-                    if ((uiState as? ReaderUiState.Loaded)?.returnLocator != null) {
+                    if ((uiState as? ReaderUiState.Loaded)?.returnPositions?.isNotEmpty() == true) {
                         IconButton(onClick = onReturnToPreviousPosition) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.Undo,
@@ -2622,25 +2621,43 @@ private fun ReaderPanelButton(icon: ImageVector, labelRes: Int, selected: Boolea
 }
 
 @Composable
-private fun ContentsPanel(uiState: ReaderUiState, onOpenTocEntry: (String) -> Unit) {
+internal fun ContentsPanel(uiState: ReaderUiState, onOpenTocEntry: (String) -> Unit) {
     val loaded = uiState as? ReaderUiState.Loaded
     val toc = loaded?.toc.orEmpty()
     val entries = remember(toc) { toc.flattenToc() }
     val locator = loaded?.currentLocator
-    val currentIndex = entries.indexOfFirst { it.entry.href == locator?.href }
+    val jumps = remember(entries, locator?.href) { entries.chapterJumps(locator?.href) }
+    val currentIndex = jumps.current
     // Page numbers only once the engine has measured a layout, same as the page-number footer.
     val tocPages = if (locator?.totalPages != null) locator.tocPages else emptyMap()
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = (currentIndex - ContentsScrollContextRows).coerceAtLeast(0),
     )
-    LazyColumn(state = listState, modifier = Modifier.heightIn(max = Sizes.contentMaxWidth)) {
-        itemsIndexed(entries, key = { _, item -> "${item.depth}:${item.entry.href}:${item.entry.title}" }) { index, item ->
-            ContentsEntryRow(
-                item = item,
-                isCurrent = index == currentIndex,
-                pageNumber = tocPages[item.entry.href],
-                onClick = { onOpenTocEntry(item.entry.href) },
-            )
+    Column(Modifier.heightIn(max = Sizes.contentMaxWidth)) {
+        if (loaded?.fixedLayout == false && (jumps.previous != null || jumps.next != null)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                OutlinedButton(
+                    enabled = jumps.previous != null,
+                    onClick = { jumps.previous?.let(onOpenTocEntry) },
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.reader_previous_chapter)) }
+                OutlinedButton(
+                    enabled = jumps.next != null,
+                    onClick = { jumps.next?.let(onOpenTocEntry) },
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.reader_next_chapter)) }
+            }
+        }
+        LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
+            // Some publishers repeat identical links, including their title and nesting depth.
+            itemsIndexed(entries) { index, item ->
+                ContentsEntryRow(
+                    item = item,
+                    isCurrent = index == currentIndex,
+                    pageNumber = tocPages[item.entry.href],
+                    onClick = { onOpenTocEntry(item.entry.href) },
+                )
+            }
         }
     }
 }
@@ -3761,11 +3778,6 @@ private val readerHudHorizontalInsets: WindowInsets
 private const val TabletLandscapeMinWidthDp = 600
 private const val ReaderPaneWeight = 0.65f
 private const val NotesPaneWeight = 0.35f
-
-private data class TocDisplayItem(val entry: TocEntry, val depth: Int)
-
-private fun List<TocEntry>.flattenToc(depth: Int = 0): List<TocDisplayItem> =
-    flatMap { entry -> listOf(TocDisplayItem(entry, depth)) + entry.children.flattenToc(depth + 1) }
 
 private fun IntSetting.sliderRange(): ClosedFloatingPointRange<Float> = range.first.toFloat()..range.last.toFloat()
 

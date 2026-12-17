@@ -208,7 +208,8 @@ The dialog checks which items are present and estimates compressed resource size
 - The tools row keeps **Contents**, **Search**, **Bookmarks**, and **Style** within one tap. **More tools** contains Notes, Progress, Words, and Read aloud when enabled.
 - Opening tools preserves the text viewport. Page-jump dialogs remain open when reading indicators disappear.
 - Use hardware volume/page keys when enabled.
-- Open **Contents** to jump to a chapter.
+- Open **Contents** to jump to a chapter. When the current EPUB entry is known, **Previous chapter** and **Next chapter** move to adjacent destinations in the contents, including subsections. These are separate from the listening group controls.
+- Jumping through Contents, search results, bookmarks or the page number stops active narration. Press Play to listen at the new location. Use **Back to where you were** repeatedly to retrace up to 20 jumps in the open book. This history clears on reopening and never moves the furthest narration checkpoint.
 - Add and revisit bookmarks.
 - Search the current book.
 - View progress by page/location and percentage.

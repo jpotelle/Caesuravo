@@ -14,6 +14,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.core.view.descendants
 import com.kt.caesuravo.core.resources.R
+import com.kt.caesuravo.reader.api.Locator
+import com.kt.caesuravo.reader.api.TocEntry
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,6 +30,41 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w320dp-h568dp")
 class ReadAloudAccessibilityTest {
+    @Test
+    fun chapterActionsWorkAtDoubleTextSizeWithRepeatedContentsLinks() {
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        try {
+            val events = mutableListOf<String>()
+            val host = activity.get()
+            val state = ReaderUiState.Loaded(
+                "Book",
+                toc = listOf("one", "one", "two", "three").map { TocEntry(it, it) },
+                currentLocator = Locator("position", "two", .5f, "two"),
+            )
+            host.setContent {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    ContentsPanel(state) { events += it }
+                }
+            }
+            shadowOf(Looper.getMainLooper()).idleFor(200, TimeUnit.MILLISECONDS)
+            val decor = host.window.decorView as ViewGroup
+            val root = decor.descendants.filterIsInstance<RootForTest>().first()
+            fun nodes(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::nodes)
+            val tree = nodes(root.semanticsOwner.rootSemanticsNode)
+            for (label in listOf(R.string.reader_previous_chapter, R.string.reader_next_chapter)) {
+                val control = tree.single { node ->
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == host.getString(label) } == true
+                }
+                val bounds = control.boundsInWindow
+                assertTrue(bounds.width > 0 && bounds.height > 0 && bounds.right <= decor.width && bounds.left >= 0)
+                assertTrue(control.config[SemanticsActions.OnClick].action!!.invoke())
+            }
+            assertEquals(listOf("one", "three"), events)
+        } finally {
+            activity.pause().stop().destroy()
+        }
+    }
+
     @Test
     fun largeTextKeepsAllFiveActionsInViewAndNamesTheSleepTimer() {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
