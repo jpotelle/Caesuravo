@@ -111,6 +111,10 @@ Open a catalog to browse its navigation feeds, search when the server supports i
 
 ## Managing the library
 
+### Listening Desk
+
+Turn on **Settings → Library → Listening Desk** for a shorter home screen with large, labeled buttons. The first button reopens your last available unfinished book silently. There are shortcuts to all books, online catalogs, search and settings, followed by other recent listening and newly added books. An active physical reading timer stays accessible. Turn the option off to return to the full dashboard with your existing choices.
+
 ### Reopen the last book you listened to
 
 When audio features are enabled, **Open last listened book** appears at the top of Reading Desk after you listen. It opens the most recent available, unfinished book silently. Browsing another book does not change this shortcut. In Bedtime Mode, tap **Next** to replay the last completed group.

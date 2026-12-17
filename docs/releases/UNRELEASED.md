@@ -1,3 +1,7 @@
+# Caesuravo 0.4.0 · Unreleased
+
+- **Settings → Library → Listening Desk** replaces the dashboard with large shortcuts to recent listening, newly added books, catalog browsing, search and settings. The full desk remains the default.
+
 # Caesuravo 0.3.0 · Unreleased
 
 - Filter Calibre and other OPDS catalogs by EPUB availability or hide likely library matches. Refresh after adding a book and retry a failed page without losing earlier results.

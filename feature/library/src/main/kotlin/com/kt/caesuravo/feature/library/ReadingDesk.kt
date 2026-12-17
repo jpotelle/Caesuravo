@@ -52,15 +52,15 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 
 internal data class DeskState(val loading: Boolean = true, val failed: Boolean = false,
-    val all: List<Book> = emptyList(), val current: List<Book> = emptyList())
+    val all: List<Book> = emptyList(), val current: List<Book> = emptyList(), val threshold: Float = DefaultFinishedFraction)
 
 /** Keep the last listening session accessible even before the five-minute reading threshold. */
-internal fun lastListeningBook(all: List<Book>, ids: List<Long>): Book? {
-    if (ids.isEmpty()) return null
+internal fun recentListeningBooks(all: List<Book>, ids: List<Long>, threshold: Float): List<Book> {
+    if (ids.isEmpty()) return emptyList()
     val byId = all.associateBy { it.id }
-    return ids.firstNotNullOfOrNull { id ->
-        byId[id]?.takeIf { it.hasLocalReadableSource() && it.isActiveForReading() && !it.isFinishedNow() }
-    }
+    return ids.asSequence().mapNotNull { byId[it] }
+        .filter { it.hasLocalReadableSource() && it.isActiveForReading() && !it.isFinishedNow(threshold) }
+        .take(5).toList()
 }
 
 internal fun deskBooks(all: List<Book>, threshold: Float): List<Book> = all.filter { it.isCurrentlyReading(threshold) }
@@ -101,18 +101,20 @@ class ReadingDeskViewModel @Inject constructor(resolved: ResolvedBooks,
     private val reload = MutableStateFlow(0)
     internal val state = reload.flatMapLatest {
         combine(resolved.all, settings.snapshot.map { it.finishedFraction }.distinctUntilChanged()) { all, threshold ->
-            DeskState(loading = false, all = all, current = deskBooks(all, threshold))
+            DeskState(loading = false, all = all, current = deskBooks(all, threshold), threshold = threshold)
         }.catch { emit(DeskState(loading = false, failed = true)) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DeskState())
     // Independent of the reading filters and Today card. An unavailable history
     // must never block opening the library.
-    internal val lastListened = combine(
+    internal val listeningDesk = settings.snapshot.map { it.listeningDesk && it.readerAudioFeaturesEnabled }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    internal val recentListening = combine(
         state.map { it.all }.distinctUntilChanged(),
         sessions.observeListeningOrder().distinctUntilChanged(),
-        settings.snapshot.map { it.readerAudioFeaturesEnabled }.distinctUntilChanged(),
-    ) { all, order, enabled -> if (enabled) lastListeningBook(all, order) else null }
-        .catch { emit(null) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+        settings.snapshot.map { if (it.readerAudioFeaturesEnabled) it.finishedFraction else null }.distinctUntilChanged(),
+    ) { all, order, threshold -> threshold?.let { recentListeningBooks(all, order, it) }.orEmpty() }
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     var busy by mutableStateOf(false); private set
     var error by mutableStateOf(false); private set
@@ -162,13 +164,24 @@ class ReadingDeskViewModel @Inject constructor(resolved: ResolvedBooks,
 @Composable
 fun ReadingDeskRoute(onLibrary: () -> Unit, onBook: (Long) -> Unit, onRead: (Long) -> Unit,
     onSettings: () -> Unit, onSearch: () -> Unit, onStatistics: () -> Unit,
-    onWords: () -> Unit, onHighlights: () -> Unit,
+    onWords: () -> Unit, onHighlights: () -> Unit, onCatalogs: () -> Unit,
     vm: ReadingDeskViewModel = hiltViewModel(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val lastListened by vm.lastListened.collectAsStateWithLifecycle()
+    val recentListening by vm.recentListening.collectAsStateWithLifecycle()
+    val lastListened = recentListening.firstOrNull()
+    val listeningDesk by vm.listeningDesk.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
     val timer by vm.timer.session.collectAsStateWithLifecycle()
+    if (listeningDesk) {
+        ListeningDesk(state, recentListening, onRead, onLibrary, onCatalogs, onSearch, onSettings, vm::retry) {
+            if (timer != null) {
+                PhysicalReadingHomeShelf(state.all.filter { it.id == timer?.bookId }, timer, vm.timer,
+                    onSessionRecorded = {}, onBookClick = { onBook(it.id) }, onViewAll = onLibrary)
+            }
+        }
+        return
+    }
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val deskMotion = currentDeskMotion()

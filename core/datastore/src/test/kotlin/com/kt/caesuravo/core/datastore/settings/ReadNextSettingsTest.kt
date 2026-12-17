@@ -9,6 +9,19 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ReadNextSettingsTest {
+    @Test fun listeningDeskIsOptInAndDoesNotChangeTheFullDashboard() {
+        val prefs = mutablePreferencesOf()
+        assertFalse(prefs.toSnapshot().listeningDesk)
+        assertTrue(SettingsRegistry.ListeningDesk in SettingsRegistry.persisted)
+        prefs.importSettings(mapOf(SettingsRegistry.ListeningDesk.key to "true",
+            SettingsRegistry.TodayCardEnabled.key to "false"))
+        assertTrue(prefs.toSnapshot().listeningDesk)
+        assertTrue(prefs.toSnapshot().readNextEnabled)
+        prefs.importSettings(mapOf(SettingsRegistry.ListeningDesk.key to "false"))
+        assertFalse(prefs.toSnapshot().listeningDesk)
+        assertFalse(prefs.toSnapshot().todayCardEnabled)
+    }
+
     @Test fun existingInstallsKeepReadNextVisibleWithThreeRecommendations() {
         val snapshot = mutablePreferencesOf().toSnapshot()
         assertTrue(snapshot.readNextEnabled)

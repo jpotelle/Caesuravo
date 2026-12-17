@@ -1255,6 +1255,7 @@ private fun SettingsSnapshot.valueFor(setting: Setting<out Any>): Any = when (se
     SettingsRegistry.ReaderShowHeaders -> readerShowHeaders
     SettingsRegistry.ReaderShowFooter -> readerShowFooter
     SettingsRegistry.ReaderAutoHideIndicators -> readerAutoHideIndicators
+    SettingsRegistry.ListeningDesk -> listeningDesk
     SettingsRegistry.TodayCardEnabled -> todayCardEnabled
     SettingsRegistry.ReadNextEnabled -> readNextEnabled
     SettingsRegistry.ReadNextRecommendationCount -> readNextRecommendationCount
@@ -1304,6 +1305,7 @@ private fun List<Setting<out Any>>.filterByQuery(query: String, resources: Resou
 private fun Setting<out Any>.isVisibleFor(settings: SettingsSnapshot): Boolean =
     ((this != SettingsRegistry.EinkAudioFeatures && this != SettingsRegistry.EinkPalette) ||
         settings.displayProfile == DisplayProfile.E_INK) &&
+        (this != SettingsRegistry.ListeningDesk || settings.readerAudioFeaturesEnabled) &&
         (this != SettingsRegistry.ReadNextRecommendationCount || settings.readNextEnabled)
 
 private fun Setting<out Any>.searchTokens(resources: Resources): String {

@@ -122,6 +122,7 @@ data class SettingsSnapshot(
     val readerShowFooter: Boolean = true,
     /** Hide the clock, page and progress indicators a few seconds after they appear. */
     val readerAutoHideIndicators: Boolean = true,
+    val listeningDesk: Boolean = false,
     val todayCardEnabled: Boolean = true,
     val readNextEnabled: Boolean = true,
     val readNextRecommendationCount: Int = 3,
@@ -780,6 +781,8 @@ object SettingsRegistry {
     )
 
     /** Also the on-screen order within each [SettingsGroup]. */
+    val ListeningDesk = BooleanSetting("library.listening_desk", false,
+        R.string.listening_desk, R.string.listening_desk_summary, SettingsGroup.LIBRARY)
     val TodayCardEnabled = BooleanSetting("library.today_card", true, R.string.today_show, null, SettingsGroup.LIBRARY)
     val ReadNextEnabled = BooleanSetting("library.read_next_enabled", true,
         R.string.desk_show_read_next, null, SettingsGroup.LIBRARY)
@@ -838,6 +841,7 @@ object SettingsRegistry {
         ReaderAutoMarkSelection,
         ReaderKeepAwake,
         ReaderPersonalPace,
+        ListeningDesk,
         TodayCardEnabled,
         ReadNextEnabled,
         ReadNextRecommendationCount,

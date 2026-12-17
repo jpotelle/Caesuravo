@@ -171,6 +171,11 @@ fun CaesuravoNavHost(
             ProvideBookSharedTransitionScopes(this@SharedTransitionLayout, this@composable) {
             com.kt.caesuravo.feature.library.ReadingDeskRoute(
                 onLibrary = { navController.openLibraryFromDesk() },
+                onCatalogs = {
+                    // The importer returns to the Library entry and uses its ViewModel.
+                    navController.openLibraryFromDesk()
+                    navController.navigate(OpdsCatalogsRoute)
+                },
                 onBook = { navController.navigate(BookDetailRoute(it, BookOpenTransitionSource.DESK_COVER.name)) },
                 onRead = { navController.navigate(ReaderRoute(bookId = it)) },
                 onSettings = { navController.navigate(SettingsRoute) },

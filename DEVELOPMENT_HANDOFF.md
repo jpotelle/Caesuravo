@@ -13,7 +13,8 @@ The owner requested 0.3.0, then 0.4.0 while phone tests wait. Version codes 3 an
 - Calibre/OPDS supports manual refresh, EPUB-only and hide-in-library filters, explicit filtered pagination, cycle detection and retry of failed pages. Matching uses existing title and author heuristics. No automatic server scans. All 20 OPDS tests passed.
 - Books now has Listened to and Last listened controls. Listening history is queried only while needed and unplayed books always sort last. All 249 library tests and the app debug build passed.
 - 0.3.0 passed all 917 Android tests in 20 modules without test caching. Debug and baseline-profile APK builds passed. No device deployment.
-- Next, simplify navigation and improve accessibility in 0.4.0. Defer physical checks and preserve existing user data and features.
+- 0.3.0 checkpoint is dea4322 on caesuravo-next. 0.4.0 (6) adds an opt-in Listening Desk under Settings → Library, keeping full dashboard preferences and access to active reading timers. Catalog imports return to Books. Passed 15 datastore, 250 library and 37 settings tests plus app debug assembly.
+- Next, improve accessibility in Bedtime and standard playback controls. Defer physical checks and preserve existing user data and features.
 
 ## 0.1.1 (2) candidate
 

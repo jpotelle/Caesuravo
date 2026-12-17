@@ -220,6 +220,7 @@ internal fun Preferences.toSnapshot(): SettingsSnapshot {
         readerShowHeaders = read(SettingsRegistry.ReaderShowHeaders),
         readerShowFooter = read(SettingsRegistry.ReaderShowFooter),
         readerAutoHideIndicators = read(SettingsRegistry.ReaderAutoHideIndicators),
+        listeningDesk = read(SettingsRegistry.ListeningDesk),
         todayCardEnabled = read(SettingsRegistry.TodayCardEnabled),
         readNextEnabled = read(SettingsRegistry.ReadNextEnabled),
         readNextRecommendationCount = read(SettingsRegistry.ReadNextRecommendationCount),

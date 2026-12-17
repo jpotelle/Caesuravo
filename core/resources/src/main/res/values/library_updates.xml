@@ -9,4 +9,9 @@
     <string name="catalog_load_more">Load more books</string>
     <string name="library_listened">Listened to</string>
     <string name="library_last_listened">Last listened</string>
+    <string name="listening_desk">Listening Desk</string>
+    <string name="listening_desk_summary">Replace the dashboard with large buttons for listening history, new books and online catalogs. Books open silently. Turn off to restore the full desk.</string>
+    <string name="listen_recent">Recently heard</string>
+    <string name="listen_added">Recently added</string>
+    <string name="listen_browse">Browse all books</string>
 </resources>

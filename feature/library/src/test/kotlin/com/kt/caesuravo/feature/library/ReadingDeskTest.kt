@@ -16,10 +16,20 @@ class ReadingDeskTest {
             playing.copy(id = 5, finishedReadingAt = 10), playing.copy(id = 6, readingDisposition = "PAUSED"),
             playing.copy(id = 7, filePath = ""))
         val all = unavailable + browsing + playing
+        fun lastListeningBook(books: List<Book>, ids: List<Long>) = recentListeningBooks(books, ids, .98f).firstOrNull()
         assertNull(lastListeningBook(all, emptyList()))
         assertNull(lastListeningBook(all, listOf(99, 3, 4, 5, 6, 7)))
         assertEquals(playing, lastListeningBook(all, listOf(99, 3, 4, 5, 6, 7, 1, 2)))
         assertEquals(browsing, lastListeningBook(all, listOf(2, 1)))
+    }
+
+    @Test fun listeningDeskKeepsRecentBooksInOrderAndNeverRepeatsThemAsNew() {
+        val books = (1L..9L).map { book(it).copy(fileAvailability = BookFileAvailability.LOCAL,
+            filePath = "book-$it.epub", createdAt = it) }
+        val recent = recentListeningBooks(books, listOf(1L, 4L, 6L, 2L, 5L, 3L), .98f)
+        assertEquals(listOf(1L, 4L, 6L, 2L, 5L), recent.map { it.id })
+        val hidden = listOf(book(12), books.first().copy(id = 13, readingDisposition = "PAUSED", createdAt = 13))
+        assertEquals(listOf(9L, 8L, 7L), newlyAddedBooks(books + hidden, recent, .98f).map { it.id })
     }
 
     @Test fun everyFormatCanBeExplicitlyReadingWithoutLocalFileOrProgress() {
