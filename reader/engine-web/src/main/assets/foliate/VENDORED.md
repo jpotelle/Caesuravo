@@ -1,11 +1,11 @@
 # Vendored: foliate-js
 
 Source: https://github.com/johnfactotum/foliate-js (MIT, LICENSE alongside this file).
-Files: view.js, epub.js, epubcfi.js, progress.js, overlayer.js, text-walker.js,
-paginator.js, vendor/zip.js — the exact static+first-level-dynamic import closure needed
-for EPUB rendering only (comic-book.js, fb2.js, mobi.js, pdf.js, fixed-layout.js, tts.js
-and their dependents are intentionally not vendored; add them if/when those
-formats or features are implemented — see docs/DECISIONS.md).
+Reader modules: view.js, epub.js, epubcfi.js, progress.js, overlayer.js, text-walker.js,
+paginator.js, vendor/zip.js, search.js, fixed-layout.js and pdf.js. See below for the
+PDF.js distribution. The upstream view also has optional imports for comic-book.js,
+fb2.js, mobi.js, vendor/fflate.js and tts.js. These are intentionally omitted.
+Caesuravo supplies its own narration bridge.
 
 Search: `search.js` (foliate-js commit 78914ae; no imports) backs in-book EPUB search, which `view.js`
 loads with `import('./search.js')`. It was missing at first, which broke EPUB search without an error on screen;
