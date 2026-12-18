@@ -459,6 +459,8 @@ Owner-approved order after the 0.1.0 release. Real nightly use should drive furt
 5. **Library and usability.** Per-book narration preferences, convenient resume of the last listening session, estimated remaining chapter and book listening time, backup management, and further Calibre integration only if real use shows a need.
 6. **Technical cleanup.** Inherited technical debt and build-system issues, documentation and help, unnecessary inherited features, regression testing for signed releases, and original application artwork and branding.
 
+**Deferred feature review.** [Inherited Vayana feature review](docs/VAYANA_FEATURE_REVIEW.md) records 51 options for item 6. The owner will revisit them later. No removals are approved.
+
 **Deferred indefinitely:** on-device neural TTS synthesis, additional embedded audio codecs, advanced PDF/OCR work, additional ebook formats, dedicated E Ink optimization, a separate Caesuravo Studio application, and Google Play publication.
 
 The owner consolidated development on `main` on December 17. Push tested changes directly to `main`. Use temporary branches for substantial or experimental work and tag stable releases. Keep the Listening Desk optional. Interactive testing can wait. Keep existing libraries compatible.

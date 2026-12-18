@@ -57,6 +57,10 @@ Changes since 0.1.0 are summarized in [the release notes](docs/releases/UNRELEAS
 - `reader/engine-web` tests share `src/test/resources/resumed-overlay.json` across live JavaScript and Kotlin. The fixture checks a resumed anchor, Previous context, a decorative separator, time estimates and furthest protection. ReaderBridgeContractTest checks direct calls and asynchronous requests against JavaScript exports, verifies annotated Android callbacks and follows supported local module imports. Run `npm test` from `reader/engine-web/tests` after JavaScript changes.
 - Robolectric exercises notification actions across sessions, audio focus callbacks and headset disconnection during a transient interruption. Physical interruptions and audio routing still need the phone.
 
+## Deferred feature review
+
+The [Vayana feature review](docs/VAYANA_FEATURE_REVIEW.md) preserves the original 51 numbered options. Leave all items deferred until the owner selects specific IDs. The review does not change the release candidate or current requirements.
+
 ## Where to continue
 
 For a new signed build after this candidate, increment the Android version code beyond 12. Preserve the original certificate. The [verification procedure](README.md#verify-a-copied-release) also works for APKs copied to another drive.
