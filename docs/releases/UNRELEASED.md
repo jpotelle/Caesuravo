@@ -1,3 +1,8 @@
+# Caesuravo 1.0.1 (13) · Unreleased
+
+- On phones, Caesuravo requests portrait even when auto-rotate is enabled.
+- Bedtime Mode has two fixed rows at the top. Tap the center or lower screen for **NEXT**. All controls fit without scrolling, including at large text sizes. Book details, time estimates and the manual touch lock are gone from this screen. The reaction timeout still ends the session.
+
 # Caesuravo 1.0.0 (12) · Release candidate
 
 This candidate includes all changes below. Back up the installed 0.1.0 library before an in-place upgrade. Use the original signing key and keep the original backup for recovery. Intermediate installs are unnecessary.
@@ -29,7 +34,7 @@ This candidate includes all changes below. Back up the installed 0.1.0 library b
 # Caesuravo 0.4.0 · Unreleased
 
 - **Settings → Library → Listening Desk** replaces the dashboard with large shortcuts to recent listening, newly added books, catalog browsing, search and settings. The full desk remains the default.
-- Playback actions stay together. At large text sizes, Bedtime controls stack and scroll with exit and unlock actions at the top. Screen readers can distinguish between returning to the regular reader and ending the session.
+- Playback actions stay together. Screen readers can distinguish between returning to the regular reader and ending the session.
 
 # Caesuravo 0.3.0 · Unreleased
 
@@ -44,7 +49,7 @@ Upgrading from 0.1.0 keeps the library and reading positions. Keep a backup from
 - **Reading Desk** can reopen the last unfinished book you listened to after browsing other titles. Opening it stays silent.
 - **Read aloud** can save a book's voice, speed, pitch and segment length. Preview offline voices or start narration from the displayed page.
 - **ChapterReview** passages marked silent stay visible. Read aloud skips them and keeps playing the embedded Opus recording when it covers all the spoken text.
-- **Bedtime Mode** can start from the displayed page. Lock touch controls or optionally use Volume Down for Next and Volume Up for Previous. By default the buttons still control volume.
+- **Bedtime Mode** can start from the displayed page. Optionally use Volume Down for Next and Volume Up for Previous. By default the buttons still control volume.
 - **Recorded narration** shows time left in the section and, when the book supplies the necessary durations, the whole book. Estimates reflect playback speed and exclude waiting time.
 - **Dictionary** can speak a word, definition or example offline. Book playback stays paused until you resume it.
 - **Accessibility** improvements include typed slider values and wrapping choices. The launcher icon now shows headphones over a V.

@@ -1501,7 +1501,7 @@
         <item>Adjust bolder text, margins, alignment, hyphenation, and two-column landscape layout.</item>
         <item>Reduce motion, use volume-key page turns, keep the screen awake, or enter full screen.</item>
         <item>Control reader brightness and warm light, including optional edge-swipe gestures.</item>
-        <item>In Bedtime Mode, lock the touch controls to avoid accidental taps, and optionally use Volume Down for Next and Volume Up for Previous. Sliders also accept typed numbers.</item>
+        <item>In Bedtime Mode, tap anywhere below the two control rows for Next. Optional shortcuts use Volume Down for Next and Volume Up for Previous. Sliders also accept typed numbers.</item>
     </string-array>
     <string name="help_section_diagnostics_description">Capture useful crash and sync information when something goes wrong.</string>
     <string-array name="help_section_diagnostics_tips">
@@ -1912,7 +1912,7 @@
     <string name="reader_bedtime_exit">Exit Bedtime</string>
     <string name="reader_bedtime_ready">Replay last segment</string>
     <string name="reader_bedtime_end">End session</string>
-    <string name="reader_bedtime_next">Next</string>
+    <string name="reader_bedtime_next">NEXT</string>
     <string name="reader_bedtime_previous">Previous</string>
     <string name="reader_bedtime_repeat">Repeat</string>
     <string name="reader_bedtime_playing">Reading</string>

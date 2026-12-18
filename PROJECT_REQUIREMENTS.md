@@ -116,13 +116,17 @@ Previous and Repeat must be distinct actions. Replaying or rewinding must never 
 
 ### 4.3 Bedtime Mode
 
-Choose **Start Bedtime Mode** in Read Aloud before starting playback. **Start Bedtime Mode from displayed page** begins at the top of the displayed page and ignores stored Bedtime metadata. Use the selected narration segment and count. Continuous mode falls back to one paragraph in Bedtime Mode so the listener gets a response window. The same audio selection, completion cue, progress and reaction timeout settings apply. Volume keys adjust volume by default. The optional Bedtime shortcut maps a short Volume Down press to Next and Volume Up to Previous while this window is active. The touch lock requires confirmation to unlock. It preserves hardware shortcuts, Back and the timeout.
+Choose **Start Bedtime Mode** in Read Aloud before starting playback. **Start Bedtime Mode from displayed page** begins at the top of the displayed page and ignores stored Bedtime metadata. Use the selected narration segment and count. Continuous mode falls back to one paragraph in Bedtime Mode so the listener gets a response window. The same audio selection, completion cue, progress and reaction timeout settings apply. Volume keys adjust volume by default. The optional Bedtime shortcut maps a short Volume Down press to Next and Volume Up to Previous while this window is active.
 
 Bedtime Mode is remembered separately for each book. On reopening, show the listening window silently with no reaction countdown. The first **Next** replays the last fully completed segment from its beginning. Starting, skipping, or interrupting another segment must leave that reminder unchanged. Until the first completion, use the initial starting point. For example, a three-paragraph segment replays all three paragraphs. Preserve furthest progress. Subsequent presses advance using the current settings. **Exit Bedtime** stops playback, clears the preference for this book and returns to its reader. End Session, Back and timeout preserve the preference.
 
 EPUB **Previous** works on the silent reopening screen, during narration and while waiting. Move backwards in book order even across sections that have never been read. At the beginning of the book, disable Previous. Earlier passages with no saved timing use the recorded clip lengths or estimated TTS duration for timed segments.
 
-The dim listening window keeps a large Next target available during playback and while waiting. Long presses, drags and multi-touch gestures must not trigger a playback action. Previous, Repeat and Play/Pause remain separate. End Session and Android Back stop narration and return to the library. Expiry closes the activity as described in section 5.1.
+Request upright portrait for the main application even with auto-rotate enabled. Keep the layout usable when Android overrides that request.
+
+Bedtime Mode fits on one dim screen without scrolling. Exit Bedtime and End session share the first row. Previous, Repeat and Play/Pause share the second. NEXT occupies the remaining safe area, including the center and lower screen, with a short playback status. Keep all targets stationary when playback changes. Omit the title, chapter, time estimates and manual touch lock.
+
+Long presses, drags and multi-touch gestures must not trigger a playback action. End Session and Android Back stop narration and return to the library. Expiry closes the activity as described in section 5.1.
 
 Physical and headset button assignments remain device dependent.
 
@@ -149,7 +153,6 @@ On Android, close the application's activities and stop the playback service. Do
 
 - Debounce rapid or duplicate touchscreen and hardware input. One intended action must not inadvertently advance multiple segments.
 - Preferred: configurable short post-stop button lockout; proposed initial duration of 500 milliseconds. Do not make this fixed without usability testing.
-- Preferred: an optional touchscreen control lock to prevent accidental activation while holding the device, with a clear deliberate unlock mechanism.
 - Ignored or duplicate input should not inadvertently restart an expired session or extend its lifetime.
 - No automatic narration when a book is opened, the app is reopened, the device is restarted, or a listening session has expired.
 
@@ -428,9 +431,8 @@ Section 20 sets current priorities. These decisions reflect the first phone depl
 | Reaction timeout | Approved default 15 seconds, configurable in seconds or disabled (0). |
 | Input lockout | Proposed optional 500 ms; test usability. |
 | Resume overlap | Reopen Bedtime silently. Next replays the last completed group at its saved size. |
-| Listening screen | Bedtime Mode provides segment controls. Additional passage presentation remains open. |
+| Listening screen | Two fixed rows and a large NEXT target. No scrolling or book details. |
 | Headset and physical button mappings | Optional Bedtime volume controls map Down to Next and Up to Previous. Keep normal volume as the default. |
-| Touchscreen lock | Optional in Bedtime with confirmation to unlock. Verify TalkBack on the phone. |
 | Continuous-mode sleep timer | Duration options, stopping boundary and UI closure behavior open. |
 | Spoken feedback | Optional and configurable; behavior open. Segment completion sound defaults to enabled. |
 | Per-book settings and global defaults | Opt-in book settings cover voice, speed, pitch and segment length. Disabling restores current global defaults. |
@@ -454,7 +456,7 @@ Owner-approved order after the 0.1.0 release. Real nightly use should drive furt
 
 1. **Release and data integrity (milestone 0.1.1).** 0.1.0 (Room schema 3, archive format 3) is the permanent compatibility baseline. The earlier policy allowing incompatible database changes and fresh installs has ended: every future schema change needs a tested, non-destructive migration, never a destructive fallback, and must preserve books, settings, bookmarks and narration progress. Back up and restore must be verified, including with a full-length narrated EPUB. Version numbers live in `gradle.properties` and releases are built, verified and collected by `tools/release.ps1`. Gradle runs with native access enabled so the Java native-access warning no longer appears.
 2. **Playback reliability.** Verify incoming calls and audio interruptions, screen-off and locked-screen playback, process death and device restart, Bluetooth and headphone disconnection, chapter transitions and end of book, rapid or accidental controls, battery use over long sessions, and add reader-engine integration tests. Most of this needs the owner's phone.
-3. **Accessibility and interface.** Start narration from the displayed page without multi-word selection; wrapping buttons and settings choices; numeric entry beside sliders; improved contrast; optional physical-button assignments; optional touch lock; TalkBack verification.
+3. **Accessibility and interface.** Start narration from the displayed page without multi-word selection; wrapping buttons and settings choices; numeric entry beside sliders; improved contrast; optional physical-button assignments; fixed Bedtime targets; TalkBack verification.
 4. **Spoken dictionary.** Pronounce the selected word, read definitions and optional examples aloud, move between senses, pause the book during lookup and return to the exact position without restarting.
 5. **Library and usability.** Per-book narration preferences, convenient resume of the last listening session, estimated remaining chapter and book listening time, backup management, and further Calibre integration only if real use shows a need.
 6. **Technical cleanup.** Inherited technical debt and build-system issues, documentation and help, unnecessary inherited features, regression testing for signed releases, and original application artwork and branding.

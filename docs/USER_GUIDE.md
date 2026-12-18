@@ -65,7 +65,7 @@ The **Add books** button appears beside the main navigation. The Library toolbar
 - **More library actions** for views such as Read Next, shelves, offline books, and Recently Deleted.
 - **Settings** for appearance, reader behavior, backup, goals, Help, About, and Diagnostics.
 
-On larger screens, Caesuravo uses adaptive layouts, side navigation, and list/detail views where space allows. A two-column reader/notes layout can be enabled for wide landscape screens.
+Caesuravo requests portrait on phones even with auto-rotate on. On larger screens, Caesuravo uses adaptive layouts, side navigation, and list/detail views where space allows. A two-column reader/notes layout can be enabled for wide landscape screens.
 
 ## Adding books
 
@@ -370,9 +370,16 @@ Turn on **Customize narration for this book** in the Read aloud menu to save voi
 
 ### Bedtime Mode
 
-**Start Bedtime Mode** opens a large-button listening screen for lying down with the phone speaker. To begin at a particular place, turn to that page in the book, open Read aloud and choose **Start Bedtime Mode from displayed page**. It starts at the top of the displayed page and ignores any earlier Bedtime position for the book. Use **Lock touch controls** to prevent accidental taps; **Unlock** asks for confirmation. Optionally turn on **Use volume buttons in Bedtime Mode** so Volume Down is Next and Volume Up is Previous, even while locked. With it off, the buttons change volume as usual. Recorded sections show the time left at the selected speed. When the EPUB supplies durations for the remaining sections, a second estimate covers the rest of the book. Both exclude pauses and waiting time. **End session** keeps Bedtime Mode enabled for that book. When you reopen it, playback waits for **Next**, then repeats the last completed group, even if you stopped partway through the following group. **Exit Bedtime** stops narration and returns to the normal reader for future opens.
+**Start Bedtime Mode** opens a large-button listening screen for lying down with the phone speaker. To begin at a particular place, turn to that page in the book, open Read aloud and choose **Start Bedtime Mode from displayed page**. It starts at the top of the displayed page and ignores any earlier Bedtime position for the book.
 
-On narrow screens and at large text sizes, Bedtime controls stack vertically. Scroll for **Play/Pause**, **Previous**, **Repeat** and **Lock touch controls**. **Unlock** stays at the top while controls are locked.
+Tap the **center or lower part of the screen** for **NEXT**. The entire area below the two rows of buttons is one target. It stays in place while narration plays, pauses or waits. The second row holds **Previous**, **Repeat** and **Play/Pause**. The top row has two ways to stop.
+
+- **End session** returns to the library and keeps Bedtime Mode for this book. When you reopen it, tap **NEXT** to replay the last completed group, even if you stopped partway through the next one.
+- **Exit Bedtime** stops narration and returns to the regular reader for this book.
+
+With **Use volume buttons in Bedtime Mode** enabled, Volume Down advances and Volume Up goes back. Otherwise the buttons adjust volume.
+
+The regular Read aloud panel shows estimated time left for recorded sections and, when available, the rest of the book. Estimates account for playback speed and exclude pauses and waiting time.
 
 ### Dictionary speech
 

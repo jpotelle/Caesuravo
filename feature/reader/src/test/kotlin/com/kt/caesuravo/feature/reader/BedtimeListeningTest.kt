@@ -8,6 +8,8 @@ import android.view.WindowManager
 import androidx.core.view.descendants
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.semantics.SemanticsActions
@@ -95,50 +97,82 @@ class BedtimeListeningTest {
 
     @Test
     @Config(qualifiers = "w320dp-h568dp")
-    fun largeTextHasDistinctExitActionsAndReachableUnlock() {
+    fun narrowPhoneFitsAllControlsAtDoubleTextSize() = checkLayout(2f)
+
+    @Test
+    fun nextFillsTheLowerScreenAndNeverMovesDuringPlayback() = checkLayout(1f)
+
+    @Test
+    @Config(qualifiers = "w640dp-h320dp-land")
+    fun shortLandscapeWindowFitsAllControlsAtDoubleTextSize() = checkLayout(2f)
+
+    private fun checkLayout(fontScale: Float) {
+        val initial = measureControls(fontScale, ReadAloudState(), R.string.bedtime_status_ready)
+        val preparing = ReadAloudState(active = true, bedtime = true, playWhenReady = true,
+            canSkipCurrentSegment = true, recordedSectionMinutes = 125, recordedBookMinutes = 452)
+        val paused = preparing.copy(playWhenReady = false)
+        val phases = listOf(
+            preparing to R.string.reader_bedtime_loading,
+            preparing.copy(playing = true) to R.string.reader_bedtime_playing,
+            paused to R.string.reader_bedtime_paused,
+            paused.copy(awaitingContinuation = true) to R.string.bedtime_status_waiting,
+        )
+        for ((state, status) in phases) {
+            assertEquals(initial, measureControls(fontScale, state, status))
+        }
+    }
+
+    private fun measureControls(fontScale: Float, state: ReadAloudState, status: Int): List<Rect> {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         try {
             val host = activity.get()
-            var advances = 0
             host.setContent {
-                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     BedtimeListeningDialog(
-                        state = ReadAloudState(active = true, bedtime = true, awaitingContinuation = true),
-                        title = "A long book title at large font scale", chapter = "Chapter one",
-                        onNext = { advances++ }, onPrevious = {}, onRepeat = {}, onTogglePlayback = {},
+                        state = state,
+                        onNext = {}, onPrevious = {}, onRepeat = {}, onTogglePlayback = {},
                         onExitBedtime = {}, onEnd = {},
                     )
                 }
             }
             val main = shadowOf(Looper.getMainLooper())
             main.idleFor(200, TimeUnit.MILLISECONDS)
-            val window = assertNotNull(ShadowDialog.getLatestDialog()?.window)
-            val root = (window.decorView as android.view.ViewGroup).descendants.filterIsInstance<RootForTest>().first()
+            val view = assertNotNull(ShadowDialog.getLatestDialog()?.window).decorView as android.view.ViewGroup
+            val root = view.descendants.filterIsInstance<RootForTest>().first()
             fun nodes(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::nodes)
-            fun tree() = nodes(root.semanticsOwner.rootSemanticsNode)
-            fun action(label: Int) = tree().firstOrNull {
-                it.config.getOrNull(SemanticsActions.OnClick)?.label == host.getString(label)
+            return nodes(root.semanticsOwner.rootSemanticsNode).let { tree ->
+                assertFalse(tree.any { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) })
+                val buttons = tree.filter { it.config.contains(SemanticsActions.OnClick) }
+                assertEquals(6, buttons.size)
+                fun button(id: Int) = buttons.single { node ->
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == host.getString(id) } == true
+                }
+                val exit = button(R.string.reader_bedtime_exit)
+                val end = button(R.string.reader_bedtime_end)
+                assertEquals(host.getString(R.string.bedtime_exit_action), exit.config[SemanticsActions.OnClick].label)
+                assertEquals(host.getString(R.string.bedtime_end_action), end.config[SemanticsActions.OnClick].label)
+                val previous = button(R.string.reader_bedtime_previous).boundsInWindow
+                val repeat = button(R.string.reader_bedtime_repeat).boundsInWindow
+                val labels = buttons.flatMap { it.config[SemanticsProperties.Text] }.map { it.text }
+                assertTrue(host.getString(status) in labels, "Expected ${host.getString(status)} in $labels")
+                val play = button(if (state.playWhenReady) R.string.reader_read_aloud_pause
+                    else R.string.reader_read_aloud_play).boundsInWindow
+                val next = button(R.string.reader_bedtime_next).boundsInWindow
+                assertTrue(exit.boundsInWindow.right < end.boundsInWindow.left)
+                assertTrue(exit.boundsInWindow.bottom < previous.top)
+                assertTrue(previous.right < repeat.left && repeat.right < play.left)
+                assertTrue(play.bottom < next.top)
+                assertTrue(next.width > view.width * 0.9f)
+                assertTrue(next.top < view.height / 2f && next.bottom > view.height * 0.85f)
+                if (view.height > view.width) assertTrue(next.height >= view.height * 0.7f, "Next: $next, screen: ${view.height}")
+                val layouts = mutableListOf<TextLayoutResult>()
+                nodes(root.semanticsOwner.unmergedRootSemanticsNode).forEach {
+                    it.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                }
+                assertEquals(7, layouts.size, "Six button labels and one status")
+                layouts.forEach { assertFalse(it.hasVisualOverflow, it.layoutInput.text.text) }
+                listOf(exit.boundsInWindow, end.boundsInWindow, previous, repeat, play, next)
             }
-            assertNotNull(action(R.string.bedtime_exit_action))
-            assertNotNull(action(R.string.bedtime_end_action))
-            val next = assertNotNull(action(R.string.reader_narration_next))
-            assertTrue(next.boundsInWindow.height > 0)
-            assertTrue(next.config[SemanticsActions.OnClick].action!!.invoke())
-            assertEquals(1, advances)
-            val lock = tree().first { node ->
-                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == host.getString(R.string.bedtime_lock) } == true
-            }
-            assertTrue(lock.config[SemanticsActions.OnClick].action!!.invoke())
-            main.idleFor(200, TimeUnit.MILLISECONDS)
-            assertEquals(null, action(R.string.reader_narration_next))
-            val unlock = tree().first { node ->
-                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == host.getString(R.string.bedtime_unlock) } == true
-            }
-            assertTrue(unlock.boundsInWindow.height > 0)
-            assertTrue(unlock.config[SemanticsActions.OnClick].action!!.invoke())
-            main.idleFor(200, TimeUnit.MILLISECONDS)
-            assertTrue(ShadowDialog.getLatestDialog()?.window != window)
-            assertEquals(1, advances)
         } finally {
             activity.pause().stop().destroy()
         }
@@ -157,7 +191,7 @@ class BedtimeListeningTest {
                 BedtimeListeningDialog(
                     state = if (idle) ReadAloudState(canPlayPreviousSegment = hasPrevious) else ReadAloudState(active = true, bedtime = true, awaitingContinuation = true, canPlayPreviousSegment = hasPrevious),
                     volumeKeys = volumeKeys,
-                    title = "Test book", chapter = "Chapter 1", onNext = { advances++ },
+                    onNext = { advances++ },
                     onPrevious = { previous++ }, onRepeat = {}, onTogglePlayback = {},
                     onExitBedtime = { exits++ }, onEnd = { ends++ },
                 )
@@ -204,26 +238,26 @@ class BedtimeListeningTest {
                 assertEquals(1, previous)
                 return
             }
-            val top = 58f * host.resources.displayMetrics.density
-            touch(80, px = x * 0.35f, py = 2 * y - top)
+            val root = (window.decorView as android.view.ViewGroup).descendants.filterIsInstance<RootForTest>().first()
+            fun tapButton(label: Int) {
+                fun find(node: SemanticsNode): SemanticsNode? {
+                    if (node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == host.getString(label) } == true) return node
+                    return node.children.firstNotNullOfOrNull(::find)
+                }
+                val center = assertNotNull(find(root.semanticsOwner.rootSemanticsNode)).boundsInWindow.center
+                touch(80, px = center.x, py = center.y)
+            }
+            tapButton(R.string.reader_bedtime_previous)
             assertEquals(if (hasPrevious) 1 else 0, previous)
-            touch(80, py = top)
+            tapButton(R.string.reader_bedtime_exit)
             assertEquals(1, exits)
             assertEquals(0, ends)
-            touch(80, px = x * 1.65f, py = top)
+            tapButton(R.string.reader_bedtime_end)
             assertEquals(1, ends)
-            val label = host.getString(R.string.bedtime_lock)
-            fun lockNode(node: SemanticsNode): SemanticsNode? {
-                if (node.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(label) == true) return node
-                return node.children.firstNotNullOfOrNull(::lockNode)
-            }
-            val root = (window.decorView as android.view.ViewGroup).descendants.filterIsInstance<RootForTest>().first()
-            val lock = assertNotNull(lockNode(root.semanticsOwner.rootSemanticsNode)).boundsInWindow.center
-            touch(80, px = lock.x, py = lock.y)
-            assertEquals(1, advances, "Lock must not advance the book")
-            main.idleFor(200, TimeUnit.MILLISECONDS)
-            touch(80)
             assertEquals(1, advances)
+            touch(80, px = x * 0.2f, py = y * 1.65f)
+            touch(80, px = x * 1.8f, py = y * 1.65f)
+            assertEquals(3, advances, "Both lower corners belong to Next")
         } finally {
             activity.pause().stop().destroy()
         }

@@ -360,13 +360,10 @@ fun ReaderRoute(
     val footnote by viewModel.footnote.collectAsStateWithLifecycle()
     val bookFinishedPrompt by viewModel.bookFinishedPrompt.collectAsStateWithLifecycle()
     if (bedtimeReady || (readAloud.active && readAloud.bedtime)) {
-        val book = uiState as? ReaderUiState.Loaded
         val resumeBedtime = { startReadAloud(ReadAloudStartMode.RESUME_BEDTIME) }
         val previousBedtime = { startReadAloud(ReadAloudStartMode.PREVIOUS_BEDTIME) }
         BedtimeListeningDialog(
             state = if (bedtimeReady) readAloud.copy(canPlayPreviousSegment = idlePrevious != null) else readAloud,
-            title = book?.bookTitle.orEmpty(),
-            chapter = book?.currentLocator?.chapterTitle,
             volumeKeys = settings.bedtimeVolumeKeys,
             onNext = if (bedtimeReady) resumeBedtime else viewModel::nextNarrationSegment,
             onPrevious = if (bedtimeReady) previousBedtime else viewModel::previousNarrationSegment,
