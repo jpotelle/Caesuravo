@@ -1797,6 +1797,94 @@ class ReadAloudPlayerTest {
     }
 
     @Test
+    fun bedtimeNextDuringPreviousOpusReturnsAcrossSectionsBeforeCue() {
+        val section = recordedSection(4)
+        val engine = object : BookEngine by FakeEngine(emptyList()) {
+            override suspend fun startSpeech(fromCfi: String?, furthestCfi: String?) =
+                if (fromCfi == "start0") SpeechChunk(section.take(2), false)
+                else SpeechChunk(section.drop(2), true)
+            override suspend fun inspectSpeechSection(cfi: String, beforeSection: Int?) =
+                if (cfi == "start0" || beforeSection == 1) SpeechChunk(section.take(2), false, sectionIndex = 0)
+                else SpeechChunk(section.drop(2), true, sectionIndex = 1)
+        }
+        val output = FakeOutput()
+        val reminder = BedtimeSegment("start2", NarrationSegmentMode.PARAGRAPH, 1)
+        var saved = reminder
+        var now = 0L
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged,
+            nowMillis = { now }, onBedtimeSegment = { saved = it })
+        player.start(1f, 1f, "", fromCfi = reminder.startCfi,
+            segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPH, bedtime = true, reminder = reminder))
+        val original = output.recordings.single().single()
+        output.sendRawStart(original.id)
+        player.previousSegment()
+        val earlier = output.recordings.last()
+        assertEquals(listOf("t0", "t1"), earlier.map { it.speech.clips.single().targetId })
+        output.sendRawStart(earlier.first().id)
+        assertTrue(player.state.value.canPlayNextSegment)
+        now += 800
+        player.nextSegment()
+        player.nextSegment()
+        earlier.forEach { output.sendRawDone(it.id) }
+        output.sendRawDone(original.id)
+        assertEquals(3, output.recordings.size)
+        assertEquals(original.speech, output.recordings.last().single().speech)
+        assertEquals(reminder, saved)
+        assertEquals(0, output.cues)
+        assertTrue(player.state.value.playing)
+    }
+
+    @Test
+    fun bedtimeNextDuringPreviousTtsReturnsToKnownGroupOutsideLoadedSection() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "More one."), emptyList(),
+            listOf("Two.", "Three.", "Four.")), paragraphStarts = setOf("2:0", "2:1", "2:2"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged)
+        player.start(1f, 1f, "", fromCfi = "start:2:1",
+            segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPHS, paragraphCount = 2, bedtime = true))
+        player.previousSegment()
+        output.sendRawStart(output.rawQueued.last())
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        assertEquals(listOf("Three.", "One.", "Three."), output.spoken)
+        assertEquals(0, output.cues)
+    }
+
+    @Test
+    fun bedtimeNextAfterSilentPreviousRestoresTheSavedGroup() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One."), listOf("Two.", "Three.", "Four.")),
+            paragraphStarts = setOf("1:0", "1:1", "1:2"))
+        val earlier = BedtimeSegment("start:0:0", NarrationSegmentMode.SENTENCES, 1)
+        val saved = BedtimeSegment("start:1:0", NarrationSegmentMode.PARAGRAPHS, 2)
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { 0L })
+        val config = SettingsSnapshot(narrationSegmentMode = NarrationSegmentMode.PARAGRAPH)
+            .narrationSegmentConfig(true, reminder = earlier, returnReminder = saved)
+        player.start(1f, 1f, "", fromCfi = earlier.startCfi, segment = config)
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        repeat(2) { output.sendRawDone(output.rawQueued.last()) }
+        assertEquals(listOf("One.", "Two.", "Three."), output.spoken)
+        assertTrue(player.state.value.awaitingContinuation)
+        assertEquals(1, output.cues)
+    }
+
+    @Test
+    fun bedtimeNextImmediatelyCorrectsPreviousButStillRejectsDuplicateNext() {
+        val output = FakeOutput()
+        val engine = SegmentEngine(listOf(listOf("One.", "Two.", "Three.")), paragraphStarts = setOf("0:1", "0:2"))
+        val player = ReadAloudPlayer(output, scope, { engine }, {}, PlaybackFocus.Unmanaged, nowMillis = { 0L })
+        player.start(1f, 1f, "", fromCfi = "start:0:1",
+            segment = NarrationSegmentConfig(NarrationSegmentMode.PARAGRAPH, bedtime = true))
+        player.previousSegment()
+        assertTrue(player.state.value.canPlayNextSegment)
+        player.nextSegment()
+        player.nextSegment()
+        assertEquals(listOf("Two.", "One.", "Two."), output.spoken)
+        assertEquals(0, output.cues)
+    }
+
+    @Test
     fun previousDuringOpusReminderCancelsInterruptedGroupAndRejectsDuplicatePrevious() {
         val section = recordedSection(7)
         val engine = object : BookEngine by FakeEngine(emptyList()) {

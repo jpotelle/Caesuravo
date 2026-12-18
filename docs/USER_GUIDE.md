@@ -372,7 +372,9 @@ Turn on **Customize narration for this book** in the Read aloud menu to save voi
 
 **Start Bedtime Mode** opens a large-button listening screen for lying down with the phone speaker. To begin at a particular place, turn to that page in the book, open Read aloud and choose **Start Bedtime Mode from displayed page**. It starts at the top of the displayed page and ignores any earlier Bedtime position for the book.
 
-Tap the **center or lower part of the screen** for **NEXT**. The entire area below the two rows of buttons is one target. It stays in place while narration plays, pauses or waits. The second row holds **Previous**, **Repeat** and **Play/Pause**. The top row has two ways to stop.
+Tap the **center or lower part of the screen** for **NEXT**. The entire area below the two rows of buttons is one target. It stays in place while narration plays, pauses or waits. The second row holds **Previous**, **Repeat** and **Play/Pause**. If you tap **Previous** by mistake, press **NEXT** as soon as the earlier group starts. You return to the beginning of the group you left without waiting for the ding.
+
+The top row has two ways to stop.
 
 - **End session** returns to the library and keeps Bedtime Mode for this book. When you reopen it, tap **NEXT** to replay the last completed group, even if you stopped partway through the next one.
 - **Exit Bedtime** stops narration and returns to the regular reader for this book.

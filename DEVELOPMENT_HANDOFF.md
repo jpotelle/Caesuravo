@@ -6,6 +6,12 @@ Use [main](https://github.com/jpotelle/Caesuravo/tree/main) for routine developm
 
 The owner installed the signed build from main on the Pixel 9a and confirmed that a newly generated Abogen book starts in Bedtime Mode from the desired page. Keep compatibility with the first personal build **0.1.0 (1)**, source baseline `3cbe13d`, package `com.kt.caesuravo`. A physical Pixel 9a passed full-book 16 kbps Opus playback, Calibre OPDS, the reaction timer and automatic shutdown. Preserve that installation and library. The owner deferred interactive tests. Do not deploy, uninstall, clear data or restore over the owner's library.
 
+## 1.0.2 (14) · Bedtime navigation
+
+The owner confirmed the 1.0.1 layout on the phone and reported NEXT becoming unavailable after Previous. The player now uses the exact forward history entry when available, including the original reminder when starting with Previous after reopening. Reuse the queue for local jumps and seek directly for other sections. Debounce duplicates in the same direction while accepting immediate direction changes in Bedtime.
+
+Three regression tests failed before the change, covering recorded and TTS section boundaries and immediate reversal. Afterward, all 286 feature/reader tests passed, including a fourth case for Previous on silent reopening. Debug assembly passed and the ARM64 manifest reports 1.0.2 (14). The exact phone sequence still needs confirmation during use.
+
 ## 1.0.1 (13) · Bedtime controls
 
 The owner found the scrolling layout difficult to use with eyes closed. Keep two fixed rows above one large NEXT target. No book or chapter labels, time estimates or manual touch lock in Bedtime. The timeout still invalidates all input. MainActivity requests portrait across the app. Keep handling landscape for Android window modes that override orientation. The external text-selection dictionary overlay follows its host.
@@ -69,7 +75,7 @@ The [Vayana feature review](docs/VAYANA_FEATURE_REVIEW.md) preserves the origina
 
 ## Where to continue
 
-The next phone update is 1.0.1 (13). Increment both version fields again for the following build. Preserve the original certificate. The [verification procedure](README.md#verify-a-copied-release) also works for APKs copied to another drive.
+The next phone update is 1.0.2 (14). Increment both version fields again for the following build. Preserve the original certificate. The [verification procedure](README.md#verify-a-copied-release) also works for APKs copied to another drive.
 
 1. Phone testing remains deferred. The candidate remains untagged pending phone testing. Do not publish a release without the owner requesting it. When requested, back up the installed library, sign locally with the same key, verify the certificate and update in place using the ARM64 APK. Stop on a signature mismatch. Verify the existing library, reading positions and Bedtime reminder before a new listening session.
 2. Defer nightly checks until the owner is ready. Prioritize calls, Bluetooth disconnection, screen lock, device restart, TalkBack, accidental controls and overnight battery use. Validate displayed-page Bedtime, a multi-paragraph replay after interruption, and the Reading Desk shortcut after browsing another title.

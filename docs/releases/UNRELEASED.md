@@ -1,3 +1,7 @@
+# Caesuravo 1.0.2 (14) · Unreleased
+
+- During Bedtime playback, **NEXT** can immediately undo **Previous**, including across EPUB sections. It returns to the start of the group you left. A duplicate tap in the same direction is still ignored.
+
 # Caesuravo 1.0.1 (13) · Unreleased
 
 - On phones, Caesuravo requests portrait even when auto-rotate is enabled.

@@ -1229,6 +1229,7 @@ class ReaderViewModel @Inject constructor(
                     segment = settings.value.narrationSegmentConfig(
                         bedtime || resumeBedtime, reminder,
                         previous = previousBedtime.takeIf { resumeBedtime && !startPrevious },
+                        returnReminder = bedtimeBookMode.reminder.takeIf { startPrevious },
                     ),
                 )
                 if (readAloud.value.active && readAloud.value.bedtime) bedtimeBookMode.enable()
